@@ -1,0 +1,139 @@
+import { VehicleBatches } from "../../client/src/renderer/vehicle_batches.js";
+import { createModelLighting, MODEL_CAMERA_ELEVATION } from "../../client/src/renderer/model_lighting.js";
+import { frameStripShadowOverrides } from "../../client/src/renderer/frame_strip_shadow_overrides.js";
+import { DEFAULT_MAP_SUN } from "../../client/src/config.js";
+
+import assert from "node:assert/strict";
+import * as T from "../../client/assets/experiments/rifleman-live-3d/three/three.module.js";
+import { build as buildTank } from "../../client/src/renderer/kj_tank.js";
+import { build as buildCommandCar } from "../../client/src/renderer/kj_command_car.js";
+import { ModelBatches, MODEL_BATCH_CAPACITY } from "../../client/src/renderer/model_batches.js";
+
+{
+  const camera = new T.OrthographicCamera(-5, 5, 5, -5, 0.01, 50);
+  camera.position.set(0, 20, 14);
+  camera.lookAt(0, 0, 0);
+  camera.updateMatrixWorld();
+  const scene = new T.Scene();
+  const models = new ModelBatches(T, scene, camera, 320);
+  const root = new T.Group();
+  const body = new T.Mesh(new T.BoxGeometry(), new T.MeshStandardMaterial());
+  const flash = body.clone();
+  const tracks = new T.InstancedMesh(body.geometry, body.material, 3);
+  flash.material = new T.MeshBasicMaterial();
+  flash.position.x = 4;
+  tracks.setMatrixAt(1, new T.Matrix4().makeTranslation(2, 0, 0));
+  root.add(body, flash, tracks);
+  const units = Array.from({ length: MODEL_BATCH_CAPACITY }, () => ({}));
+  for (const [i, unit] of units.entries()) {
+    body.material.color.setHex(i === 0 ? 0xff0000 : 0x00ff00);
+    flash.visible = i === 0;
+    models.push(root, "tank", unit);
+  }
+  models.prepareBatches();
+  for (const unit of units) {
+    assert.ok(Math.abs(unit.modelBounds[1] - 0.75) < 1e-6,
+      "picking includes the translated track and excludes the flash");
+  }
+  const n = units.length;
+  const [bodyBatch, flashBatch, trackBatch] = scene.children;
+  assert.deepEqual(scene.children.map(mesh => mesh.count), [n, 1, n * 3]);
+  assert.deepEqual([...bodyBatch.instanceColor.array.slice(0,6)], [1,0,0,0,1,0]);
+  assert.equal(flashBatch.directSlots[0], 0);
+  assert.equal(trackBatch.directSlots[n*3-1], n-1);
+  assert.throws(() => models.push(root, "tank", {}), RangeError);
+  models.reset();
+  models.push(root, "tank", units[4]);
+  models.prepareBatches();
+  assert.deepEqual(scene.children.filter(mesh => mesh.visible).map(mesh => mesh.count), [1,3]);
+  assert.equal(trackBatch.directSlots[2], 0);
+  models.reset();
+  models.push(root, "rifleman", units[0]);
+  models.push(root, "rifleman", units[1], true);
+  models.prepareBatches();
+  assert.deepEqual(scene.children.filter(mesh => mesh.visible).map(mesh => mesh.material.userData.entrenched),
+    [false, false, true, true], "mixed poses use separate clipping shaders");
+  models.reset();
+  const poses = [];
+  const shadow = { layer: { addModelPart(geometry, m) { poses.push([m[12], m[13], m[14]]); } } };
+  body.castShadow = tracks.castShadow = true;
+  flash.visible = true;
+  body.position.set(1, 2, 3);
+  tracks.setMatrixAt(1, new T.Matrix4().makeTranslation(4, 5, 6));
+  models.push(root, "posed", units[0], false, shadow);
+  body.position.x = 7;
+  tracks.visible = false;
+  models.push(root, "posed", units[1], false, shadow);
+  assert.deepEqual(poses, [[1,2,3], [0,0,0], [4,5,6], [0,0,0], [7,2,3]],
+    "only visible casters use the current pose before light offsets, including nested instances");
+  models.reset();
+  // The rendered attachments move independently of the selectable body.
+  for (const [kind, build, count] of [["tank", buildTank, 1], ["command_car", buildCommandCar, 2]]) {
+    const model = build(T, kind);
+    model.update({});
+    const attachments = [];
+    model.root.traverse(part => {
+      if (part.userData.excludeFromPicking) attachments.push(part);
+    });
+    assert.equal(attachments.length, count);
+    if (kind === "tank") assert.equal(model.muzzle.parent.parent, attachments[0]);
+    const before = { sprite: {} }, after = { sprite: {} };
+    models.push(model.root, kind, before);
+    assert.ok(before.modelBounds.every(Number.isFinite));
+    if (kind === "tank") model.update({ aim: Math.PI / 2 });
+    else for (const whip of attachments) whip.position.y += 10;
+    models.push(model.root, kind, after);
+    assert.deepEqual(after.modelBounds, before.modelBounds, kind + " click area follows the body");
+    models.reset();
+  }
+  const mixed = new VehicleBatches(T, new T.Scene(), camera, 320);
+  const sample = new T.Group().add(new T.Mesh(new T.BoxGeometry(), new T.MeshStandardMaterial()));
+  const draw = i => mixed.push(sample, "worker", units[i]);
+  draw(0);
+  assert.equal(mixed.offsets, null);
+  const bounds = units[0].modelBounds.slice();
+  mixed.reset();
+  mixed.selfShadow = true;
+  draw(0);
+  draw(1);
+  assert.deepEqual(units[0].modelBounds, bounds);
+  assert.notDeepEqual(mixed.offsets[0], mixed.offsets[1]);
+  const matrix = new T.Matrix4();
+  for (const i of [0,1]) {
+    mixed.scene.children[0].getMatrixAt(i, matrix);
+    assert.equal(matrix.elements[12], Math.fround(mixed.offsets[i][0]));
+    assert.equal(matrix.elements[14], Math.fround(mixed.offsets[i][1]));
+  }
+  mixed.reset();
+  mixed.selfShadow = false;
+  draw(0);
+  assert.equal(mixed.offsets, null);
+  mixed.scene.children[0].getMatrixAt(0, matrix);
+  assert.deepEqual(matrix, new T.Matrix4());
+  mixed.destroy();
+  models.destroy();
+  assert.equal(scene.children.length, 0);
+}
+const lighting = createModelLighting(T, new T.Scene());
+const classic = { azimuthDegrees: 315, elevationDegrees: 35 };
+const low = { azimuthDegrees: 90, elevationDegrees: 10 };
+for (const sun of [classic, low, { azimuthDegrees: 180, elevationDegrees: 89 }, undefined, classic]) {
+  const selfShadow = lighting.sync(sun);
+  const { x, y, z } = lighting.sun.position;
+  const { azimuthDegrees, elevationDegrees } = sun ?? DEFAULT_MAP_SUN;
+  const azimuth = azimuthDegrees * Math.PI / 180;
+  const length = 1 / Math.tan(elevationDegrees * Math.PI / 180);
+  // Project a unit-height point onto the ground, then through the model camera.
+  assert.ok(Math.abs(-x / y + Math.sin(azimuth) * length) < 1e-9);
+  assert.ok(Math.abs(-z / y * Math.sin(MODEL_CAMERA_ELEVATION) - Math.cos(azimuth) * length) < 1e-9);
+  assert.equal(selfShadow, sun !== low);
+  const renderer = { _map: { sun }, _experimentalGraphicsEnabled: true, _kjExperiment: { supports: kind => !["rifleman", "machine_gunner", "panzerfaust"].includes(kind) },
+    _rifleman3dExperiment: {}, _panzerfaust3dExperiment: {} };
+  const entities = ["rifleman", "machine_gunner", "panzerfaust", "tank", "rocket_launcher", "scout_car", "worker", "scout_plane"].map(kind => ({ kind, id: kind }));
+  const overrides = frameStripShadowOverrides(renderer, entities, new Map());
+  for (const { id } of entities) {
+    assert.deepEqual(overrides.get(id), { volumes: [], model: true }, id + " uses mesh shadows at every elevation");
+  }
+}
+
+console.log("Model batch slots, map sunlight, capacity, reuse and teardown passed");

@@ -1,3 +1,4 @@
+import { drawMortarDust, drawMortarFlight } from "./mortar_flight.js";
 import { drawItemIcon } from "./carried_items.js";
 import { drawVectorField, drawVectorFieldPreview } from "./vector_field.js";
 import { drawEscapeTrails } from "./escape_trail.js";
@@ -53,7 +54,6 @@ import {
   dashedLine,
   drawAntiTankGun,
   drawFacingWedge,
-  drawFreeRotatedRect,
   drawInfantryBase,
   drawInfantryMachineGun,
   drawInfantryRifle,
@@ -151,9 +151,7 @@ function drawBuildPlacementPreview(g, view, p, ts) {
 }
 
 export function _drawCommandFeedback(view) {
-  const g = this._feedbackGfx;
-  this._recordRenderDiagnostic?.("renderer.graphics.clear.feedback");
-  gfxReset(g.clear());
+  const g = this._groundFeedbackGfx;
   if (!view || typeof view.liveCommandFeedback !== "function") return;
 
   const now = rendererVisualNow(this);
@@ -212,7 +210,7 @@ export function _drawCommandFeedback(view) {
 export function _drawAttackTargetPreview(view) {
   const p = view?.attackTargetPreview;
   if (!p || !finiteNumber(p.x) || !finiteNumber(p.y)) return;
-  const g = this._feedbackGfx;
+  const g = this._groundFeedbackGfx;
   const targets = Array.isArray(p.targets) && p.targets.length ? p.targets : [p];
   if (finiteNumber(p.radiusTiles) && p.radiusTiles > 0) {
     const tileSize = view?.map?.tileSize || 32;
@@ -244,7 +242,7 @@ export function _drawAttackTargetPreview(view) {
 
 export function _drawOrderPlan(state) {
   if (!state || typeof state.selectedEntities !== "function") return;
-  const g = this._feedbackGfx;
+  const g = this._groundFeedbackGfx;
   const moveColor = COLORS.selectOwn;
   const attackColor = COLORS.selectEnemy;
 
@@ -285,7 +283,7 @@ export function _drawOrderPlan(state) {
 export function _drawDebugPathOverlay(state, entities = null) {
   if (!state || typeof state.selectedEntities !== "function") return;
   if (!state.debugPathOverlaysEnabled) return;
-  const g = this._feedbackGfx;
+  const g = this._groundFeedbackGfx;
   const pathColor = 0x33d6ff;
   const currentColor = 0xffe066;
   const goalColor = 0xff8a4c;
@@ -333,7 +331,7 @@ export function _drawDebugPathOverlay(state, entities = null) {
 
 export function _drawAntiTankGunSetupPreview(view) {
   if (!view || typeof view.selectedEntities !== "function") return;
-  const g = this._feedbackGfx;
+  const g = this._groundFeedbackGfx;
   const tileSize = (this._map && this._map.tileSize) || 32;
   const artilleryFirePreview = isArtilleryFirePreview(view.abilityTargetPreview)
     ? view.abilityTargetPreview
@@ -390,7 +388,7 @@ export function _drawAntiTankGunSetupPreview(view) {
 export function _drawAbilityTargetPreview(view) {
   const preview = view?.abilityTargetPreview;
   if (!preview || !Array.isArray(preview.carriers)) return;
-  const g = this._feedbackGfx;
+  const g = this._groundFeedbackGfx;
   if (isArtilleryFirePreview(preview) && drawArtilleryFireTargetPreview(g, preview, this._map)) {
     return;
   }
@@ -712,7 +710,6 @@ export function _drawSmokeCanisters(state) {
 }
 
 export function _drawMortarLaunches(state) {
-  const g = this._feedbackGfx;
   if (!state || typeof state.liveMortarLaunches !== "function") return;
   const now = rendererVisualNow(this);
   const launches = state.liveMortarLaunches(now);
@@ -721,59 +718,12 @@ export function _drawMortarLaunches(state) {
   for (const launch of launches) {
     if (launch.rocket) continue;
     const age = now - launch.createdAt;
-    const fade = 1 - clamp01(age / 360);
-    const r = 11;
-    const dx = finiteNumber(launch.toX) ? launch.toX - launch.x : 1;
-    const dy = finiteNumber(launch.toY) ? launch.toY - launch.y : 0;
-    const len = Math.hypot(dx, dy) || 1;
-    const ux = dx / len;
-    const uy = dy / len;
-    const flashFade = 1 - clamp01(age / 150);
-    const flashLen = 22;
-    const flashWidth = 8;
-    gfxStroke(g, 0, 0x000000, 0);
-    gfxFill(g, 0xfff3b0, 0.88 * flashFade);
-    gfxPoly(g, [
-      launch.x + ux * 2 - uy * 2.8,
-      launch.y + uy * 2 + ux * 2.8,
-      launch.x + ux * flashLen,
-      launch.y + uy * flashLen,
-      launch.x + ux * 5 + uy * flashWidth,
-      launch.y + uy * 5 - ux * flashWidth,
-    ]);
-    gfxNoFill(g);
-    gfxFill(g, 0xff8b23, 0.48 * flashFade);
-    gfxPoly(g, [
-      launch.x - uy * 4.5,
-      launch.y + ux * 4.5,
-      launch.x + ux * 16,
-      launch.y + uy * 16,
-      launch.x + uy * 4.5,
-      launch.y - ux * 4.5,
-      launch.x - ux * 5,
-      launch.y - uy * 5,
-    ]);
-    gfxNoFill(g);
-    gfxFill(g, 0x8a806b, 0.24 * fade);
-    gfxPoly(g, [
-      launch.x - r * 0.95, launch.y - r * 0.14,
-      launch.x - r * 0.5, launch.y - r * 0.58,
-      launch.x + r * 0.22, launch.y - r * 0.5,
-      launch.x + r * 0.86, launch.y - r * 0.16,
-      launch.x + r * 0.64, launch.y + r * 0.38,
-      launch.x - r * 0.18, launch.y + r * 0.52,
-      launch.x - r * 0.82, launch.y + r * 0.28,
-    ]);
-    gfxNoFill(g);
-    gfxFill(g, 0xc0b092, 0.18 * fade);
-    gfxCircle(g, launch.x - 4, launch.y + 1, 4.5);
-    gfxCircle(g, launch.x + 4, launch.y - 2, 3.8);
-    gfxNoFill(g);
+    drawMortarDust(this, launch, clamp01(age / 360));
   }
 }
 
 export function _drawMortarTargets(state) {
-  const g = this._feedbackGfx;
+  const g = this._groundFeedbackGfx;
   if (!state || typeof state.liveMortarTargets !== "function") return;
   const now = rendererVisualNow(this);
   const targets = state.liveMortarTargets(now);
@@ -789,10 +739,6 @@ export function _drawMortarTargets(state) {
     const radius = Math.max(20, (target.radiusTiles || 1) * ts);
     const pulse = 1 + Math.sin(t * Math.PI * 5) * 0.035;
 
-    if (!target.tentative && finiteNumber(target.fromX) && finiteNumber(target.fromY)) {
-      dashedLine(g, target.fromX, target.fromY, target.x, target.y, 10, 7,
-        1.8, MORTAR_WARNING_COLOR, 0.72 * fade);
-    }
     drawDashedCircle(g, target.x, target.y, radius * pulse, 24,
       2.3, MORTAR_WARNING_COLOR, 0.9 * fade);
     if (target.tentative) continue;
@@ -805,7 +751,6 @@ export function _drawMortarTargets(state) {
 }
 
 export function _drawMortarShells(state) {
-  const g = this._feedbackGfx;
   if (!state || typeof state.liveMortarShells !== "function") return;
   const now = rendererVisualNow(this);
   const shells = state.liveMortarShells(now);
@@ -815,36 +760,7 @@ export function _drawMortarShells(state) {
     if (shell.rocket) continue;
     const duration = Math.max(1, shell.durationMs || 1);
     const t = clamp01((now - shell.createdAt) / duration);
-    const dx = shell.toX - shell.fromX;
-    const dy = shell.toY - shell.fromY;
-    const len = Math.hypot(dx, dy);
-    const x = shell.fromX + dx * t;
-    const y = shell.fromY + dy * t;
-    const stretch = Math.sin(Math.PI * t);
-    const shellLen = (5.5 + stretch * 6.5) * 1.25;
-    const shellWidth = (4.2 - stretch * 1.2) * 1.25;
-    const angle = len > 0.001 ? Math.atan2(dy, dx) : 0;
-    const ux = Math.cos(angle);
-    const uy = Math.sin(angle);
-    const shadowAlpha = 0.22 * (1 - stretch * 0.55);
-
-    gfxStroke(g, 0, 0x000000, 0);
-    gfxFill(g, 0x050505, shadowAlpha);
-    gfxEllipse(g, x, y, 4.4, 2.2);
-    gfxNoFill(g);
-    gfxFill(g, 0x050505, 1);
-    drawFreeRotatedRect(g, x, y, shellLen, shellWidth, angle);
-    gfxNoFill(g);
-    gfxFill(g, 0x2d2d2d, 1);
-    drawFreeRotatedRect(
-      g,
-      x - uy * shellWidth * 0.24,
-      y + ux * shellWidth * 0.24,
-      shellLen * 0.55,
-      shellWidth * 0.35,
-      angle,
-    );
-    gfxNoFill(g);
+    drawMortarFlight(this, shell, t, MORTAR_WARNING_COLOR, 0.85);
   }
 }
 
@@ -853,6 +769,8 @@ export function _drawMortarImpacts(state) {
   if (!state || typeof state.liveMortarImpacts !== "function") return;
   const now = rendererVisualNow(this);
   const impacts = state.liveMortarImpacts(now);
+  if (this._compactImpacts?.update(impacts, now, this._map?.tileSize || 32)) return;
+  // Preserve the vector fallback while the atlas loads or if it fails.
   if (!impacts.length) return;
   const ts = (this._map && this._map.tileSize) || 32;
   const innerRadius = MORTAR_INNER_RADIUS_TILES * ts;
@@ -893,11 +811,12 @@ export function _drawMortarImpacts(state) {
 }
 
 export function _drawArtilleryTargets(state) {
-  const g = this._feedbackGfx;
+  const g = this._groundFeedbackGfx;
   if (!state || typeof state.liveArtilleryTargets !== "function") return;
   const now = rendererVisualNow(this);
   const targets = state.liveArtilleryTargets(now);
   if (!targets.length) return;
+  gfxReset(g);
   const ts = (this._map && this._map.tileSize) || 32;
 
   for (const target of targets) {
@@ -915,11 +834,12 @@ export function _drawArtilleryTargets(state) {
     ], 2, 0xfff2d0, 0.78 * fade);
     drawDashedCircle(g, target.x, target.y,
       radius * (0.34 + 0.08 * Math.sin(t * Math.PI)), 12, 1.5, 0x2a2119, 0.6 * fade);
-    gfxStrokeLine(g, shellX - 12, shellY - 18, shellX, shellY, 2, 0x2a2119, 0.58 * fade);
-    gfxStroke(g, 0, 0x000000, 0);
-    gfxFill(g, 0xfff2d0, 0.9 * fade);
-    gfxCircle(g, shellX, shellY, 3.5 + descend * 1.5);
-    gfxNoFill(g);
+    const air = this._feedbackGfx;
+    gfxStrokeLine(air, shellX - 12, shellY - 18, shellX, shellY, 2, 0x2a2119, 0.58 * fade);
+    gfxStroke(air, 0, 0x000000, 0);
+    gfxFill(air, 0xfff2d0, 0.9 * fade);
+    gfxCircle(air, shellX, shellY, 3.5 + descend * 1.5);
+    gfxNoFill(air);
     gfxFill(g, 0x2a2119, 0.2 * fade);
     gfxCircle(g, target.x, target.y, 3 + descend * 8);
     gfxNoFill(g);
@@ -1028,7 +948,7 @@ function drawShrapnel(g, cx, cy, innerRadius, outerRadius, seed, alpha = 0.56) {
 
 export function _drawRallyPoints(state) {
   if (!state || typeof state.selectedEntities !== "function") return;
-  const g = this._feedbackGfx;
+  const g = this._groundFeedbackGfx;
   for (const e of state.selectedEntities()) {
     if (!isBuilding(e.kind) || !isProducerBuilding(e.kind)) continue;
     const color = e.optimisticRally ? 0x7ee7ff : COLORS.selectOwn;
@@ -1140,7 +1060,7 @@ function drawDashedCircle(g, x, y, radius, segments, width, color, alpha) {
 export function _drawResourceMiningPreview(view) {
   const preview = view?.shopDeliveryPreview;
   for (const delivery of (preview?.lines || (preview ? [preview] : []))) {
-    const g = this._feedbackGfx;
+    const g = this._groundFeedbackGfx;
     const dx = delivery.targetX - delivery.x, dy = delivery.targetY - delivery.y;
     const length = Math.hypot(dx, dy);
     gfxStroke(g, 0);
@@ -1151,7 +1071,7 @@ export function _drawResourceMiningPreview(view) {
     gfxNoFill(g);
   }
   if (!view || !view.resourceMiningPreview) return;
-  const g = this._feedbackGfx;
+  const g = this._groundFeedbackGfx;
   const p = view.resourceMiningPreview;
   const anchorStat = STATS[KIND.RESOURCE_DEPOT] || {};
   const ts = (this._map && this._map.tileSize) || 32;

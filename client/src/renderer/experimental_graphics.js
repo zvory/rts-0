@@ -19,16 +19,18 @@ const scaledRifleman=scaleDirectionalInfantryStrip(rifleman);
 const scaledMachineGunner=scaleDirectionalInfantryStrip(machineGunner);
 const scaledMachineGunnerTrench=scaleDirectionalInfantryStrip(machineGunnerTrench, true);
 
-export function setExperimentalGraphicsEnabled(enabled){
+export function setExperimentalGraphicsEnabled(enabled, { deferUnitSprites = false } = {}){
  const changed=this._experimentalGraphicsEnabled!==(enabled===true);
  this._experimentalGraphicsEnabled=enabled===true;
  if(changed&&this._map){this.previewStaticTerrain(this._map);this._projectedUnitShadows?.setMap(this._map);}
- if(enabled){this._experimentalRiflemanFrameStrip();this._experimentalTankFrameStrip();}
+ if(enabled && !deferUnitSprites){this._experimentalRiflemanFrameStrip();this._experimentalTankFrameStrip();}
 }
 export function _experimentalTankFrameStrip(entity=null){
  if(entity?.kind===KIND.ROCKET_LAUNCHER){const pages=this._rocketGameplayPages??ROCKET_GAMEPLAY.map((strip,i)=>({strip,texture:this._visualFrameStripTextureFor('rocket-gameplay-'+i,strip)}));if(pages.every(p=>p.texture))this._rocketGameplayPages=pages;const page=pages[Math.floor(Math.max(0,Math.min(18,entity.rocketRackCount??18))/7)];return page?.texture?page:null;}
  if(!this._experimentalGraphicsEnabled || entity && entity.kind!==KIND.TANK && entity.kind!==KIND.SCOUT_CAR && entity.kind!==KIND.COMMAND_CAR)return null;
  const strip=entity?.kind===KIND.COMMAND_CAR?COMMAND_SIXTEEN_STRIP:entity?.kind===KIND.SCOUT_CAR?SCOUT_SIXTEEN_STRIP:TANK_EIGHT_STRIP;
+ // Feedback and health bars use pose geometry even when the body is a mesh.
+ if(this._kjExperiment?.supports(entity?.kind ?? KIND.TANK, entity))return {strip};
  const texture=this._visualFrameStripTextureFor(entity?.kind===KIND.COMMAND_CAR?'command-sixteen':entity?.kind===KIND.SCOUT_CAR?'scout-sixteen':'tank-eight',strip);
  return texture?{strip,texture}:null;
 }
@@ -73,6 +75,10 @@ export function _experimentalRiflemanFrameStrip(entity=null,renderContext=null){
  }
  else if(entity?.kind===KIND.PANZERFAUST){
   const context=renderContext??this._unitRenderContexts?.get?.(entity.id);
+  if(this._panzerfaust3dExperiment){
+   const poses=this._panzerfaustModelPoses??={directionalPages:PANZERFAUST_COMBINED_PAGES.map(source=>({strip:scaleDirectionalInfantryStrip(source)}))};
+   return selectPanzerfaustPage(poses,entity,context);
+  }
   const cache=this._experimentalInfantryStrips??=new Map();
   if(!cache.has('panzerfaust-combined')){
    const pages=PANZERFAUST_COMBINED_PAGES.map(source=>{const strip=scaleDirectionalInfantryStrip(source);return {strip,texture:this._visualFrameStripTextureFor('panzerfaust-combined',strip)};});
@@ -80,6 +86,7 @@ export function _experimentalRiflemanFrameStrip(entity=null,renderContext=null){
   }
   return selectPanzerfaustPage(cache.get('panzerfaust-combined'),entity,context||{})||null;
  }else if(entity&&entity.kind!==KIND.RIFLEMAN)return null;
+ if(this._rifleman3dExperiment)return {strip};
  const cache=this._experimentalInfantryStrips??=new Map();
  if(!cache.has(key)){const texture=this._visualFrameStripTextureFor(key,strip);if(texture)cache.set(key,{strip,texture});}
  return cache.get(key)??null;

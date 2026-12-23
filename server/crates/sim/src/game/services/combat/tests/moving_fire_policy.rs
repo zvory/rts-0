@@ -676,7 +676,12 @@ fn haste_grants_moving_fire_without_interrupting_move_destination() {
         let unit = entities.get(id).unwrap();
         {
             let actual = unit.attack_cd();
-            let base: u32 = (cooldown * 4).div_ceil(5);
+            let base = (cooldown * 4).div_ceil(5);
+            let base = if kind == EntityKind::MachineGunner {
+                base.div_ceil(3)
+            } else {
+                base
+            };
             assert!(
                 (base.saturating_sub(1)..=base.saturating_add(2)).contains(&actual),
                 "reload {actual} outside jitter range around {base}"

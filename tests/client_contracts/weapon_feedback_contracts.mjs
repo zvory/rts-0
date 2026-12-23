@@ -28,8 +28,8 @@ const start = {
 
 {
   assert(
-    weaponRecoilDurationMs(KIND.TANK, WEAPON_KIND.TANK_CANNON) === 1300,
-    "tank turret recoil uses a 1300 ms cannon cycle",
+    weaponRecoilDurationMs(KIND.TANK, WEAPON_KIND.TANK_CANNON) === 650,
+    "tank turret recoil uses a 650 ms cannon cycle",
   );
   assert(
     weaponRecoilDurationMs(KIND.RIFLEMAN, WEAPON_KIND.ARTILLERY_GUN) === 980,
@@ -45,8 +45,8 @@ const start = {
   );
 
   const initial = sampleWeaponRecoilCycle(KIND.TANK, 0, WEAPON_KIND.TANK_CANNON);
-  const kickBoundary = sampleWeaponRecoilCycle(KIND.TANK, 1300 * 0.18, WEAPON_KIND.TANK_CANNON);
-  const complete = sampleWeaponRecoilCycle(KIND.TANK, 1300, WEAPON_KIND.TANK_CANNON);
+  const kickBoundary = sampleWeaponRecoilCycle(KIND.TANK, 650 * 0.18, WEAPON_KIND.TANK_CANNON);
+  const complete = sampleWeaponRecoilCycle(KIND.TANK, 650, WEAPON_KIND.TANK_CANNON);
   assert(initial.active && initial.phase === 0 && initial.progress === 1,
     "recoil cycle begins at full authored displacement");
   assert(
@@ -58,7 +58,7 @@ const start = {
     "recoil cycle settles to rest at its inclusive duration boundary",
   );
   assert(
-    sampleWeaponRecoilCycle(KIND.TANK, 1300.001, WEAPON_KIND.TANK_CANNON).active === false,
+    sampleWeaponRecoilCycle(KIND.TANK, 650.001, WEAPON_KIND.TANK_CANNON).active === false,
     "recoil cycle expires immediately after its authored duration",
   );
 
@@ -156,7 +156,7 @@ const start = {
   assert(state.weaponRecoilPhase(15, KIND.TANK, performance.now()) === 0, "tank coax attack events do not start a cannon recoil phase");
   const now = performance.now();
   assert(state.weaponRecoil(15, KIND.TANK, now, WEAPON_KIND.TANK_COAX) > 0, "coax attack starts its independent recoil");
-  assert(state.weaponRecoil(15, KIND.TANK, now + 200, WEAPON_KIND.TANK_COAX) === 0, "coax recoil settles after 160 ms");
+  assert(state.weaponRecoil(15, KIND.TANK, now + 100, WEAPON_KIND.TANK_COAX) === 0, "coax recoil settles after 90 ms");
   assert(!state.visualEffects.tankCoaxRecoilById.has(15), "expired coax recoil is removed");
 }
 

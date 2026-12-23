@@ -152,5 +152,5 @@ export function build(THREE, kind) {
     }
   }
   update({});
-  return { root, update };
+  return { body: torso, weapon: shovel, limbs: limbs.map(l => ({ ...l, s: l.side })), root, update };
 }

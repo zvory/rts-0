@@ -76,6 +76,15 @@ try {
     batch.destroy();
     assert(batch.mesh.destroyed && batch.mesh.geometry.destroyed && batch.mesh.shader.destroyed, "batch teardown");
   }
+  const directDisciple = {id: 4, x: 60, y: 100, kind: KIND.WARRIOR, hp: 50, maxHp: 100};
+  const directDiscipleBar = makeBar();
+  const model = { modelSize: 192, visualTopY: 50 };
+  const scene = { _liveRigPools: { liveUnitRigs: new Map([[4, model]]) } };
+  _hpBar.call(scene, directDiscipleBar, directDisciple);
+  assert(directDiscipleBar.y === 44, "direct models retain the authored disciple clearance");
+  model.strip = { uprightBillboard: true };
+  _hpBar.call(scene, directDiscipleBar, directDisciple);
+  assert(directDiscipleBar.y === 44, "item glow preserves the same HP height");
   const bar = makeBar();
   const towerBar = makeBar();
   _hpBar.call({ _map: { tileSize: 32 } }, towerBar, {
@@ -161,8 +170,8 @@ try {
   );
 
   // Cultivator health/Insight geometry stays independent of world-center item overlays.
-  for (const kind of [KIND.WARRIOR, KIND.WIND_ADEPT, KIND.WAR_ADEPT, KIND.MAGIC_ADEPT]) {
-    const unit = { kind, x: 100, y: 120, hp: 100, maxHp: 150, insight: 30 };
+  for (const [kind, dao] of [[KIND.WIND_ADEPT,"wind"], [KIND.WAR_ADEPT,"war"], [KIND.MAGIC_ADEPT,"magic"]]) {
+    const unit = { kind, dao, x: 100, y: 120, hp: 100, maxHp: 150, insight: 30 };
     const b = makeBar();
     _hpBar.call({}, b, unit);
     const rects = b.rtsInsight.calls.filter((call) => call[0] === "drawRect");
@@ -304,8 +313,8 @@ try {
       ["drawPolygon", "drawCircle", "moveTo", "lineTo"].includes(call[0]));
     assert(iconDrawing.length === 0, "Dao silhouettes replace all legacy glyphs");
     const rects = discipleBar.rtsInsight.calls.filter((call) => call[0] === "drawRect");
-    assert(rects.at(-1)[3] === (rects.at(-2)[3] - 2) * (dao ? 30 / 200 : 30 / 60),
-      "30 insight fills half the Novice cap or 15% of the Adept cap");
+    if (dao) assert(rects.at(-1)[3] === (rects.at(-2)[3] - 2) * (30 / 200), "Adept insight uses the 200 cap");
+    else assert(!rects.length, "Novices have no insight bar");
   }
   assert(discipleBar.children.length === 6 && discipleBar.children[0] === discipleBar.rtsRadiance,
     "Disciple overlays are allocated once with radiance behind the health bar");

@@ -12,18 +12,27 @@ impl RoomTask {
         session: &ReplaySession,
         recipient_ids: impl IntoIterator<Item = u32>,
     ) {
+        let mut recipients = recipient_ids
+            .into_iter()
+            .filter_map(|id| self.players.get(&id).map(|player| (id, player)))
+            .peekable();
         let analysis = session.game().observer_analysis();
-        for id in recipient_ids {
-            let Some(player) = self.players.get(&id) else {
-                continue;
-            };
+        while let Some((id, player)) = recipients.next() {
             let view = observer_view_or_all(self.observer_views.get(&id), session.game());
-            send_or_log(
-                &self.room,
-                id,
-                &player.msg_tx,
-                ServerMessage::ObserverAnalysis(scope_observer_analysis(analysis.clone(), &view)),
-            );
+            let send = |payload| {
+                send_or_log(
+                    &self.room,
+                    id,
+                    &player.msg_tx,
+                    ServerMessage::ObserverAnalysis(scope_observer_analysis(payload, &view)),
+                );
+            };
+            // A single spectator needs no copy of the inventory and production rows.
+            if recipients.peek().is_none() {
+                send(analysis);
+                break;
+            }
+            send(analysis.clone());
         }
     }
 

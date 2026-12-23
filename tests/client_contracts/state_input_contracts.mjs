@@ -1818,7 +1818,7 @@ function buttonByLabel(card, label) {
   );
   const ekatPreviewGfx = new RecordingGraphics();
   _drawAbilityTargetPreview.call(
-    { _feedbackGfx: ekatPreviewGfx },
+    { _groundFeedbackGfx: ekatPreviewGfx },
     { abilityTargetPreview: ekatInput.clientIntent.abilityTargetPreview },
   );
   assert(

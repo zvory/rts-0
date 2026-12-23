@@ -1,3 +1,5 @@
+import { progress, arc, scorch } from "./kj_car_wreck.js";
+
 // Command car candidate, authored in metres. Each rigid part batches its painted
 // and unpainted triangles separately so livery changes need no geometry rebuild.
 export function build(T, kind) {
@@ -24,8 +26,9 @@ export function build(T, kind) {
     part.position.set(x, y, z);
     return part;
   };
-  const chassis = make(root);
-  chassis.scale.setScalar(scale);
+  const body = make(root);
+  body.scale.setScalar(scale);
+  const chassis = make(body);
   const hull = make(chassis);
   const batches = new Map();
   function add(part, c, geo, x, y, z, rx = 0, ry = 0, rz = 0) {
@@ -96,12 +99,12 @@ export function build(T, kind) {
     );
   }
   function axle(z, r, x, y, width) {
-    const part = make(chassis, 0, y, z);
-    wheels.push({ part, r });
     for (const s of sides) {
-      const face = x + width / 2;
-      cyl(part, black, s * x, 0, 0, r * 0.94, width, "x", 20);
-      cyl(part, tire, s * x, 0, 0, r, width * 0.8, "x", 20);
+      const part = make(body, s * x, y, z);
+      wheels.push({ part, r, s, x, y, z });
+      const face = width / 2;
+      cyl(part, black, 0, 0, 0, r * 0.94, width, "x", 20);
+      cyl(part, tire, 0, 0, 0, r, width * 0.8, "x", 20);
       cyl(part, steel, s * face, 0, 0, r * 0.74, 0.055, "x");
       cyl(part, black, s * (face + 0.03), 0, 0, r * 0.56, 0.02, "x");
       cyl(part, edge, s * (face + 0.05), 0, 0, r * 0.33, 0.06, "x", 8);
@@ -111,7 +114,7 @@ export function build(T, kind) {
       }
       for (let i = 0; i < 18; i++) {
         const a = (i * pi) / 9;
-        box(part, 0x33333a, x * s, 0.49 * Math.cos(a), 0.49 * Math.sin(a), width, 0.04, 0.088, a);
+        box(part, 0x33333a, 0, 0.49 * Math.cos(a), 0.49 * Math.sin(a), width, 0.04, 0.088, a);
       }
     }
   }
@@ -243,18 +246,35 @@ export function build(T, kind) {
   batches.clear();
   // This support vehicle is unarmed. The mast tips trail when moving.
   const local = {};
-  function update({ time = 0, moving = false, color = 0xffffff, wheelsState = local }) {
-    paints.color.setHex(color);
+  function update({ wreckMs, time = 0, moving = false, color = 0xffffff, wheelsState = wreckMs == null ? local : {} }) {
+    const ms = wreckMs ?? 0;
+    fixed.color.setScalar(scorch(paints, color, ms));
     const dt = Math.max(0, time - (wheelsState.previous ?? 0));
     wheelsState.previous = time;
     wheelsState.distance ??= 0;
     if (moving) wheelsState.distance += (dt * 30 * 2.35) / scale;
-    for (const { part, r } of wheels) part.rotation.x = wheelsState.distance / (r + 0.021);
+    // Rear axle fails, pitching the radio deck down onto the road.
+    const fall = progress(ms, 360);
+    const kick = 0.66 * arc(fall) + 0.11 * arc(progress(ms, 145, 360));
+    chassis.position.y = kick - 0.16 * fall;
+    chassis.rotation.x = 0.25 * arc(fall) - 0.11 * fall;
+    for (const { part, r, s, x, y, z } of wheels) {
+      const duration = s > 0 ? 560 : 410;
+      const toss = z < 0 ? progress(ms, duration) : 0;
+      const drift = z < 0 ? progress(ms, duration + 330) : 0;
+      const hop = arc(toss) + 0.18 * arc(progress(ms, 200, duration));
+      part.position.set(s * (x + (2 + s * 0.6) * drift),
+        y + (1.25 + s * 0.4) * hop - 0.3 * drift ** 4, z + s * 2.4 * drift);
+      part.rotation.set(wheelsState.distance / (r + 0.021) + s * 7 * drift,
+        0.6 * drift, s * pi / 2 * drift ** 4, "YZX");
+    }
     hull.position.y = moving ? 0.022 * Math.sin(time * 18) : 0;
     hull.rotation.x = moving ? 0.011 * Math.sin(time * 13) : 0;
     whips.forEach((whip, i) => {
       whip.rotation.x = moving ? -0.114 + 0.041 * Math.sin(time * 11 + i) : 0;
-      whip.rotation.z = (i ? 1 : -1) * 0.047;
+      const fold = progress(ms, 285, 55 + i * 125);
+      whip.rotation.x -= (1.7 + 0.12 * i) * fold;
+      whip.rotation.z = (i ? 1 : -1) * (0.047 - 0.78 * fold);
     });
   }
   return { root, update };

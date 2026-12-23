@@ -4,10 +4,13 @@ import { muzzleFlashRadius } from "./shared.js";
 const TANK_COAX_FLASH_RADIUS = 6;
 const TANK_COAX_TRACER_COLOR = 0xfff0a6;
 const TANK_COAX_TRACER_CORE_COLOR = 0xffffff;
-const RIFLE_TRACER_WIDTH_SCALE = 0.3;
 const MACHINE_GUN_TRACER_WIDTH_SCALE = 0.5;
 
 export function muzzleFeedbackStyle(feedbackKind, weaponKind) {
+  if (weaponKind !== WEAPON_KIND.TANK_COAX &&
+      (feedbackKind === KIND.TANK || feedbackKind === KIND.ANTI_TANK_GUN)) {
+    return { cannonFlare: true, flashRadius: muzzleFlashRadius(feedbackKind), tracerWidth: 0 };
+  }
   const widthScale = tracerWidthScale(feedbackKind, weaponKind);
   if (weaponKind === WEAPON_KIND.TANK_COAX) {
     return {
@@ -22,7 +25,7 @@ export function muzzleFeedbackStyle(feedbackKind, weaponKind) {
   }
   return {
     flashRadius: muzzleFlashRadius(feedbackKind),
-    tracerWidth: (feedbackKind === KIND.ANTI_TANK_GUN ? 2.5 : 1.5) * widthScale,
+    tracerWidth: 1.5 * widthScale,
     tracerColor: 0xffe066,
     tracerAlpha: 0.92,
     tracerCoreWidth: 0,
@@ -33,7 +36,7 @@ export function muzzleFeedbackStyle(feedbackKind, weaponKind) {
 
 function tracerWidthScale(feedbackKind, weaponKind) {
   if (weaponKind === WEAPON_KIND.RIFLEMAN_RIFLE || feedbackKind === KIND.RIFLEMAN) {
-    return RIFLE_TRACER_WIDTH_SCALE;
+    return 0;
   }
   if (
     weaponKind === WEAPON_KIND.MACHINE_GUNNER_MG ||

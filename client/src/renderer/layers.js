@@ -5,10 +5,10 @@ export const LAYERS = [
   "terrain",
   "decals",
   "trenches",
-  "corpses",
   "visualSamples",
   "doodadUnderstory",
   "resources",
+  "groundFeedback",
   "buildingShadows",
   "buildings",
   "buildingEffects",
@@ -33,6 +33,16 @@ export const LAYERS = [
   "feedback",
   "placement",
 ];
+
+export function createWorldLayers(pixi, world) {
+  const layers = {};
+  for (const name of LAYERS) {
+    const container = new pixi.Container();
+    layers[name] = container;
+    world.addChild(container);
+  }
+  return layers;
+}
 
 // The same pools are swept and disposed by the renderer lifecycle.
 export function createEntityPools() {

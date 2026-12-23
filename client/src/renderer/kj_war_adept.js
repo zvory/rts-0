@@ -742,5 +742,8 @@ export function build(T, kind) {
     }
   }
   update({});
-  return { root, update };
+  const joints = limbs.map(({ side, thigh, shin, boot, arm, wrist, hand }) => ({
+    s: side, thigh: thigh.g, shin: shin.g, boot: boot.g, arm: arm.g, forearm: wrist.g, hand: hand.g,
+  }));
+  return { root, update, body, weapon, limbs: joints };
 }

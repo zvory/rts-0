@@ -108,3 +108,12 @@
 .cmd-btn.primary-disabled .cmd-icon.has-unit-render-icon {
   opacity: 0.72;
 }
+
+.cmd-btn .command-portrait {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background-image: url("./assets/command-portraits.webp");
+  background-repeat: no-repeat;
+  filter: brightness(1.18) drop-shadow(0 0 .75px #f7e6c7) drop-shadow(0 1px 1px #000);
+}

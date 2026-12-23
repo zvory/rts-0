@@ -48,7 +48,10 @@ fn double_xp_purchase_delivery_checkpoint_and_privacy() {
     game.state.entities.remove(shop);
     let carrier = game.state.entities.get_mut(unit).unwrap();
     carrier.gain_insight(7, EntityKind::Rifleman);
-    assert_eq!(carrier.insight, 14, "restored item survives its Shop");
+    assert_eq!(
+        carrier.cosmic_energy_pending, 14,
+        "restored item survives its Shop"
+    );
 }
 
 #[test]
@@ -76,6 +79,11 @@ fn double_xp_multiplies_new_rewards_before_fractional_carry_and_caps() {
             unit.receive_shop_item(AbilityKind::DoubleXp);
             let (n, d) = config::disciple_insight_ratio(kind, target);
             unit.gain_insight(3, target);
+            if kind.is_novice() {
+                assert_eq!(unit.insight, 0);
+                assert_eq!(unit.cosmic_energy_pending, ((6 * n + fraction) / d) as u32);
+                continue;
+            }
             assert_eq!(unit.insight, before + ((6 * n + fraction) / d) as u32);
             assert_eq!(unit.insight_fraction, (6 * n + fraction) % d);
             unit.gain_insight(u32::MAX, target);

@@ -1,12 +1,10 @@
+import { tankRockAngle, TURRET_RECOIL_PX } from '../tank_recoil.js';
 import { WEAPON_KIND } from '../../protocol.js';
 import { updateUprightUnitSprite } from '../upright_unit_sprite.js';
 import { rigContainerScale } from './animation.js';
 import { SCOUT_SHADOW_MODEL } from './scout_shadow_metadata.js';
 
 const GROUND_Y_PROJECTION = Math.sin(55 * Math.PI / 180);
-const TURRET_RECOIL_PX = 3;
-const RECOIL_PITCH_SLOPE = 0.07;
-const RECOIL_PIVOT_BEHIND_PX = 18;
 
 function cannonRecoil(context) {
   return context?.recoilWeaponKind === WEAPON_KIND.TANK_CANNON
@@ -16,12 +14,11 @@ function cannonRecoil(context) {
 function tankRecoilRock(strip, weaponAngle, context) {
   const progress = strip.unit === 'tank' ? cannonRecoil(context) : 0;
   if (!progress) return null;
-  const slope = RECOIL_PITCH_SLOPE * progress;
+  const slope = Math.sin(tankRockAngle(context.shotElapsedMs / 1000)) * Math.cos(55 * Math.PI / 180);
+  if (!slope) return null;
   const shear = -slope * Math.cos(weaponAngle);
   const yScale = 1 - slope * Math.sin(weaponAngle) / GROUND_Y_PROJECTION;
-  // Keep the ground point behind the tank fixed as the front of the sprite lifts.
-  const lift = slope * RECOIL_PIVOT_BEHIND_PX;
-  return { shear, yScale, transformY: (x, y) => yScale * y + shear * x - lift };
+  return { shear, yScale, transformY: (x, y) => yScale * y + shear * x };
 }
 
 function updateRockingSprite(renderer, instance, rock) {
@@ -57,7 +54,7 @@ export function tankEightTurretOffset(strip, entity, context = {}) {
   const wa = -Math.PI / 2 + weapon * Math.PI * 2 / count;
   const pivot = strip.frameOrigins[count + weapon];
   const forward = strip.rotationPivot[0] * strip.worldPerMetre;
-  const recoil = strip.unit === 'tank' ? (context.tankTurretRecoilProgress ?? cannonRecoil(context)) * TURRET_RECOIL_PX : 0;
+  const recoil = strip.unit === 'tank' ? cannonRecoil(context) * TURRET_RECOIL_PX : 0;
   return {
     frame: count + weapon,
     x: (strip.frameWidth * strip.anchorX - pivot[0]) * strip.worldScale

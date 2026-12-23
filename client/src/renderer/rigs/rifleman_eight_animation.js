@@ -13,7 +13,7 @@ export function riflemanEightFrame(strip, entity, context, instance = {}) {
     if (instance.riflemanShot == null || shot > instance.riflemanShot + 150) instance.riflemanShot = shot;
   }
   if (moving) { instance.riflemanShot = null; return spec.runStart + direction * 8 + unitLoopFrame(entity, now, 1000 / strip.fps, 8); }
-  const age = (now - (instance.riflemanShot ?? -Infinity)) * unitFiringRate(entity) - 350;
+  const age = (now - (instance.riflemanShot ?? -Infinity)) * unitFiringRate(entity);
   if (age < 490) return spec.firingStart + direction * 8 + Math.max(0, Math.min(7, 1 + Math.floor(age / 70)));
   if (context.occupiedTrench || entity.targetId != null) return spec.firingStart + direction * 8;
   return direction * 4;

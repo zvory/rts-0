@@ -6,7 +6,7 @@ export function restoreSinglePlayerResourceShell(elHud) {
   elHud.innerHTML =
     `<div class="res">${resourceIconHtml("steel")}<span id="res-steel">0</span></div>` +
     `<div class="res">${resourceIconHtml("oil")}<span id="res-oil">0</span></div>` +
-    `<div class="res" title="Cosmic Energy"><span class="res-icon cosmicEnergy">✨</span><span id="res-cosmic-energy">0</span></div>` +
+    `<div class="res" title="Team Cosmic Energy · At 100, each Cultivator receives one Adept at a random Portal. Fallen Adepts return at the oldest Nexus."><span class="res-icon cosmicEnergy">✨</span><span id="res-cosmic-energy">0</span></div>` +
     `<div class="res">${resourceIconHtml("supply")}<span id="res-supply">0 / 0</span></div>`;
   return {
     elSteel: elHud.querySelector("#res-steel"),

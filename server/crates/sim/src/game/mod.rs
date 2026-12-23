@@ -25,7 +25,7 @@ mod checkpoint;
 pub mod command;
 mod commands;
 mod derived_state;
-mod disciple_shot;
+mod direct_shot;
 pub mod entity;
 mod entrenchment_combat;
 mod firing_reveal;
@@ -170,6 +170,8 @@ pub(crate) struct PlayerState {
     pub(crate) oil: u32,
     #[serde(default)]
     pub(crate) cosmic_energy: u32,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) adept_respawn: Option<services::adepts::Respawn>,
     /// Supply currently consumed by living + in-production units.
     pub(crate) supply_used: u32,
     pub(crate) is_ai: bool,
@@ -303,7 +305,7 @@ impl Game {
             &mut self.state.mortar_shells,
             &mut self.state.artillery_shells,
             &mut self.state.panzerfaust_shots,
-            &mut self.state.disciple_shots,
+            &mut self.state.direct_shots,
             &mut self.state.active_construction_sites,
             pending,
             &mut events,

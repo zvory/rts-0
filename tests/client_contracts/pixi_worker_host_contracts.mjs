@@ -148,18 +148,18 @@ async function independentTankRecoilContracts() {
 
 async function largeSurfaceContracts() {
   const { adapter, worker, assembler } = createFixture();
-  adapter.resize(1440, 900, 2);
+  adapter.resize(1921, 1080, 2);
   const first = assemble(assembler, 1);
   const a = adapter.render(first);
   const b = adapter.render(assemble(assembler, 2));
   assert(worker.frameMessages().length === 1, "large framebuffers keep the successor on the host");
-  adapter.resize(1440, 900, 1);
+  adapter.resize(1920, 1080, 2);
   assert((await b.settled).status === PRESENTATION_OUTCOME.SUPERSEDED, "resize drops only unsent work");
   worker.present(first);
   await a.settled;
   adapter.render(assemble(assembler, 3));
   adapter.render(assemble(assembler, 4));
-  assert(worker.frameMessages().length === 3, "resize restores early dispatch on smaller surfaces");
+  assert(worker.frameMessages().length === 3, "resize restores early dispatch at exactly 4K");
   adapter.destroy();
 }
 

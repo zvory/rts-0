@@ -229,9 +229,19 @@ pub(in crate::game) struct TankArmorReactionLock {
     pub(in crate::game) acquired_tick: u32,
 }
 
+/// One MG per carrier, independent of any cannon. Retain at most two earlier hits.
+#[derive(Debug, Clone, Copy, Default, Serialize, Deserialize)]
+pub(in crate::game) struct MachineGunCycle {
+    pub ticks: u32,
+    pub fired: u8,
+    pub victims: [u32; crate::rules::combat::MG_CYCLE_BULLETS - 1],
+}
+
 /// Weapon and active target state. Present on combat-capable entities.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct CombatState {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(in crate::game) mg_cycle: Option<MachineGunCycle>,
     /// Last Methamphetamines Rifleman shot; independent of orders and reload state.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(in crate::game) rifle_post_shot_tick: Option<u32>,
@@ -293,6 +303,7 @@ impl Default for CombatState {
         CombatState {
             rifle_post_shot_tick: None,
             weapon_cooldowns: BTreeMap::new(),
+            mg_cycle: None,
             artillery_blanket_shots_fired: 0,
             target_id: None,
             firing_reveal_reaction_gates: BTreeMap::new(),

@@ -52,8 +52,6 @@ export class PixiWorkerPresentationAdapter {
         const params = new URLSearchParams(globalThis.location.search);
         if (params.get("rtsRifleman3d") === "0") workerUrl.searchParams.set("rifleman3d", "0");
         if (params.get("rtsKj3d") === "0") workerUrl.searchParams.set("kj3d", "0");
-        const pixels = params.get("rtsModelPixels");
-        if (pixels === "1" || pixels === "4") workerUrl.searchParams.set("modelPixels", pixels);
       }
       worker = new Worker(workerUrl, { type: "module" });
       adapter = new PixiWorkerPresentationAdapter(canvasParent, canvas, worker, sources, options);

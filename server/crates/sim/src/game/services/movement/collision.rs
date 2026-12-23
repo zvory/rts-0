@@ -5,7 +5,7 @@ use crate::game::entity::{EntityKind, EntityStore};
 use crate::game::map::Map;
 use crate::game::services::geometry::{unit_body_for_entity, unit_body_overlap, UnitBody};
 use crate::game::services::occupancy::Occupancy;
-use crate::game::services::spatial::SpatialIndex;
+use crate::game::services::spatial::{SpatialIndex, SpatialScratch};
 use rts_rules::math::GameplayMath as _;
 
 use super::standability::UnitBlockers;
@@ -60,40 +60,37 @@ pub(crate) fn resolve_collisions(
 ) {
     let world_max_x = map.world_width_px() - 0.01;
     let world_max_y = map.world_height_px() - 0.01;
-    let ids = entities.ids();
+    // Pushes change positions only. Unit membership and work orders stay fixed
+    // throughout the passes, but the pass grid must reflect all previous pushes.
+    let ids: Vec<_> = entities
+        .iter()
+        .filter(|e| e.is_unit() && footing_profile(e) != FootingProfile::Ghost)
+        .map(|e| e.id)
+        .collect();
+    let mut scratch = None;
     let mut blockers = UnitBlockers::new(entities);
     let mut candidates = Vec::new();
 
     for pass in 0..COLLISION_PASSES {
         let mut moved_any = false;
-        let rebuilt_spatial;
         let pass_spatial = if pass == 0 {
             spatial
         } else {
-            rebuilt_spatial = SpatialIndex::build(entities, map.width, map.height);
-            &rebuilt_spatial
+            scratch
+                .get_or_insert_with(|| SpatialScratch::new(map.width, map.height))
+                .rebuild(entities, &ids)
         };
 
         for &a in &ids {
-            // Ghost units neither push nor are pushed. Other units can transit through their
-            // position freely.
-            let (ar, a_profile) = match entities.get(a) {
-                Some(e) if e.is_unit() => {
-                    let profile = footing_profile(e);
-                    if profile == FootingProfile::Ghost {
-                        continue;
-                    }
-                    let Some(body) = unit_body_for_entity(e) else {
-                        continue;
-                    };
-                    (body.bounding_radius(), profile)
-                }
-                _ => continue,
+            let Some(entity) = entities.get(a) else {
+                continue;
             };
-            let (ax_idx, ay_idx) = match entities.get(a) {
-                Some(e) => (e.pos_x(), e.pos_y()),
-                None => continue,
+            let Some(body) = unit_body_for_entity(entity) else {
+                continue;
             };
+            let ar = body.bounding_radius();
+            let a_profile = footing_profile(entity);
+            let (ax_idx, ay_idx) = (entity.pos_x(), entity.pos_y());
 
             // Broad-phase: collect candidate neighbor ids using the (possibly stale) spatial
             // index plus a one-tile slack so small intra-tick drift never hides an overlap.

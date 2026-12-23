@@ -24,7 +24,6 @@ mod construction_followup_tests;
 mod cosmic_breakthrough_tests;
 mod dao_kind_tests;
 mod dao_master_growth_tests;
-mod dao_training_tests;
 mod deferred_producer_order_tests;
 mod derived_state_tests;
 mod determinism_tests;
@@ -58,7 +57,6 @@ mod smoke_mortar_visibility_tests;
 mod tank_attack_move_acquisition_tests;
 mod tank_direct_attack_tests;
 mod tank_trap_tests;
-mod tournament_tests;
 mod vehicle_repair_tests;
 mod warrior_tests;
 

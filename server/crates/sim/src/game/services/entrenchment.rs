@@ -57,7 +57,7 @@ pub(crate) fn entrenchment_system(
     // units slot and new trenches are dug; subsequent ids must observe those mutations.
     let mut indexes = EntrenchmentIndexes::build(map, entities, trenches);
     for id in entities.ids() {
-        let Some(snapshot) = entities.get(id).cloned() else {
+        let Some(snapshot) = entities.get(id) else {
             continue;
         };
 
@@ -68,7 +68,7 @@ pub(crate) fn entrenchment_system(
             occ,
             &indexes,
             &occupied_trench_counts,
-            &snapshot,
+            snapshot,
         ) {
             if let Some(e) = entities.get_mut(id) {
                 if let Some((x, y)) = candidate.slot {
@@ -86,17 +86,18 @@ pub(crate) fn entrenchment_system(
             continue;
         }
 
-        let can_create = can_create_trench(map, has_entrenchment, &snapshot);
+        let can_create = can_create_trench(map, has_entrenchment, snapshot);
         let should_dig = can_create
-            && stationary_for_digging(pre_collision_position, &snapshot)
+            && stationary_for_digging(pre_collision_position, snapshot)
             && !standing_in_trench(&indexes.trenches, snapshot.pos_x(), snapshot.pos_y());
         if should_dig {
+            let position = (snapshot.pos_x(), snapshot.pos_y());
             let completed = entities.get_mut(id).is_some_and(|e| {
                 set_active_trench_occupation_tracked(e, &mut occupied_trench_counts, None);
                 increment_entrenchment_dig(e) >= config::ENTRENCHMENT_DIG_IN_TICKS
             });
             if completed {
-                let created = trenches.create(map, snapshot.pos_x(), snapshot.pos_y());
+                let created = trenches.create(map, position.0, position.1);
                 if let (Some(created), Some(trench)) = (created, trenches.all().last().copied()) {
                     if trench.id == created {
                         indexes.trenches.insert(trench);

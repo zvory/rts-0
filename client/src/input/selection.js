@@ -243,6 +243,7 @@ function closeCommandCardMenu(input) {
 function setSelection(input, ids) {
   closeCommandCardMenu(input);
   input.state.setSelection(ids, {
+    userInitiated: true,
     entityById: (id) => input._selectionEntityById(id),
     controlPolicy: input.controlPolicy,
   });

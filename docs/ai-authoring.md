@@ -140,9 +140,7 @@ set or available infantry changes, while keeping its economy separate from the s
 Call typed helpers on the `AiActions` supplied to `step`. The builder supports `paid_build`,
 `resume_build`, `train`, `set_production_repeat`, `research`, `gather`, `move_group`,
 `attack_move`, `attack`,
-`hold_position`, and `setup_anti_tank_guns`. Cultivator strategies also get `cast_self` (a Novice's
-Dao choice), `cast_at` (Throw Sword, Shield, Blink), `vector_field`, `buy_item` (Shop goods) and
-`enter_tournament`; casts do not reserve their casters. Tactical helpers take a `UnitGroup`, which sorts and
+`hold_position`, and `setup_anti_tank_guns`. Cultivator strategies use `cast_at` (Throw Sword, Shield, Blink), `vector_field` and `buy_item` (Shop goods). Casts do not reserve their casters. Tactical helpers take a `UnitGroup`, which sorts and
 deduplicates IDs and rejects an empty group. Worker, resource-node, and producer candidate slices
 stay in caller order so priority remains explicit.
 

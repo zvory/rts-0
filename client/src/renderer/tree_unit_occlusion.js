@@ -139,6 +139,9 @@ export function _attachForestUnitOutline(entity, colorByOwner) {
       fillColor: teamColor,
       fillAlpha: FOREST_UNIT_FILL_ALPHA,
     });
+    // A tilted camera can bring a silhouette outside the flat viewport
+    // back on screen. Each group is already bounded to one unit.
+    filter.clipToViewport = false;
     group.filters = [filter];
     this.layers.forestUnitOutlines.addChild(group);
     entry = { group, filter, teamColor };

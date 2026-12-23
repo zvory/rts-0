@@ -136,7 +136,7 @@ pub(crate) fn run_tick(
     mortar_shells: &mut MortarShellStore,
     artillery_shells: &mut ArtilleryShellStore,
     panzerfaust_shots: &mut PanzerfaustShotStore,
-    disciple_shots: &mut crate::game::disciple_shot::DiscipleShotStore,
+    direct_shots: &mut crate::game::direct_shot::DirectShotStore,
     active_construction_sites: &mut BTreeSet<u32>,
     pending: Vec<crate::game::commands::PendingCommand>,
     events: &mut HashMap<u32, Vec<Event>>,
@@ -226,7 +226,7 @@ pub(crate) fn run_tick(
     crate::perf::timed(perf.as_deref_mut(), "stationary_attack_move", || {
         services::combat::hold_attack_move_engagements(map, entities, &teams, fog, smokes);
     });
-    services::tournament::advance(entities, players, rng, &coordinator);
+
     services::shop_items::refresh_breakthrough_auras(entities, &teams);
     crate::game::mortar::advance(
         entities,
@@ -317,7 +317,7 @@ pub(crate) fn run_tick(
             fog,
             smokes,
             panzerfaust_shots,
-            disciple_shots,
+            direct_shots,
             rng,
             events,
             firing_reveals,
@@ -430,22 +430,27 @@ pub(crate) fn run_tick(
         );
     });
 
-    let pre_collision = crate::perf::timed(perf.as_deref_mut(), "pre_collision_derived", || {
-        PreCollisionDerivedState::rebuild(map, entities, occupancy_cache)
-    });
-    crate::perf::timed(perf.as_deref_mut(), "dao_evolution", || {
-        services::movement::advance_dao_units(
+    for player in players
+        .iter_mut()
+        .filter(|p| p.faction_id == crate::rules::faction::CULTIVATORS_FACTION_ID)
+    {
+        if let Some(unit) = services::adepts::plan_spawn(
             map,
             entities,
-            |owner| {
-                players.iter().any(|p| {
-                    p.id == owner && p.faction_id == crate::rules::faction::CULTIVATORS_FACTION_ID
-                })
-            },
-            &pre_collision.occupancy,
-            &teams,
+            player.id,
+            player.cosmic_energy,
+            player.adept_respawn.as_ref(),
+            tick,
             rng,
-        );
+        ) {
+            let kind = unit.kind;
+            entities.insert(unit);
+            player.record_entity_created(kind);
+            player.adept_respawn = None;
+        }
+    }
+    let pre_collision = crate::perf::timed(perf.as_deref_mut(), "pre_collision_derived", || {
+        PreCollisionDerivedState::rebuild(map, entities, occupancy_cache)
     });
 
     let pre_collision_positions =
@@ -553,6 +558,7 @@ mod tests {
     fn player_state(id: u32) -> PlayerState {
         PlayerState {
             cosmic_energy: 0,
+            adept_respawn: None,
             id,
             team_id: id,
             faction_id: "kriegsia".to_string(),
@@ -625,7 +631,7 @@ mod tests {
             &mut mortar_shells,
             &mut artillery_shells,
             &mut panzerfaust_shots,
-            &mut crate::game::disciple_shot::DiscipleShotStore::default(),
+            &mut crate::game::direct_shot::DirectShotStore::default(),
             &mut active_construction_sites,
             Vec::new(),
             &mut events,

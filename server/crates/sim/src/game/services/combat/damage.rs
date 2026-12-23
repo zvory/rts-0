@@ -35,7 +35,7 @@ pub(super) fn apply_damage(
     teams: &TeamRelations,
     events: &mut HashMap<u32, Vec<Event>>,
     fog: &Fog,
-    disciple_shots: &mut crate::game::disciple_shot::DiscipleShotStore,
+    direct_shots: &mut crate::game::direct_shot::DirectShotStore,
     rng: &mut impl Rng,
     attacker: u32,
     victim: u32,
@@ -109,8 +109,15 @@ pub(super) fn apply_damage(
     } else {
         false
     };
-    let outcome = if !primary_missed && weapon_profile.id == combat_rules::WeaponKind::DiscipleOrb {
-        disciple_shots.schedule(
+    use crate::game::direct_shot::Flight;
+    let flight = match weapon_profile.id {
+        combat_rules::WeaponKind::RiflemanRifle => Some(Flight::Rifle),
+        combat_rules::WeaponKind::DiscipleOrb => Some(Flight::Orb),
+        _ => None,
+    };
+    let outcome = if let Some(flight) = flight.filter(|_| !primary_missed) {
+        direct_shots.schedule(
+            flight,
             attacker_owner,
             attacker,
             shot_victim,
@@ -142,7 +149,7 @@ pub(super) fn apply_damage(
             dmg,
             attacker_owner,
             (ax, ay),
-            0,
+            None,
             tick,
         )
     };
@@ -168,7 +175,7 @@ pub(super) fn apply_damage(
 }
 
 /// Shared direct-impact effects for resolved hits, independent of trajectory geometry.
-/// MG bursts pass their aggregate damage and a one-point floor after protection rounding.
+/// MG hits apply only the increase in protected damage for this victim in this cycle.
 #[allow(clippy::too_many_arguments)]
 pub(super) fn apply_direct_hit(
     map: &Map,
@@ -182,7 +189,7 @@ pub(super) fn apply_direct_hit(
     damage: u32,
     owner: u32,
     source: (f32, f32),
-    minimum_damage: u32,
+    prior_mg_damage: Option<u32>,
     tick: u32,
 ) -> Option<ShotOutcome> {
     let target = entities.get(victim)?;
@@ -193,21 +200,34 @@ pub(super) fn apply_direct_hit(
     };
     let before_hp = target.hp;
     let target_kind = target.kind;
-    let full_damage = damage;
-    let damage = combat_rules::effective_damage_with_facing_for_weapon_and_armor_bonus(
-        weapon,
-        target.kind,
-        damage,
-        Some(TerrainKind::Open),
-        Some(target.facing()),
-        pos,
-        source,
-        target.armor_bonus_reduction(),
-    );
-    let damage = entrenchment_combat::reduce_direct_damage(target, damage);
-    let damage = map
-        .damage_after_reduction_tile(pos.0, pos.1, damage)
-        .max(minimum_damage);
+    let protected = |damage| {
+        let damage = combat_rules::effective_damage_with_facing_for_weapon_and_armor_bonus(
+            weapon,
+            target.kind,
+            damage,
+            Some(TerrainKind::Open),
+            Some(target.facing()),
+            pos,
+            source,
+            target.armor_bonus_reduction(),
+        );
+        let damage = entrenchment_combat::reduce_direct_damage(target, damage);
+        map.damage_after_reduction_tile(pos.0, pos.1, damage)
+    };
+    let (full_damage, damage) = match prior_mg_damage {
+        Some(prior) => {
+            let previous = if prior == 0 {
+                0
+            } else {
+                protected(prior).max(1)
+            };
+            (
+                damage.saturating_sub(prior),
+                protected(damage).max(1).saturating_sub(previous),
+            )
+        }
+        None => (damage, protected(damage)),
+    };
     let hostile = teams.is_enemy_owner(owner, outcome.victim_owner);
     let damage = entities.shielded_damage(
         victim,

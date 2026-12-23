@@ -248,14 +248,7 @@ mod tests {
                 UpgradeKind::TankPlus,
             ]
         );
-        assert_eq!(
-            researchable_upgrades(EntityKind::ThreeDaoPavilion),
-            vec![
-                UpgradeKind::DaoWind,
-                UpgradeKind::DaoOfMagic,
-                UpgradeKind::DaoOfHeaviness
-            ]
-        );
+        assert!(researchable_upgrades(EntityKind::ThreeDaoPavilion).is_empty());
         assert!(ALL.contains(&UpgradeKind::ArtilleryUnlock));
         assert!(researchable_upgrades(EntityKind::EngineeringComplex)
             .contains(&UpgradeKind::ArtilleryUnlock));

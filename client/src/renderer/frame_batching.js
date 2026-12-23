@@ -1,8 +1,8 @@
-// Hellhole at 2880×1800 showed longer stalls when dispatch and packing
-// ran ahead of GPU work. Limit these paths to the tested 1080p budget.
+// The tighter tilted battlefield was measured through 4K. Keep larger
+// framebuffers on the serial path until their GPU queue is measured.
 // Width and height are framebuffer pixels, including the display scale.
 export function useFrameBatching({ width, height }) {
-  return width * height <= 1920 * 1080;
+  return width * height <= 3840 * 2160;
 }
 
 export function configureOverlayBatching(renderer) {

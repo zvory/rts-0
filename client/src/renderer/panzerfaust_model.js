@@ -1,3 +1,5 @@
+import { WARHEAD } from "./panzerfaust_round.js";
+
 // Object-space cloth stays attached to each rigid animated part, including meshes without UVs.
 function camouflage(m) {
   m.color.setHex(0xffffff);
@@ -178,13 +180,7 @@ export function equipPanzerfaust(T, human) {
     box(tube, brass, -0.21, 0, 0.052 * side, 0.125, 0.029, 0.004);
   }
   for (const y of [0.123, 0.174, 0.226]) box(tube, steel, 0.256, y, 0, 0.014, 0.01, 0.055);
-  barrel(head, 0x69613a, 0.55, 0.635, 0.045, 0.068);
-  barrel(head, sand, 0.635, 0.75, 0.068, 0.12);
-  barrel(head, 0xc4a364, 0.75, 0.86, 0.12, 0.118);
-  barrel(head, steel, 0.755, 0.77, 0.121);
-  barrel(head, 0x93452b, 0.829, 0.849, 0.121);
-  barrel(head, sand, 0.86, 0.934, 0.118, 0.088);
-  barrel(head, 0x786138, 0.934, 0.951, 0.088, 0.081);
+  for (const section of WARHEAD) barrel(head, ...section);
   const back = new T.Quaternion().setFromEuler(new T.Euler(0, 0, 1.31));
   const sling = new T.Quaternion().setFromEuler(new T.Euler(0, 0, 1.91));
   const pos = new T.Vector3(),

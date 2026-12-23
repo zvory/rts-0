@@ -531,13 +531,13 @@ fn tank_coax_inspection_scenario_sets_up_static_mixed_targets() {
     );
     {
         let actual = ticked_tank.weapon_cooldown(WeaponKind::TankCoax);
-        let base: u32 = crate::rules::combat::weapon_profile(WeaponKind::TankCoax)
+        // The first gap receives a remainder tick when the jittered cycle divides unevenly.
+        let shots = crate::rules::combat::MG_CYCLE_BULLETS as u32;
+        let base = crate::rules::combat::weapon_profile(WeaponKind::TankCoax)
             .expect("Tank coax profile should exist")
             .cooldown;
-        assert!(
-            (base.saturating_sub(1)..=base.saturating_add(2)).contains(&actual),
-            "reload {actual} outside jitter range around {base}"
-        );
+        let first_gap = (base - 1).div_ceil(shots)..=(base + 2).div_ceil(shots);
+        assert!(first_gap.contains(&actual), "first coax gap was {actual}");
     };
     assert!(
         enemy_hp_total(&ticked) < enemy_hp_before,

@@ -1,12 +1,15 @@
+import { drawWreckEffect, wreckKinds } from "./wreck_effect.js";
+import { collapse, savePose } from "./articulated_fall.js";
 import { isDiscipleKind, KIND } from "../protocol.js";
-import { updateItemRadiance, destroyItemRadiance } from "./item_radiance.js";
-import { createModelLighting, MODEL_CAMERA_ELEVATION, VEHICLE_TILE_SPAN as span } from "./model_lighting.js";
+import { cultivatorItemTier, updateItemRadiance, destroyItemRadiance } from "./item_radiance.js";
+import { createModelLighting, MODEL_CAMERA_ELEVATION, VEHICLE_MODEL_SPAN as span } from "./model_lighting.js";
 import { outlineDirection, recordModelOutline } from "./model_outline.js";
-import { VehicleAtlas } from "./vehicle_atlas.js";
-import { modelScale, modelViewport } from "./lab_model_render.js";
+import { VehicleBatches } from "./vehicle_batches.js";
+import { modelMuzzle } from "./model_perspective.js";
+import { ModelGroups } from "./model_groups.js";
+import { modelScale } from "./lab_model_render.js";
 import * as THREE from "/assets/experiments/rifleman-live-3d/three/three.module.js";
 import { mergeGeometries } from "/assets/experiments/rifleman-live-3d/three/utils/BufferGeometryUtils.js";
-import { updateUprightUnitSprite } from "./upright_unit_sprite.js";
 import { applyWorldYDepth } from "./world_y_depth.js";
 
 import { modelMotion } from "./kj_motion.js";
@@ -39,23 +42,11 @@ const builders = {
   worker,
 };
 export function createKjExperiment() {
-  const pixels = new URL(self.location.href).searchParams.get("modelPixels");
-  const SIZE = modelViewport(640, null, pixels);
-  const canvas = new OffscreenCanvas(SIZE, SIZE);
-  const gpu = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
-  gpu.setSize(SIZE, SIZE, false);
-  gpu.outputColorSpace = THREE.SRGBColorSpace;
-  gpu.toneMapping = THREE.ACESFilmicToneMapping;
-  gpu.toneMappingExposure = 1.15;
   const scene = new THREE.Scene();
   const lighting = createModelLighting(THREE, scene);
   const { sun } = lighting;
   const stage = new THREE.Group();
-  gpu.shadowMap.enabled = true;
-  gpu.shadowMap.type = THREE.PCFShadowMap;
-  sun.castShadow = true;
-  const resolution = Math.min(3072, gpu.capabilities.maxTextureSize);
-  sun.shadow.mapSize.set(resolution, resolution);
+  sun.shadow.mapSize.set(3072, 3072);
   Object.assign(sun.shadow.camera, { left: -2350, right: 2350, top: 2350, bottom: -2350, near: -3000, far: 3000 });
   sun.shadow.normalBias = 0.17;
   sun.shadow.bias = -0.000018;
@@ -67,40 +58,20 @@ export function createKjExperiment() {
   const ground = new THREE.Vector3().project(camera);
 
   const tip = new THREE.Vector3();
-  const atlas = new VehicleAtlas(THREE, gpu, scene, camera, SIZE, -Infinity, mergeGeometries);
+  const groups = new ModelGroups(VehicleBatches, THREE, scene, camera, span, -Infinity, mergeGeometries);
   const instances = new Set();
   const shared = new Map();
-  // Pay the cold shader, shadow and canvas-copy costs during renderer setup,
-  // before the timed battlefield countdown. Keep this instance for the first
-  // Worker. It has no entity, ownership or visibility until render attaches it.
-  let warmWorker;
-  try {
-    warmWorker = createInstance("worker");
-    stage.add(warmWorker.model.root);
-    stage.scale.setScalar(modelScale.worker);
-    atlas.push(stage, "worker", warmWorker);
-    atlas.flush();
-    stage.clear();
-  } catch (error) {
-    destroy();
-    throw error;
-  }
   return {
     supports: (kind, entity) => !entity?.daoMaster && Object.hasOwn(builders, kind),
-    flush: () => atlas.flush(),
+    groups,
     render(renderer, entity, options) {
-      const atlasShadow = lighting.sync(renderer._map?.sun);
+      const selfShadow = lighting.sync(renderer._map?.sun);
       const { kind } = entity;
       const pool = renderer._liveRigPools[options.poolName];
       let instance = pool.get(entity.id);
       if (instance?.kjKind !== kind) {
         instance?.destroy();
-        if (kind === "worker" && warmWorker) {
-          instance = warmWorker;
-          warmWorker = null;
-        } else {
-          instance = createInstance(kind);
-        }
+        instance = createInstance(kind);
         pool.set(entity.id, instance);
       }
       renderer._seen[options.poolName]?.add(entity.id);
@@ -116,9 +87,9 @@ export function createKjExperiment() {
       stage.scale.setScalar(modelScale[kind]);
       stage.rotation.y = Math.PI / 2 - facing;
       stage.position.y = kind === "scout_plane" ? 30 : 0;
-      sun.castShadow = gpu.shadowMap.enabled =
-        renderer._castShadowsEnabled && renderer._projectedUnitShadows?.unitShadowsEnabled === true && atlasShadow;
-      instance.model.update({
+      sun.castShadow = groups.selfShadow =
+        renderer._castShadowsEnabled && renderer._projectedUnitShadows?.unitShadowsEnabled === true && selfShadow;
+      const params = {
         wheelsState: instance.wheelsState,
         gpuTracks: true,
         time: context.now / 1000,
@@ -127,7 +98,8 @@ export function createKjExperiment() {
 
         aim: facing - context.weaponVisualFacing,
         color: hexToInt(context.teamColor),
-      });
+      };
+      instance.model.update(params);
       instance.container.position.set(entity.x, entity.y);
       instance.container.rotation = 0;
       instance.container.scale.set(context.visualScale || 1);
@@ -142,43 +114,78 @@ export function createKjExperiment() {
       const pose = heading | (aim << 6) | (setup << 12) |
         (context.frameStripMoving ? 1 << 16 : 0) | (context.busy ? 1 << 17 : 0) |
         (motion.shotAge < 0.8 ? 1 << 18 : 0) | (motion.rocketRackCount << 19);
-      atlas.push(stage, kind, instance, false, shadow, pose);
       instance.container.alpha = context.shotRevealAlpha ?? options.alpha ?? 1;
+      const itemRadianceTier = disciple ? cultivatorItemTier(entity) : 0;
+      if (options.poolName === "liveUnitRigs") {
+        const wreck = wreckKinds.has(kind);
+        instance.lastPose = (wreck || disciple || kind === KIND.WORKER) && !context.occupiedTrench
+          ? {
+              kind, owner: entity.owner, params, facing, shadow, itemRadianceTier,
+              alpha: instance.container.alpha, draw: drawFall, wreck,
+              variant: entity.id % 3,
+            }
+          : null;
+      }
       instance.container.visible = true;
       applyWorldYDepth(instance.container, entity);
-      instance.sprite.anchor.set(0.5, (1 - ground.y) / 2);
+      instance.radiant = !!itemRadianceTier;
+      groups.push(renderer, stage, kind, instance, false, shadow, pose);
       if (instance.model.muzzle) {
-        instance.model.muzzle.getWorldPosition(tip).project(camera);
-        const half = (span * instance.container.scale.x) / 2;
-        instance.muzzle = { x: entity.x + tip.x * half, y: entity.y + (ground.y - tip.y) * half };
+        instance.muzzle = modelMuzzle(instance.model.muzzle.getWorldPosition(tip), camera, instance);
+        if (instance.model.pintleMuzzle) {
+          instance.pintleMuzzle = modelMuzzle(instance.model.pintleMuzzle.getWorldPosition(tip), camera, instance);
+        }
       }
-      instance.sprite.visible = true;
       if (disciple) {
         // Leave room for the upright bow and lifted mantle without making bars bob with each step.
         const clearance = kind === KIND.BOW_NOVICE ? 42 : kind === KIND.MAGIC_ADEPT ? 39 : 35;
         instance.visualTopY = entity.y - clearance * modelScale[kind] * instance.container.scale.x;
         updateItemRadiance(instance, entity, context.now);
       }
-      updateUprightUnitSprite(renderer, instance);
       recordModelOutline(renderer, entity, instance);
       return instance;
     },
     destroy,
   };
+  function drawFall(renderer, instance, pose, age, shadow) {
+    const { model } = instance;
+    const { kind, facing, params } = pose;
+    stage.clear();
+    stage.add(model.root);
+    stage.scale.setScalar(modelScale[kind]);
+    stage.rotation.y = Math.PI / 2 - facing;
+    stage.position.y = 0;
+    if (pose.wreck) {
+      model.update({
+        ...params, moving: false, fire: 0, pintleFire: 0, shotAge: Infinity, turretKick: 0,
+        wreckMs: age, wreckVariant: pose.variant,
+      });
+      groups.push(renderer, stage, kind, instance, false, shadow);
+      drawWreckEffect(instance, kind, pose.variant, age);
+      return;
+    }
+    // Shared builders update only the axes animated by their regular clips.
+    const restore = savePose(model.root);
+    try {
+      model.update(params);
+      collapse(THREE, kind, model, age);
+      groups.push(renderer, stage, kind, instance, false, shadow);
+    } finally {
+      restore();
+    }
+  }
   function destroy() {
     for (const instance of [...instances]) instance.destroy();
     for (const rig of shared.values()) rig.dispose();
     shared.clear();
-    atlas.destroy();
+    groups.destroy();
     sun.shadow.dispose();
-    gpu.dispose();
-    gpu.forceContextLoss();
   }
   function buildRig(kind) {
     const model = builders[kind](THREE, kind, mergeGeometries);
     const assets = new Set();
     model.root.traverse((part) => {
-      // Muzzle flashes emit light. Casting their shadows can spill into adjacent tiles.
+      // Muzzle flashes emit light and should never cast shadows.
       if (part.isMesh) {
         part.castShadow = part.receiveShadow = !part.material.transparent && !part.material.isMeshBasicMaterial;
       }
@@ -196,10 +203,7 @@ export function createKjExperiment() {
   }
   function createInstance(kind) {
     const container = new PIXI.Container();
-    const sprite = new PIXI.Sprite();
-    sprite.scale.set(span / SIZE);
-    container.addChild(sprite);
-    // Snapshotting into the atlas finishes before the next entity poses.
+    // The batch captures each pose before we reuse the scratch rig.
     // Wheel and tread travel live on the entity, outside the shared scratch rig.
     const rig = shared.get(kind) ?? buildRig(kind);
     shared.set(kind, rig);
@@ -208,8 +212,8 @@ export function createKjExperiment() {
       model: rig.model,
       wheelsState: {},
       container,
-      sprite,
-      strip: { uprightBillboard: true, frameWidth: SIZE, frameHeight: SIZE },
+      modelSize: span,
+      modelAnchor: (1 - ground.y) / 2,
       destroy() {
         if (!instances.delete(instance)) return;
         if (isDiscipleKind(kind)) destroyItemRadiance(instance);

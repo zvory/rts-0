@@ -33,11 +33,10 @@ node scripts/record-minimap.mjs --from-samples /tmp/rts-minimap-EXAMPLE/capture.
 
 ### Shared in-game presentation
 
-Exports use the same unit portraits as the in-game minimap: team colors, body-facing rotation,
-a 90° counterclockwise machine-gunner correction, and a white silhouette outline. Riflemen are
-roughly 18px and tanks 53px in a 480px export. Buildings retain owner-colored boxes with white outlines.
-Whole portraits rotate together; turrets do not aim independently. HUD art without a PNG route
-uses its existing SVG portrait. There is no unit-dot mode or `--unit-pngs` switch.
+Exports use the in-game minimap's team-colored overhead model sheets, including separate
+hull and turret facing for tanks and scout cars. Dao Masters, units without a model and
+non-palette colors use the existing animated rig portraits. Buildings retain owner-colored
+boxes with white outlines. The native host loads the same generated WebP files as the browser.
 
 The CLI installs `sharp@0.34.5` alongside Canvas in `~/.cache/rts-minimap-webm` to rasterize the
 HUD portrait tint filters. Only the host image-loading code differs from the browser. Assets and

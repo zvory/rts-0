@@ -75,20 +75,12 @@ const ARMOR_RS: &str = "server/crates/rules/src/combat/armor.rs";
 const ARMOR_FN: &str = "pub fn effective_damage_for_armor_penetration_with_bonus(";
 const CODE_VALUES: &[CodeValue] = &[
     CodeValue {
-        key: "TOURNAMENT_CAPACITY",
-        label: "tournament::CAPACITY",
-        path: "server/crates/sim/src/game/services/tournament.rs",
-        anchors: &["const CAPACITY:"],
+        key: "ADEPT_UNLOCK_ENERGY",
+        label: "adepts::UNLOCK_ENERGY",
+        path: "server/crates/sim/src/game/services/adepts.rs",
+        anchors: &["const UNLOCK_ENERGY:"],
         read: Read::Const,
-        doc: "Novices that enter one tournament; it starts when the Grounds is full.",
-    },
-    CodeValue {
-        key: "TOURNAMENT_DURATION_TICKS",
-        label: "tournament::DURATION",
-        path: "server/crates/sim/src/game/services/tournament.rs",
-        anchors: &["const DURATION:"],
-        read: Read::Const,
-        doc: "How long a full tournament runs before its Adept comes out.",
+        doc: "Team Cosmic Energy required for the first Adept.",
     },
     CodeValue {
         key: "BARBED_WIRE_SPEED_MULTIPLIER",

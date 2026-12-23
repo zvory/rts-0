@@ -195,7 +195,7 @@ assert(
 
 const spectatorFallbackGfx = new RecordingGraphics();
 _drawSelectedUnitRanges.call(
-  { _feedbackGfx: spectatorFallbackGfx, _map: { tileSize: 32 } },
+  { _groundFeedbackGfx: spectatorFallbackGfx, _map: { tileSize: 32 } },
   spectatorView,
 );
 assert(
@@ -223,7 +223,7 @@ const spectatorMemoryView = buildRendererFeedbackView({
 });
 const spectatorMemoryGfx = new RecordingGraphics();
 _drawSelectedUnitRanges.call(
-  { _feedbackGfx: spectatorMemoryGfx, _map: { tileSize: 32 } },
+  { _groundFeedbackGfx: spectatorMemoryGfx, _map: { tileSize: 32 } },
   spectatorMemoryView,
 );
 assert(
@@ -256,7 +256,7 @@ assert(
 
 const dynamicFriendlyGfx = new RecordingGraphics();
 _drawSelectedUnitRanges.call(
-  { _feedbackGfx: dynamicFriendlyGfx, _map: { tileSize: 32 } },
+  { _groundFeedbackGfx: dynamicFriendlyGfx, _map: { tileSize: 32 } },
   {
     playerId: 1,
     showUnitRangesEnabled: true,

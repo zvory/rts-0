@@ -166,7 +166,7 @@ fn lab_invalid_dao_or_faction_spawn_is_atomic() {
 }
 
 #[test]
-fn lab_p2_base_novice_can_evolve_after_cultivator_spawn() {
+fn lab_p2_base_novice_cannot_evolve_after_cultivator_spawn() {
     let mut game = new_game();
     let (x, y) = free_unit_position(&game, EntityKind::Warrior);
     let LabOpOutcome::Spawned { entity_id } = game
@@ -201,8 +201,5 @@ fn lab_p2_base_novice_can_evolve_after_cultivator_spawn() {
     )
     .unwrap();
     game.tick();
-    assert_eq!(
-        game.state.entities.get(entity_id).unwrap().dao(),
-        Some(UpgradeKind::DaoOfMagic)
-    );
+    assert_eq!(game.state.entities.get(entity_id).unwrap().dao(), None);
 }

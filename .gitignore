@@ -1,4 +1,5 @@
 # Local worktrees and generated artifacts
+/artifacts/
 /.codex-worktrees/
 /target/
 

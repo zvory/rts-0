@@ -23,6 +23,11 @@ fn default_weapon_cooldown_cadence_tracks_randomized_reload() {
             .expect("target should spawn");
         let weapon = combat_rules::default_weapon_kind(kind).expect("default weapon should exist");
         let expected_cooldown = combat_rules::attack_profile(kind).cooldown;
+        let gaps = match kind {
+            EntityKind::MachineGunner => 3..=4,
+            EntityKind::ScoutCar => 3..=5,
+            _ => expected_cooldown - 1..=expected_cooldown + 2,
+        };
         if let Some(attacker) = entities.get_mut(attacker_id) {
             attacker.set_order(Order::attack(target_id));
             attacker.set_facing(0.0);
@@ -42,10 +47,7 @@ fn default_weapon_cooldown_cadence_tracks_randomized_reload() {
             .get(attacker_id)
             .expect("attacker should survive first shot");
         let first_reload = attacker.attack_cd();
-        assert!(
-            (expected_cooldown - 1..=expected_cooldown + 2).contains(&first_reload),
-            "{kind}"
-        );
+        assert!(gaps.contains(&first_reload), "{kind}");
         assert_eq!(
             attacker.weapon_cooldown(weapon),
             first_reload,
@@ -84,10 +86,7 @@ fn default_weapon_cooldown_cadence_tracks_randomized_reload() {
         let attacker = entities
             .get(attacker_id)
             .expect("attacker should survive second shot");
-        assert!(
-            (expected_cooldown - 1..=expected_cooldown + 2).contains(&attacker.attack_cd()),
-            "{kind}"
-        );
+        assert!(gaps.contains(&attacker.attack_cd()), "{kind}");
     }
 }
 

@@ -5,6 +5,14 @@ See `COMBAT_EXAMPLES.md` for the downloaded CC0 mortar, artillery, tank-hit, and
 sets and their source links.
 See `REVIEW_PROCESS.md` for the one-by-one audition process and verdict format.
 
+## Unit selection auditions
+
+[Kriegsia selection voices](sources/unit-selection/README.md) includes three takes each
+for ten units, with original ElevenLabs requests and offline rebuild instructions.
+The [playback manifest](sources/unit-selection/playback.json) tracks the production MP3s.
+These voices match the existing Breakthrough shouts at −17.55 LUFS instead of the general
+−16 LUFS target. Both use the Voices slider at unity playback gain. Commercial rights remain unverified.
+
 ## Format
 
 - All current files: MP3 (OGG primary format deferred — no OGG sources found yet)

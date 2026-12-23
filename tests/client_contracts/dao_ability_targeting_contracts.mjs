@@ -122,22 +122,7 @@ for (const insight of [0, 60]) {
       [ABILITY.EVOLVE_MAGIC, UPGRADE.DAO_OF_MAGIC],
     ]) {
       const slot = card.slots.find((entry) => entry?.ability === ability);
-      assert(slot.enabled, "Dao choices remain queueable before research and insight are ready");
-      assert(!slot.cls.includes("dao-awaiting-research"),
-        "Combat Dao choices never require research");
-      assert(slot.cls.split(" ").includes("dao-ready") === (insight >= 60),
-        "Dao radiance requires sufficient insight alone");
-      assertDeepEqual(slot.intent.readyIds, [disciple.id], "Pending Dao choice retains its selected carrier");
-      if (ability === ABILITY.EVOLVE_WAR) {
-        assert(slot.countBadge === "1/1", "Pending chosen path retains its selection badge");
-      }
-      withFakeDocument(() => {
-        let clicked = false;
-        const button = createCommandButton({ ...slot, onClick: () => { clicked = true; } });
-        assert(!button.disabled, "Grayed Dao choices remain interactive");
-        button.click();
-        assert(clicked, "Clicking a pending Dao choice still dispatches the choice");
-      });
+      assert(!slot, "Disciples cannot choose a Dao");
     }
   }
 }
@@ -159,7 +144,7 @@ assertDeepEqual(mixedDashPreview.rangeOrigins.map((origin) => origin.rangePx), [
   "Mixed Dash selection preserves each carrier's authoritative range");
 const mixedDashGfx = new RecordingGraphics();
 _drawAbilityTargetPreview.call(
-  { _feedbackGfx: mixedDashGfx },
+  { _groundFeedbackGfx: mixedDashGfx },
   { abilityTargetPreview: mixedDashPreview },
 );
 assert(mixedDashGfx.calls.some((call) => call[0] === "moveTo" && call[1] === 360 && call[2] === 220),

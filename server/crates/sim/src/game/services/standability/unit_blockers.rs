@@ -66,26 +66,6 @@ impl UnitBlockers {
         })
     }
 
-    pub(crate) fn pose_clear(
-        &self,
-        entity: &Entity,
-        pos: (f32, f32),
-        facing: f32,
-        radius: f32,
-        teams: &TeamRelations,
-    ) -> bool {
-        let Some(body) = body_at(entity, pos, facing, radius) else {
-            return false;
-        };
-        self.neighbors(body).into_iter().all(|id| {
-            id == entity.id
-                || self.entries.get(&id).is_none_or(|other| {
-                    teams.same_team_or_same_owner(entity.owner, other.owner)
-                        || !unit_bodies_intersect(body, other.body)
-                })
-        })
-    }
-
     /// Swept checks include rotation and stored-coordinate rounding. Moving circles use a swept
     /// capsule; conservative expansion covers the gaps between oriented-body samples.
     /// Pre-existing authored overlaps may escape, but may never deepen.

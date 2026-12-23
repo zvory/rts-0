@@ -893,7 +893,7 @@ for (const [kind, upgrade, slotIndex] of [
   const builds = card.slots.filter((slot) => slot?.action === "build");
   assert.deepEqual(
     builds.map((slot) => slot.intent.building),
-    [KIND.RESOURCE_DEPOT, KIND.PUMP_JACK, KIND.PORTAL, KIND.THREE_DAO_PAVILION, KIND.TOURNAMENT_GROUNDS, KIND.TECHNIQUE_LIBRARY, KIND.SHOP],
+    [KIND.RESOURCE_DEPOT, KIND.PUMP_JACK, KIND.PORTAL, KIND.TECHNIQUE_LIBRARY, KIND.SHOP],
   );
   assert.equal(builds[0].label, "Nexus");
   assert.equal(builds[0].commandId, "cultivators.build." + KIND.RESOURCE_DEPOT);
@@ -903,13 +903,8 @@ for (const [kind, upgrade, slotIndex] of [
   assert.deepEqual(builds[1].cost, { steel: 150, oil: 0 });
   assert.equal(builds[2].label, "Portal");
   assert.equal(builds[2].commandId, "cultivators.build." + KIND.PORTAL);
-  assert.equal(builds[3].label, "Three Dao Pavilion");
-  assert.equal(builds[3].commandId, "cultivators.build." + KIND.THREE_DAO_PAVILION);
-  assert.equal(builds[3].hotkey, "A");
-  assert.equal(builds[4].label, "Tournament Grounds");
-  assert.equal(builds[4].commandId, "cultivators.build." + KIND.TOURNAMENT_GROUNDS);
-  assert.equal(builds[5].commandId, "cultivators.build." + KIND.TECHNIQUE_LIBRARY);
-  assert.equal(builds[5].hotkey, "D");
+  assert.equal(builds[3].commandId, "cultivators.build." + KIND.TECHNIQUE_LIBRARY);
+  assert.equal(builds[3].hotkey, "D");
 }
 
 {
@@ -988,7 +983,7 @@ for (const researched of [false, true]) {
   assert.equal(atSlot(withoutWorks).enabled, false);
 }
 
-// Insight-gated Disciple evolution occupies the bottom row and swaps to Dao abilities.
+// Only Adepts have Dao abilities.
 {
   const context = {
     playerId: 1, factionId: "cultivators",
@@ -999,13 +994,9 @@ for (const researched of [false, true]) {
   };
   const unit = { id: 50, owner: 1, kind: KIND.WARRIOR, insight: 59 };
   const cardFor = (entity, extra = {}) => buildCommandCardDescriptors({ ...context, ...extra, selection: [entity] });
-  let card = cardFor(unit);
-  assert.deepEqual(card.slots.slice(6, 9).map((s) => s.ability), [ABILITY.EVOLVE_WIND, ABILITY.EVOLVE_WAR, ABILITY.EVOLVE_MAGIC]);
-  assert(card.slots.slice(6, 9).every((s) => s.enabled && !s.cls.includes("dao-ready")));
-  card = cardFor({ ...unit, insight: 60 });
-  assert(card.slots.slice(6, 9).every((s) => s.enabled && s.cls.includes("dao-ready")));
-  assert.deepEqual(card.slots.slice(6, 9).map((s) => s.hotkey), ["Z", "X", "C"]);
-  assert(cardFor({ ...unit, insight: 60 }, { upgrades: [] }).slots.slice(6, 9).every((s) => s.enabled));
+  for (const kind of [KIND.WARRIOR, KIND.BOW_NOVICE]) {
+    assert(!cardFor({ ...unit, kind, insight: 60 }).slots.some(s => s?.ability?.startsWith("evolve")));
+  }
   const light = cardFor({ ...unit, kind: KIND.WIND_ADEPT, insight: 60, dao: "wind" });
   assert(light.slots.some((s) => s?.ability === ABILITY.WIND_DASH));
   for (const remainingUses of [0, 1, 2]) {
@@ -1046,14 +1037,7 @@ for (const researched of [false, true]) {
   const card = buildCommandCardDescriptors(context);
   for (const ability of [ABILITY.EVOLVE_WIND, ABILITY.EVOLVE_WAR, ABILITY.EVOLVE_MAGIC]) {
     const slot = card.slots.find((slot) => slot?.ability === ability);
-    assert(slot.enabled);
-    assert.deepEqual(slot.intent.readyIds, [1, 2]);
-    assert(slot.title.includes("60 insight"));
-    assert(slot.cls.includes("dao-ready"));
-    if (ability !== ABILITY.EVOLVE_WIND) {
-      assert(slot.cls.includes("active"));
-      assert.equal(slot.countBadge, "1/2");
-    }
+    assert.equal(slot, undefined);
   }
   const sword = card.slots.find((slot) => slot?.ability === ABILITY.THROW_SWORD);
   assert(sword.enabled);
@@ -1061,9 +1045,7 @@ for (const researched of [false, true]) {
   assert(charge?.passive && !charge.enabled, "mixed Novice/War selection keeps Charge when a slot is available");
   assert.equal(sword.hotkey, "E");
   assert.deepEqual(sword.intent.readyIds, [3]);
-  const changed = buildCommandCardDescriptors({ ...context,
-    selection: selection.map((e) => e.id === 1 ? { ...e, chosenDao: "wind" } : e) });
-  assert.notEqual(changed.signature, card.signature);
+
 }
 
 // Charge must coexist with Adept and Master abilities in mixed selections.
@@ -1081,7 +1063,7 @@ for (const researched of [false, true]) {
       .find((definition) => definition.ability === ability).hotkey);
   }
   const charge = card.slots.find((slot) => slot?.ability === ABILITY.CHARGE);
-  assert.equal(charge, undefined, "a full mixed card gives active abilities priority over passive Charge");
+  assert(charge?.passive);
   assert.equal(card.slots[9]?.intent.type, "openShopBuyMenu");
 }
 
@@ -1115,33 +1097,18 @@ for (const researched of [false, true]) {
   const before = buildCommandCardDescriptors({ ...context, currentEntities: [selected] });
   const after = buildCommandCardDescriptors({ ...context, currentEntities: [selected, pavilion] });
   const slot = (card) => card.slots.find((entry) => entry?.id === `research:${dao}`);
-  assert.equal(slot(before).unaffordable, false);
-  assert.equal(slot(after).unaffordable, true);
-  assert.deepEqual(slot(after).cost, { steel: 100, oil: 200 });
-  assert.equal(slot(after).researchDefinition.researchTicks, 1200);
-  assert.notEqual(before.signature, after.signature);
+  assert.equal(slot(before), undefined);
+  assert.equal(slot(after), undefined);
 }
 
-// Paid training queues plans even while poor; research and queue capacity are the gates.
+// Legacy training buildings cannot create new plans.
 {
   const building = { id: 42, owner: 1, kind: KIND.PROVEN_GROUNDS,
     daoTrainingQueue: [UPGRADE.DAO_OF_MAGIC, UPGRADE.DAO_OF_HEAVINESS], prodKind: KIND.WARRIOR };
   const ctx = { playerId: 1, factionId: "cultivators", selection: [building], entities: [building],
     resources: { steel: 0, oil: 0 }, upgrades: [UPGRADE.DAO_OF_MAGIC], groupCooldownClocks: () => [] };
   const card = buildCommandCardDescriptors(ctx);
-  assert.equal(card.slots[0].enabled, false);
-  assert.equal(card.slots[1].enabled, false);
-  assert.equal(card.slots[2].enabled, true);
-  assert.equal(card.slots[2].countBadge, "1");
-  assert.equal(card.slots[2].hotkey, "E");
-  assert.deepEqual(card.slots[2].cost, { steel: 0, oil: 100 });
-  assert.match(card.slots[2].title, /costs 100 oil on entry/);
-  assert.deepEqual(card.slots[2].intent, { type: "research", upgrade: UPGRADE.DAO_OF_MAGIC, buildingId: 42 });
-  assert.equal(card.slots[8].enabled, true);
-  building.daoTrainingQueue = [UPGRADE.DAO_OF_MAGIC];
-  assert.equal(buildCommandCardDescriptors(ctx).slots[8], null, "active trainee cannot be canceled");
-  building.daoTrainingQueue = Array(64).fill(UPGRADE.DAO_OF_MAGIC);
-  assert.equal(buildCommandCardDescriptors(ctx).slots[2].enabled, false);
+  assert(!card.slots.some(s => s?.intent?.type === "research"));
 }
 
 // The Shop exposes its construction cost and occupies an ordinary build slot.
@@ -1172,7 +1139,7 @@ for (const researched of [false, true]) {
   assert.deepEqual(idle.rowLabels, ["Util", "Defense", "Offense"]);
 }
 
-// Portal Adepts require their Dao, 150 steel, 55 oil and three supply.
+// Portal training never offers Adepts.
 {
   const portal = { id: 42, owner: 1, kind: KIND.PORTAL };
   const ctx = { playerId: 1, factionId: "cultivators", selection: [portal], entities: [portal],
@@ -1185,21 +1152,8 @@ for (const researched of [false, true]) {
   ];
   for (const [kind, upgrade] of choices) {
     const slotFor = (card) => card.slots.find((slot) => slot?.intent?.unit === kind);
-    assert.equal(slotFor(locked).enabled, false);
-    assert.match(slotFor(locked).title, /Requires/);
-    const unlocked = buildCommandCardDescriptors({ ...ctx, upgrades: [upgrade] });
-    assert.equal(slotFor(unlocked).enabled, true);
-    assert.equal(slotFor(unlocked).unaffordable, false);
-    assert.deepEqual(slotFor(unlocked).cost, { steel: 150, oil: 55 });
-    for (const [other] of choices.filter(([other]) => other !== kind)) {
-      assert.equal(unlocked.slots.find((slot) => slot?.intent?.unit === other).enabled, false);
-    }
-    const noSteel = buildCommandCardDescriptors({ ...ctx, upgrades: [upgrade], resources: { ...ctx.resources, steel: 149 } });
-    assert.equal(slotFor(noSteel).unaffordable, true);
-    const noSupply = buildCommandCardDescriptors({ ...ctx, upgrades: [upgrade], resources: { ...ctx.resources, supplyUsed: 18 } });
-    assert.equal(slotFor(noSupply).unaffordable, true);
-    const poor = buildCommandCardDescriptors({ ...ctx, upgrades: [upgrade], resources: { ...ctx.resources, oil: 54 } });
-    assert.equal(slotFor(poor).unaffordable, true);
+    assert.equal(slotFor(locked), undefined);
+    assert.equal(slotFor(buildCommandCardDescriptors({ ...ctx, upgrades: [upgrade] })), undefined);
   }
 }
 

@@ -30,7 +30,6 @@ export function configureMatchDisplayPreferences(match, options = {}) {
 export function applyMatchExperimentalGraphics(match, enabled) {
   if (!match?.state) return;
   match.state.experimentalGraphicsEnabled = !!enabled;
-  if (!enabled) match.state.restoreExperimentalShotTiming?.();
   match.camera?.setMapTilt?.(matchMapTilt(match, enabled));
   match.renderer?.setExperimentalGraphicsEnabled?.(!!enabled);
 }

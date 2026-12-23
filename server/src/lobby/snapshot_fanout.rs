@@ -155,7 +155,7 @@ pub(super) fn fanout_replay_snapshots(
     slow_tick_count: &mut u32,
     perf: Option<&mut rts_sim::perf::TickPerf>,
 ) {
-    let full_vision_events = union_events(per_player_events.values());
+    let mut full_vision_events = None;
     SnapshotFanout::new(
         room,
         scheduler_lag,
@@ -165,12 +165,17 @@ pub(super) fn fanout_replay_snapshots(
         perf,
     )
     .send_to_recipients(players, recipients, |id, _player| {
-        let projection = projection_policy.selected_perspective_snapshot_for(observer_view_or_all(
-            observer_views.get(&id),
-            session.game(),
-        ));
-        let snapshot =
-            projection.snapshot_with_events(session.game(), per_player_events, &full_vision_events);
+        let view = observer_view_or_all(observer_views.get(&id), session.game());
+        // Player selections union only their own events. Build the unrestricted union
+        // once, and only when an omniscient observer actually needs it.
+        let events: &[Event] = match &view {
+            ObserverView::Omniscient => {
+                full_vision_events.get_or_insert_with(|| union_events(per_player_events.values()))
+            }
+            ObserverView::Players(_) => &[],
+        };
+        let projection = projection_policy.selected_perspective_snapshot_for(view);
+        let snapshot = projection.snapshot_with_events(session.game(), per_player_events, events);
         Some(SnapshotFanoutPayload::new(snapshot, true))
     });
 }

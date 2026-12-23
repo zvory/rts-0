@@ -627,7 +627,7 @@ fell from 27.6 to 25.9 ms. Use the largest measured winning pixel count as a
 conservative dispatch limit, with no resolution change. Retest before raising it.
 Even with serial dispatch at 2880×1800, turning on both overlay batches gave only
 2.8% median throughput gain in 36 pairs and made the slowest frames worse in both
-runs. Use normal Pixi graphics there. These switches change scheduling and packing
+runs. That version used normal Pixi graphics there. These switches change scheduling and packing
 only, without simplifying geometry or dropping animation, shadows or overlays.
 
 Repeat the complete comparison before extrapolating. At 1440×900 the second and
@@ -636,6 +636,305 @@ third runs gained 4.6% and 4.2%. Across all three runs the median paired gain wa
 95th-percentile completion interval rose from 21.8 to 27.2 ms, so average throughput
 improved at a cost to consistency under uncapped load. At 2880×1800 the guarded
 path gained 0.8% in 14 pairs, indistinguishable from noise. No speedup is claimed there.
+
+### 4K tilted battlefield and frame dispatch
+
+The original 35° camera drew 7680×4320 pixels for a 3840×2160 output.
+Inverse-project the viewport, pad for filtering and interpolation, and render only
+the enclosing region at native density. Keep the original grid and remap UVs.
+Rebuilding the perspective mesh on the smaller rectangle moved triangle edges and
+changed 15.4% of pixels in the prototype. Preserving the grid reduced that to
+0.0166% across 12 deterministic 4K Hellhole frames (indices 131, 150, 170, 177,
+235, 398, 438, 557, 576, 752, 829, 836 at 1379 ms). All 12 differ under exact
+comparison. We accept the minor sampling differences from changing the texture
+and its coordinates. Mean absolute channel change was 0.00176 on a 0–255 scale.
+The center battle and viewport edges were visually checked.
+
+On a4a084172, Apple M5 Pro, Chrome 159, uncapped fixed-roster Hellhole, 3D and
+full shadows, 1920×1080 CSS at DPR 2, two sequential before/after runs measured
+57.3 → 92.6 and 62.7 → 86.6 completed frames/s. A fence followed each final Pixi
+submission and was polled without blocking at later frame starts. This excludes
+display scanout. Ignore the first 12 samples. Worker start interval p95 fell
+from 43.1 to 21.4 ms and 40.7 to 23.5 ms. These are 15–17 second live samples
+with variable load. Neither reaches a sustained 120 FPS.
+
+After cropping, alternating early dispatch and both overlay batches together in
+48-frame blocks raised throughput from 88.5 to 92.9 worker starts/s. Interval
+p95 rose from 16.2 to 20.1 ms and outstanding fences from 2.9 to 4.8. Keep the
+overload drain and use the tested 4K pixel count as the new upper bound.
+At 2880×1800 the same toggle raised worker starts/s from 78.7 to 95.6
+and lowered interval p95 from 21.7 to 17.0 ms. The earlier large-surface
+results above used the uncropped renderer.
+
+Holding all three model atlas allocations at their largest observed size cut
+size changes from 11 to 5 across about 1,100 frames per variant. Alternating
+32-frame blocks measured 95.1 starts/s normally and 94.4 with retained sizes.
+Do not retain the extra memory on this evidence. Both block experiments exclude
+the first quarter of each block and alternate the order across adjacent pairs.
+
+A separate prototype modified five vertex shaders to project directly onto the
+screen, bypassing the intermediate texture at a fixed 35° angle. Alternating
+32-frame blocks on top of the new dispatch policy measured 97.5 worker starts/s
+versus 93.1 for the cropped texture. Interval p95 was 12.8 versus 15.5 ms.
+Direct projection changed filtering and 27.8% of pixels in one 4K comparison
+(index 177), and omitted the screen-space drag marquee. Treat these as exploratory
+numbers. The small gain does not yet justify replacing the projection path.
+
+### 4K model atlas packing and direct unit drawing
+
+**Prefer mixed tile sizes for the next atlas test.** They won 36 of 37 matched
+pairs. Direct unit drawing also looks promising, but it changed filtering and
+overlap. Both prototypes target the same atlas work, so their gains cannot be added.
+
+These experiments used `48ba491c8`, the cropped battlefield above, an Apple M5 Pro,
+Chrome with ANGLE Metal, 1920×1080 CSS at DPR 2, experimental 3D graphics, full
+shadows and uncapped `fixed-roster-hellhole-stream`. Runs were sequential. Background
+load varied considerably. Compare within runs where possible. Frame intervals
+measure time between render worker starts. GPU completions count final Pixi
+fences polled without blocking on subsequent frames. Neither measures monitor
+refresh. Live comparisons advance the simulation in wall time.
+
+#### Packing at unchanged texel density
+
+A separate 29-second readback sampled every 60th frame. Only 3.55% of pixels
+had nonzero alpha across 4,207 sampled 320×320 tiles. The short initial sample
+missed parts of the tank firing envelope. Across the longer sample, tank pixels
+extended from x=46 to 284 and y=41 to 220 inclusive. Machine gunners touched all
+four edges of their 192×192 tiles, so the prototypes left infantry alone. Exclude
+readback from timing. Sampled extents cannot establish safe bounds for every pose.
+
+The uniform grid used 256×224 cells. Mixed packing reserved separate rows of
+272×224 cells for tanks and 144×144 cells for other vehicle-atlas units. Around
+200 units used 7.0 instead of 20.7–21.0 megapixels. Both layouts retained model
+antialiasing. This saves space independently of the earlier allocation reuse test.
+
+| Layout | Median paired throughput gain | Wins | Worker starts/s, original → trial | p95 ms | p99 ms |
+|---|---:|---:|---:|---:|---:|
+| Uniform | 4.65% | 6/10 | 43.9 → 45.5 | 54.7 → 72.0 | 126.9 → 123.0 |
+| Mixed 1 | 16.75% | 11/11 | 39.0 → 45.9 | 79.2 → 56.5 | 137.4 → 125.2 |
+| Mixed 2 | 19.07% | 11/12 | 48.7 → 56.8 | 46.3 → 31.8 | 102.8 → 87.5 |
+| Mixed 3 | 18.84% | 14/14 | 60.2 → 72.6 | 38.9 → 32.0 | 91.5 → 66.5 |
+
+Alternate original and trial in 48-frame blocks, reversing order for each pair.
+Measure the last 36 intervals of each interior complete block. Only complete
+pairs count toward wins and median gain. GPU work can spill into adjacent
+blocks. Check rare units, deployment, attachments, muzzle flashes, damage,
+lighting and self-shadows for clipping or leakage into neighboring cells.
+Verify anchors and click bounds after changing the texture rectangle.
+
+#### Drawing units into the battlefield
+
+This prototype kept the tilted battlefield texture. It replaced the model color
+atlases with three model-family passes sharing depth on Pixi’s current framebuffer.
+The earlier direct projection experiment instead removed the battlefield texture.
+The prototype approximated upright projection and draw order, omitted multisample
+antialiasing (MSAA) and assumed at most 400 instances per family. The 12 fixed
+captures exercised 257–316 active models total.
+
+- Two 15-second direct runs recorded 76.8 and 82.9 GPU completions/s between
+  original runs of 62.9 and 49.0. Discard the first 12 frames of each run.
+- In 12-second controls, disabling only model MSAA in the original renderer gave
+  48.3 and 91.8 completions/s. The adjacent direct runs gave 55.1 and 81.6,
+  respectively. The ranking reversed, leaving the contribution of MSAA unresolved.
+- The final 12-second sequence measured 88.4 → 113.5 → 67.5 completions/s for
+  original → direct → original. Worker interval p99 was 54.1 → 21.4 → 84.5 ms.
+  Do not extrapolate the best run to a sustained 120 FPS.
+
+Using the same 12 fixed indices and 1379 ms clock as the battlefield crop, exact
+RGBA comparison failed on every frame for both mixed packing and direct drawing.
+Mixed packing changed 0.351% of pixels with mean absolute RGB channel error
+0.068 out of 255. Direct drawing changed 8.78% with error 1.985. The uniform grid
+did not receive a parity check. Revisit direct drawing against mixed packing
+with equivalent antialiasing, projection, depth and overlay ordering, including
+dense infantry and vehicle overlaps as seen at index 177.
+
+#### Follow-up with production tile bounds and 4× MSAA
+
+**Keep the packed atlas as the comparison baseline.** Restoring multisampling
+and Pixi ordering removed the earlier direct prototype’s throughput advantage.
+These follow-ups used the same 4K Hellhole workload, hardware and timing
+definitions as above.
+
+The production candidate at `96321d087` expanded tank tiles to 288×248 and
+artillery to 192×184 after pose sweeps. It retained 144×144 cells for smaller
+measured rigs, full 320×320 cells for unmeasured rigs and original grid spacing
+for directional self-shadows. In the 48-frame block test, the control forced
+grid layout during the first push of each page and restored the lighting flag
+before drawing. Around 200 units averaged 20.80 → 8.35 megapixels per page.
+Packing won all 15 pairs, with a median 19.06% throughput gain. Worker starts/s
+rose from 64.65 to 76.77, p95 fell from 39.57 to 24.72 ms and p99 fell from
+72.11 to 68.49 ms. The dynamic texture update at `655ef5b7d` reproduced all
+12 packed candidate image hashes. Against the original grid, all 12 images
+differed, with 0.352% of pixels changed and mean absolute RGB channel error
+0.068 out of 255.
+
+The ordered direct prototype (local `3afed04b4`, based on `653e9ccba`) applied
+inverse tilt per vertex. It split model runs around overlapping Pixi drawables
+and resolved each run’s multisampled surface at its position in the draw order.
+Paged atlas fallback handled overflow, shot reveals, outlines, special effects
+and model self-shadows. This removed the earlier fixed instance cap.
+
+A second variant resolved color and depth once, then composited 3–21 regions
+through a depth-range shader. One resolved depth can misrepresent mixed MSAA
+coverage at intersecting silhouettes. Visual parity remains unproven for both
+direct paths.
+
+Six sequential 14-second runs followed the order below. Exclude the first 12
+frames after instrumentation. GPU completions use final-context fences and
+interval percentiles use worker start times.
+
+| Run | GPU completions/s | p50 ms | p95 ms | p99 ms |
+|---|---:|---:|---:|---:|
+| Packed atlas | 57.28 | 11.6 | 45.16 | 99.01 |
+| Ordered direct | 42.57 | 16.9 | 62.66 | 141.59 |
+| Single depth resolve | 48.89 | 15.7 | 37.40 | 52.70 |
+| Single depth resolve | 53.43 | 15.2 | 35.12 | 55.06 |
+| Ordered direct | 37.35 | 22.65 | 52.58 | 136.00 |
+| Packed atlas | 53.41 | 14.8 | 36.70 | 88.80 |
+
+The single resolve improved p99 in both trials but did not establish a
+throughput gain over packing. Revisit only with a way to preserve per-sample
+coverage and reduce the cost of interleaving models with other drawables.
+Do not use the earlier 113.5 completions/s as a quality-equivalent comparison.
+
+### Shared battlefield depth for live 3D units
+
+The working approach draws opaque model batches straight into Pixi's battlefield.
+Give each model a slice of the existing depth buffer, then place each group of
+intervening Pixi objects at the boundary between adjacent models. A marker costs
+a batch break but avoids a separate color resolve. Keep the existing world-Y
+sort and painter order for the intervening objects. A diagnostic on dc146c0cc
+found 158 trench lips, 67 other intervening containers and no canopy sprites
+across 20 samples. This workload cannot establish performance in dense forests.
+
+In the earlier four-mode prototype on dc146c0cc, split direct rendering achieved
+45.08 GPU completions/s. A shared 4× MSAA buffer resolved once achieved 71.70,
+the packed control 80.23, and writing in place with a single sample 94.57.
+Enabling 4× MSAA on the whole tilted battlefield in a separate trial yielded
+75.00. Two fresh-browser trials per side averaged 78.4 packed and 90.1 in place.
+A single resolved depth value cannot preserve per-sample coverage. Avoid repeating
+the split or whole-sheet variants without a different approach to edge quality.
+
+The replacement removes the three independent Three.js canvases, model color
+atlases, tile packing and cross-context canvas transfers. Fades, glow, outlines
+and shot reveals use individual, reusable Pixi targets so opacity and filters
+operate on the whole body. Those draws still cost time. Normal rendering retains
+the terrain shadow mask, optional sun self-shading, pose palettes, muzzle
+projection and model-based picking. The classic sprite preference is separate.
+
+Compared with 6c96e6f3d on the Apple M5 Pro in Chrome, uncapped full shadows,
+fixed-roster-hellhole-stream, 1920×1080 CSS at DPR 2. Each row is a fresh browser,
+run sequentially in table order. Exclude 12 initial instrumented frames. Count
+signaled WebGL fences in the final context, with nonblocking polling and a flush
+after submission. Percentiles measure worker start intervals in milliseconds.
+These numbers describe pipelined capacity rather than displayed or input FPS.
+
+| Trial | Seconds | Path | Fences/s | p50 | p95 | p99 |
+| --- | ---: | --- | ---: | ---: | ---: | ---: |
+| 1 | 20 | Packed | 75.20 | 11.20 | 23.27 | 64.57 |
+| 2 | 20 | Direct | 76.24 | 11.90 | 21.29 | 39.90 |
+| 3 | 20 | Direct | 85.10 | 10.00 | 22.00 | 37.70 |
+| 4 | 20 | Packed | 61.10 | 15.20 | 20.20 | 57.18 |
+| 5 | 15 | Direct | 65.52 | 14.00 | 22.89 | 49.87 |
+| 6 | 15 | Packed | 56.94 | 14.10 | 44.85 | 81.47 |
+| 7 | 15 | Packed | 59.44 | 15.70 | 22.66 | 51.83 |
+| 8 | 15 | Direct | 67.87 | 13.60 | 21.62 | 42.57 |
+
+Trials 5–8 reverse the order after reducing isolated shadow allocation and
+correcting disciple health-bar placement. The direct advantage was 18% in
+the first series and 15% in the second. The absolute rate varied considerably.
+An earlier 12-second smoke run reached 124 completions/s but had a startup
+WebGL error and did not reproduce. Clear Pixi's DOM unpack flags before
+Three initializes its array and volume textures. Both series above used the
+fix and had no sampled GL errors or failed or superseded presentations.
+Flat and tilted cameras with and without vehicle self-shading, plus two cycles
+of classic and model graphics, were exercised separately from the timing runs.
+
+At fixed visual time 1379 ms, compare stream frame indices 131, 150, 170,
+177, 235, 398, 438, 557, 576, 752, 829 and 836. Exact RGBA comparison failed
+on all 12, as expected from replacing antialiased model tiles with native
+single-sample geometry. Across 99,532,800 pixels, 7.72% changed, 1.54% differed
+by more than 32 in any RGB channel, and mean absolute channel difference
+was 0.984/255. At native scale, tank treads and small weapons have sharper
+and more uneven edges. The final isolated shadow and health-bar corrections
+reproduced all 12 direct PNGs byte for byte. This does not validate every
+lighting or item combination or establish temporal stability during camera motion.
+
+#### Local follow-up with the expanded death animations
+
+Against 703f77814, the local replacement submits the death pose after setting
+the current opacity. This keeps opaque poses in the regular group and composites
+a fading body as a whole. Four more 15-second runs used the method above.
+
+| Trial | Path | Fences/s | p50 | p95 | p99 |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 1 | Packed | 79.89 | 9.30 | 31.80 | 67.68 |
+| 2 | Direct | 88.31 | 9.10 | 23.20 | 37.06 |
+| 3 | Direct | 87.94 | 9.10 | 23.60 | 39.04 |
+| 4 | Packed | 77.31 | 9.50 | 32.28 | 70.87 |
+
+That is a 12.1% increase in mean throughput, with fewer long stalls. The mean
+of the two run-level p99 intervals fell from 69.28 to 38.05 ms. This still
+misses the sustained 120 Hz target. The test covers direct model rendering
+within the existing tilted battlefield. Terrain, the final projection, HUD
+and fog still use the existing presentation pipeline.
+The same 12-frame exact comparison against 703f77814 changed 7.85% of pixels,
+with a mean absolute RGB difference of 0.997/255. All 12 frames differ.
+Fine edges, particularly tracks and weapons, show the change in sampling.
+
+## Local experiment — project the world into the final framebuffer
+
+Keep Three's direct 3D units, and apply the same ground projection at the end of
+Pixi world vertex shaders. This skips writing and resampling the cropped battlefield
+sheet (4360 × 2682 here). Tree cards remain upright. HUD, filter inputs and shadow
+targets keep their own coordinate systems. This result does not require a port to Three.
+
+Pinned main `2ac9965c3`, Chrome 159 on M5 Pro, 1920 × 1080 at DPR 2, uncapped
+fixed-roster Hellhole with experimental graphics and full shadows. Four independent
+12-second runs per version, ordered ABC CBA CBA ABC. Sample nonblocking WebGL fences
+each worker frame, discard 12 initial frames, then average the four rates. P99 below
+is the mean of run-level worker start interval percentiles, not display timing.
+
+| Version | GPU completions/s by run | Mean | P99 ms |
+| --- | --- | ---: | ---: |
+| A main | 99.27, 74.70, 80.61, 79.55 | 83.53 | 62.2 |
+| B direct units with sheet | 88.94, 85.23, 89.47, 85.83 | 87.37 | 37.5 |
+| C direct units and projected world | 101.92, 97.94, 101.71, 96.28 | 99.46 | 33.6 |
+
+Main varied substantially. For a more controlled comparison of B and C we also
+switched the same renderer between them in 48-frame blocks for two 24-second
+runs (BCCB then CBBC). Exclude boundary blocks and the first 11 frames per block.
+C finished the measured frame intervals faster in 44 of 51 pairs, with median
+throughput gains of 7.4% and 6.9%. Fences can cross block boundaries, so compare
+elapsed times within pairs. The older 78.6/s baseline was main at `703f77814`.
+
+Exact pixel parity fails as expected. At 12 deterministic 4K frames with visual time
+1379 ms, mean absolute RGB error was 2.32/255 against A and 2.03/255 against B.
+33.45% of pixels changed versus A, 0.82% by more than 64 in any channel.
+Fine edges look sharper and can alias. Check moving foliage and viewport-edge
+filters separately before shipping. Shader hooks depend on Pixi 8.19.0 internals.
+
+## Dedicated Tiger shadow geometry
+
+The projected terrain and flash masks share a 692-triangle Tiger proxy. Keep
+its four parts attached to the chassis, hull, turret and recoiling gun. Keep
+the visible model, picking and vehicle self-shadow geometry independent.
+Other projected rig meshes weld coincident positions within each part at
+compilation. The timing experiment measures these changes together.
+
+On main `72c2d46d1` with the pintle gun, 12 fixed 4K Hellhole captures
+(visual time 1379 ms, full shadows) differed intentionally in 0.1624% of
+pixels. Mean absolute RGB error was 0.009/255. The largest aggregate crop
+difference was near tanks in frame 829. A separate flat-ground silhouette
+check across 12 light/pose combinations averaged 97.1% intersection over union.
+
+In one uncapped 27-second 4K run on M5 Pro, alternate old/new/new/old in
+60-frame blocks, exclude the first pair and incomplete pairs, and discard 12
+frames after each switch. The new masks won 13 of 21 pairs by worker start
+interval, with median throughput gain 5.2%. P99 worker start interval fell
+from 23.1 to 14.8 ms. Fences can cross block boundaries. Earlier runs on
+`1d34990c6` ranged from +0.9% under CPU contention to +23.4% with a longer
+GPU queue. Use paired timings and report background load when repeating.
 
 ## Do not repeat these mistakes
 

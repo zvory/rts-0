@@ -517,8 +517,7 @@ for (const rustFaction of allRustCatalogs.catalogs) {
   );
   assert.deepEqual(
     rustFaction.productionAnchors.map((kind) => kindByStableId.get(kind)),
-    [...rustFaction.trainables.map((entry) => kindByStableId.get(entry.building)),
-      ...(rustFaction.id === "cultivators" ? [KIND.TOURNAMENT_GROUNDS] : [])],
+    rustFaction.trainables.map((entry) => kindByStableId.get(entry.building)),
     `${rustFaction.id} production anchors match exported trainable producers`,
   );
   for (const entry of rustFaction.abilities) {
@@ -780,7 +779,11 @@ const clientUpgradeResearchTicks = {
 };
 assertSortedObjectKeys(
   rustClientConfig.upgrades,
-  new Set(allRustCatalogs.catalogs.flatMap((catalog) => catalog.research.map((entry) => entry.id))),
+  new Set([
+    ...allRustCatalogs.catalogs.flatMap((catalog) => catalog.research.map((entry) => entry.id)),
+    // Legacy definitions are still mirrored for authored scenarios and old replays.
+    UPGRADE.DAO_WIND, UPGRADE.DAO_OF_MAGIC, UPGRADE.DAO_OF_HEAVINESS,
+  ]),
   "rules dump upgrades cover every client-mirrored catalog upgrade",
 );
 for (const [upgradeId, expected] of Object.entries(rustClientConfig.upgrades)) {

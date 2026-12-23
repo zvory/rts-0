@@ -70,7 +70,7 @@ export function updateItemRadiance(instance, entity, now) {
       instance.itemGlow.anchor.set(0.5);
       instance.itemGlow.tint = 0xffc34f;
       instance.itemGlow.blendMode = "add";
-      instance.itemGlowBlur = new PIXI.BlurFilter({ strength: 4, quality: 6 });
+      instance.itemGlowBlur = new PIXI.BlurFilter({ strength: 4, quality: 6, clipToViewport: false });
       instance.itemGlow.filters = [instance.itemGlowBlur];
       instance.container.addChildAt(instance.itemGlow, 0);
     }
@@ -128,6 +128,7 @@ export function updateItemRadiance(instance, entity, now) {
       }),
       resources: { rim: instance.itemRimUniforms },
       padding: 48,
+      clipToViewport: false,
     });
   }
   instance.sprite.filters = [instance.itemRim];

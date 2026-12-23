@@ -43,11 +43,11 @@ for (let hull = 0; hull < count; hull++) for (let weapon = 0; weapon < count; we
   const point = tankEightMuzzle(strip, e, 'tank_cannon');
   assert(Number.isFinite(point.x) && Number.isFinite(point.y));
   if (hull === weapon) assert.equal(offset.x, 0, 'shared-heading attachments retain their common pivot');
-  const recoilContext = { recoilWeaponKind: 'tank_cannon', recoilProgress: 1 };
+  const recoilContext = { recoilWeaponKind: 'tank_cannon', recoilProgress: 1, shotElapsedMs: 80 };
   const recoilingOffset = tankEightTurretOffset(strip, e, recoilContext);
   const yProjection = Math.sin(55 * Math.PI / 180);
-  assert(Math.abs(recoilingOffset.x - offset.x + 3 * Math.cos(e.weaponFacing)) < 1e-10);
-  assert(Math.abs(recoilingOffset.y - offset.y + 3 * Math.sin(e.weaponFacing) * yProjection) < 1e-10);
+  assert(Math.abs(recoilingOffset.x - offset.x + 4.5 * Math.cos(e.weaponFacing)) < 1e-10);
+  assert(Math.abs(recoilingOffset.y - offset.y + 4.5 * Math.sin(e.weaponFacing) * yProjection) < 1e-10);
   const restingHullY = instance.sprite.y;
   renderFrameStripUnit(harness, e, strip, texture,
     { poolName: 'units', layerName: 'units', renderContext: recoilContext });
@@ -62,9 +62,8 @@ for (let hull = 0; hull < count; hull++) for (let weapon = 0; weapon < count; we
   assert(Math.abs(recoilingMuzzle.y - e.y - gunTipY * 1.25) < 1e-10,
     'muzzle stays on the turret through the whole-tank rock');
   assert.equal(instance.sprite.skew.y, turret.skew.y, 'hull and turret rock together');
-  assert(Math.abs(Math.tan(instance.sprite.skew.y) + 0.07 * Math.cos(e.weaponFacing)) < 1e-10);
+  if (weapon === 4) assert(instance.sprite.skew.y < 0);
   assert.equal(instance.sprite.scaleY, turret.scaleY);
-  assert.notEqual(instance.sprite.y, restingHullY);
   assert.equal(instance.container.y, e.y, 'the world anchor stays fixed');
   renderFrameStripUnit(harness, e, strip, texture,
     { poolName: 'units', layerName: 'units', renderContext: { recoilWeaponKind: 'tank_coax', recoilProgress: 1 } });
@@ -87,11 +86,9 @@ function cannonContextAt(elapsed) {
   });
 }
 const restOffset = tankEightTurretOffset(strip, eastTank);
-const halfway = cannonContextAt(650);
-assert.equal(halfway.recoilProgress, 0, 'the hull has settled after 650 ms');
-assert(tankEightTurretOffset(strip, eastTank, halfway).x < restOffset.x, 'the turret is still returning');
-assert.deepEqual(tankEightTurretOffset(strip, eastTank, cannonContextAt(1300)), restOffset,
-  'the turret settles after 1300 ms');
+assert(tankEightTurretOffset(strip, eastTank, cannonContextAt(325)).x < restOffset.x);
+assert.deepEqual(tankEightTurretOffset(strip, eastTank, cannonContextAt(650)), restOffset,
+  'the turret settles after 650 ms');
 const child = instance.tankTurret.sprite;
 instance.destroy();
 assert.equal(child.destroyed, true);

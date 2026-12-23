@@ -1,6 +1,6 @@
 import { createMinimapAnimation } from "./renderer/rigs/minimap_animation.js";
 import { createFormationGesture } from "./input/formation_gesture.js";
-import { createMinimapUnitIconLoader } from "./minimap_icon_image.js";
+import { loadMinimapModelSheet, createMinimapUnitIconLoader } from "./minimap_icon_image.js";
 import { initializeCameraView } from "./camera_view_selection.js";
 import { autoSpectatorCameraMinZoom, createMatchAutoSpectator } from "./match_auto_spectator.js";
 import {
@@ -50,6 +50,7 @@ import { EVENT, KIND, S } from "./protocol.js";
 import { dom, isTextEntry } from "./bootstrap.js";
 import { createMatchCommandIssuer } from "./match_command_issuer.js";
 
+import { bindSelectionAudio } from "./match_selection_audio.js";
 import { MatchCombatAudio, worldCombatBedAllowed } from "./match_combat_audio.js";
 import { MatchNoticePresenter } from "./match_notice_presenter.js";
 import { applyRoomTimeState as applyRoomTimeStateModel } from "./match_room_time.js";
@@ -225,6 +226,9 @@ export class Match {
       "match.controlPolicy",
       () => createControlPolicyProjection(this.labControlPolicy),
     );
+    if (this.audio && !this.replayViewer && this.capabilities.commands.gameplay) {
+      this.unbindSelectionAudio = bindSelectionAudio(this.state, this.audio, this.controlPolicy);
+    }
     this.combatAudio = this._timeInit(
       "match.combatAudio",
       () => new MatchCombatAudio({ audio: this.audio, state: this.state, controlPolicy: this.controlPolicy }),
@@ -284,6 +288,7 @@ export class Match {
         controlPolicy: this.controlPolicy,
         unitIcons: options.preparedBattlefield?.minimapUnitIcons,
         unitAnimation: options.preparedBattlefield ? null : createMinimapAnimation(),
+        loadModelSheet: loadMinimapModelSheet,
         loadUnitIcon: createMinimapUnitIconLoader(liveUnitIconMarkupFor, dom.minimap),
         artilleryIconMarkup: liveUnitIconMarkupFor(KIND.ARTILLERY),
       }),
@@ -1207,6 +1212,8 @@ export class Match {
     this.stopMatchPings();
     this.stopNetReports();
     this.stopAllMachineGunSounds();
+    this.unbindSelectionAudio?.();
+    this.unbindSelectionAudio = null;
     this.combatAudio?.destroy();
     this.combatAudio = null;
     this.noticePresenter = null;
@@ -1280,6 +1287,8 @@ export class Match {
     this.stopMatchPings();
     this.stopNetReports();
     this.stopAllMachineGunSounds();
+    this.unbindSelectionAudio?.();
+    this.unbindSelectionAudio = null;
     this.combatAudio?.destroy();
     this.combatAudio = null;
     this.noticePresenter = null;

@@ -225,7 +225,7 @@ fn shop_armor_adds_to_unit_armor_before_penetration_and_health_mutation() {
             100,
             1,
             (100.0, 200.0),
-            0,
+            None,
             1,
         );
         assert_eq!(

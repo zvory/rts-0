@@ -243,5 +243,5 @@ export function build(T, kind) {
     }
   }
   update({});
-  return { root, update };
+  return { body: torso, limbs, weapon: null, head, mantle, skirt, root, update };
 }

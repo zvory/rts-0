@@ -157,7 +157,8 @@ struct GameCheckpointV1 {
     ability_runtime: AbilityRuntime,
     mortar_shells: MortarShellStore,
     artillery_shells: ArtilleryShellStore,
-    disciple_shots: super::disciple_shot::DiscipleShotStore,
+    #[serde(rename = "discipleShots")]
+    direct_shots: super::direct_shot::DirectShotStore,
     #[serde(default)]
     panzerfaust_shots: PanzerfaustShotStore,
     active_construction_sites: BTreeSet<u32>,
@@ -213,7 +214,7 @@ impl GameCheckpointV1 {
             ability_runtime: state.ability_runtime.clone(),
             mortar_shells: state.mortar_shells.clone(),
             artillery_shells: state.artillery_shells.clone(),
-            disciple_shots: state.disciple_shots.clone(),
+            direct_shots: state.direct_shots.clone(),
             panzerfaust_shots: state.panzerfaust_shots.clone(),
             active_construction_sites: state.active_construction_sites.clone(),
             lab_god_mode_players: state.lab_god_mode_players.clone(),
@@ -291,7 +292,7 @@ impl GameCheckpointV1 {
             ability_runtime: self.ability_runtime,
             mortar_shells: self.mortar_shells,
             artillery_shells: self.artillery_shells,
-            disciple_shots: self.disciple_shots,
+            direct_shots: self.direct_shots,
             panzerfaust_shots,
             seed: self.seed,
             starting_loadouts: self.starting_loadouts,
@@ -441,8 +442,8 @@ impl GameCheckpointV1 {
             &player_ids,
             &entity_ids,
         )?;
-        validate_disciple_shots(
-            &self.disciple_shots,
+        validate_direct_shots(
+            &self.direct_shots,
             &player_ids,
             self.entities.next_id,
             map,

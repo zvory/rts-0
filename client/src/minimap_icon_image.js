@@ -70,6 +70,12 @@ async function fetchImageDataUrl(href, { signal = null } = {}) {
   return `data:${mimeType};base64,${btoa(binary)}`;
 }
 
+export async function loadMinimapModelSheet(path, signal) {
+  const response = await fetch(path, { credentials: "same-origin", signal });
+  if (!response.ok) throw Error(`Could not load ${path}: HTTP ${response.status}`);
+  return createImageBitmap(await response.blob());
+}
+
 // Share source bytes across team-colored portraits, but keep their tinted images independent.
 // The SVG document is handed to the image as a Blob URL: the bytes are identical to the former
 // data URL, without percent-encoding each embedded sheet on the main thread.

@@ -24,7 +24,6 @@ export function riflemanPoseFrame(instance, entity, context) {
   instance.poseDirection = direction;
   let pose = occupiedTrench ? 11 : 0;
   if (moving) {
-    instance._riflemanFirstShot = null;
     instance._riflemanShot = null;
     pose = 2 + unitLoopFrame(entity, now, 90, 6);
   } else {
@@ -32,20 +31,14 @@ export function riflemanPoseFrame(instance, entity, context) {
       const shot = now - (Number(context.recoilPhase) || 0) * 420;
       if (instance._riflemanShot == null || shot > instance._riflemanShot + 150) {
         instance._riflemanShot = shot;
-        instance._riflemanFirstShot ??= shot;
       }
     }
-    if (instance._riflemanFirstShot != null) {
-      const raiseAge = (now - instance._riflemanFirstShot) * unitFiringRate(entity);
-      if (raiseAge < 350) pose = occupiedTrench ? 11 : raiseAge < 45 ? 8 : raiseAge < 90 ? 1 : raiseAge < 160 ? 9 : raiseAge < 260 ? 10 : 11;
-      else {
-        const age = (now - instance._riflemanShot) * unitFiringRate(entity) - 350;
-        pose = age < 0 ? 11 : age < 70 ? 12 : age < 260 ? 13 : age < 380 ? 14 : 11;
-        const engaging = entity.targetId != null;
-        if (!occupiedTrench && !engaging && now - instance._riflemanShot > 1500) {
-          pose = now - instance._riflemanShot < 1660 ? 15 : 0;
-          if (pose === 0) { instance._riflemanFirstShot = null; instance._riflemanShot = null; }
-        }
+    if (instance._riflemanShot != null) {
+      const age = (now - instance._riflemanShot) * unitFiringRate(entity);
+      pose = age < 0 ? 11 : age < 70 ? 12 : age < 260 ? 13 : age < 380 ? 14 : 11;
+      if (!occupiedTrench && entity.targetId == null && now - instance._riflemanShot > 1500) {
+        pose = now - instance._riflemanShot < 1660 ? 15 : 0;
+        if (pose === 0) instance._riflemanShot = null;
       }
     }
   }

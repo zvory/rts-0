@@ -60,15 +60,44 @@ try{process.env.RTS_INTERACT_EXPERIMENTAL_GRAPHICS='1';const url=interactLaunchU
 finally{if(prior===undefined)delete process.env.RTS_INTERACT_EXPERIMENTAL_GRAPHICS;else process.env.RTS_INTERACT_EXPERIMENTAL_GRAPHICS=prior;}
 console.log('Experimental infantry routing: opt-in, distinct caches, spent-launcher recovery, complete packed geometry and Lab startup passed');
 
+import {tiltScreen} from '../client/src/camera_tilt.js';
 import {MapTiltPresentation,presentBattlefield} from '../client/src/renderer/map_tilt.js';
 const priorPixi=globalThis.PIXI;let texturesDestroyed=0,meshesDestroyed=0,resizes=0;
 try{
- globalThis.PIXI={RenderTexture:{create(options){return{...options,source:{resolution:options.resolution},resize(w,h,resolution){this.width=w;this.height=h;this.source.resolution=resolution;resizes++;},destroy(){texturesDestroyed++;}};}},PerspectiveMesh:class{constructor(options){Object.assign(this,options);}setCorners(...points){assert(points.every(Number.isFinite));}destroy(){meshesDestroyed++;}}};
- const app={renderer:{screen:{width:1100,height:900},resolution:1,render({target}){assert.equal(target.source.resolution,this.resolution);}},stage:{addChildAt(){}},render(){}},plane=new MapTiltPresentation(app),world={visible:true};
+ globalThis.PIXI={RenderTexture:{create(options){return{...options,source:{resolution:options.resolution},resize(w,h,resolution){this.width=w;this.height=h;this.source.resolution=resolution;resizes++;},destroy(){texturesDestroyed++;}};}},PerspectiveMesh:class{constructor(options){Object.assign(this,options);this.geometry={uvs:new Float32Array([0,0,.5,.5,1,1])};}setCorners(...points){assert(points.every(Number.isFinite));}destroy(){meshesDestroyed++;}}};
+ const app={renderer:{screen:{width:1100,height:900},resolution:1,render({target}){assert.equal(target.source.resolution,this.resolution);}},stage:{addChildAt(){}},render(){}},plane=new MapTiltPresentation(app),world={visible:true,x:61.25,y:-6.5,position:{set(x,y){world.x=x;world.y=y;}}};
  plane.present(world,35);const texture=plane.texture,mesh=plane.mesh;
  app.renderer.resolution=2;plane.present(world,35);app.renderer.screen.width=1000;plane.present(world,35);
  assert.equal(plane.texture,texture,'DPR/viewport changes must preserve the texture source referenced by cached GPU bind groups');assert.equal(plane.mesh,mesh);assert.equal(resizes,2);assert.equal(texturesDestroyed,0);
  const owner={app,world,_mapTiltDegrees:0,_mapTiltPresentation:plane};presentBattlefield(owner);assert.equal(plane.mesh.visible,false);assert.equal(world.visible,true);owner._mapTiltDegrees=35;presentBattlefield(owner);assert.equal(plane.texture,texture);assert.equal(plane.mesh.visible,true);
+ // Every viewport corner must land inside the padded sheet. Remapping from
+ // the same original UVs on every resize prevents cumulative drift.
+ for(const [w,h,resolution,degrees] of [[1920,1080,2,35],[799,1111,1.25,45],[2559,987,1.5,.1],[1920,1080,2,35]]){
+   app.renderer.screen={width:w,height:h};
+   app.renderer.resolution=resolution;
+   let left,top;
+   app.renderer.render=()=>{left=61.25-world.x;top=-6.5-world.y;};
+   plane.present(world,degrees);
+   assert.equal(world.x,61.25);assert.equal(world.y,-6.5);
+   for(const offset of [left,top])assert(Math.abs(offset*resolution-Math.round(offset*resolution))<1e-6);
+   for(const x of [0,w])for(const y of [0,h]){
+     const ground=tiltScreen({viewW:w,viewH:h,mapTilt:degrees},{x,y},true);
+     const tx=ground.x+w/2-left,ty=ground.y+h/2-top;
+     assert(tx>=1/resolution&&tx<=texture.width-1/resolution);
+     assert(ty>=1/resolution&&ty<=texture.height-1/resolution);
+   }
+   if(degrees===35)assert(texture.width*texture.height<1.5*w*h);
+   const uvs=mesh.geometry.uvs;
+   for(let i=0;i<=2;i++){
+     assert(Math.abs(uvs[2*i]*texture.width+left-i*w)<.001);
+     assert(Math.abs(uvs[2*i+1]*texture.height+top-i*h)<.001);
+   }
+   plane.present(world,degrees);
+   assert.equal(mesh.geometry.uvs,uvs);
+ }
+ app.render=()=>{throw new Error('presentation failed');};
+ assert.throws(()=>plane.present(world,35),/presentation failed/);
+ assert.equal(world.x,61.25);assert.equal(world.y,-6.5);assert.equal(world.visible,true);
  plane.destroy();assert.equal(texturesDestroyed,1);assert.equal(meshesDestroyed,1);
 }finally{if(priorPixi===undefined)delete globalThis.PIXI;else globalThis.PIXI=priorPixi;}
 

@@ -103,7 +103,7 @@ function commandInput(selected, entities) {
 
   const gfx = new RecordingGraphics();
   _drawAbilityTargetPreview.call(
-    { _feedbackGfx: gfx, _map: input.state.map },
+    { _groundFeedbackGfx: gfx, _map: input.state.map },
     { abilityTargetPreview: preview },
   );
   assert(

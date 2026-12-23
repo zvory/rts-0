@@ -1,3 +1,6 @@
+import { machineGun } from "./kj_machine_gun.js";
+import { progress, arc, scorch } from "./kj_car_wreck.js";
+
 // Scout car candidate, authored in metres. Each rigid part batches its painted
 // and unpainted triangles separately so livery changes need no geometry rebuild.
 export function build(T, kind) {
@@ -9,8 +12,7 @@ export function build(T, kind) {
     edge = 0x9da6a8,
     black = 0x151a21,
     tire = 0x292831;
-  const brass = 0xc2843a,
-    leather = 0x854529;
+  const leather = 0x854529;
   const team = "paint",
     shade = "shade",
     rim = "rim";
@@ -23,11 +25,12 @@ export function build(T, kind) {
     part.position.set(x, y, z);
     return part;
   };
-  const chassis = make(root);
-  chassis.scale.setScalar(scale);
+  const body = make(root);
+  body.scale.setScalar(scale);
+  const chassis = make(body);
   const hull = make(chassis);
-  const turret = make(hull, 0, 2.12, -1.2);
-  const gun = make(turret);
+  const mount = make(body);
+  const turret = make(mount, 0, 2.12, -1.2);
   const batches = new Map();
   function add(part, c, geo, x, y, z, rx = 0, ry = 0, rz = 0) {
     if (!batches.has(part)) batches.set(part, new Map());
@@ -176,16 +179,7 @@ export function build(T, kind) {
   box(hull, black, 0, 0.96, -1.2, 0.8, 0.098, 0.8);
   cyl(hull, steel, 0, 1.091, -1.2, 0.274, 0.172);
   cyl(hull, black, 0, 1.57, -1.2, 0.101, 0.975);
-  cyl(turret, steel, 0, -0.085, 0, 0.157, 0.354, "x");
-  box(gun, black, 0, 0.106, 0.081, 0.27, 0.296, 0.791);
-  box(gun, steel, 0, 0.268, 0.081, 0.298, 0.069, 0.676);
-  box(gun, leather, 0, 0.073, -0.468, 0.145, 0.201, 0.335);
-  box(gun, 0x616643, -0.268, 0.083, 0.161, 0.302, 0.309, 0.434);
-  for (let j = 0; j < 4; j++) cyl(gun, brass, -0.207, 0.223, 0.022 + j * 0.077, 0.037, 0.249, "x");
-  cyl(gun, black, 0, 0.119, 1.093, 0.082, 1.347, "z");
-  for (let j = 0; j < 7; j++) cyl(gun, steel, 0, 0.119, 0.52 + j * 0.125, 0.095, 0.065, "z");
-  cyl(gun, steel, 0, 0.119, 1.731, 0.109, 0.172, "z");
-  cyl(gun, black, 0, 0.119, 1.823, 0.062, 0.024, "z");
+  const { gun, flash } = machineGun(T, turret, { make, box, cyl, black, steel });
 
   // Hood recognition mark, bonnet catches and canvas rolls.
   for (const s of sides) {
@@ -209,19 +203,10 @@ export function build(T, kind) {
     }
   }
   batches.clear();
-  const flash = make(gun, 0, 0.119, 1.836);
-  const flame = new T.Mesh(new T.ConeGeometry(0.197, 0.728, 7), new T.MeshBasicMaterial({ color: 0xffb332 }));
-  flame.rotation.x = pi / 2;
-  flame.position.z = 0.364;
-  flash.add(flame);
-  const spark = new T.Mesh(new T.OctahedronGeometry(0.179), new T.MeshBasicMaterial({ color: 0xfff7cb }));
-  spark.scale.set(1.35, 1.35, 1.91);
-  spark.position.z = 0.184;
-  flash.add(spark);
-  flash.visible = false;
   const local = {};
-  function update({ time = 0, moving = false, fire = 0, aim = 0, color = 0x497bad, wheelsState = local }) {
-    paints.color.setHex(color);
+  function update({ wreckMs, time = 0, moving = false, fire = 0, aim = 0, color = 0x497bad, wheelsState = wreckMs == null ? local : {} }) {
+    const ms = wreckMs ?? 0;
+    fixed.color.setScalar(scorch(paints, color, ms));
     const dt = Math.max(0, time - (wheelsState.previous ?? time));
     wheelsState.previous = time;
     const angles = wheelsState.angles ??= new Float64Array(wheels.length);
@@ -232,9 +217,19 @@ export function build(T, kind) {
     }
     hull.position.y = moving ? 0.022 * Math.sin(time * 18) : 0;
     hull.rotation.x = (moving ? 0.014 * Math.sin(time * 13) : 0) - 0.009 * fire;
-    turret.rotation.y = aim;
+    // Roll onto the left fenders while the gun tears off to the right.
+    const roll = progress(ms, 485);
+    const bounce = arc(progress(ms, 175, 485));
+    chassis.position.set(-0.48 * roll, 1.26 * roll + 1.05 * arc(roll) + 0.17 * bounce, 0);
+    chassis.rotation.set(0.17 * arc(roll), -0.32 * roll, pi / 2 * roll - 0.14 * bounce);
+    mount.position.y = hull.position.y;
+    mount.rotation.x = hull.rotation.x;
+    const toss = progress(ms, 645);
+    turret.position.set(2.6 * toss, 2.12 - 1.70 * toss + 1.74 * arc(toss) +
+      0.24 * arc(progress(ms, 210, 645)), -1.2 - 0.55 * toss);
+    turret.rotation.set(2 * pi * toss, aim * (1 - toss) + 0.4 * toss, pi / 2 * toss, "YXZ");
     gun.position.z = -0.106 * fire;
-    flash.visible = fire > 0.84;
+    flash.visible = wreckMs == null && fire > 0.84;
     flash.rotation.z = time * 28;
   }
   return { root, update, muzzle: flash };

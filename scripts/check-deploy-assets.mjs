@@ -97,6 +97,7 @@ for (const entry of fs.readdirSync(repoRoot, { withFileTypes: true })) {
 for (const excludedPath of [
   ".git",
   ".docdrift",
+  "artifacts",
   "desktop",
   "node_modules",
   "plans",

@@ -30,9 +30,10 @@ export function infantryModelFor(renderer, entity) {
 }
 
 export function renderFrameStripUnit(renderer, entity, strip, texture, options = {}) {
-  if (!strip || !texture || !options.poolName || !options.layerName) return null;
+  if (!strip || !options.poolName || !options.layerName) return null;
   const model = !options.silhouetteShadow && infantryModelFor(renderer, entity);
   if (model) return model.render(renderer, entity, options);
+  if (!texture) return null;
   const pool = renderer._liveRigPools?.[options.poolName];
   if (!pool) return null;
   const renderContext = options.renderContext || {};
@@ -81,6 +82,11 @@ export function renderFrameStripUnit(renderer, entity, strip, texture, options =
     updateTankEightParts(renderer, instance, entity, renderContext);
   } else {
     updateUprightUnitSprite(renderer, instance);
+  }
+  if (options.poolName === "liveUnitRigs") {
+    instance.dissolve?.clear();
+    instance.lastPose = entity.daoMaster && !renderContext.occupiedTrench
+      ? { kind: entity.kind, owner: entity.owner, master: true } : null;
   }
   updateTrenchMask(instance, renderContext);
   return instance;
@@ -351,7 +357,7 @@ function createDefaultFrameStripPixiFactory(pixi = globalThis.PIXI) {
     createTexture: (source, rectangle) => new pixi.Texture({ source, frame: rectangle }),
     createSprite: (spriteTexture) => new pixi.Sprite(spriteTexture),
     createGraphics: () => new pixi.Graphics(),
-    createShadowBlur: () => new pixi.BlurFilter({ strength: 2, quality: 4, resolution: 2 }),
+    createShadowBlur: () => new pixi.BlurFilter({ strength: 2, quality: 4, resolution: 2, clipToViewport: false }),
   };
 }
 

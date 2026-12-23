@@ -49,44 +49,32 @@ import { createInspectionPngPixiFactory, FakeContainer } from "../helpers/rig_in
   }
 }
 
-// An enabled preference does not imply a ready atlas. Fallback tracers must
-// accompany the normal art's immediate shot, and expire on that same clock.
-{
+// A 180 px rifle shot takes two ticks, independent of atlas readiness.
+for (const ready of [false, true]) {
   const attacker = { id: 1, kind: "rifleman", x: 100, y: 200, facing: 0 };
   const effects = new VisualEffectBuffers();
   effects.applySnapshotEvents([
-    { e: EVENT.ATTACK, from: 1, to: 2, weaponKind: "rifleman_rifle" },
-  ], 1000, () => null, true);
+    { e: EVENT.ATTACK, from: 1, to: 2, toPos: [280, 200], weaponKind: "rifleman_rifle" },
+  ], 1000, () => null);
   const state = {
-    entityById: id => id === 1 ? attacker : { x: 200, y: 200 },
+    entityById: id => id === 1 ? attacker : null,
     liveMuzzleFlashes: now => effects.liveMuzzleFlashes(now),
   };
-  for (const ready of [false, true]) for (const now of [1000, 1350]) {
-    const graphics = new RecordingGraphics();
-    _drawMuzzleFlashes.call({
-      visualNow: () => now,
-      _feedbackGfx: graphics,
-      _experimentalRiflemanFrameStrip: () => ready ? {} : null,
-    }, state);
-    assert.equal(graphics.calls.length > 0, ready ? now === 1350 : now === 1000,
-      "feedback timing follows ready experimental art or immediate normal fallback");
+  const renderer = { _experimentalRiflemanFrameStrip: () => ready ? {} : null };
+  let lastX = 100;
+  for (const now of [1016, 1033, 1050, 1067, 1350]) {
+    const graphics = renderer._feedbackGfx = new RecordingGraphics();
+    renderer.visualNow = () => now;
+    _drawMuzzleFlashes.call(renderer, state);
+    const lines = graphics.calls.filter(call => call[0] === "lineTo");
+    assert.equal(lines.length, now < 1067 ? 1 : 0);
+    if (!lines.length) continue;
+    const [, x, y] = lines[0];
+    const [, sx, sy] = graphics.calls.find(call => call[0] === "moveTo");
+    assert.ok(x > lastX && x < 280);
+    assertApprox(Math.hypot(x - sx, y - sy), 7.5, 0.001, "short moving bullet");
+    lastX = x;
   }
-  let ready = false, now = 1000;
-  const graphics = new RecordingGraphics();
-  const renderer = {
-    visualNow: () => now,
-    _feedbackGfx: graphics,
-    _experimentalRiflemanFrameStrip: () => ready ? {} : null,
-  };
-  _drawMuzzleFlashes.call(renderer, state);
-  assert.ok(graphics.calls.length > 0);
-  graphics.calls.length = 0;
-  ready = true; now = 1350;
-  _drawMuzzleFlashes.call(renderer, state);
-  assert.equal(graphics.calls.length, 0, "atlas readiness cannot replay a fallback shot");
-  now = 1600;
-  _drawMuzzleFlashes.call(renderer, state);
-  assert.equal(renderer._experimentalShotTimes.size, 0, "expired shot timing is released");
 }
 
 const storage = memoryStorage();
@@ -228,8 +216,8 @@ for (let direction = 0; direction < 16; direction++) {
     }
     entity.weaponFacing = angle;
     const animationState = { strip };
-    // First shot articulates settle/ready/raise/shoulder/aim, then recoil/bolt/re-aim.
-    for (const [now,pose] of [[0,8],[60,1],[100,9],[200,10],[300,11],[360,12],[500,13],[650,14],[800,11]]) {
+    // Recoil starts at launch, followed by bolt and re-aim.
+    for (const [now,pose] of [[0,12],[60,12],[100,13],[200,13],[300,14],[400,11]]) {
       const context={now,frameStripMoving:false,recoilProgress:now<420?1:0,
         recoilPhase:now/420,recoilWeaponKind:"rifleman_rifle"};
       assert.equal(frameStripFrameIndex(strip, entity, context, animationState),direction*16+pose);
@@ -283,13 +271,13 @@ console.log("experimental_graphics_contracts: one-time default-on persistence, l
 
 // Presentation delay is scoped to opt-in Rifleman shots; other weapons and simulation
 // event times retain their existing behavior with either setting.
-for (const enabled of [false,true]) {
+{
  const effects=new VisualEffectBuffers();
  effects.applySnapshotEvents([
   {e:EVENT.ATTACK,from:1,to:2,weaponKind:"rifleman_rifle"},
   {e:EVENT.ATTACK,from:3,to:2,weaponKind:"machine_gunner_mg"},
- ],1000,()=>null,enabled);
- assert.equal(effects.muzzleFlashes[0].createdAt,enabled?1350:1000);
+ ],1000,()=>null);
+ assert.equal(effects.muzzleFlashes[0].createdAt,1000);
  assert.equal(effects.muzzleFlashes[1].createdAt,1000);
  assert.equal(effects.weaponRecoilById.get(1).startedAt,1000);
 }
@@ -297,9 +285,9 @@ for (const enabled of [false,true]) {
  const state=new VisualEffectBackedState();state.entityById=()=>null;
  const match={state};applyMatchExperimentalGraphics(match,true);
  state.applySnapshotVisualEvents([{e:EVENT.ATTACK,from:1,to:2,weaponKind:"rifleman_rifle"}],1000);
- assert.equal(state.muzzleFlashes[0].createdAt,1350);
+ assert.equal(state.muzzleFlashes[0].createdAt,1000);
  applyMatchExperimentalGraphics(match,false);
- assert.equal(state.muzzleFlashes[0].createdAt,1000,"opting out restores pending shot timing immediately");
+ assert.equal(state.muzzleFlashes[0].createdAt,1000,"graphics changes preserve shot timing");
  state.applySnapshotVisualEvents([{e:EVENT.ATTACK,from:1,to:2,weaponKind:"rifleman_rifle"}],2000);
  assert.equal(state.muzzleFlashes[1].createdAt,2000);
 }
@@ -426,11 +414,11 @@ for (let heading = 0; heading < 16; heading++) {
   const subject = { id: 901, kind: "rifleman", x: 100, y: 200, state: "idle",
     facing: 0, weaponFacing: Math.PI / 2 + heading * Math.PI / 8, targetId: null };
   const instance = { strip };
-  for (const [now, pose] of [[0,11], [100,11], [300,11], [360,12], [500,13], [650,14], [800,11], [1700,11], [3000,11]]) {
+  for (const [now, pose] of [[0,12], [100,13], [300,14], [500,11], [650,11], [800,11], [1700,11], [3000,11]]) {
     const context = { now, occupiedTrench: true, frameStripMoving: true,
       recoilProgress: now < 420 ? 1 : 0, recoilPhase: now / 420, recoilWeaponKind: "rifleman_rifle" };
     assert.equal(frameStripFrameIndex(strip, subject, context, instance), heading * 16 + pose,
-      "entrenched rifle stays level through windup, shot, bolt cycle and long idle");
+      "entrenched rifle stays level through shot, bolt cycle and long idle");
   }
   assert.equal(frameStripFrameIndex(strip, subject, { now: 4000, occupiedTrench: false, frameStripMoving: false }, instance),
     heading * 16, "leaving a trench restores normal lowered idle");

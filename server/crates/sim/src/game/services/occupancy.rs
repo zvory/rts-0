@@ -35,6 +35,7 @@ struct OccupancyData {
     all_ground_blocked: Vec<bool>,
     vehicle_body_blocked: Vec<bool>,
     tree_path_cost: Vec<bool>,
+    near_tree: Vec<bool>,
     tree_trunks_by_tile: Vec<Vec<(f32, f32)>>,
     all_ground_clearance_tiles: Vec<u16>,
     vehicle_body_clearance_tiles: Vec<u16>,
@@ -74,6 +75,7 @@ impl OccupancyData {
         let cells = map.width.saturating_mul(map.height) as usize;
         let mut all_ground_blocked = vec![false; cells];
         let mut vehicle_body_blocked = vec![false; cells];
+        let mut near_tree = vec![false; cells];
         let mut tree_path_cost = vec![false; cells];
         let mut tree_trunks_by_tile = vec![Vec::new(); cells];
         for &(tx, ty) in &map.no_vehicle_tiles {
@@ -91,6 +93,15 @@ impl OccupancyData {
                 continue;
             }
             let idx = (ty * map.width + tx) as usize;
+            // A vehicle centered two tiles away can still touch a trunk across a tile
+            // boundary. Mark the entire Chebyshev neighborhood once per occupied tile.
+            if !tree_path_cost[idx] {
+                for y in ty.saturating_sub(2)..=ty.saturating_add(2).min(map.height - 1) {
+                    for x in tx.saturating_sub(2)..=tx.saturating_add(2).min(map.width - 1) {
+                        near_tree[(y * map.width + x) as usize] = true;
+                    }
+                }
+            }
             tree_path_cost[idx] = true;
             tree_trunks_by_tile[idx].push((doodad.x as f32, doodad.y as f32));
         }
@@ -136,6 +147,7 @@ impl OccupancyData {
             all_ground_blocked,
             vehicle_body_blocked,
             tree_path_cost,
+            near_tree,
             tree_trunks_by_tile,
             all_ground_clearance_tiles,
             vehicle_body_clearance_tiles,
@@ -187,6 +199,29 @@ impl Occupancy<'_> {
             MovementBodyClass::InfantryLike => self.data.all_ground_clearance_tiles[idx],
             MovementBodyClass::VehicleBody => self.data.vehicle_body_clearance_tiles[idx],
         }
+    }
+
+    /// Sufficient condition only. A clearance of two leaves at least one full tile
+    /// between any point in the center tile and a blocker or the edge of the world.
+    /// The tree mask guarantees two tiles to the nearest trunk center for vehicles.
+    pub(super) fn body_definitely_clear(
+        &self,
+        x: f32,
+        y: f32,
+        class: MovementBodyClass,
+        radius: f32,
+    ) -> bool {
+        let tile = config::TILE_SIZE as f32;
+        // Leave room for the exact tile range's 0.001 px padding and f32 rounding.
+        let padded = radius + 0.01;
+        let tx = (x / tile).floor() as i32;
+        let ty = (y / tile).floor() as i32;
+        if padded >= tile || self.clearance_at_tile_for_movement_body(tx, ty, class) < 2 {
+            return false;
+        }
+        class == MovementBodyClass::InfantryLike
+            || (padded + crate::game::map::doodads::TREE_TRUNK_RADIUS_PX < 2.0 * tile
+                && !self.data.near_tree[self.map.index(tx as u32, ty as u32)])
     }
 
     /// Clearance at the tile containing a world-pixel point.

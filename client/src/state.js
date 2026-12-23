@@ -17,7 +17,7 @@ import { KIND, MOVEMENT_PATH_DIAGNOSTICS, isBuilding, isResource, isUnit } from 
 import { admitControlGroupIds } from "./state_control_groups.js";
 import { GroundDecalBuffer } from "./state_ground_decals.js";
 import { autoBuild as ab } from "./state_auto_build.js";
-import { pruneSelection } from "./state_selection.js";
+import { pruneSelection, replaceSelection } from "./state_selection.js";
 import {
   isAllyOwner as queryIsAllyOwner,
   isEnemyOwner as queryIsEnemyOwner,
@@ -278,7 +278,7 @@ export class GameState extends VisualEffectBackedState {
    * events and the id->entity index are refreshed from the latest snapshot.
    * @param {object} msg a §2.4 snapshot payload.
    */
-  applySnapshot(msg, visualNow = this.visualNow(), { controlPolicy = null } = {}) {
+  applySnapshot(msg, visualNow = this.visualNow(), { controlPolicy = null, eventTimes } = {}) {
     // Snapshots can arrive batched in a single event-loop turn (a throttled or
     // backgrounded tab drains its socket buffer at once) and performance.now()
     // is clamped to a coarse resolution, so two consecutive snapshots could
@@ -351,7 +351,7 @@ export class GameState extends VisualEffectBackedState {
     this._pruneSelection({ controlPolicy, enforceCommandBudget: true });
     this._pruneControlGroups({ controlPolicy });
 
-    this.applySnapshotVisualEvents(this.events, visualNow);
+    this.applySnapshotVisualEvents(this.events, visualNow, eventTimes);
   }
 
   setObserverView(observerView = null) {
@@ -668,9 +668,7 @@ export class GameState extends VisualEffectBackedState {
    * @param {Iterable<number>} ids
    */
   setSelection(ids, options = {}) {
-    const admitted = admitSelectionIds(this, ids, options);
-    this.selection = new Set(admitted.ids);
-    this._recordSelectionBudgetOverflow(admitted);
+    replaceSelection(this, ids, options);
   }
 
   /**

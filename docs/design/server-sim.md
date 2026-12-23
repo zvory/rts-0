@@ -385,7 +385,7 @@ architecture failures.
 | `ability_runtime` | `authoritative/serialized` | Serialize active ability runtime state, object ids, world objects, projectiles, cooldown-linked runtime payloads, and expiry/return data. | `AbilityRuntime` owns deterministic active instances and non-entity world objects; systems and snapshots read it for Ekat return markers, line projectiles, anchors, and owner/enemy projection. |
 | `mortar_shells` | `authoritative/serialized` | Serialize all scheduled mortar impacts with owner, attacker, impact point, and impact tick. | `MortarShellStore::schedule` records delayed impacts; later ticks resolve area damage/events even if the firing mortar dies before impact. |
 | `artillery_shells` | `authoritative/serialized` | Serialize all scheduled artillery impacts with their owners, source data (including fixed launch coordinates used for shield crossing), impact points, and impact ticks. | The artillery store mirrors the delayed-shell contract used by the tick pipeline; dropping it would cancel future area damage and reveal/event output. |
-| `disciple_shots` | `authoritative/serialized` | Serialize detached magic-orb target, owner, source/endpoint, damage, launch-rank penetration, and impact tick; restore and fingerprint pending impacts. | `shot::resolve_orbs` applies the locked hit after the 100 ms release plus flight at 650 px/s (minimum 60 ms), rounded up to a simulation tick. Caster death does not cancel a launched orb; dead/missing/untargetable victims are ignored. Protection and shields apply at impact. |
+| `direct_shots` | `authoritative/serialized` | Keep the checkpoint and fingerprint key `discipleShots`. Serialize flight kind (defaults to Orb for legacy saves), target, owner, source/endpoint, damage, launch-rank penetration, and impact tick; restore and fingerprint pending impacts. | `shot::resolve_impacts_due` applies locked rifle hits after flight at 2,700 px/s (minimum one tick) and orbs after 100 ms release plus flight at 650 px/s (minimum 60 ms), rounded up to a simulation tick. Shots survive shooter death. Dead/missing/untargetable victims are ignored. Protection and shields apply at impact. |
 | `panzerfaust_shots` | `authoritative/serialized` | Serialize all launched Panzerfaust loaded shots with owner/source facts, locked target id, launch-safe impact point, and impact tick. | `PanzerfaustShotStore::schedule` records detached loaded-shot impacts; later ticks resolve the direct damage/event even if the firing Panzerfaust dies before impact. |
 | `seed` | `compatibility metadata` | Serialize the original match seed as setup/replay metadata. Do not use it as a substitute for `rng`. | Constructors and replay artifacts expose `seed`; the current map is stored separately and the current random stream lives in `rng`. |
 | `starting_loadouts` | `compatibility metadata` | Serialize per-player starting loadout records for replay/setup compatibility. | Replay constructors and artifacts persist these records so mixed faction/resource starts can be reconstructed without a global resource pair. |
@@ -716,7 +716,7 @@ Field map for Phase 2 DTO conversion:
 | `ability_runtime` | `AbilityRuntimeV1` with active ability instance ids, cooldown-linked runtime payloads, world objects, projectiles, return/expiry data, owner facts, and any visibility-relevant projection state. |
 | `mortar_shells` | `MortarShellStoreV1` scheduled impacts with owner, attacker/source, impact point, damage/reveal facts, and impact tick. |
 | `artillery_shells` | `ArtilleryShellStoreV1` scheduled impacts with owner/source, scatter/impact point, damage/reveal facts, and impact tick. |
-| `disciple_shots` | Detached magic-orb impacts, capped at 4,096 on import; player/allocated entity references, in-map coordinates, damage, and future impact ticks are validated. |
+| `direct_shots` | Detached rifle and magic-orb impacts, capped at 4,096 on import; player/allocated entity references, in-map coordinates, damage, and future impact ticks are validated. |
 | `panzerfaust_shots` | `PanzerfaustShotStoreV1` scheduled loaded-shot impacts with owner/source facts, locked target id, launch-safe impact point, and impact tick. |
 | `seed` | Top-level `seed` compatibility value. It is retained for setup/replay metadata and for `rng.seed`, but it is never enough to restore current RNG state by itself. |
 | `starting_loadouts` | `startingLoadouts` compatibility records, preserving per-player faction/loadout/resource start facts. |
@@ -1164,7 +1164,7 @@ policy is centralized instead of scattered through services.
   `attack_profile(kind) -> AttackProfile`, and weapon-aware direct damage/facing helpers such
   as `effective_damage_for_weapon(profile, victim_kind, base_dmg, victim_terrain) -> u32`. The
   Tank coax profile is a live secondary Tank weapon (`tank_coax`, 6 tiles, 4 damage, 12-tick
-  cooldown, small arms; the MG cone service replaces its shot with a three-ray burst). The Panzerfaust loaded-shot target predicate
+  cycle, small arms). The Panzerfaust loaded-shot target predicate
   for Scout Cars, Tanks, and Command Cars lives here as rules vocabulary while the one-shot state machine stays in
   the sim combat service.
 - `rules::target` — pure `TargetFacts` snapshots for target policy consumers. Facts include unit,
@@ -1513,6 +1513,20 @@ movement do not affect owner-independent topology. Spatial indexes continue to r
 boundary. This preserves the named phase semantics without repeating the two full-map
 clearance-field builds after unit-only movement.
 
+`EntityStore` derives its ascending ID list once per membership change. Insert and remove
+invalidate it immediately. The list is absent from checkpoints and serialization. Read-only
+iteration borrows that order and mutating passes take an ID snapshot. Collision uses the
+pre-collision index for its first pass. Later passes rebuild a scratch grid in the same ID
+order for non-ghost units only, clearing just the occupied cells and reading positions after
+the previous pass. Extractor placement rejects distant or reserved nodes before computing
+building footprints and shares those footprints only within one target search.
+
+Player and selected observer snapshots use the actionable sight union for entity projection.
+For terrain presentation they recheck only firing-reveal tiles against each source's ordinary
+sight. Exploration accumulates the ordinary spans without clearing prior exploration.
+An omniscient replay observer can request the full event union. Selected perspectives still
+receive the union scoped to their players, even when sharing a room with that observer.
+
 `PathGraph` is the longer-lived pathing projection inside `DerivedState.pathing`. Its authored-map
 content key is computed when the room/map owner is created and covers dimensions, row-major
 terrain/roads, elevation, doodads/trees, no-vehicle tiles, slow-movement tiles, and the remaining
@@ -1598,7 +1612,11 @@ Each occupancy snapshot lazily stores one connectivity grid per requested unit k
 and rally requests share these grids for the lifetime of the snapshot. Cardinal steps suffice for
 connectivity because a legal diagonal already has both side tiles open. Static movement checks
 use zero clearance for the unit's movement body to detect terrain and occupancy blockers. Path
-and formation checks also apply the unit's terrain rules.
+and formation checks also apply the unit's terrain rules. For each stored pose along a sweep,
+a padded bounding circle smaller than a tile can bypass exact static checks when the center tile
+and all eight neighbors are clear. Vehicles also require the surrounding five-by-five area to be
+free of tree centers and the padded radius plus trunk radius to fit within two tiles. Other poses
+use the full body tests. The sweep samples and dynamic contact checks stay unchanged.
 
 `FormationMove` accepts a bounded, sanitized world-space polyline and assigns deterministic slots
 by arc length. A stroke with enough length uses a single rank across the complete stroke; a shorter
@@ -2149,7 +2167,7 @@ auto-acquisition and firing otherwise use the smoke-aware LOS query; explicit at
 stationary behind terrain, smoke, or entity blockers and cannot fire until the shot is clear. Direct-fire shot
 projection also checks hard entity blockers: tanks and non-Tank-Trap building footprints intercept
 shots, while Tank Traps do not. Forest direct-fire blocking also applies to secondary weapons,
-Panzerfaust launch checks, and machine-gun burst endpoints through the shared LOS service.
+Panzerfaust launch checks, and machine-gun shot endpoints through the shared LOS service.
 
 `Game` samples raw live fog per player every second simulation tick (15 Hz). Command validation,
 combat targeting, event visibility, building-memory refreshes, and snapshots all consume the same
@@ -2305,14 +2323,14 @@ movement miss rolls, and Tank HE splash. Detached mortar and Panzerfaust project
 retain their launch/impact lifecycles.
 
 `services/combat/machine_gun.rs` specializes trajectory resolution and fog-safe ray events,
-returning victim outcomes to the shared lifecycle rather than owning reveal or reload effects.
-It resolves three first-hit rays for each Machine Gunner,
-Scout Car, and Tank coax firing cycle. It reuses the tick spatial grid, body geometry,
-and terrain/smoke LOS. Burst-local hit totals and rays are temporary derived values;
-there is no new durable projectile state or Game API. Damage is aggregated per victim
-and multiplied by the rules-owned 0.6 ray damage scalar (20% above the original 0.5),
-then rounded once to the nearest whole point before existing protection rounding,
-with a minimum of 1 damage per hit victim. Building
+returning the victim outcome and next reload interval to the shared lifecycle.
+Each Machine Gunner, Scout Car and Tank coax shot resolves a single ray against
+the current tick spatial grid, body geometry, and terrain/smoke LOS.
+CombatState checkpoints the jittered cycle length, shot index, and up to two prior
+victim IDs. These preserve the three-shot aim pattern and per-victim rounding.
+Each hit deals the difference between the new and previous protected cycle totals
+using current protection and the rules-owned 0.6 damage scalar. A nonempty hit
+total has a one-point floor. Building
 aim uses the nearest footprint surface, matching acquisition and stopping distance. See the balance prototype section and compact
 version-57 attack ray contract for tuning and per-viewer projection.
 
@@ -2323,73 +2341,11 @@ Tank tile entry exhausts the entire wire segment immediately, without damage or 
 
 ### Disciple insight and Dao specializations
 
-See [Dao evolution playtest](dao-insight.md). Entity-owned `insight` and authoritative unit `kind` persist
-through checkpoints. Evolution changes Novice `warrior` (29) to `wind_adept` (35),
-`war_adept` (36), or `magic_adept` (37), preserving the entity id and orders.
-Permanent Dao identity is derived from kind; the engine stores no separate mutable `dao`. Visible Disciple snapshots append `insight` (compact slot 45) and
-`dao` (slot 46: wind/war/magic). Evolution buttons set replaceable, entity-owned `chosenDao` intent (team-private compact slot 49), independent of orders. Codes 14–16 and order stages 22–24 retain their positions.
-Evolution automatically occurs once 60 insight is ready, without research or a Pavilion.
-Evolution clears all insight and raises the cap to 200. Evolved Disciples continue earning
-insight from actual hostile unit HP damage at one insight per HP or quarter-rate building HP
-damage, carrying exact fractional remainders through checkpoints. War Adepts earn two insight
-per actual Tank HP removed. Both legs of Throw Sword count
-toward insight. Reaching 200 automatically advances a living Adept to its matching
-[Master](dao-masters.md), resets insight and fully heals. Public
-`daoMaster` (compact slot 52) persists alongside the authoritative Adept kind. Research ids are
-`dao_wind`, `dao_of_heaviness` (War), `dao_of_magic` (Magic).
-
-Dao body growth: Novice evolution and Adept-to-Master advancement share
-`services/movement/body_growth.rs` after the post-production/death occupancy rebuild.
-The existing bounded local clearance search validates the finished body against terrain,
-buildings and hostile units before committing rank, healing and position. Blocked Novices retain their
-chosen Dao (including an automatic RNG choice), insight and HP and retry without rerolling.
-Training exits separately validate their queued Adept’s body before spawning/evolving it.
-
-Dao presentation and support Shield follow [Disciple insight and Dao evolution](dao-insight.md).
-
-### Tournament Grounds
-
-The tournament service admits own base Disciples at the arena perimeter before movement.
-Entry targets live in MovementState; entrant counts and RNG-selected winners live in
-ProductionState and checkpoint with the entity store. Ordinary paid production items hold
-150 ticks for the winner, reserving three supply.
-Production emits all available winners together using existing legal exit and rally logic;
-blocked exits retain the queue. Cancellation is rejected; death releases supply without
-refunding the free winners. No public Game API or room state changes.
-See [Tournament Grounds](tournament-grounds.md).
-
-Portal first-stage rallies to the exact owned completed Grounds center automatically issue
-entry movement to newly trained base Disciples. Busy grounds retain waiting entry intents.
+See [balance](balance.md#disciple-insight-and-dao-specializations) for specialist progression. The server rejects evolution, Dao research and specialist training orders. Legacy IDs remain available for scenario and replay decoding.
 
 ### Portal Adept production
 
-A completed Cultivator Portal trains Novices and, after matching Pavilion research,
-Wind, War and Magic Adepts. Each Adept costs **150 steel, 45 oil, three supply**
-and takes **300 ticks (ten seconds)**, without a Novice input. Use normal train/repeat
-commands, queue payment/refunds, legal spawn exits and rally behavior. An unresearched
-Dao cannot be trained. Combat-earned evolution and Tournament Grounds are unchanged.
-
-### Proving Grounds
-
-Retired from the playable Cultivator catalog: Serfs cannot construct it, it is not a
-production anchor, and the build menu no longer offers it. Its gate artwork is reused by the
-Portal's Jade Silk Gate effect. Direct researched Adept production remains at Portals.
-The internal kind and training machinery below remain for authored fixtures; they are not an
-available progression path in normal matches.
-
-The retained `proven_grounds` fixture has the former construction baseline: 100 steel, zero oil,
-200-tick construction, 3×3 tiles, 120 HP, armored, one-tile sight, no weapon or supply.
-Select the building to queue a mix of researched Dao training plans (maximum 64). Right-click
-base Disciples inside or rally a Portal there. Each admission consumes one base Disciple and
-100 oil, reserving three supply for its Adept replacement. One full-health chosen
-Dao specialist emerges after 300 ticks (10 seconds), using legal exits and the full rally plan.
-Blocked exits retry; destruction loses the trainee and oil. Unpaid plans can be canceled; active
-training cannot. Combat-earned 60-insight evolution requires no research.
-See [Proving Grounds brief and rules](proven-grounds.md) for details and deferred audio/AI work.
-
-Empty Proving Grounds training-plan vectors are omitted from checkpoint serialization, preserving
-existing replay fingerprints for games that never use this building; nonempty plans remain semantic
-authority and survive checkpoint restore. Native/WASM RNG portability tests pin this boundary.
+After death cleanup, before spatial rebuild, the Adept service checks each Cultivator's shared rank slot. Initial awards use simulation RNG over sorted completed Portal IDs and the three Dao kinds. For returns, the lowest living completed Nexus ID wins. Search nearby positions with rank-aware clearance and retry if blocked. Escape Treasure resolves before scheduling death. The optional player checkpoint field `adeptRespawn` stores the absolute due tick, kind, Master flag and whole insight. Only the owner receives the death notice with the wait in seconds.
 
 Lab unit spawning accepts an optional `dao` (`wind`, `war`, or `magic`) on
 `spawnEntity` and each `spawnEntities` entry. Only the Novice (`warrior`) kind accepts
@@ -2429,11 +2385,7 @@ every ten ticks to living carriers, capped at max HP. It consumes a slot and rej
 ### Cosmic Energy settlement and Breakthrough aura
 
 `PlayerState.cosmic_energy` is authoritative serialized player state under `GameState.players`,
-covered by its existing checkpoint policy and fingerprint. Insight helpers record
-only whole insight actually gained in serialized entity `cosmic_energy_pending`. The death
-service settles and clears pending credits after field rewards and before entity removal,
-including credits from attackers dying in the same tick. Cultivators earn no passive insight.
-Training and tournament promotion use the same non-passive helper. Cosmic Energy has no spender.
+covered by its existing checkpoint policy and fingerprint. Each unit accumulates whole credits in `cosmic_energy_pending`. Death cleanup settles those credits for every Cultivator on the same team, including rewards earned by units dying that tick. Base units retain only fractional damage carry. See [Cosmic Energy](balance.md#cosmic-energy).
 Before movement, Shop item policy rebuilds each entity's skipped/derived `breakthrough_aura`
 from living friendly carriers at pre-movement positions. Movement speed multiplies by 1.25 once
 when covered. See [Shop rules](shop.md#breakthrough-utility-item).

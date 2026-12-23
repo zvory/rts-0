@@ -2,7 +2,7 @@ const loadVehicles = () => import("./kj_experiment.js");
 const loadInfantry = () => import("./rifleman_3d_experiment.js");
 
 // Match and Lab share a worker. Keep each model family optional so a failed
-// asset fetch or unavailable extra WebGL context leaves its sprite route intact.
+// asset fetch leaves its sprite route intact.
 export async function ensureUnitModels(renderer, surface, params, vehicles = loadVehicles, infantry = loadInfantry) {
   if (surface !== "match" || !renderer._experimentalGraphicsEnabled) return;
   if (!renderer._kjExperiment && params.get("kj3d") !== "0") {
@@ -22,4 +22,19 @@ export async function ensureUnitModels(renderer, surface, params, vehicles = loa
   } catch (error) {
     console.warn("Using sprites for unavailable infantry models", error);
   }
+}
+
+export function resetUnitModels(renderer) {
+  renderer._directModels?.reset();
+  renderer._kjExperiment?.groups.reset();
+  renderer._rifleman3dExperiment?.groups.reset();
+  renderer._panzerfaust3dExperiment?.groups.reset();
+}
+
+export function destroyUnitModels(renderer) {
+  renderer._directModels?.reset();
+  renderer._kjExperiment?.destroy();
+  renderer._rifleman3dExperiment?.destroy();
+  renderer._panzerfaust3dExperiment?.destroy();
+  renderer._directModels?.destroy();
 }

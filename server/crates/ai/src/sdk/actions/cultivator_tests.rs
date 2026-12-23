@@ -7,7 +7,7 @@ use rts_sim::game::lab::{LabOp, LabSetCompletedResearch, LabSetPlayerResources, 
 use rts_sim::game::{Game, PlayerInit};
 
 use crate::sdk::{
-    AbilityKind, ActionBlocker, AiActions, AiCost, AiDao, AiEntity, AiFrame, EntityKind, UnitGroup,
+    AbilityKind, ActionBlocker, AiActions, AiDao, AiEntity, AiFrame, EntityKind, UnitGroup,
     UpgradeKind,
 };
 
@@ -112,8 +112,8 @@ fn blocker<T: std::fmt::Debug>(result: Result<T, crate::sdk::ActionError>) -> Ac
 }
 
 #[test]
-fn the_frame_shows_cultivator_state_and_a_chosen_dao_reaches_the_novice() {
-    let mut game = game();
+fn the_frame_shows_cultivator_state_and_rejects_novice_evolution() {
+    let game = game();
     let start = frame(&game);
     let novice = &owned(&start, EntityKind::Warrior)[0];
     let state = novice.cultivator.expect("Novices carry Cultivator state");
@@ -124,14 +124,9 @@ fn the_frame_shows_cultivator_state_and_a_chosen_dao_reaches_the_novice() {
     assert_eq!(owned(&start, EntityKind::Worker)[0].cultivator, None);
 
     let mut actions = AiActions::for_frame(&start);
-    actions
+    assert!(actions
         .cast_self(&group([novice.id]), AiDao::War.evolve_ability(), false)
-        .expect("a Novice can choose a Dao");
-    run(&mut game, actions, 2);
-
-    let after = frame(&game);
-    let novice = after.owned().iter().find(|e| e.id == novice.id).unwrap();
-    assert_eq!(novice.cultivator.unwrap().chosen_dao, Some(AiDao::War));
+        .is_err());
 }
 
 #[test]
@@ -250,82 +245,10 @@ fn a_shop_item_is_paid_and_delivered_once() {
 }
 
 #[test]
-fn four_novices_entering_the_grounds_make_one_adept() {
+fn retired_dao_research_is_rejected() {
     let mut game = game();
-    let grounds = spawn_near_nexus(&mut game, EntityKind::TournamentGrounds, 8.0);
-    let mut novices = owned(&frame(&game), EntityKind::Warrior)
-        .iter()
-        .map(|e| e.id)
-        .collect::<Vec<_>>();
-    while novices.len() < 4 {
-        novices.push(spawn_near_nexus(&mut game, EntityKind::Warrior, 5.0));
-    }
-    let start = frame(&game);
-    let serf = owned(&start, EntityKind::Worker)[0].id;
-    let mut actions = AiActions::for_frame(&start);
-    assert!(matches!(
-        blocker(actions.enter_tournament(&group([serf]), grounds)),
-        ActionBlocker::UnsupportedKind(EntityKind::Worker)
-    ));
-    assert!(matches!(
-        blocker(actions.enter_tournament(&group(novices.clone()), novices[0])),
-        ActionBlocker::NoKnownCandidate(_)
-    ));
-    actions
-        .enter_tournament(&group(novices.clone()), grounds)
-        .expect("Novices may enter their own Grounds");
-    run(&mut game, actions, 900);
-
-    let after = frame(&game);
-    assert!(owned(&after, EntityKind::Warrior).is_empty());
-    let adepts = after
-        .owned()
-        .iter()
-        .filter(|e| AiDao::ALL.iter().any(|dao| dao.adept() == e.kind))
-        .count();
-    assert_eq!(adepts, 1);
-}
-
-#[test]
-fn dao_research_is_priced_by_how_many_daos_are_already_bought() {
-    let mut game = game();
-    spawn_near_nexus(&mut game, EntityKind::Portal, 7.0);
-    let pavilions = [
-        spawn_near_nexus(&mut game, EntityKind::ThreeDaoPavilion, 7.0),
-        spawn_near_nexus(&mut game, EntityKind::ThreeDaoPavilion, 7.0),
-    ];
-    set_resources(&mut game, 1_000, 1_000);
-    let start = frame(&game);
-    let mut actions = AiActions::for_frame(&start);
-    let tier = |steel, oil| AiCost { steel, oil };
-
-    assert_eq!(actions.research_cost(UpgradeKind::DaoWind), tier(50, 100));
-    assert_eq!(
-        actions.research_cost(UpgradeKind::Methamphetamines),
-        AiCost {
-            steel: rts_sim::game::upgrade::definition(UpgradeKind::Methamphetamines).cost_steel,
-            oil: rts_sim::game::upgrade::definition(UpgradeKind::Methamphetamines).cost_oil,
-        }
-    );
-    actions
-        .research(&pavilions, UpgradeKind::DaoWind)
-        .expect("first Dao");
-    assert_eq!(actions.remaining_budget().oil, 900);
-    assert_eq!(
-        actions.research_cost(UpgradeKind::DaoOfMagic),
-        tier(100, 200)
-    );
-    run(&mut game, actions, 2);
-
-    // The paid, running research holds its tier in the next frame as well.
-    let after = frame(&game);
-    assert!(
-        (900..=902).contains(&after.economy().oil),
-        "first Dao paid 100 Oil"
-    );
-    let actions = AiActions::for_frame(&after);
-    assert_eq!(
-        actions.research_cost(UpgradeKind::DaoOfMagic),
-        tier(100, 200)
-    );
+    let id = spawn_near_nexus(&mut game, EntityKind::ThreeDaoPavilion, 7.0);
+    let mut actions = AiActions::for_frame(&frame(&game));
+    assert!(actions.research(&[id], UpgradeKind::DaoWind).is_err());
+    assert!(actions.queue_research(&[id], UpgradeKind::DaoWind).is_err());
 }

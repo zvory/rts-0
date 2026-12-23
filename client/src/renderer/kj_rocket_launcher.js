@@ -1,3 +1,5 @@
+import { progress, arc, scorch } from "./kj_car_wreck.js";
+
 // Kriegsia rocket truck candidate. Y is height, +Z is forward. All distances are world pixels.
 export function build(T, kind) {
   const root = new T.Group();
@@ -106,7 +108,7 @@ export function build(T, kind) {
     box(chassis, 0xb13219, s * 7, 8, -24, 0.95, 1, 0.5);
     for (const z of [-18, -8.6, 17.8]) {
       const w = group(root, s * 7.75, 4.2, z);
-      wheels.push(w);
+      wheels.push({ w, s, z });
       tube(w, black, 0, 0, 0, 4, 3.7, "x");
       for (let j = 0; j < 16; j++) {
         const tread = group(w);
@@ -160,7 +162,7 @@ export function build(T, kind) {
     ).rotation.y = half;
     tube(turn, edge, s * 5, 5, 0, 1.35, 2, "x");
   }
-  const rack = group(turn, 0, 5);
+  const rack = group(root, 0, 16, -14.2);
   for (const s of sides) {
     box(rack, paint, s * 8.75, 0.65, 0, 0.7, 1.65, 29.8, 0.2);
     for (const z of [-13, -5, 5, 13]) tube(rack, edge, s * 9.15, 0.6, z, 0.33, 0.24, "x");
@@ -189,15 +191,32 @@ export function build(T, kind) {
   const core = tube(flash, 0xffefbf, 0, 0, 1.5, 1.78, 4, "z", 0.18);
   core.material.emissive.setHex(0xffefbf);
   flash.visible = false;
-  function update({ time = 0, moving = false, aim = 0, fire = 0, color = 0x6d89b8, rocketRackCount }) {
-    paint.color.setHex(color);
+  function update({ wreckMs, time = 0, moving = false, aim = 0, fire = 0, color = 0x6d89b8, rocketRackCount }) {
+    const ms = wreckMs ?? 0;
+    const brightness = scorch(paint, color, ms);
+    for (const [base, material] of materials) {
+      if (base !== paint) material.color.setHex(base).multiplyScalar(brightness);
+    }
     chassis.position.y = moving ? 0.17 * Math.sin(time * 24) : 0;
-    for (const wheel of wheels) wheel.rotation.x = moving ? time * 12 : 0;
+    const buck = progress(ms, 395);
+    chassis.position.y += 5 * arc(buck) - 1.4 * buck;
+    chassis.rotation.x = 0.24 * arc(buck) - 0.073 * buck;
+    for (const { w, s, z } of wheels) {
+      const t = z === -18 ? progress(ms, 540 + 80 * s) : 0;
+      w.position.set(s * (7.75 + 18 * t), 4.2 + 12 * arc(t) - 2.3 * t, z - (8 + 6 * s) * t);
+      w.rotation.set((moving ? time * 12 : 0) - 6 * t, s * t, s * half * t, "YZX");
+    }
     turn.rotation.y = aim;
-    rack.position.z = -0.72 * fire;
+    // The entire rack tumbles clear of the cradle and slams down inverted.
+    const toss = progress(ms, 735, 40);
+    const bounce = arc(progress(ms, 215, 775));
+    rack.position.set(24 * toss - 0.72 * fire * Math.sin(aim), 16 + chassis.position.y * (1 - toss) + 26 * arc(toss)
+      - (rocketRackCount === 0 ? 14.15 : 12.4) * toss + 3 * bounce, -14.2 - 6 * toss - 0.72 * fire * Math.cos(aim));
+    rack.rotation.set(-0.31 * (1 - toss) + 0.53 * arc(toss),
+      aim * (1 - toss) + 0.22 * toss, Math.PI * toss + 0.21 * bounce, "YXZ");
     const spent = 18 - Math.max(0, Math.min(18, Math.round(rocketRackCount ?? 18)));
     rounds.forEach((r, i) => (r.visible = i >= spent));
-    flash.visible = fire > 0.84;
+    flash.visible = wreckMs == null && fire > 0.84;
     flash.position.x = rounds[Math.max(0, spent - 1)].position.x;
   }
   return { root, update };

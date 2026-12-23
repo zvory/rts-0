@@ -261,7 +261,7 @@ fn ready_tank_keeps_acquired_target_while_turret_rotates() {
 }
 
 #[test]
-fn firing_immediately_acquires_the_next_target_for_reload_tracking() {
+fn rifle_impact_acquires_the_next_target_for_reload_tracking() {
     let mut entities = EntityStore::new();
     let attacker = entities
         .spawn_unit(1, EntityKind::Rifleman, 100.0, 100.0)
@@ -277,6 +277,9 @@ fn firing_immediately_acquires_the_next_target_for_reload_tracking() {
     }
 
     run_combat_tick(&mut entities);
+    assert_eq!(entities.get(first).unwrap().hp, 0);
+    // The next acquisition pass sees the rifle impact during reload.
+    run_combat_tick(&mut entities);
 
     let attacker = entities.get(attacker).expect("attacker should exist");
     assert!(
@@ -286,7 +289,7 @@ fn firing_immediately_acquires_the_next_target_for_reload_tracking() {
     assert_eq!(
         attacker.target_id(),
         Some(next),
-        "the post-fire acquisition pass should commit the next target during reload"
+        "the post-impact acquisition pass should commit the next target during reload"
     );
 }
 
@@ -346,6 +349,9 @@ fn explicit_attack_kill_keeps_fallback_target_through_reload() {
         target.apply_damage(target.hp.saturating_sub(1), None);
     }
 
+    run_combat_tick(&mut entities);
+    assert_eq!(entities.get(commanded).unwrap().hp, 0);
+    // The next acquisition pass sees the rifle impact during reload.
     run_combat_tick(&mut entities);
     assert_eq!(
         entities.get(attacker).and_then(Entity::target_id),

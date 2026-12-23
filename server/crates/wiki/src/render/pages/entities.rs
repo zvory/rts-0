@@ -515,17 +515,9 @@ pub(super) fn unit_page(w: &Wiki, u: &Value) {
             ));
         }
     }
-    // Adepts become Masters once their insight reaches the cap
     let master = get(u, "master");
     if !master.is_null() {
-        rows.push(Row::Section("Master rank".into()));
-        rows.push(field(
-            "Reached at",
-            w.coded_const(
-                "DISCIPLE_EVOLVED_INSIGHT_CAP",
-                format!("{} insight", fmt(nz(master, "insight"))),
-            ),
-        ));
+        rows.push(Row::Section("Master rank (custom scenarios)".into()));
         rows.push(field(
             "HP",
             w.coded_const("DAO_MASTER_HP_MULTIPLIER", fmt(nz(master, "hp"))),
@@ -695,7 +687,7 @@ pub(super) fn unit_page(w: &Wiki, u: &Value) {
         .collect();
     if !dealing.is_empty() {
         h.push_str(&h2("damage-dealt", "Damage dealt"));
-        h.push_str("<p class=\"muted\">Damage per hit after armor, on open ground. Hits to kill assume every shot lands; time counts from the first shot.</p>");
+        h.push_str("<p class=\"muted\">Damage per hit (per cycle for machine guns) after armor, on open ground. Hits to kill assume every shot lands; time uses base cooldowns and starts at the first shot.</p>");
         for (i, wv) in dealing.iter().enumerate() {
             let _ = write!(
                 h,

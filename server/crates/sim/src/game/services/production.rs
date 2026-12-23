@@ -4,7 +4,7 @@ use crate::game::entity::{EntityStore, OrderIntent, ProdItem, RallyIntent, Rally
 use crate::game::fog::Fog;
 use crate::game::map::Map;
 use crate::game::services::move_coordinator::MoveCoordinator;
-use crate::game::services::tournament;
+
 use crate::game::smoke::SmokeCloudStore;
 use crate::game::upgrade;
 #[cfg(test)]
@@ -237,17 +237,16 @@ pub(crate) fn production_system(
             // the side of the building facing the rally plan.
             let rally_plan = entities.get(id).map(|b| b.rally_plan()).unwrap_or_default();
             let first_rally = rally_plan.first().map(|r| (r.point.x, r.point.y));
-            let spawn_body = completed_unit_kind(entities, id, unit);
-            let Some((sx, sy)) =
-                coordinator.find_spawn_point(entities, id, spawn_body, first_rally)
+            if unit.dao().is_some() {
+                continue;
+            }
+            let Some((sx, sy)) = coordinator.find_spawn_point(entities, id, unit, first_rally)
             else {
                 continue;
             };
             let spawn_facing = first_rally
                 .and_then(|rally| coordinator.rally_spawn_facing(entities, unit, (sx, sy), rally));
             if let Some(spawned) = entities.spawn_unit(owner, unit, sx, sy) {
-                tournament::upgrade_winner(entities, id, spawned);
-                super::dao_training::upgrade_trainee(entities, id, spawned);
                 if let Some(facing) = spawn_facing {
                     if let Some(e) = entities.get_mut(spawned) {
                         e.set_facing(facing);
@@ -273,24 +272,6 @@ pub(crate) fn production_system(
                     })
                     .collect();
                 if let Some(first) = sampled_plan.first() {
-                    if unit.is_novice()
-                        && entities
-                            .get(id)
-                            .is_some_and(|e| e.kind == EntityKind::Portal)
-                    {
-                        if let Some(target) =
-                            tournament::entry_target(entities, owner, first.point.x, first.point.y)
-                        {
-                            tournament::order_entry(
-                                entities,
-                                coordinator,
-                                owner,
-                                &[spawned],
-                                target,
-                            );
-                            continue;
-                        }
-                    }
                     coordinator.order_rally_move(
                         entities,
                         owner,
@@ -311,25 +292,6 @@ pub(crate) fn production_system(
             }
         }
     }
-}
-
-/// Training exits must fit the evolved body, not just the smaller temporary Novice.
-fn completed_unit_kind(entities: &EntityStore, producer: u32, queued: EntityKind) -> EntityKind {
-    if queued != EntityKind::Warrior {
-        return queued;
-    }
-    entities
-        .get(producer)
-        .and_then(|building| {
-            let production = building.production.as_ref()?;
-            let choice = match building.kind {
-                EntityKind::TournamentGrounds => production.tournament_winners.last(),
-                EntityKind::ProvenGrounds => production.dao_training_queue.first(),
-                _ => None,
-            };
-            choice.copied().and_then(EntityKind::evolved_disciple)
-        })
-        .unwrap_or(queued)
 }
 
 fn production_ticks(kind: EntityKind) -> Option<u32> {
@@ -767,6 +729,7 @@ mod tests {
     fn player(id: u32) -> PlayerState {
         PlayerState {
             cosmic_energy: 0,
+            adept_respawn: None,
             id,
             team_id: id,
             faction_id: "kriegsia".to_string(),

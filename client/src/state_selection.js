@@ -17,3 +17,14 @@ export function pruneSelection(state, { controlPolicy = null, enforceCommandBudg
   state.selection = new Set(admitted.ids);
   return admitted;
 }
+
+export function replaceSelection(state, ids, options) {
+  const admitted = admitSelectionIds(state, ids, options);
+  const previous = state.selection;
+  state.selection = new Set(admitted.ids);
+  state._recordSelectionBudgetOverflow(admitted);
+  if (options.userInitiated && state.onUserSelection && admitted.ids.length &&
+      (previous.size !== state.selection.size || admitted.ids.some((id) => !previous.has(id)))) {
+    state.onUserSelection(admitted.ids.map((id) => state._curById.get(id)));
+  }
+}

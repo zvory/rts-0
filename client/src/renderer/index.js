@@ -1,9 +1,11 @@
+import { installWorldProjection } from "./world_projection.js";
+import { resetUnitModels, destroyUnitModels } from "./unit_model_loader.js";
 import { configureOverlayBatching } from "./frame_batching.js";
 import { HpBarBatch } from "./hp_bar_batch.js";
 import { destroyCliffLoam } from "./cliff_loam.js";
 import { TrenchSpriteLayer } from "./trench_sprites.js";
 import { updateSwordDiscipleReadyTargets } from './rigs/sword_disciple_ready_pose.js';
-import { ensureGraphicsModeAssets } from "./graphics_mode_assets.js";
+import { ensureGraphicsModeAssets, modelReplacesSprite } from "./graphics_mode_assets.js";
 import { destroySandLayer } from "./sand.js";
 import { experimentalTankTrapReady } from "./rigs/building_png.js";
 import {uprightWorldPoint as rocketUprightWorldPoint} from './upright_unit_sprite.js';
@@ -23,7 +25,7 @@ import { gfxNoFill, gfxRect, gfxReset, gfxFill, gfxStroke } from "./native_graph
 // positioned/scaled from the Camera each frame, plus a screen-space overlay layer
 // for the drag selection box. Layers are drawn back-to-front in this order:
 //
-//   terrain → decals → trenches → corpses → visual-samples → doodad-understory → resources → building-shadows → buildings
+//   terrain → decals → trenches → visual-samples → doodad-understory → resources → ground-feedback → building-shadows → buildings
 //   → building-overlays → unit-shadows → trench-occupant-shadows → trench-occupant-lips
 //   → selection-rings → world-Y-sorted units/tree-canopies
 //   → forest-unit-outlines → smokes → hp-bars → fog → concealment-unit-outlines → visual-sample-labels
@@ -32,9 +34,7 @@ import { gfxNoFill, gfxRect, gfxReset, gfxFill, gfxStroke } from "./native_graph
 //
 // Terrain is drawn once into a cached RenderTexture (it never changes mid-match).
 // Snapshot-backed ground decals and classic trenches stamp into persistent textures.
-// Per-entity Graphics are pooled and reconciled by entity id so we never churn the
-// scene graph: each frame we touch the live ids, then hide any pooled object whose
-// id was not seen.
+// Each frame marks pooled graphics by entity ID, then hides unseen objects.
 //
 // PixiJS v8.19.0 is installed as `globalThis.PIXI` by the render worker entry.
 // This module is worker-owned production code; main-thread client modules must not import it.
@@ -87,7 +87,8 @@ import { _drawSelectedMortarRanges, _drawSelectedUnitRanges } from "./unit_range
 import { _drawFog, _fogLevel } from "./fog.js";
 import { buildRendererFeedbackView } from "./feedback_view_model.js";
 import { LabRulerOverlay } from "./lab_ruler_overlay.js";
-import { createEntityPools, LAYERS, _sweep } from "./layers.js";
+import { createEntityPools, createWorldLayers, _sweep } from "./layers.js";
+import { unitFallsFor } from "./unit_falls.js";
 import { GroundDecalLayer, _drawGroundDecals, _initGroundDecalsForMap } from "./decals.js";
 import {
   TrenchDecalLayer,
@@ -140,6 +141,7 @@ import {
 } from "./units.js";
 import { UnifiedGpuShadowLayer } from "./unified_gpu_shadows.js";
 import { AsyncGpuTimerQueries } from "./gpu_timer_queries.js";
+import { CompactImpacts } from "./compact_impacts.js";
 import { DiscipleProjectileVisuals } from "./disciple_projectiles.js";
 
 const RENDER_ERROR_LOG_INTERVAL_MS = 5000;
@@ -193,6 +195,7 @@ export class Renderer {
     gpuCompletePresentations = false,
     castShadowsEnabled = true,
     experimentalGraphicsEnabled = false,
+    deferUnitSprites = false,
   } = {}) {
     this._parent = canvasParent;
     this._renderClock = renderClock;
@@ -219,15 +222,9 @@ export class Renderer {
     this.world = new PIXI.Container();
     this.world.sortableChildren = false;
     this.app.stage.addChild(this.world);
+    if (app.renderer.shader) this._worldProjection = installWorldProjection(app);
 
-    // One persistent container per layer, in the documented draw order.
-    /** @type {Record<string, PIXI.Container>} */
-    this.layers = {};
-    for (const name of LAYERS) {
-      const c = new PIXI.Container();
-      this.layers[name] = c;
-      this.world.addChild(c);
-    }
+    this.layers = createWorldLayers(PIXI, this.world);
     configureOverlayBatching(this);
     this.layers.units.sortableChildren = true;
     this.layers.forestUnitOutlines.sortableChildren = true;
@@ -243,7 +240,7 @@ export class Renderer {
     });
     this._groundDecals = new GroundDecalLayer({
       layer: this.layers.decals,
-      corpseLayer: this.layers.corpses,
+      falls: unitFallsFor(this),
       pixi: PIXI,
       recordDiagnostic: (label, amount) => this._recordRenderDiagnostic(label, amount),
     });
@@ -279,8 +276,11 @@ export class Renderer {
     this._terrainSprite = null; // PIXI.Sprite of the cached terrain RenderTexture
     this._fogGfx = new PIXI.Graphics();
     this.layers.fog.addChild(this._fogGfx);
+    this._groundFeedbackGfx = new PIXI.Graphics();
+    this.layers.groundFeedback.addChild(this._groundFeedbackGfx);
     this._feedbackGfx = new PIXI.Graphics();
     this.layers.feedback.addChild(this._feedbackGfx);
+    this._compactImpacts = new CompactImpacts(PIXI, this);
     this._discipleProjectiles = new DiscipleProjectileVisuals({
       pixi: PIXI, layer: this.layers.feedback,
       trackAsset: (id, promise, metadata) => this._trackVisualAsset(id, promise, metadata),
@@ -337,15 +337,13 @@ export class Renderer {
     this._renderFrameCount = 0;
     this._lastRenderErrorFrame = -1;
     this._renderAttemptHadError = false;
-    this._loadLivePngRigAtlases();
     this._liveFrameStripsByKind = createLiveFrameStrips();
     this._liveFrameStripTextures = new Map();
-    this._loadLiveFrameStrips();
     this._visualFrameStripTextures = new Map();
     this._visualFrameStripTextureLoads = new Map();
-    if (this._experimentalGraphicsEnabled) {
-      this._experimentalRiflemanFrameStrip();
-      this._experimentalTankFrameStrip();
+    if (!deferUnitSprites) {
+      this._loadLivePngRigAtlases();
+      this._loadLiveFrameStrips();
     }
     this._buildingRigDefinitions = createBuildingRigDefinitions();
     this._buildingPngRigDefinitions = createBuildingPngRigDefinitions();
@@ -450,7 +448,7 @@ export class Renderer {
 
   _loadLivePngRigAtlases(experimentalEnabled = this._experimentalGraphicsEnabled) {
     for (const [kind, atlas] of this._livePngRigAtlasesByKind || []) {
-      if (experimentalEnabled && kind === KIND.TANK) continue;
+      if (experimentalEnabled && (kind === KIND.TANK || modelReplacesSprite(this, kind))) continue;
       if (this._assetReadiness.has(`live-png:${kind}`)) continue;
       this._trackVisualAsset(`live-png:${kind}`, loadPngRigAtlasTexture(PIXI, atlas)
         .then((texture) => {
@@ -464,8 +462,9 @@ export class Renderer {
     }
   }
 
-  _loadLiveFrameStrips() {
+  _loadLiveFrameStrips(experimentalEnabled = this._experimentalGraphicsEnabled) {
     for (const [kind, strip] of this._liveFrameStripsByKind || []) {
+      if (experimentalEnabled && modelReplacesSprite(this, kind)) continue;
       for (const [index, page] of (strip.directionalStrips || [strip]).entries()) {
         const key = liveFrameStripTextureKey(kind, page, index);
         if (this._assetReadiness.has(`live-frame-strip:${key}`)) continue;
@@ -536,16 +535,6 @@ export class Renderer {
         status: asset.status,
         message: asset.message || null,
       }));
-    const decal = this.groundDecalDiagnostics();
-    if (decal.assetStatus !== "idle") {
-      assets.push({
-        id: "ground-decals",
-        kind: null,
-        source: "groundDecalAtlas",
-        status: decal.assetStatus === "ready" ? "ready" : decal.assetStatus,
-        message: this._groundDecals?.assetLoadError?.message || null,
-      });
-    }
     const renderErrors = this._lastRenderErrorFrame === this._renderFrameCount
       ? [...this._renderErrors.entries()].map(([label, value]) => ({
         label,
@@ -688,7 +677,6 @@ export class Renderer {
       }),
     );
     time("renderer.groundDecals", () => {
-      this._groundDecals?.updateInfantryCorpseFades?.(this.visualNow());
       let stagedGroundDecals = false;
       this._drawSafely(
         "groundDecals",
@@ -726,6 +714,8 @@ export class Renderer {
       this._drawSafely(
         "projectedUnitShadows",
         () => this._projectedUnitShadows?.update(regularEntities, {
+          impacts: feedbackView.liveMortarImpacts(this.visualNow()),
+          now: this.visualNow(),
           x: camera?.x,
           y: camera?.y,
           zoom: camera?.zoom,
@@ -787,6 +777,7 @@ export class Renderer {
         }
       }
     });
+    this._drawSafely("unitFalls", () => this._groundDecals?.falls?.draw(this.visualNow()));
     this._drawSafely("modelShadows", () => this._projectedUnitShadows?.flushModelShadows());
     time("renderer.forestUnitOutlines", () => {
       this._drawSafely(
@@ -837,12 +828,6 @@ export class Renderer {
         });
       }
     });
-    // Include outline and shot-reveal poses in the same sheets as regular units.
-    time("renderer.modelAtlases", () => {
-      for (const models of [this._kjExperiment, this._rifleman3dExperiment, this._panzerfaust3dExperiment]) {
-        if (models) this._drawSafely("modelAtlas", () => models.flush());
-      }
-    });
     // Hide pooled objects whose id was not touched this frame.
     time("renderer.sweeps", () => {
       this._sweep();
@@ -851,7 +836,7 @@ export class Renderer {
       this._sweepFrameStripMotion(liveIds);
     });
 
-    // Overlays.
+    time("renderer.directModels", () => this._directModels?.prepare());
     time("renderer.effectsOverlays", () => {
       this._recordRenderDiagnostic("renderer.graphics.clear.abilityObjects");
       gfxReset(this._abilityObjectGfx.clear());
@@ -862,6 +847,10 @@ export class Renderer {
     });
     time("renderer.fogDraw", () => this._drawSafely("fog", () => this._drawFog(fog)));
     time("renderer.feedbackOverlays", () => {
+      this._recordRenderDiagnostic("renderer.graphics.clear.groundFeedback");
+      gfxReset(this._groundFeedbackGfx.clear());
+      this._recordRenderDiagnostic("renderer.graphics.clear.feedback");
+      gfxReset(this._feedbackGfx.clear());
       this._drawSafely("smokeCanisters", () => this._drawSmokeCanisters(feedbackView));
       this._drawSafely("commandFeedback", () => this._drawCommandFeedback(feedbackView));
       this._drawSafely("attackTargetPreview", () => this._drawAttackTargetPreview(feedbackView));
@@ -880,7 +869,7 @@ export class Renderer {
       this._drawSafely("selectedUnitRanges", () => this._drawSelectedUnitRanges(feedbackView));
       this._drawSafely("breakthroughAuras", () => this._drawBreakthroughAuras(feedbackView, regularEntities));
       this._drawSafely("abilityTargetPreview", () => this._drawAbilityTargetPreview(feedbackView));
-      this._drawSafely("pointTargetPreview", () => drawTankPointPreview(this._feedbackGfx, feedbackView.pointTargetPreview));
+      this._drawSafely("pointTargetPreview", () => drawTankPointPreview(this._groundFeedbackGfx, feedbackView.pointTargetPreview));
       this._drawSafely("antiTankGunSetupPreview", () => this._drawAntiTankGunSetupPreview(feedbackView));
       this._drawSafely("orderPlan", () => this._drawOrderPlan(feedbackView));
       this._drawSafely("debugPathOverlay", () => this._drawDebugPathOverlay(feedbackView, regularEntities));
@@ -899,6 +888,7 @@ export class Renderer {
   }
 
   _beginRenderFrame() {
+    resetUnitModels(this);
     // Capture readiness is a property of the current rendered frame. A texture can
     // legitimately be unavailable while an atlas is loading, then render normally
     // once it resolves; do not keep that transient fallback pinned forever.
@@ -1280,6 +1270,7 @@ export class Renderer {
   destroy() {
     if (this._destroyed) return;
     this._destroyed = true;
+    destroyUnitModels(this);
     destroyCliffLoam(this, { releaseTexture: true });
     this._cliffs?.destroy();
     this._cliffs = null;
@@ -1332,11 +1323,12 @@ export class Renderer {
     this._visualFrameStripTextureLoads?.clear?.();
     this._lineProjectileTrails.clear();
 
-    // Long-lived single Graphics.
     this._fogGfx.destroy();
     this._rocketTruckVisuals?.destroy();
     this._throwSwordVisuals?.destroy();
+    this._compactImpacts?.destroy();
     this._discipleProjectiles?.destroy();
+    this._groundFeedbackGfx.destroy();
     this._feedbackGfx.destroy();
     this._smokeGfx.destroy();
     this._abilityObjectGfx.destroy();

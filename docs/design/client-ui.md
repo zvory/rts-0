@@ -142,6 +142,7 @@ src/
   match.js        # Match lifecycle, module dependency wiring, render loop, transient events
   match_startup_inbox.js # semantic buffering while asynchronous Match construction completes
   match_combat_audio.js # Match-owned combat sound routing and machine-gunner sound cleanup
+  match_selection_audio.js # Player selection acknowledgments and variation
   match_ability_audio.js # Visible Dao cast cues and authoritative Anchor sustain lifetime
   match_notice_presenter.js # Match-owned existing-notice fanout and under-attack incident admission
   match_room_time.js # authoritative room-time presentation clock and combat-audio synchronization
@@ -445,12 +446,17 @@ Raster rig workflow:
 - Lab frame-strip previews may declare `suppressRocketRack: true` to hide the legacy overhead
   loaded-rocket overlay while displaying their own registered static rack. This is scoped to
   the active Lab override and does not change gameplay, projectile feedback, or normal routing.
+- Training buttons pass `commandCard: true` to the renderer's unit icon resolver. Kriegsia and
+  Cultivators use static 40×34 CSS pixel portraits baked from the 3D models at double resolution.
+  Run `node scripts/art/command-portraits.mjs` after changing the poses, `COMMAND_PORTRAITS`
+  column order or `PLAYER_PALETTE` row order. Unknown colors and unlisted kinds use the regular
+  rig icon path. Selection and tab menu icons retain the rig path. See the minimap rules below for overhead models.
 - Production frame strips may declare `directionalStrips`. Every page participates in live-asset
   readiness, then body and model-shadow rendering select the same page on the current pose clock.
   Bow Novices use the approved sixteen-heading, 160-frame family in both graphics settings;
   Lab overrides remain independent. Their HUD portraits composite separate fixed/paint images
   with the actual page dimensions rather than assuming a one-row, stacked-paint strip.
-  Minimap layers identify both page and frame, preserving all sixteen headings and the
+  Fallback minimap layers identify both page and frame, preserving all sixteen headings and the
   per-unit target-acquisition draw clock.
 - PNG-backed units are defined by `renderer/rigs/raster_rig_definitions.js`, frame-strip metadata,
   or `renderer/rigs/*_png_atlas.js`, then routed through `png_routing.js`, `png_runtime.js`, and the
@@ -464,7 +470,7 @@ Raster rig workflow:
   `team_paint.js` composites those shared source layers into match-owned palette textures, cached
   by player color; ordinary batchable sprites then preserve skin, black hair, weapon metal,
   source alpha, fog/shot-reveal alpha and sunlight without a whole-body multiply. Neutral original
-  cells still supply item bloom, and gold effects are unchanged. HUD and animated minimap icons
+  cells still supply item bloom, and gold effects are unchanged. HUD and fallback minimap icons
   compose the same fixed/paint rows with an alpha-preserving tint matrix. Match teardown destroys
   every cached palette. `scripts/art/cultivator-team-color-pipeline.mjs` aligns authored poses and
   packs both additional layers while retaining original rows byte for byte.
@@ -473,10 +479,10 @@ Raster rig workflow:
   fixed/paint contract. `teamPaint.renderRows=1` allocates only their composited character/component
   row; the existing Cultivator default remains two rows for independent attack effects. Atlas
   palette textures are cached by owner color just like strips and remain ordinary batched sprites.
-  HUD portraits and animated minimap parts split the same component frames into fixed and paint
+  HUD portraits and fallback minimap parts split the same component frames into fixed and paint
   layers while retaining sampled rig transforms. Anti-Tank Gun paint uses 65% of each owner-color
   channel; Mortar paint blends each channel 40% toward white. The shared role tint applies to
-  gameplay frame strips, component atlases, HUD portraits and animated minimap parts, preserving
+  gameplay frame strips, component atlases, HUD portraits and fallback minimap parts, preserving
   source shading and fixed materials. Other unit kinds retain their owner color unchanged.
   Mortar tubes receive paint; gunmetal, wood,
   skin, tan equipment, tires and tracks stay fixed. The Tank roof gun is packed as fixed artwork
@@ -580,7 +586,22 @@ newer reset cancels only the unfinished replacement. A ready decal atlas transfe
 surface rather than being fetched and decoded again. SVG files remain source art;
 `scripts/generate-ground-decal-atlas.mjs` creates
 the checked-in `ground-decals-v1.png` plus deterministic rect metadata, and runtime loads that one
-PNG through `fetch`/`createImageBitmap`. New visible death and impact decals stamp from those rects;
+PNG through `fetch`/`createImageBitmap`. A visible unit death paired with an inline mark by kind and position carries
+the death event's unit ID only in the transient delivery. A confirmed death also ends any temporary
+firing reveal for that ID, including a last shot in the same snapshot. Projectiles still play.
+The renderer retains the matching visible instance in its original fog and depth layer until the
+interpolated unit disappears. It then animates the last pose with the same team paint and ground anchor.
+Riflemen drop their rifle and fade from 475 to 650 ms. Machine Gunners, Panzerfausts, Cultivator
+Workers, Sword Disciples, Bow Novices and the three Adepts each have a distinct 3D fall, fading
+from 520 to 710 ms. A deployed gun stays on its tripod. A spent launcher stays spent. The three
+Dao Master sprites dissolve with school-specific effects lasting 720 ms.
+Mortars, Anti-Tank Guns, Artillery, Scout Cars, Command Cars, Rocket Trucks and Tanks break apart
+and blacken, then fade from 830 to 1150 ms. Tank ID modulo three selects the hull blast, thrown
+tracks or turret collapse consistently in replays. Vehicle scorch marks remain beneath the wreck.
+Mortars use the infantry mark path. Historical marks never start a breakup.
+Perspective and map resets discard pending falls. Entrenched units, classic non-Master sprites,
+and missing or ambiguous poses retain the fallback path. Historical Cultivator infantry marks do
+not replay deaths or add permanent stains. Other visible death and impact decals stamp from those rects;
 an unavailable or failed atlas remains a reported blocking asset error and never silently chooses a
 procedural replacement. Historical decals are retained as normalized records in `GameState` for
 rehydration but are not retained display objects or iterated during ordinary frames. `diagnostics()`
@@ -1458,7 +1479,7 @@ export class GameState {
   // selection (client-only):
   selection                              // Set<entityId>; playable own selections are admitted by command supply
   selectionBudgetOverflow               // null | {used, cap, seq}; short-lived HUD feedback after ignored overflow
-  setSelection(ids), addToSelection(ids), clearSelection()
+  setSelection(ids, {userInitiated?}?), addToSelection(ids), clearSelection()
   selectedEntities()                     // resolved entity objects from current snapshot
   entityById(id)
   setProgressPredictionPaused(paused)    // exposes frozen/resumed WASM progress state to diagnostics
@@ -1942,6 +1963,20 @@ export class Audio {
 export const SOUND_MANIFEST
 export function noticeSoundId(msg)
 ```
+
+`match_selection_audio.js` binds to changed, nonempty user selection replacements
+after command-budget admission (click, box, HUD portrait, idle-worker hotkey or group recall). Shift edits,
+automatic changes, inspection by spectators and replay selection are silent. Only controlled
+units speak. A Command Car leads, otherwise the most numerous combat type speaks.
+Ties favor tank, rocket truck, scout car, anti-tank gun, mortar, machine gunner,
+Panzerfaust, rifleman, then artillery. Artillery stays silent.
+Workers speak when every selected unit is a Kriegsia Worker. Cultivator Serfs stay silent.
+
+Selection lines play centered on Voices at Breakthrough loudness without pitch jitter or
+combat ducking. Successful starts impose 2.5 seconds of global silence between starts and
+6 seconds per type. Each type shuffles its three lines without immediate repeats.
+Skip busy selections without queuing. Alerts, spoken UI cues and Breakthrough fade
+a playing selection out over 50 ms. Match teardown releases the callback and stops its cue.
 
 Disciple attack events use dedicated cues in `match_combat_audio.js`: Dao of Magic's
 `disciple_orb` weapon plays the orb launch, and Dao of Wind's spear plays the spear thrust.
@@ -2450,12 +2485,14 @@ overlay container as smoke clouds, below selection rings and HP bars):
   or local prediction. They disappear when absent from the next authoritative snapshot.
 
 Ground decal rendering (`state_ground_decals.js`, `renderer/decals.js`; durable layer `decals`
-between terrain and trenches, transient corpse layer `corpses` immediately above trenches):
+between terrain and trenches):
 - Decals are checkpointed server state. Snapshots expose a fog-safe, perspective-scoped revision
   plus a bounded repeated tail for immediate ordinary discovery. Reliable range requests repair
   late joins, reconnects, replay seeks, perspective changes, missed revisions, and cache recovery
   without replaying transient events.
-- Infantry deaths stamp translucent player-tinted SVG paint masks. Vehicle and support-weapon
+- Infantry deaths leave deterministic team-colored blood stains. Visible live deaths can also
+  animate from the last unit pose. Historical records restore only the stain, and missing poses
+  never produce a static body sprite. Vehicle and support-weapon
   deaths stamp neutral charcoal hull-shaped scorch masks with smaller, subdued player-colored paint
   fragments. Destroyed buildings stamp neutral charcoal rectangles exactly matching their rendered
   `footW` × `footH` footprint at the map's tile size, with a charcoal core eroded by deterministic
@@ -2483,10 +2520,10 @@ between terrain and trenches, transient corpse layer `corpses` immediately above
   per stamped batch, and draws the accumulated marks as one sprite. Old decals are not iterated or
   redrawn during normal frames.
 - `Renderer.groundDecalDiagnostics()` exposes the permanent layer's stamped count, pending count,
-  texture update count, texture dimensions/downsample, layer child count, asset-load status, and
+  texture update count, texture dimensions/downsample, layer child count, and
   tread tile/segment/upload counts for contract tests and local profiling.
-- `Renderer.destroy()` clears the decal and tread-tile textures/canvases and cancels late atlas
-  loads so rematches start with a fresh blank decal layer.
+- `Renderer.destroy()` clears the decal and tread-tile textures/canvases
+  so rematches start with a fresh blank decal layer.
 
 Trench terrain rendering (`renderer/trenches.js`; layer `trenches` between ground decals and
 resources):
@@ -2541,8 +2578,8 @@ experimental flag: S, SSW, SW, WSW, W, WNW, NW, NNW, N, NNE, NE, ENE, E, ESE, SE
 clockwise from screen south, in 22.5-degree steps. Its 320 cells contain four idle, eight running
 and eight firing poses per heading.
 `rifleman_eight_animation.js` uses snapshot-aware movement, body bearing while running and
-weapon bearing while stationary. The existing 350ms presentation-only first-shot windup and
-native muzzle effects remain; server damage, audio and attack timing are unchanged. Targeted
+weapon bearing while stationary. Rifle recoil and muzzle effects start on the attack event.
+A single short bullet travels to the hit point over the server flight interval. Targeted
 units retain an aimed hold between shots. Trench occupants retain the existing lowered-body
 mask, scale and aimed hold. Unloaded Panzerfaust soldiers share this rifle presentation;
 loaded launcher handling and other infantry retain their own strips.
@@ -2593,36 +2630,30 @@ presentation, ownership, capture, backend, parity-gate, and benchmark contracts 
   the original dimensions for rematches. Pointer coordinates still map through the backing size.
 - Minimap roads reuse the world's deterministic dark-charcoal surface variants so revealed terrain stays visually coherent. Authored marked-road tiles draw small yellow centerline dots above fog, keeping the route network legible in unexplored territory; the dotted overlay is a cached static layer, while bare road tiles widen the charcoal surface without adding markings.
 - Authored tree doodads draw compact, dark cartographic pine symbols centered on their foliage bounds rather than their grounded trunk anchors. The cached forest layer renders beneath minimap fog, so trees are clear in current vision, dim when explored without vision, and nearly hidden when unexplored; roads, resources, and foreground player markers remain above it for tactical readability.
-- Minimap units use the renderer-authored team-colored HUD portraits as their only marker path.
-  Production atlas parts follow independent body/weapon aim and recoil; frame-strip units use
-  the production facing convention for their current animation frame. At a 480px backing size, riflemen are roughly 18px
-  and tanks 53px, with a 1px white silhouette outline; dimensions scale with backing resolution.
-  `Match` injects the image loader, `MinimapUnitIcons` caches loaded assets and outlined portraits,
-  and each frame draws the current position/facing without throttling. Pending images never fall
-  back to dots. Portrait loads run one per host task: parts the current frame draws go ahead of
-  primed animation frames, so first sight of an army cannot freeze presentation while SVG
-  portraits and their embedded sheets decode. The loader hands each self-contained SVG to its
-  image as a Blob URL (byte-identical to the former data URL, without percent-encoding embedded
-  sheets). Failed/pending loads participate in Interact readiness; teardown aborts loads and
-  releases canvases. `Match` injects a renderer-owned `createMinimapAnimation()` collaborator:
-  it samples production rig transforms and frame strips using `GameState`'s visual clock and shot
-  recoil envelopes, including weapon-specific rifle fire and machine-gunner setup/teardown frames.
-  The world renderer and minimap share `supportWeaponSetupVisual` transition timing. Atlas sprites
-  and strip frames are cached per kind/color, with continuous pose transforms applied at draw time.
-  Minimap pose compilation and image preparation omit atlas cells explicitly declared blank: the
-  tank's two transparent track overlays do no work, while hull, turret and independent barrel recoil
-  remain visible. This does not alter world track marks. Repeated drawing passes reuse one sampled
-  pose per entity per frame. Teardown clears pose,
-  setup, and raster caches. The offline minimap exporter uses this same drawing path with a native image
-  loader. Buildings use their owner’s assigned player color, retaining cost-scaled boxes and the
+- The minimap and offline exporter share orthographic overhead models for Kriegsia and
+  Cultivator units, including the scout plane. Run `node scripts/art/minimap-models.mjs`
+  after changing models, scales, prices, poses or the palette. Commit the generated frame
+  table and matching WebP sheets together. Each sheet holds one owner color. Frame bounds
+  allocate space around the ground anchor. Model scale determines body size, with a
+  logarithmic steel-plus-oil adjustment limited to −6% through +8% and a further 25% boost
+  for adepts. A longer weapon never shrinks its wielder.
+  Tank and scout-car guns rotate around their own mounts. Riflemen, machine gunners and
+  Panzerfausts switch between sampled poses. Only launcher windup and launcher recoil draw
+  the tube forward. The other models turn with their body. These markers apply in both
+  graphics settings. Dao Masters, other factions without models and non-palette colors
+  keep the animated HUD rig path with its own poses, ranks and recoil.
+  `MinimapUnitIcons` shares loaded sheets and white flash masks across poses. Initial
+  loading, capture readiness, cancellation and destruction cover both paths. The browser
+  and native exporter supply their own image loaders. Pending loads never draw dots.
+  Buildings use their owner’s assigned player color, retaining cost-scaled boxes and the
   merged white outline mask; resources
   retain their previous markers. Foreground owned entities draw above resources; legacy vision-only
   intel remains below authoritative fog. Under-attack notices retain their red ring/white rim and
   flash the affected unit's silhouette white (or the building box) on the existing timed phases.
 
-- Layers (back→front): terrain → ground decals → trench terrain → transient infantry corpses → local visual samples → resource nodes → building shadows → buildings →
-  building overlays → unit shadows → occupied-trench shadows → occupied-trench lips → units → smoke/ability ground effects → selection rings →
-  health bars → fog overlay → local visual-sample labels → shot-revealed units → damaged actionable-reveal health bars → command/hover feedback and miss toasts → placement ghost and Lab ruler →
+- Layers (back→front): terrain → ground decals → trench terrain → local visual samples → resource nodes → ground feedback → building shadows → buildings →
+  building overlays → unit shadows → occupied-trench shadows → occupied-trench lips → selection rings → units → smoke/ability effects →
+  health bars → fog overlay → local visual-sample labels → shot-revealed units → damaged actionable-reveal health bars → projectiles, impacts and miss toasts → placement ghost and Lab ruler →
   selection drag-box → (HUD is DOM, not Pixi). Occupied-trench shadows and lips render only when the
   snapshot's `occupiedTrenchId` matches authoritative trench terrain; orphaned ids do not synthesize
   client-only trench geometry. The below-unit occupied-trench berm cue renders at 115% of the
@@ -2811,7 +2842,7 @@ presentation, ownership, capture, backend, parity-gate, and benchmark contracts 
   receiving unit on the feedback layer. The client anchors it only to the current projected entity,
   so hidden or no-longer-visible targets do not gain inferred positions.
   Mortar launch events draw launch dust/recoil for recipients that can see the mortar, a black
-  shell arcing from the mortar to the impact point, and a darker red dotted line/crosshair warning
+  shell arcing from the mortar to the impact point, and a dark red dotted arc above units with a ground-level crosshair
   that lasts until the reported shell delay elapses or the impact event arrives. The shell
   compresses near launch and impact and stretches near mid-flight so it reads as an overhead round
   rather than a flat tracer. Mortar impacts draw a larger, denser, longer-lived dust cloud with an
@@ -2985,7 +3016,7 @@ removed `GameState` intent shims such as `state.commandTarget`, `state.placement
 update methods; use injected `ClientIntent` or a renderer read model instead.
 
 Current areas:
-- `app-shell`: `main.js`, `app.js`, `match.js`, `match_startup_inbox.js`, `prediction_runtime_startup.js`, `match_combat_audio.js`, `match_ability_audio.js`,
+- `app-shell`: `main.js`, `app.js`, `match.js`, `match_startup_inbox.js`, `prediction_runtime_startup.js`, `match_combat_audio.js`, `match_selection_audio.js`, `match_ability_audio.js`,
   `match_notice_presenter.js`, `match_room_time.js`,
   `match_net_reporter.js`, `match_observer_diagnostics.js`, `match_settings_context.js`,
   `match_settings_toggles.js`, `match_auto_spectator.js`, `auto_spectator.js`,
@@ -3102,7 +3133,7 @@ with an active highlight and assigned/eligible count. A new choice replaces the 
 unit details and tooltips show the chosen Dao and remaining requirements. See
 [Dao evolution rules](dao-insight.md).
 
-Dao presentation and support Shield follow [Disciple insight and Dao evolution](dao-insight.md). The entity-aware frame-strip key also selects HUD/minimap portraits. Actual attack events drive Magic’s four-frame 400 ms cycle, Wind’s four-pose katana swing, and War’s four-pose spear lunge, including weapon aim during movement. War’s `firingLungePx:16` adds a smooth local-forward presentation offset through anticipation, drive, extension and recovery. The worker sprite/shadow and minimap sample the same offset; authoritative position, collision and immediate damage timing remain unchanged. `disciple_projectiles.js` draws an arrow texture at three times its native aspect-ratio thickness, tinted with the firing owner’s assigned color using the owner id captured with the attack event, from a reusable pool and fixed-cost shimmering orb geometry in the feedback batch. There are no per-orb emitters, filters or particle histories. Projectile endpoints are captured from authorized event/snapshot positions, persist for at most 600 ms, and launch at the 100 ms release pose. Unit range overlays show 0.75-tile reach for Wind, 2.75 tiles for War, and five tiles for Magic.
+Dao presentation and support Shield follow [Disciple insight and Dao evolution](dao-insight.md). The entity-aware frame-strip key also selects HUD and fallback minimap portraits. Actual attack events drive Magic’s four-frame 400 ms cycle, Wind’s four-pose katana swing, and War’s four-pose spear lunge, including weapon aim during movement. War’s `firingLungePx:16` adds a smooth local-forward presentation offset through anticipation, drive, extension and recovery. The worker sprite/shadow and fallback minimap sample the same offset; authoritative position, collision and immediate damage timing remain unchanged. `disciple_projectiles.js` draws an arrow texture at three times its native aspect-ratio thickness, tinted with the firing owner’s assigned color using the owner id captured with the attack event, from a reusable pool and fixed-cost shimmering orb geometry in the feedback batch. There are no per-orb emitters, filters or particle histories. Projectile endpoints are captured from authorized event/snapshot positions, persist for at most 600 ms, and launch at the 100 ms release pose. Unit range overlays show 0.75-tile reach for Wind, 2.75 tiles for War, and five tiles for Magic.
 
 ### Dao Master animation review
 

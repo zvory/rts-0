@@ -70,10 +70,6 @@ impl Game {
             .state
             .fog
             .union_for(OBSERVER_FOG_VIEWER_ID, &fog_players);
-        let presentation_fog = self
-            .state
-            .fog
-            .presentation_union_for(OBSERVER_FOG_VIEWER_ID, &fog_players);
         let mut snapshot = self.snapshot_for_mode(
             SnapshotMode {
                 player: OBSERVER_FOG_VIEWER_ID,
@@ -90,7 +86,9 @@ impl Game {
             },
             options,
         );
-        snapshot.visible_tiles = presentation_fog.visible_tiles_for(OBSERVER_FOG_VIEWER_ID);
+        self.state
+            .fog
+            .mask_firing_reveals(&fog_players, &mut snapshot.visible_tiles);
         snapshot
     }
 }

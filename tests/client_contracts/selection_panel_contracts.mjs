@@ -389,7 +389,7 @@ withFakeHudDocument(({ FakeElement }) => {
     players: [], selectedEntities: () => [disciple],
   }, null, () => "");
   selectionPanel.render();
-  assert(text(panel).includes("Insight: 60 / 60"), "base Disciple details show the 60 insight cap");
+  assert(!text(panel).includes("Insight:"), "base Disciples have no insight bar");
   disciple.dao = "magic";
   disciple.kind = KIND.MAGIC_ADEPT;
   disciple.insight = 0;

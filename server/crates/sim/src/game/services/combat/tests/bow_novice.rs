@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn bow_novice_fires_rifle_strength_arrows_at_range_and_earns_actual_damage_insight() {
+fn bow_novice_fires_rifle_strength_arrows_at_range_and_earns_actual_damage_energy() {
     let map = open_map(24);
     let mut entities = EntityStore::new();
     let bow = entities
@@ -19,7 +19,8 @@ fn bow_novice_fires_rifle_strength_arrows_at_range_and_earns_actual_damage_insig
     assert_eq!(profile.weapon.unwrap().armor_penetration, 0.0);
     let events = run_combat_tick_on_map(&mut entities, &players, &map);
     assert_eq!(entities.get(enemy).unwrap().hp, 40);
-    assert_eq!(entities.get(bow).unwrap().insight, 5);
+    assert_eq!(entities.get(bow).unwrap().insight, 0);
+    assert_eq!(entities.get(bow).unwrap().cosmic_energy_pending, 5);
     assert_eq!(entities.get(bow).unwrap().attack_cd(), 32);
     assert!(events.values().flatten().any(|event| matches!(event,
         Event::Attack { from, weapon_kind: Some(kind), .. }

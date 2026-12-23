@@ -36,11 +36,11 @@ The Tank Cannon and Anti-Tank Gun deal more damage to a Tank's side and rear.
 - The Panzerfaust ignores facing.
 - A Tank hit by an Anti-Tank Gun, Panzerfaust or Tank Cannon turns its hull toward the shooter and holds it for {{TANK_ARMOR_REACTION_LOCK_TICKS|s}} (turns at most {{TANK_ARMOR_REACTION_MAX_PIVOT_RAD|deg}}).
 
-## Machine-gun bursts
+## Sustained machine-gun fire
 
 Applies to the Machine Gunner, Scout Car and the Tank's coaxial MG.
 
-- Each attack fires {{MG_BURST_BULLETS}} bullets. The first is aimed at the target; the others spread up to ±{{MG_HALF_SPREAD_RAD|deg}} and hit the first unit in their path.
+- Each cycle spaces {{MG_CYCLE_BULLETS}} shots evenly apart. The first is aimed at the target; the others spread up to ±{{MG_HALF_SPREAD_RAD|deg}} and hit the first unit in their path.
 - Each bullet that hits deals {{MG_RAY_DAMAGE_MULTIPLIER|pct}} of the weapon's damage.
 - Hits on the same target are added up **before** armor.
 - Example: a Machine Gunner deals {{dmg:machine_gunner_mg>rifleman.burstMin}} (1 hit) to {{dmg:machine_gunner_mg>rifleman.burstMax}} (all hits) to a Rifleman.

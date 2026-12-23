@@ -1,4 +1,5 @@
-import { ARTILLERY_OUTER_RADIUS_TILES, STATS } from "./config.js";
+import { isDiscipleKind, KIND } from "./protocol.js";
+import { ARTILLERY_OUTER_RADIUS_TILES, CULTIVATORS_FACTION_ID, STATS } from "./config.js";
 
 export const GROUND_DECAL_CLASS = Object.freeze({
   NONE: "none",
@@ -32,7 +33,7 @@ export class GroundDecalBuffer {
     if (revision < this.authoritativeRevision) return { accepted: false, queued: 0 };
 
     // Reliable responses can contain the entire durable history after a reconnect or perspective
-    // reset. They repair the permanent surface, but are not evidence that an infantry death just
+    // reset. They repair the permanent surface, but are not evidence that a unit death just
     // happened on this presentation timeline.
     const queued = this._queueMarks(decals, tankTrails, context, { animateInfantryDeath: false });
     this.authoritativeRevision = revision;
@@ -54,8 +55,7 @@ export class GroundDecalBuffer {
       return { accepted: false, complete: false, queued: 0 };
     }
 
-    // Inline snapshot deltas are the live event path, so newly learned infantry deaths may play
-    // their short-lived authored sprite.
+    // Inline snapshot deltas are the live event path, so only these marks may animate a visible death.
     const queued = this._queueMarks(decals, tankTrails, context, { animateInfantryDeath });
     const complete = afterRevision <= this.authoritativeRevision;
     if (complete) this.authoritativeRevision = revision;
@@ -72,7 +72,10 @@ export class GroundDecalBuffer {
       const animate = typeof animateInfantryDeath === "function"
         ? animateInfantryDeath(decal)
         : !!animateInfantryDeath;
-      this._pending.push({ ...decal, animateInfantryDeath: animate });
+      const pending = { ...decal, animateInfantryDeath: !!animate };
+      // Only the transient delivery carries the matching visible entity ID.
+      if (Number.isSafeInteger(animate)) pending.deathEntityId = animate;
+      this._pending.push(pending);
       queued += 1;
     }
     for (const record of Array.isArray(tankTrails) ? tankTrails : []) {
@@ -204,6 +207,9 @@ export function normalizeAuthoritativeGroundDecal(record, {
     y: record.y,
     owner,
     color: playerColor(players, owner),
+    ...(isDiscipleKind(kind) || (kind === KIND.WORKER && Array.isArray(players) &&
+      players.some(p => p?.id === owner && p.factionId === CULTIVATORS_FACTION_ID))
+      ? { cultivatorInfantry: true } : {}),
     facing,
     weaponFacing,
     seed,

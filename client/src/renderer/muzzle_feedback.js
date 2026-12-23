@@ -2,7 +2,7 @@ import {experimentalInfantryMuzzle} from "./rigs/infantry_pose_animation.js";
 import {supportRecoilOffset} from './rigs/directional_support_recoil.js';
 import {panzerfaustCardinalFrame} from "./rigs/panzerfaust_cardinal_animation.js";
 import {EXPERIMENTAL_RIFLEMAN_TRENCH} from "../config.js";
-import { STATS } from "../config.js";
+import { STATS, TICK_HZ } from "../config.js";
 import { KIND, WEAPON_KIND } from "../protocol.js";
 import { gfxNoFill, gfxCircle, gfxStrokeLine, gfxFill, gfxStroke } from "./native_graphics.js";
 import { clamp01, rendererVisualNow } from "./shared.js";
@@ -18,11 +18,12 @@ import { infantryGroundAnchor, isDirectionalInfantryStrip } from './rigs/infantr
 
 export function _drawMuzzleFlashes(state, colorByOwner) {
   const g = this._feedbackGfx;
+  this._compactImpacts?.resetLights();
   if (!state || typeof state.liveMuzzleFlashes !== "function") return;
   const now = rendererVisualNow(this);
-  const shotTimes = this._experimentalShotTimes ??= new Map();
-  for (const [key, timing] of shotTimes) {
-    if (now > timing.expiresAt) shotTimes.delete(key);
+  const rifles = this._rifleFlights ??= new Map();
+  for (const [key, flight] of rifles) {
+    if (now >= flight.end || now < flight.start) rifles.delete(key);
   }
   const flashes = state.liveMuzzleFlashes(now);
   this._discipleProjectiles?.update(flashes, now, g, colorByOwner, flash => {
@@ -32,35 +33,20 @@ export function _drawMuzzleFlashes(state, colorByOwner) {
       ? this._liveRigPools?.liveShotRevealRigs : this._liveRigPools?.liveUnitRigs;
     return bowLaunchOrigin(this, pool?.get?.(attacker.id));
   });
-  if (!flashes.length) return;
 
   for (const f of flashes) {
     if (isDiscipleProjectile(f.weaponKind)) continue;
     const attacker = state.entityById(f.from);
     if (!attacker) continue;
     const target = state.entityById(f.to);
-    const targetPos = f.shotOrigin ? f.targetPos : (target || f.targetPos);
+    const targetPos = f.shotOrigin ? (f.targetPos || target) : (target || f.targetPos);
 
     const renderedPool = attacker.shotReveal || attacker.aboveFogReveal ? this._liveRigPools?.liveShotRevealRigs : this._liveRigPools?.liveUnitRigs;
     const renderedInstance = renderedPool?.get?.(attacker.id);
     const experimental = isDirectionalInfantryStrip(renderedInstance?.strip) || renderedInstance?.strip?.directional?.setupFrames > 0
       ? {strip:renderedInstance.strip} : this._experimentalRiflemanFrameStrip?.(attacker);
     const tank = this._experimentalTankFrameStrip?.(attacker);
-    // The setting can be on while the atlas is still loading (or failed to load).
-    // Keep normal-art feedback on its original clock during that fallback.
-    let createdAt = f.createdAt;
-    if (f.experimentalDelayMs) {
-      const key = `${f.from}:${f.createdAt}`;
-      let timing = shotTimes.get(key);
-      if (!timing) {
-        timing = { createdAt: f.createdAt - (experimental ? 0 : f.experimentalDelayMs),
-          expiresAt: f.createdAt + 240 };
-        shotTimes.set(key, timing);
-      }
-      // Loading the atlas midway through a shot must not play that shot twice.
-      createdAt = timing.createdAt;
-    }
-    const age = now - createdAt;
+    const age = now - f.createdAt;
     if (age < 0 || age > 240) continue;
     const t = clamp01(age / 240);
     const fade = 1 - t;
@@ -110,25 +96,42 @@ export function _drawMuzzleFlashes(state, colorByOwner) {
     if (tank) origin = uprightWorldPoint(this, attacker, tankEightMuzzle(tank.strip,
       attacker, f.weaponKind, rigContainerScale(this._unitRenderContexts?.get?.(attacker.id)),
       this._unitRenderContexts?.get?.(attacker.id)));
-    const modelMuzzle = renderedInstance?.kjKind && f.weaponKind !== WEAPON_KIND.TANK_COAX
-      && renderedInstance.muzzle;
-    if (modelMuzzle || (renderedInstance?.rawRifleman3d && renderedInstance.muzzle)) {
-      origin = uprightWorldPoint(this, renderedInstance.container.position, renderedInstance.muzzle);
+    const modelMuzzle = (renderedInstance?.kjKind || renderedInstance?.rawRifleman3d)
+      && (f.weaponKind === WEAPON_KIND.TANK_COAX ? renderedInstance.pintleMuzzle : renderedInstance.muzzle);
+    if (modelMuzzle) {
+      origin = uprightWorldPoint(this, renderedInstance.container.position, modelMuzzle);
     }
     const mx = origin.x;
     const my = origin.y;
 
-    if (targetPos && f.shotOrigin) {
+    if (style.cannonFlare) {
+      // A close target can be behind the muzzle, even when the gun faces it.
+      const angle = attacker.weaponFacing ?? attacker.facing ??
+        (targetPos ? Math.atan2(targetPos.y - attacker.y, targetPos.x - attacker.x) : 0);
+      drawCannonFlare(g, this._compactImpacts, mx, my, angle, baseR, age, f.from);
+      continue;
+    }
+
+    if (feedbackKind === KIND.RIFLEMAN) {
+      const end = f.targetPos || target;
+      if (end && !rifles.has(f.from)) {
+        // Freeze the animated muzzle at launch. Match direct_shot.rs using world centers.
+        const [x, y] = f.shotOrigin || [attacker.x, attacker.y];
+        const range = Math.hypot(end.x - x, end.y - y);
+        const ticks = Math.max(1, Math.ceil(range * TICK_HZ / 2700));
+        const duration = ticks * 1000 / TICK_HZ;
+        if (age < duration) rifles.set(f.from, {
+          x: mx, y: my, dx: end.x - mx, dy: end.y - my,
+          start: f.createdAt, end: f.createdAt + duration,
+        });
+      }
+    } else if (targetPos && f.shotOrigin) {
       const useMuzzle = modelMuzzle || experimental || tank || renderedInstance?.rawRifleman3d;
       const sx = useMuzzle ? mx : f.shotOrigin[0], sy = useMuzzle ? my : f.shotOrigin[1];
       const dx = targetPos.x - sx, dy = targetPos.y - sy;
       const distance = Math.hypot(dx, dy);
       const head = Math.min(distance, age * 2.7);
-      const tail = Math.max(12, head - 7.5);
-      if (distance > 0 && head > tail && age * 2.7 < distance + 7.5) {
-        gfxStrokeLine(g, sx + dx * tail / distance, sy + dy * tail / distance,
-          sx + dx * head / distance, sy + dy * head / distance, 1.1, 0xffd84a, 0.98);
-      }
+      if (age * 2.7 < distance + 7.5) drawBullet(g, sx, sy, dx, dy, distance, head, 12);
     } else if (targetPos) {
       gfxStrokeLine(g, mx, my, targetPos.x, targetPos.y,
         style.tracerWidth, style.tracerColor, style.tracerAlpha * fade);
@@ -139,9 +142,8 @@ export function _drawMuzzleFlashes(state, colorByOwner) {
 
     }
 
-    const rigOwnsTankCannonFlash = !tank && attacker.kind === KIND.TANK && f.weaponKind !== WEAPON_KIND.TANK_COAX;
     const suppressCircularFlash = feedbackKind === KIND.RIFLEMAN && !experimental;
-    if (!modelMuzzle && !renderedInstance?.rawRifleman3d && !rigOwnsTankCannonFlash && !suppressCircularFlash) {
+    if (!modelMuzzle && !renderedInstance?.rawRifleman3d && !suppressCircularFlash) {
       // Flash: bright core that scales up slightly then fades.
       const r = baseR * (0.7 + 0.45 * t);
       gfxStroke(g, 0);
@@ -152,5 +154,48 @@ export function _drawMuzzleFlashes(state, colorByOwner) {
       gfxCircle(g, mx, my, r * 0.55);
       gfxNoFill(g);
     }
+  }
+  for (const {x, y, dx, dy, start, end} of rifles.values()) {
+    const distance = Math.hypot(dx, dy);
+    drawBullet(g, x, y, dx, dy, distance, distance * (now - start) / (end - start), 0);
+  }
+}
+
+function drawBullet(g, x, y, dx, dy, distance, head, offset) {
+  const tail = Math.max(offset, head - 7.5);
+  if (distance > 0 && head > tail) {
+    gfxStrokeLine(g, x + dx * tail / distance, y + dy * tail / distance,
+      x + dx * head / distance, y + dy * head / distance, 1.1, 0xffd84a, 0.98);
+  }
+}
+
+// Each facet uses barrel-local coordinates. The jet collapses before the sparks fade.
+function drawCannonFlare(g, lights, x, y, angle, radius, age, seed) {
+  const ux = Math.cos(angle) * radius, uy = Math.sin(angle) * radius;
+  const point = (a, b) => [x + ux * a - uy * b, y + uy * a + ux * b];
+  lights?.muzzleLight(...point(0.45, 0), radius, age);
+  const heat = clamp01((144 - age) / 85);
+  const reach = (0.65 + 0.35 * clamp01(age / 32)) * (0.35 + 0.65 * heat);
+  if (heat > 0) {
+    const facet = (color, ...points) => g.poly(points.flatMap(([a,b]) =>
+      point(a * reach, b * Math.sqrt(heat)))).fill({color, alpha: heat * 0.94});
+    for (const side of [-1, 1]) {
+      const length = side > 0 ? 1.85 : 2.15;
+      facet(0xef5114, [0,0], [0.66,side*0.46], [length,side*0.32], [1.2,0]);
+      facet(0xff8421, [0.22,0], [0.94,side*0.53], [1.62,side*0.18], [2.85,0]);
+      facet(0xffbc32, [0,0], [0.42,side*0.23], [0.94,side*0.53], [1.4,0]);
+      facet(0xffe451, [0,0], [0.8,side*0.32], [2.38,0]);
+      facet(0xffffd6, [-0.08,0], [0.48,side*0.18], [1.74,0]);
+      facet(0xffbc32, [0,0], [0.12,side*0.79], [0.39,0]);
+      facet(0xfff793, [0,0], [0.14,side*0.51], [0.25,0]);
+    }
+  }
+  const t = age / 240;
+  for (let i = 0; i < 10; i++) {
+    const spread = Math.sin(seed + i * 7.7) * 0.68;
+    const d = (1.8 + Math.cos(4*i)) * (0.28 + Math.sqrt(t));
+    const tip = point(d, spread*d);
+    const tail = point(d - 0.22*(1-t), spread*(d - 0.22*(1-t)));
+    gfxStrokeLine(g, ...tail, ...tip, 1.25, i%2 ? 0xffbc32 : 0xfff793, (1-t)**1.5);
   }
 }

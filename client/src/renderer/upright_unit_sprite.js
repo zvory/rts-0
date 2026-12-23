@@ -19,6 +19,19 @@ export function uprightWorldPoint(renderer, anchor, point) {
   const zoom = renderer.world.scale.x;
   const rawAnchor = { x: anchor.x * zoom + renderer.world.x - w / 2,
     y: anchor.y * zoom + renderer.world.y - h / 2 };
+  if (point.modelDepth) {
+    const view = { viewW: w, viewH: h, mapTilt: renderer._mapTiltDegrees };
+    const foot = tiltScreen(view, rawAnchor);
+    const delta = point.modelDepth * zoom / (3 * h);
+    const depth = foot.depth - delta;
+    if (depth > 0) {
+      const raw = tiltScreen(view, {
+        x: foot.x + ((point.x - anchor.x) * zoom + (foot.x - w / 2) * delta) / depth,
+        y: foot.y + ((point.y - anchor.y) * zoom + (foot.y - h / 2) * delta) / depth,
+      }, true);
+      return { x: anchor.x + (raw.x - rawAnchor.x) / zoom, y: anchor.y + (raw.y - rawAnchor.y) / zoom };
+    }
+  }
   const corner = uprightBodyCorners({ viewW: w, viewH: h, mapTilt: renderer._mapTiltDegrees },
     rawAnchor, [{ x: (point.x - anchor.x) * zoom, y: (point.y - anchor.y) * zoom }])?.[0];
   return corner ? { x: anchor.x + (corner.x - rawAnchor.x) / zoom,

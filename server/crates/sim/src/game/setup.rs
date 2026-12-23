@@ -292,6 +292,7 @@ impl Game {
                 .unwrap_or((0, 0));
             let mut ps = PlayerState {
                 cosmic_energy: 0,
+                adept_respawn: None,
                 id: p.id,
                 team_id: super::teams::normalize_team_id(p.id, p.team_id),
                 faction_id: faction_id.clone(),
