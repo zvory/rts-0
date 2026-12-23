@@ -320,7 +320,6 @@ async function captureWorktree({ browser, server, side, ticks, workload, options
     if (!request.url().includes("favicon")) requestFailures.push(`${request.failure()?.errorText || "request failed"} ${request.url()}`);
   });
   await page.evaluateOnNewDocument((initialSeed) => {
-    performance.setResourceTimingBufferSize(4096);
     let randomState = initialSeed >>> 0;
     Math.random = () => {
       randomState ^= randomState << 13;
@@ -338,16 +337,22 @@ async function captureWorktree({ browser, server, side, ticks, workload, options
       () => !!window.__rts?.match && window.__rts?.net?.frames?.length > 0,
       { timeout: 20_000 },
     );
-    // Freeze the opening snapshot before restart. Tearing down the first
-    // match while its minimap sheet is in flight cancels the request.
+    // Freeze the opening snapshot. The icon cache starts empty, so wait for
+    // a presented frame before checking all owners' requests and decodes.
     await page.evaluate(() => {
       const { net } = window.__rts;
       if (net.timer !== null) net.clearTimeoutFn(net.timer);
       net.timer = null;
     });
     await page.waitForFunction(
-      () => performance.getEntriesByType("resource")
-        .some(entry => entry.name.includes("/assets/minimap-models-") && entry.responseEnd > 0),
+      () => {
+        const match = window.__rts.match;
+        if (!match?.presentationCoordinator?.displayedFrameCount) return false;
+        const icons = match.minimap.unitIconReadiness();
+        const failure = icons.failedAssets[0];
+        if (failure) throw new Error(`Opening minimap asset ${failure.id} failed: ${failure.message}`);
+        return icons.ready;
+      },
       { timeout: 20_000 },
     );
     await page.evaluate(() => {

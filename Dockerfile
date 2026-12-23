@@ -57,6 +57,15 @@ COPY docs/wiki ./docs/wiki
 RUN test -s ./client/assets/snapshot-streams/fixed-roster-hellhole.rtsstream \
     && test -s ./client/vendor/sim-wasm/rts_sim_wasm.js \
     && test -s ./client/vendor/sim-wasm/rts_sim_wasm_bg.wasm \
+    && test -s ./client/assets/command-portraits.webp \
+    && test -s ./client/assets/minimap-models-0072b2.webp \
+    && test -s ./client/assets/minimap-models-009e73.webp \
+    && test -s ./client/assets/minimap-models-56b4e9.webp \
+    && test -s ./client/assets/minimap-models-7e57c2.webp \
+    && test -s ./client/assets/minimap-models-cc79a7.webp \
+    && test -s ./client/assets/minimap-models-d55e00.webp \
+    && test -s ./client/assets/minimap-models-e69f00.webp \
+    && test -s ./client/assets/minimap-models-f0e442.webp \
     && test -s ./client/assets/entrenchments/model-earthworks-v1.png \
     && test -s ./client/assets/rigs/extractor-animation-poc/pump-jack-atlas.png \
     && test -s ./client/assets/rigs/barbed-wire-tangled/barbed-wire.png \

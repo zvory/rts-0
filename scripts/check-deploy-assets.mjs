@@ -4,6 +4,9 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createLiveFrameStrips } from "../client/src/renderer/rigs/frame_strip_routing.js";
 import { createLivePngRigAtlases } from "../client/src/renderer/rigs/png_routing.js";
+import { PLAYER_PALETTE } from "../client/src/config.js";
+import { KIND } from "../client/src/protocol.js";
+import { minimapModelSheet } from "../client/src/minimap_models.js";
 import { TREE_VARIANTS, treeShadowAtlasPath } from "../client/src/renderer/tree_variants.js";
 import { SOUND_MANIFEST } from "../client/src/sound_manifest.js";
 
@@ -238,6 +241,8 @@ const paintSources = new Map([...liveStripPages, ...createLivePngRigAtlases().va
   .filter(asset => asset.teamPaint && !asset.teamPaint.baseImage).map(asset => [`./client${new URL(asset.image, "http://localhost").pathname}`, asset]));
 const checkedInRuntimeAssets = [
   `./${stressTestRecording}`,
+  "./client/assets/command-portraits.webp",
+  ...PLAYER_PALETTE.map(color => `./client${minimapModelSheet(KIND.ARTILLERY, color)}`),
   ...Array.from(runtimeSpriteAssets).sort(),
 ];
 for (const asset of checkedInRuntimeAssets) {

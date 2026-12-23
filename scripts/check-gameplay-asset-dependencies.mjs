@@ -61,7 +61,7 @@ function retainIcon(kind, options) {
 }
 for (const kind of Object.values(KIND)) {
   for (const daoMaster of [false, true]) {
-    for (const commandCard of [false, true]) retainIcon(kind, { daoMaster, commandCard });
+    retainIcon(kind, { daoMaster });
   }
   for (const minimapPart of minimap.parts(kind) || []) retainIcon(kind, { minimapPart });
 }
