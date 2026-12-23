@@ -1,3 +1,4 @@
+import { checkPausedWorld } from "./pause_world_contracts.mjs";
 import { assertReplayDisplayPreferences } from "./replay_display_preferences_contracts.mjs";
 // tests/client_contracts/match_replay_contracts.mjs
 // Domain contract assertions imported by ../client_contracts.mjs.
@@ -69,6 +70,7 @@ import { createRoomCapabilities } from "../../client/src/room_capabilities.js";
     createElement() { return { classList: { add() {} }, appendChild() {}, style: {} }; },
   };
   const { Match } = await import("../../client/src/match.js");
+  checkPausedWorld(Match);
   const { MatchNoticePresenter } = await import("../../client/src/match_notice_presenter.js");
   const { ReplayViewer } = await import("../../client/src/replay_viewer.js");
   const { ReplayControls, RoomTimeControls } = await import("../../client/src/replay_controls.js");

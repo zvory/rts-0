@@ -104,6 +104,7 @@ export class GameState extends VisualEffectBackedState {
     this._prevRecvTime = 0;
     /** performance.now() stamp when `_cur` arrived. */
     this._curRecvTime = 0;
+    this.prevSampleMs = this.currSampleMs = null;
     /** @type {Map<number, object>} id -> entity for the current snapshot. */
     this._curById = new Map();
     /** @type {Map<number, object>} id -> entity for the previous snapshot. */
@@ -243,7 +244,7 @@ export class GameState extends VisualEffectBackedState {
 
   /**
    * Receive time of the previous snapshot, or null when no prior snapshot
-   * exists yet. main.js computeAlpha() reads this to interpolate.
+   * exists yet.
    * @returns {number|null}
    */
   get prevRecvTime() {
@@ -279,14 +280,15 @@ export class GameState extends VisualEffectBackedState {
    * @param {object} msg a §2.4 snapshot payload.
    */
   applySnapshot(msg, visualNow = this.visualNow(), { controlPolicy = null, eventTimes } = {}) {
-    // Snapshots can arrive batched in a single event-loop turn (a throttled or
-    // backgrounded tab drains its socket buffer at once) and performance.now()
-    // is clamped to a coarse resolution, so two consecutive snapshots could
-    // otherwise share a receive time. Force the receive clock strictly forward
-    // so the interpolation window (curr - prev) is always positive and never
-    // collapses to a degenerate, alpha-pinned-to-1 span. Real time reasserts
-    // itself via Math.max as soon as performance.now() passes the floor.
-    const receivedAt = Math.max(performance.now(), this._curRecvTime + 1);
+    // Batched snapshots can share a wall time. Keep arrival stamps increasing
+    // for observers, independently of playback speed and pauses.
+    const wallMs = performance.now();
+    const receivedAt = Math.max(wallMs, this._curRecvTime + 1);
+    // Present paused steps and seeks immediately, including on the first resume frame.
+    const stopped = this.renderClock?.rate === 0;
+    const sample = this.renderClock?.interpolationNow?.(wallMs) ?? wallMs;
+    this.prevSampleMs = this._cur && !stopped ? this.currSampleMs : null;
+    this.currSampleMs = this.prevSampleMs == null ? sample : Math.max(sample, this.prevSampleMs + 1);
 
     this._prev = this._cur;
     this._prevRecvTime = this._curRecvTime;
@@ -609,6 +611,7 @@ export class GameState extends VisualEffectBackedState {
   setRenderClock(renderClock) {
     if (!renderClock || typeof renderClock.now !== "function") throw new TypeError("GameState requires a render clock.");
     this.renderClock = renderClock;
+    this.prevSampleMs = this.currSampleMs = null;
   }
 
   visualNow() {

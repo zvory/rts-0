@@ -32,6 +32,7 @@ export function applyLivePauseState(match, state) {
     canUnpause: state?.canUnpause === true,
     resumeCountdown: liveResumeCountdownFromWire(state?.resumeCountdown),
   };
+  match.renderClock?.setLivePaused?.(match.livePauseState.paused);
   if (match.livePauseState.resumeCountdown && !wasResumeCountingDown) {
     match.closeMenus?.();
   }

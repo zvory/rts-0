@@ -39,10 +39,11 @@ export function exitFixedCapture(match) {
   const resumed = match.captureRafWasRunning && match.running;
   match.renderClock = new RenderClock(match.captureClock.now());
   syncRenderClockToRoomTime(match.renderClock, match.roomTimeControls?.roomTimeState);
+  match.renderClock.setLivePaused(match.livePauseState?.paused === true);
   match.state.setRenderClock(match.renderClock);
   match.renderer.exitFixedCapture(match.renderClock);
   match.captureClock = null;
-  match.lastFrame = match.renderClock.now();
+  match.lastFrame = performance.now();
   match.captureRafWasRunning = false;
   if (resumed) match.rafId = requestAnimationFrame(match.tickFn);
   return { resumed };
