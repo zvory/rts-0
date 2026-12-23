@@ -75,8 +75,10 @@ try {
         assert.equal(first, m);
         assert.equal(m.zIndex, 5);
         assert.equal(m.alpha, 0.75);
-        if (!m.visible) continue;
+        // The opening sparks give way to smoke through the end of the fall.
+        assert.equal(m.visible, true, `${kind} variant ${variant} at ${age}ms`);
         const { buffer: b, indexBuffer: indices } = m.geometry;
+        assert(indices.data.length > 0 && indices.data.length % 3 === 0);
         for (let i = 0; i < b.count; i += 3) assert(Number.isFinite(b.data[i] + b.data[i + 1]));
         for (const index of indices.data) assert(index < b.count / 3);
       }
