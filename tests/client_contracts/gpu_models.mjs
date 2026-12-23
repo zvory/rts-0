@@ -12,6 +12,7 @@ import { modelScale } from "../../client/src/renderer/lab_model_render.js";
 import { VehicleTiles } from "../../client/src/renderer/vehicle_tiles.js";
 import { MODEL_CAMERA_ELEVATION, VEHICLE_TILE_SPAN } from "../../client/src/renderer/model_lighting.js";
 import { INFANTRY_MODEL_WORLD_PX_PER_METER } from "../../client/src/renderer/rigs/infantry_visual_scale.js";
+import { drawInfantryPose, gunnerStances } from "../../client/src/renderer/infantry_fall.js";
 import { fallPose } from "../../client/src/renderer/rifleman_fall.js";
 import { bakeClips } from "../../client/src/renderer/infantry_clip.js";
 
@@ -418,6 +419,36 @@ for (const kind of ["rifleman", "machine-gunner", "panzerfaust"]) {
       assert.ok(end.length && end.every(Number.isFinite));
       assert.notDeepEqual(start, end);
       assert.deepEqual(captureFall(action, 240), mid, name + " inherits no previous fall transforms");
+    }
+  }
+  if (kind !== "rifleman") {
+    const gunner = kind === "machine-gunner";
+    const model = { human, kit, actions: baked.actions,
+      stances: gunner ? gunnerStances(T, human, gltf.animations) : null };
+    for (const [clip, action] of baked.actions) {
+      const mounted = gunner && ["shoot", "setup"].includes(clip);
+      const pose = { clip, gunner, mounted, loaded: !!kit, t: action.duration * .53,
+        facing: .68, turn: mounted ? { yaw: -.24, shift: .42 } : null };
+      const frame = age => {
+        drawInfantryPose(T, model, pose, age);
+        human.updateMatrixWorld(true);
+        const matrices = [];
+        human.traverseVisible(n => { if (n.isMesh) matrices.push(...n.matrixWorld.elements); });
+        assert.ok(matrices.length && matrices.every(Number.isFinite));
+        assert.equal(muzzle.visible, false);
+        return matrices;
+      };
+      const start = frame(0);
+      const pad = gunner && human.getObjectByName("Pad0");
+      const initial = pad && pad.matrixWorld.clone();
+      const end = frame(520);
+      assert.notDeepEqual(start, end);
+      if (mounted) assert.deepEqual(pad.matrixWorld, initial);
+      assert.deepEqual(frame(0), start, kind + " resets after " + clip);
+      if (kit) {
+        drawInfantryPose(T, model, { ...pose, loaded: false }, 200);
+        assert.equal(kit.tube.visible, false);
+      }
     }
   }
   const [rig, group] = [...layer.modelBatches.rigs][0];

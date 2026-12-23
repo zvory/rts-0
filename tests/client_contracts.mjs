@@ -47,6 +47,7 @@ await import("./client_contracts/panzerfaust_carry.mjs");
 await import("./client_contracts/infantry_batches.mjs");
 await import("./client_contracts/model_atlas.mjs");
 await import("./client_contracts/gpu_models.mjs");
+await import("./client_contracts/unit_falls.mjs");
 await import("./client_contracts/mortar_approved_contracts.mjs");
 await import("./client_contracts/mortar_sixteen_contracts.mjs");
 await import('./client_contracts/anti_tank_grounding_contracts.mjs');

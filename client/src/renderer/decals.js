@@ -40,14 +40,6 @@ const CORPSE_HOLD_MS = 1800;
 const CORPSE_FADE_MS = 2400;
 export const MAX_TRANSIENT_CORPSE_SPRITES = 256;
 
-export function riflemanFallsFor(renderer) {
-  return {
-    start: (decal) => renderer._experimentalGraphicsEnabled
-      && renderer._rifleman3dExperiment?.beginFall(renderer, decal, renderer.visualNow()),
-    reset: () => renderer._rifleman3dExperiment?.resetFalls(),
-  };
-}
-
 export class GroundDecalLayer {
   constructor({
     layer,
@@ -327,11 +319,13 @@ export class GroundDecalLayer {
         // Durable repair/rebuild batches include historical deaths. Count those records as
         // consumed without resurrecting their transient presentation.
         let didStamp;
-        if (authoredCorpse && decal.animateInfantryDeath === false) {
+        if (decal?.decalClass === DECAL_CLASS_INFANTRY && decal.animateInfantryDeath === true
+            && this.falls?.start(decal)) {
+          didStamp = true;
+        } else if ((authoredCorpse || decal.cultivatorInfantry) && decal.animateInfantryDeath === false) {
           didStamp = true;
         } else if (authoredCorpse && atlas) {
-          didStamp = (decal.kind === KIND.RIFLEMAN && decal.animateInfantryDeath === true
-            && this.falls?.start(decal)) || this._stampInfantryCorpse(decal, atlas);
+          didStamp = this._stampInfantryCorpse(decal, atlas);
         } else {
           didStamp = stampGroundDecal(this.ctx, decal, this.downsample, {
             atlas: authoredCorpse ? atlas : null,
