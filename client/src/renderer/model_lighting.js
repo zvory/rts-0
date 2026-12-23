@@ -4,9 +4,8 @@ import { shadowSunModel } from "./unified_gpu_shadows.js";
 export const MODEL_CAMERA_ELEVATION = 55 * Math.PI / 180;
 const groundScale = Math.sin(MODEL_CAMERA_ELEVATION);
 
-// Leave room for the tank barrel at peak recoil (~53 px reach, 36 px high)
-// plus filtering on either side of the ground anchor.
-export const VEHICLE_TILE_SPAN = 192;
+// The orthographic span also separates vehicles for directional self-shading.
+export const VEHICLE_MODEL_SPAN = 192;
 // Only vehicle self-shading uses the atlas shadow map. Limit the reach so
 // neighboring tiles cannot shade each other. Ground casts always use the world mask.
 export function fitsModelShadow(mapSun) {
@@ -26,7 +25,7 @@ export function createModelLighting(THREE, scene) {
     previous = conditions;
     fits = fitsModelShadow(conditions);
     const { directionX, directionY, slope } = shadowSunModel(conditions);
-    // The atlas camera compresses ground Z into screen Y. Undo that
+    // The model camera compresses ground Z into screen Y. Undo that
     // compression so a projected metre matches the map on both axes.
     const z = directionY / groundScale;
     sun.position.set(directionX, slope, z).normalize().multiplyScalar(225);
