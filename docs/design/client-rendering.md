@@ -1063,14 +1063,18 @@ its faceted 3D mesh and deployed fins along a straight line from the muzzle,
 without a tracer or second projectile sprite. It fades over the final 8% of flight.
 
 Rifle shots start at the animated muzzle on the attack event. The 3D rifle clip
-starts at its first MuzzleFire frame (0.35 s). A single 7.5 px yellow streak
+starts at its first MuzzleFire frame (0.35 s). A single 15 × 2.2 px yellow streak
 travels to the fixed event endpoint using the launch range rounded up to whole
 ticks at 2,700 px/s. It continues independently of the shooter's movement or death.
 
 ### Bullet impacts
 
 Rifle and machine-gun hits on visible vehicle bodies draw three small sparks
-at the tracer endpoint. They scatter back toward the shooter and fade over
+at the tracer endpoint. Moving MG rounds use the same streak size as rifles.
+For modeled Tanks and Scout Cars, the client extends the hit point back toward
+the shooter to the near face of the oriented model hull, then raises it 6 px.
+It computes this once per attack and stores `bulletContact` on the flash.
+The original event point still controls rifle flight time. Sparks scatter back toward the shooter and fade over
 92 ms on the visual clock. Moving streaks start the effect at arrival, while
 instant tracers spark on the attack event. Muzzle feedback carries the adjacent
 matching Miss event as `missed`. Misses, reveal-only targets and infantry

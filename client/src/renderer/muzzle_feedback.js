@@ -18,6 +18,8 @@ import { tankEightMuzzle } from "./rigs/tank_eight_animation.js";
 import { bowLaunchOrigin } from "./rigs/bow_launch_origin.js";
 import { infantryGroundAnchor, isDirectionalInfantryStrip } from './rigs/infantry_ground_alignment.js';
 
+const BULLET_LENGTH = 15;
+
 export function _drawMuzzleFlashes(state, colorByOwner) {
   const g = this._feedbackGfx;
   this._compactImpacts?.resetLights();
@@ -48,7 +50,8 @@ export function _drawMuzzleFlashes(state, colorByOwner) {
       continue;
     }
     const target = state.entityById(f.to);
-    let targetPos = f.shotOrigin ? (f.targetPos || target) : (target || f.targetPos);
+    const contact = target && !target.shotReveal && !target.aboveFogReveal && f.bulletContact;
+    let targetPos = contact || (f.shotOrigin ? (f.targetPos || target) : (target || f.targetPos));
 
     const renderedPool = attacker.shotReveal || attacker.aboveFogReveal ? this._liveRigPools?.liveShotRevealRigs : this._liveRigPools?.liveUnitRigs;
     const renderedInstance = renderedPool?.get?.(attacker.id);
@@ -110,7 +113,7 @@ export function _drawMuzzleFlashes(state, colorByOwner) {
     if (modelMuzzle) {
       origin = uprightWorldPoint(this, renderedInstance.container.position, modelMuzzle);
     }
-    if (modelMuzzle && f.weaponKind === WEAPON_KIND.TANK_COAX && targetPos) {
+    if (!contact && modelMuzzle && f.weaponKind === WEAPON_KIND.TANK_COAX && targetPos) {
       const height = pintleTargetHeight(target?.kind);
       targetPos = uprightWorldPoint(this, targetPos, {
         x: targetPos.x,
@@ -133,11 +136,12 @@ export function _drawMuzzleFlashes(state, colorByOwner) {
     const vehicleHit = !f.missed && target && !target.shotReveal && !target.aboveFogReveal
       && isVehicleBodyKind(target.kind);
     if (feedbackKind === KIND.RIFLEMAN) {
-      const end = f.targetPos || target;
+      const end = contact || f.targetPos || target;
       if (end) {
         // Freeze the animated muzzle at launch. Match direct_shot.rs using world centers.
         const [x, y] = f.shotOrigin || [attacker.x, attacker.y];
-        const range = Math.hypot(end.x - x, end.y - y);
+        const center = f.targetPos || target;
+        const range = Math.hypot(center.x - x, center.y - y);
         const ticks = Math.max(1, Math.ceil(range * TICK_HZ / 2700));
         const duration = ticks * 1000 / TICK_HZ;
         if (vehicleHit) drawBulletSparks(g, f, end, x, y, age - duration);
@@ -153,7 +157,7 @@ export function _drawMuzzleFlashes(state, colorByOwner) {
       const distance = Math.hypot(dx, dy);
       const head = Math.min(distance, age * 2.7);
       if (vehicleHit) drawBulletSparks(g, f, targetPos, sx, sy, age - distance / 2.7);
-      if (age * 2.7 < distance + 7.5) drawBullet(g, sx, sy, dx, dy, distance, head, 12);
+      if (age * 2.7 < distance + BULLET_LENGTH) drawBullet(g, sx, sy, dx, dy, distance, head, 12);
     } else if (targetPos) {
       if (vehicleHit) drawBulletSparks(g, f, targetPos, mx, my, age);
       gfxStrokeLine(g, mx, my, targetPos.x, targetPos.y,
@@ -216,19 +220,19 @@ function drawBulletSparks(g, flash, {x, y}, sx, sy, age) {
   const angle = Math.atan2(sy - y, sx - x) + Math.sin(seed) * 0.45;
   for (let i = -1; i <= 1; i++) {
     const a = angle + i * 0.94;
-    const reach = (6 + 2 * Math.sin(seed + i * 4)) * (0.38 + 0.62 * t);
-    const tail = reach - 3.2 * (1 - t);
+    const reach = (11 + 3 * Math.sin(seed + i * 4)) * (0.38 + 0.62 * t);
+    const tail = reach - 6 * (1 - t);
     const ux = Math.cos(a), uy = Math.sin(a);
     gfxStrokeLine(g, x + tail * ux, y + tail * uy, x + reach * ux, y + reach * uy,
-      0.95, i === 0 ? 0xfff8c5 : 0xffbf50, 0.98 * (1 - t));
+      1.6, i === 0 ? 0xfff8c5 : 0xffbf50, 0.98 * (1 - t));
   }
 }
 
 function drawBullet(g, x, y, dx, dy, distance, head, offset) {
-  const tail = Math.max(offset, head - 7.5);
+  const tail = Math.max(offset, head - BULLET_LENGTH);
   if (distance > 0 && head > tail) {
     gfxStrokeLine(g, x + dx * tail / distance, y + dy * tail / distance,
-      x + dx * head / distance, y + dy * head / distance, 1.1, 0xffd84a, 0.98);
+      x + dx * head / distance, y + dy * head / distance, 2.2, 0xffd84a, 0.98);
   }
 }
 

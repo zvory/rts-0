@@ -230,6 +230,19 @@ const start = {
   const tank = { id: 2, kind: KIND.TANK, x: 160, y: 50 };
   const shot = { e: EVENT.ATTACK, from: 1, to: 2, weaponKind: WEAPON_KIND.MACHINE_GUNNER_MG,
     shotOrigin: [0, 50], toPos: [135, 50] };
+  function contact(target, events = [shot]) {
+    const effects = new VisualEffectBuffers();
+    effects.applySnapshotEvents(events, 0, id => id === 1 ? gun : target, true);
+    return effects.muzzleFlashes[0].bulletContact;
+  }
+  const front = contact(tank);
+  assert(front.x === 127.5 && front.y === 44, "tank hit moves to the visible end plate");
+  const side = contact({ ...tank, facing: Math.PI / 2 }, [{ ...shot, toPos: [146, 50] }]);
+  assert(side.x === 141 && side.y === 44, "rotated tank presents its side armor");
+  const scatter = contact(tank, [{ ...shot, toPos: [135, 59] }]);
+  assert(scatter.x === 127.5 && scatter.y === 52.5, "off-center impacts preserve ray spread");
+  assert(!contact(tank, [shot, { e: EVENT.MISS, to: 2 }]) && !contact({ ...tank, shotReveal: true })
+    && !contact(tank, [{ ...shot, to: 0 }]), "only confirmed visible hits adjust the endpoint");
   function sparks(age, target = tank, events = [shot]) {
     const effects = new VisualEffectBuffers();
     const entityById = id => id === 1 ? gun : target;

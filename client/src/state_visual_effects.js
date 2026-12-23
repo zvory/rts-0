@@ -34,6 +34,30 @@ function hullContact(shot, target, tileSize) {
   return { x: target.x + dx / distance, y: target.y + dy / distance - 6, normal };
 }
 
+// MG endpoints lie on the smaller simulation body. Walk back along the
+// actual scattered ray to the first model face, once when the event arrives.
+function bulletContact(ev, end, entityById) {
+  if (!end || !ev.to || (ev.weaponKind !== WEAPON_KIND.MACHINE_GUNNER_MG
+      && ev.weaponKind !== WEAPON_KIND.SCOUT_CAR_MG && ev.weaponKind !== WEAPON_KIND.TANK_COAX
+      && ev.weaponKind !== WEAPON_KIND.RIFLEMAN_RIFLE)) return;
+  const target = entityById?.(ev.to);
+  const body = modelHull[target?.kind];
+  if (!body || target.shotReveal || target.aboveFogReveal) return;
+  const source = ev.shotOrigin ? null : ev.reveal ?? entityById?.(ev.from);
+  const dx = (ev.shotOrigin?.[0] ?? source?.x) - end.x;
+  const dy = (ev.shotOrigin?.[1] ?? source?.y) - end.y;
+  const c = Math.cos(target.facing || 0), s = Math.sin(target.facing || 0);
+  const x = end.x - target.x, y = end.y - target.y;
+  const u = x * c + y * s, v = y * c - x * s;
+  const du = dx * c + dy * s, dv = dy * c - dx * s;
+  const halfL = body.length / 2, halfW = body.width / 2;
+  // The snapshot may already have moved past the shot.
+  if (Math.abs(u) > halfL || Math.abs(v) > halfW) return;
+  const t = Math.min(du ? (Math.sign(du) * halfL - u) / du : Infinity,
+                     dv ? (Math.sign(dv) * halfW - v) / dv : Infinity);
+  if (t >= 0 && t < 1) return { x: end.x + dx * t, y: end.y + dy * t - 6 };
+}
+
 export class VisualEffectBuffers {
   constructor() {
     /** @type {Array<{fromX:number,fromY:number,toX:number,toY:number,seed:number,createdAt:number}>} */
@@ -176,6 +200,8 @@ export class VisualEffectBuffers {
             targetPos: targetPos || (daoTarget ? { x: daoTarget.x, y: daoTarget.y } : null),
             cannon,
             missed,
+            bulletContact: experimentalGraphicsEnabled && !missed
+              ? bulletContact(ev, targetPos, entityById) : undefined,
             daoOwner: daoShooter?.owner ?? null,
             daoOrigin: daoShooter ? { x: daoShooter.x, y: daoShooter.y } : null,
             weaponKind: normalizedWeaponKind(ev.weaponKind),
