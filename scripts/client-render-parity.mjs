@@ -320,6 +320,7 @@ async function captureWorktree({ browser, server, side, ticks, workload, options
     if (!request.url().includes("favicon")) requestFailures.push(`${request.failure()?.errorText || "request failed"} ${request.url()}`);
   });
   await page.evaluateOnNewDocument((initialSeed) => {
+    performance.setResourceTimingBufferSize(4096);
     let randomState = initialSeed >>> 0;
     Math.random = () => {
       randomState ^= randomState << 13;
@@ -337,11 +338,21 @@ async function captureWorktree({ browser, server, side, ticks, workload, options
       () => !!window.__rts?.match && window.__rts?.net?.frames?.length > 0,
       { timeout: 20_000 },
     );
+    // Freeze the opening snapshot before restart. Tearing down the first
+    // match while its minimap sheet is in flight cancels the request.
+    await page.evaluate(() => {
+      const { net } = window.__rts;
+      if (net.timer !== null) net.clearTimeoutFn(net.timer);
+      net.timer = null;
+    });
+    await page.waitForFunction(
+      () => performance.getEntriesByType("resource")
+        .some(entry => entry.name.includes("/assets/minimap-models-") && entry.responseEnd > 0),
+      { timeout: 20_000 },
+    );
     await page.evaluate(() => {
       const app = window.__rts;
       const net = app.net;
-      if (net.timer !== null) net.clearTimeoutFn(net.timer);
-      net.timer = null;
       window.__rtsParityLastSnapshot = null;
       net.on("snapshot", (snapshot) => { window.__rtsParityLastSnapshot = snapshot; });
       window.__rtsParityPreviousMatch = app.match;

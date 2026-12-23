@@ -73,10 +73,8 @@ for(let d=0;d<8;d++) {
     assert.equal(frameStripFrameIndex(STRIP,entity,context),40+Math.floor(elapsed/180)*8+d,'approved one-pass attack takes priority over moving run loop');
   }
 }
-let ready=false;
-const renderer={_visualFrameStripTextureFor:()=>ready?{source:{}}:null};
-assert.equal(route.call(renderer,subject),null);
-ready=true;
+const renderer={_visualFrameStripTextureFor:()=>assert.fail('pose lookup requested a sprite')};
+assert.equal(route.call(renderer,subject).texture,undefined);
 assert.equal(route.call(renderer,subject).strip,LIVE_STRIP);
 assert.equal(route.call(renderer,subject,{occupiedTrench:true}),null);
 for(const kind of [KIND.BOW_NOVICE,KIND.WIND_ADEPT,KIND.WAR_ADEPT,KIND.MAGIC_ADEPT])assert.equal(route.call(renderer,{...subject,kind}),null);

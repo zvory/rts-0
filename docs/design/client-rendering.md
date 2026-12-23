@@ -270,7 +270,7 @@ layer releases its batches and textures on map replacement and teardown.
 The mask excludes muzzle flashes, below-soil fragments, outlines and shot reveals.
 Only vehicle self-shading uses a separate directional shadow map, limited to displacement per
 unit height of at most 1.05 on each axis to prevent shadows crossing tiles.
-Sprite fallbacks retain their existing shadow volumes.
+Master sprites and explicit Lab strips retain their authored shadow volumes.
 
 Compact impacts project nearby casters away from
 the two strongest local flashes. Flash shadows peak at 55% opacity and fade over
@@ -392,7 +392,7 @@ Stationary Rifleman, Panzerfaust and packed MG hold their first authored idle po
 heading. Idle/breathing source frames remain in their atlases for authoring, but are
 not played. Locomotion, deployment, launcher handling and firing/recovery still animate.
 All looping unit locomotion clips use a stable hashed entity-id phase, including
-fallback strips and each directional infantry family. Both poses and frame-change
+Lab strips and each directional infantry family. Both poses and frame-change
 instants are staggered without changing loop cadence; turns and rig recreation keep
 the same phase. Firing clips vary handling/recovery timing per entity without
 rotating or wrapping one-shot sequences. Recoil recovery uses the same individual

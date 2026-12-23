@@ -27,11 +27,9 @@ console.log('Combined Panzerfaust: all sixteen exact source selections, windup a
 // Normal experimental presentation must use the exact reviewed family, including
 // after ammunition consumption, and wait for all atlas pages to be ready.
 const {_infantryFrameStrip:route}=await import('../client/src/renderer/directional_strips.js');
-let ready=false;
-const renderer={_visualFrameStripTextureFor(key,strip){return strip.image===strips[1].image&&!ready?null:{page:strip.imageVersion};}};
+const renderer={_visualFrameStripTextureFor(){assert.fail("pose lookup must not fetch sprites");}};
 const south={kind:'panzerfaust',panzerfaustLoaded:true,state:'idle',facing:Math.PI/2};
-assert.equal(route.call(renderer,south),null,'an incomplete family must not become live');
-ready=true;
+assert.equal(route.call(renderer,south).texture,undefined);
 for(let h=0;h<16;h++){
  const e={...south,state:'move',facing:Math.PI/2+h*Math.PI/8};
  const context={frameStripMoving:true};
@@ -40,7 +38,7 @@ for(let h=0;h<16;h++){
  assert.equal(actual.strip.worldScale,expected.strip.worldScale*(.7*1.1),'normal route applies the approved infantry enlargement');
  assert.equal(route.call(renderer,{...e,panzerfaustLoaded:false},context).strip,actual.strip,'spent loadout keeps the same family');
 }
-console.log('Approved Panzerfaust normal routing: identical Lab pages, all-page readiness, spent loadout passed');
+console.log('Approved Panzerfaust normal routing: identical Lab pages, texture-free geometry, spent loadout passed');
 
 // A visible shot can outlive its body instance (for example after viewport culling).
 // Its fallback muzzle must use this family's heading and loaded/spent layout.
@@ -129,12 +127,7 @@ for(const asset of intermediateApproval.assets){
  const bytes=fs.readFileSync(new URL('../'+asset.file,import.meta.url));
  assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'),asset.sha256,asset.file);
 }
-// Every page must be ready before the sixteen-view family becomes live.
-for(const missing of strips){
- const incomplete={_visualFrameStripTextureFor(key,strip){return strip.image===missing.image?null:{};}};
- assert.equal(route.call(incomplete,south),null);
-}
-console.log('Sixteen-direction Panzerfaust: 192 source cells, unclipped layers, four-page readiness and reviewed hashes passed');
+console.log('Sixteen-direction Panzerfaust: 192 source cells, unclipped layers and reviewed hashes passed');
 
 // Both Lab loadouts share the original Panzerfaust body scale.
 const { INFANTRY_MODEL_WORLD_PX_PER_METER } = await import('../client/src/renderer/rigs/infantry_visual_scale.js');

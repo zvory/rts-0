@@ -35,8 +35,8 @@ for(let h=0;h<16;h++)for(const moving of[false,true]){
  assert.equal(frameStripFrameIndex(selected.strip,entity,context),0);
  assert.equal(frameStripVisualFacing(selected.strip,entity,context),0,'never spin an oblique bitmap');
  seen.add(selected.texture);
- const shadows=frameStripShadowOverrides({_mortarFrameStrip:(e,c)=>selectFrameStripPage(historical,e,c),
-  _rigRenderContextFor:()=>context,_frameStripMovementVisual:()=>({moving})},[entity],new Map(),{},{});
+ const shadows=frameStripShadowOverrides({
+  _rigRenderContextFor:()=>context,_frameStripMovementVisual:()=>({moving})},[entity],new Map([[entity.kind, selected]]),{},{});
  assert.equal(shadows.get(1).facing,selected.strip.directional.firstFacing,'shadows follow snapped sprite bearing');
  assert.ok(shadows.get(1).volumes.length>0);
  const harness={_liveRigPools:{units:new Map()},_seen:{units:new Set()},layers:{units:new FakeContainer()},_rigPixiFactory:createInspectionPngPixiFactory()};

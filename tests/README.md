@@ -260,7 +260,8 @@ node scripts/check-client-architecture.mjs
 
 `rig_schema.mjs` and `svg_rig_importer.mjs` validate the normalized data contract and accepted SVG
 authoring subset. `rig_runtime.mjs` covers animation sampling, live route definitions, part-group
-rendering, teardown, and fail-closed behavior for missing rig definitions. The client architecture
+rendering, teardown, and fail-closed behavior for missing rig definitions. The inspection harness
+exercises legacy atlas geometry for icons without adding a match fallback. The client architecture
 check prevents `renderer/units.js` from regrowing unit-specific procedural drawing branches.
 
 > CI note: `Main test gate` uses `run-all.sh` sub-suite modes in parallel jobs, then reports the

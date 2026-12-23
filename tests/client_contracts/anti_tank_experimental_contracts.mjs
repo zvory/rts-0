@@ -30,7 +30,7 @@ assert.equal(Renderer.prototype._antiTankFrameStrip, undefined);
 assert.equal(_antiTankFrameStrip.call(renderer,{kind:'rifleman'}),null);
 const loading={...renderer,_visualFrameStripTextures:new Map([...textures].slice(0,3)),_visualFrameStripTextureLoads:new Map([...textures.keys()].map(key=>[key,Promise.resolve()]))};
 assert.equal(_antiTankFrameStrip.call(loading,{kind:'anti_tank_gun',facing:0}),null,'partial page readiness must not switch art for only some bearings');
-assert.equal(loading._infantryStrips.size,0);
+assert.equal(loading._infantryStrips, undefined);
 loading._visualFrameStripTextures=textures;
 assert.ok(_antiTankFrameStrip.call(loading,{kind:'anti_tank_gun',facing:0}),'pending page load can recover');
 

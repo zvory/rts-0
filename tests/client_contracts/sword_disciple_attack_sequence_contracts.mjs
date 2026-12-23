@@ -55,10 +55,8 @@ for(let frame=0;frame<16;frame++) {
 }
 
 const subject={id:7,kind:KIND.WARRIOR,state:STATE.IDLE,x:100,y:200,facing:0,weaponFacing:0};
-let ready=false;
-const renderer={_visualFrameStripTextureFor:()=>ready?{source:{}}:null};
-assert.equal(route.call(renderer,subject),null,'pending textures retain normal fallback');
-ready=true;
+const renderer={_visualFrameStripTextureFor:()=>assert.fail('pose lookup requested a sprite')};
+assert.equal(route.call(renderer,subject).texture,undefined);
 const recoil={recoilProgress:1,recoilWeaponKind:WEAPON_KIND.WARRIOR_SWORD};
 assert.equal(route.call(renderer,subject,recoil).strip,LIVE,'real sword feedback uses the approved family');
 assert.equal(route.call(renderer,subject,{...recoil,occupiedTrench:true}),null);

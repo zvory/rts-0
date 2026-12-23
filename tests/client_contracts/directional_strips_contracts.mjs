@@ -83,15 +83,13 @@ withFakeSettingsDocument(() => {
   assert.ok(!checkbox);
 });
 
-let loads = 0, available = null;
 const rendererState = {
-  _visualFrameStripTextureFor() { loads++; return available; },
+  _visualFrameStripTextureFor() { assert.fail("pose lookup must not load a sprite"); },
   _infantryFrameStrip: Renderer.prototype._infantryFrameStrip,
 };
-assert.equal(rendererState._infantryFrameStrip(), null);
-assert.equal(loads, 1);
-available = { source: {} };
-assert.equal(rendererState._infantryFrameStrip().texture, available);
+assert.ok(rendererState._infantryFrameStrip().strip);
+assert.equal(rendererState._infantryFrameStrip().texture, undefined);
+const available = { source: {} };
 
 const entity = { id: 1, kind: "rifleman", state: "move", x: 100, y: 200, facing: 0, hp: 45, maxHp: 45 };
 {

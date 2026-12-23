@@ -468,7 +468,7 @@ test("geometry-scale animation grows coordinates without scaling stroke width", 
     recoilProgress: 0.4,
   }, createRigRenderContext({ id: 21, kind: KIND.WORKER, owner: 1, recoilProgress: 0.4 }, {
     now: fixedNow,
-    state: { weaponRecoil: () => 0.4 },
+    state: { weaponRecoil: () => 0.4, weaponRecoilPhase: () => 0 },
     colorByOwner: new Map([[1, 0x778899]]),
   }));
 
@@ -1151,7 +1151,7 @@ test("machine gunner PNG frame strip maps setup progress to deploy frames", () =
   assert.equal(frameStripWorldScale(strip, entity), strip.worldScale);
 
   entity.state = STATE.MOVE;
-  assert.equal(frameStripFrameIndex(strip, entity, 0), strip.movementFrames[0]);
+  assert.ok(strip.movementFrames.includes(frameStripFrameIndex(strip, entity, 0)), "per-unit phase selects a movement frame");
   assert.ok(Math.abs(frameStripVisualFacing(strip, entity) - (entity.facing + strip.movementFacingOffset)) < 0.001);
   assert.equal(frameStripWorldScale(strip, entity), strip.movementWorldScale);
 

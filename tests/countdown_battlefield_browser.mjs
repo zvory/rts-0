@@ -6,10 +6,11 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import puppeteer from "puppeteer-core";
+import { createMasterFrameStrips } from "../client/src/renderer/rigs/frame_strip_routing.js";
 
 const baseUrl = process.env.RTS_URL || "http://127.0.0.1:8081/";
 // Delay a required Master strip that participates in the match readiness barrier.
-const delayedAssetPath = "/assets/rigs/disciple-dao/generated/wind-master-runtime-strip.png";
+const delayedAssetPath = createMasterFrameStrips().get("wind_adept:master").image.split("?")[0];
 const chrome = process.env.CHROME || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const output = process.env.RTS_COUNTDOWN_ARTIFACTS || fs.mkdtempSync(path.join(os.tmpdir(), "rts-countdown-battlefield-"));
 const timeout = Number(process.env.RTS_COUNTDOWN_TIMEOUT_MS) || 30_000;
