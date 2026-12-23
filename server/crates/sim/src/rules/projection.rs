@@ -563,7 +563,7 @@ pub fn project_entity(
                 });
             }
         }
-        if entity.kind == EntityKind::Worker && entity.auto_repair {
+        if entity.auto_repair_enabled() {
             view.abilities.push(AbilityCooldownView {
                 ability: "repair".into(),
                 cooldown_left: 0,

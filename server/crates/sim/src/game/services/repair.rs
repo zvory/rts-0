@@ -2,15 +2,11 @@
 //! replacement orders, and additional workers cannot reset billing or multiply rounding overhead.
 use super::{dist2, interact_range_for_kind};
 use crate::config;
-use crate::game::entity::{Entity, EntityKind, EntityStore, Order};
+use crate::game::entity::{EntityKind, EntityStore, Order};
 use crate::game::PlayerState;
 use crate::rules::economy::ResourceCost;
 
 const AUTO_RADIUS: f32 = 6.0 * config::TILE_SIZE as f32;
-
-fn can_repair(worker: &Entity) -> bool {
-    worker.kind == EntityKind::Worker && worker.hp > 0
-}
 
 // Run after queued orders promote. Use the normal coordinator for footprint routing and moving targets.
 pub(in crate::game) fn acquire_repairs(
@@ -21,8 +17,8 @@ pub(in crate::game) fn acquire_repairs(
     let jobs: Vec<_> = entities
         .iter()
         .filter(|w| {
-            w.auto_repair
-                && can_repair(w)
+            w.auto_repair_enabled()
+                && w.hp > 0
                 && matches!(w.order(), Order::Idle)
                 && w.queued_orders().is_empty()
         })
@@ -55,7 +51,7 @@ pub(in crate::game) fn repair_system(entities: &mut EntityStore, players: &mut [
         .collect();
     workers.sort_unstable_by_key(|worker| worker.0);
     for &(id, owner, target, automatic) in &workers {
-        let valid = entities.get(id).is_some_and(can_repair)
+        let valid = matches!(entities.get(id), Some(w) if w.kind == EntityKind::Worker)
             && matches!(entities.get(target), Some(t) if t.can_be_repaired_by(owner));
         if !valid {
             if let Some(w) = entities.get_mut(id) {

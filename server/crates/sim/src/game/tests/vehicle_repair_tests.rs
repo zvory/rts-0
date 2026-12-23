@@ -279,7 +279,7 @@ fn auto_repair_respects_range_ownership_and_manual_work() {
         Order::Idle
     ));
     for id in [other, target] {
-        assert!(!game.state.entities.get(id).unwrap().auto_repair);
+        assert!(!game.state.entities.get(id).unwrap().auto_repair_enabled());
     }
     issue(&mut game, worker, target, false);
     toggle(&mut game, worker, false);
@@ -312,4 +312,26 @@ fn leaving_auto_repair_range_releases_worker_for_queued_manual_repair() {
     game.tick();
     assert!(matches!(game.state.entities.get(worker).unwrap().order(),
         Order::Repair(order) if !order.automatic && order.intent.target == target));
+}
+
+#[test]
+fn auto_repair_breaks_distance_ties_by_id_and_ignores_closer_enemy() {
+    let (mut game, worker, first) = fixture(EntityKind::Tank);
+    // The newer friendly target is to the left, earlier in spatial traversal.
+    for (owner, x, y) in [(1, 520.0, 600.0), (2, 560.0, 630.0)] {
+        let id = game
+            .state
+            .entities
+            .spawn_unit(owner, EntityKind::ScoutCar, x, y)
+            .unwrap();
+        let unit = game.state.entities.get_mut(id).unwrap();
+        unit.apply_damage(20, None);
+        unit.set_order(Order::HoldPosition);
+    }
+    toggle(&mut game, worker, true);
+    for _ in 0..10 {
+        game.tick();
+    }
+    assert!(matches!(game.state.entities.get(worker).unwrap().order(),
+        Order::Repair(order) if order.automatic && order.intent.target == first));
 }

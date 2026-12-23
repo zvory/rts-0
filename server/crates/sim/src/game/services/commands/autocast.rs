@@ -39,7 +39,10 @@ pub(super) fn set_auto_repair(
                 .get_mut(id)
                 .filter(|w| w.owner == player && w.hp > 0 && w.kind == EntityKind::Worker)
             {
-                w.auto_repair = enabled;
+                let Some(worker) = w.worker.as_mut() else {
+                    continue;
+                };
+                worker.auto_repair = enabled;
                 if !enabled && matches!(w.order(), Order::Repair(o) if o.automatic) {
                     w.clear_active_order();
                 }
