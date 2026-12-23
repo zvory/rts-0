@@ -151,6 +151,39 @@ try {
   assert.equal(bodies[1].strip.frameWidth, 80);
   assert.equal(bodies[1].sprite.texture.frame.width, 80);
   assert.equal(direct.groups.length, 1);
+  // Queued bodies retain their visibility until the page resolves. Avoid
+  // dirtying the sorted scene twice between presentations of a stable view.
+  const body = bodies[1];
+  Object.assign(body.container, { x: 600, y: 400 });
+  Object.assign(body.sprite, { x: 0, y: 0, anchor: { x: .5, y: .5, set() {} }, scale: { x: 1, y: 1, set() {} } });
+  PIXI.PerspectiveMesh = class { setCorners(...points) { this.points = points; } };
+  renderer.app.renderer.screen = { width: 1200, height: 800 };
+  renderer.world = { scale: { x: 1 }, x: 0, y: 0 };
+  renderer._mapTiltDegrees = 35;
+  const queue = () => {
+    direct.reset();
+    family.reset();
+    family.push(renderer, {}, "rifleman", body);
+  };
+  queue();
+  direct.prepare();
+  assert.equal(body.sprite.visible, false);
+  assert.equal(body.uprightMesh.visible, true);
+  const points = body.uprightMesh.points;
+  queue();
+  assert.equal(body.uprightMesh.visible, true);
+  direct.prepare();
+  assert.equal(body.uprightMesh.points, points);
+  body.container.y = 5000;
+  queue();
+  direct.prepare();
+  assert.equal(body.sprite.visible, true);
+  assert.equal(body.uprightMesh.visible, false);
+  renderer._mapTiltDegrees = 0;
+  queue();
+  assert.equal(body.sprite.visible, true);
+  direct.prepare();
+  assert.equal(body.uprightMesh.visible, false);
   const vehicles = new ModelGroups(Batch, T, new T.Scene(), null, 192);
   for (let i=0; i<65; i++) {
     const container = new Container(units);

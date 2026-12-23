@@ -349,7 +349,11 @@ opens another group in the same frame. Vehicle self-shading uses a separate
 light-camera grid. The color shader removes this displacement and clips
 fragments to their assigned frame to prevent neighboring poses from bleeding
 together. Pixi places the completed sprites in world-Y order alongside
-trench rims, effects and other sprites.
+trench rims, effects and other sprites. Queued bodies resolve their sprite or
+upright mesh visibility once when the page is ready. The upright 8×8 mesh
+can reuse its projected grid when the local bounds, scale, camera projection
+and screen anchor are identical. Refresh the texture, tint, filters and glow
+each frame. A custom rocking transform always rebuilds the projected grid.
 
 3D buildings share the unit layer. When a building’s entire color tile lies
 outside the camera crop, reserve its original page slot and skip geometry

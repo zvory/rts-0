@@ -57,11 +57,6 @@ export class ModelGroups {
       }
       return;
     }
-    if (instance.sprite) {
-      instance.sprite.visible = false;
-      if (instance.uprightMesh) instance.uprightMesh.visible = false;
-      if (instance.uprightGlowMesh) instance.uprightGlowMesh.visible = false;
-    }
     const current = this.groups[this.index];
     if (current && current.targets.length === current.capacity) this.index++;
     const group = this.groups[this.index] ??= this.create();

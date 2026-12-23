@@ -289,6 +289,44 @@ for (const mapTilt of [35, 45]) for (const y of [4700, 5000, 5300]) {
   assert.equal(instance.uprightMesh.visible,true);
   assert.equal(instance.sprite.visible,false);
   assert.ok(instance.uprightMesh.corners.every(Number.isFinite));
+  const mesh = instance.uprightMesh;
+  const first = mesh.corners;
+  instance.sprite.tint = 0x123456;
+  instance.sprite.texture = { frame: 42 };
+  instance.sprite.filters = [{}];
+  instance.itemGlow = { visible: true, texture: {} };
+  instance.container.addChildAt = () => {};
+  updateUprightUnitSprite(renderer,instance);
+  assert.equal(mesh.corners, first, "animated texture can reuse stationary body geometry");
+  assert.equal(mesh.texture, instance.sprite.texture);
+  assert.equal(mesh.tint, instance.sprite.tint);
+  assert.deepEqual(mesh.filters, instance.sprite.filters);
+  assert.deepEqual(instance.uprightGlowMesh.corners, first);
+  let rock = 0;
+  const transformY = (x, y) => y + rock * x;
+  function expectRefresh(change, transform) {
+    const before = mesh.corners;
+    change();
+    updateUprightUnitSprite(renderer,instance,transform);
+    assert.notEqual(mesh.corners, before);
+    // A newly constructed mesh is the reference for every cached update.
+    const fresh = { ...instance, uprightMesh: null, uprightGlowMesh: null };
+    updateUprightUnitSprite(renderer,fresh,transform);
+    assert.deepEqual(mesh.corners, fresh.uprightMesh.corners);
+  }
+  expectRefresh(() => instance.container.x++);
+  expectRefresh(() => instance.container.y++);
+  expectRefresh(() => renderer.world.x++);
+  expectRefresh(() => renderer.world.scale.x = 1.5);
+  expectRefresh(() => renderer._mapTiltDegrees = 35);
+  expectRefresh(() => renderer.app.renderer.screen.height += 10);
+  expectRefresh(() => instance.container.scale.x = .75);
+  expectRefresh(() => instance.sprite.anchor.y = .55);
+  expectRefresh(() => instance.sprite.scale.x = .4);
+  expectRefresh(() => instance.sprite.y++);
+  expectRefresh(() => rock = .2, transformY);
+  expectRefresh(() => rock = -.15, transformY);
+  expectRefresh(() => {});
   renderer._mapTiltDegrees=0;instance.sprite.visible=true;
   updateUprightUnitSprite(renderer,instance);
   assert.equal(instance.uprightMesh.visible,false);
