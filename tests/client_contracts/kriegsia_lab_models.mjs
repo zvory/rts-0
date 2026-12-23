@@ -3,6 +3,7 @@ import * as T from "../../client/assets/experiments/rifleman-live-3d/three/three
 import { mergeGeometries } from "../../client/assets/experiments/rifleman-live-3d/three/utils/BufferGeometryUtils.js";
 import { isDiscipleKind, KIND, WEAPON_KIND } from "../../client/src/protocol.js";
 import { createRigRenderContext } from "../../client/src/renderer/rigs/animation.js";
+import { collectPintleShots, pintlePitch } from "../../client/src/renderer/pintle.js";
 import { modelMotion } from "../../client/src/renderer/kj_motion.js";
 import { sampleWeaponRecoilCycle } from "../../client/src/weapon_recoil_cycle.js";
 import { modelScale } from "../../client/src/renderer/lab_model_render.js";
@@ -68,6 +69,38 @@ for (const kind of Object.keys(modelScale).filter(kind => kind !== KIND.TANK)) {
     assert.deepEqual(tank.muzzle.getWorldPosition(new T.Vector3()), cannon);
     assert.deepEqual(pose(0), rest);
   }
+  const shots = new Map();
+  const instance = { model: tank };
+  const shooter = { ...entity, x: 0, y: 0 };
+  const flash = { from: 7, to: 8, weaponKind: WEAPON_KIND.TANK_COAX, createdAt: 100 };
+  function depression(kind, range) {
+    collectPintleShots(shots, {
+      muzzleFlashes: [flash, { ...flash, weaponKind: WEAPON_KIND.TANK_CANNON, to: 9 },
+        { ...flash, createdAt: 120, to: 9 }],
+      entityById: id => id === 8 ? { kind, x: range, y: 0 } : { x: 500, y: 0 },
+    }, 100);
+    return pintlePitch(instance, shooter, { now: 100 }, shots.get(7));
+  }
+  const far = depression(KIND.RIFLEMAN, 190);
+  const car = depression(KIND.SCOUT_CAR, 60);
+  const close = depression(KIND.RIFLEMAN, 60);
+  assert(close > car && car > far && far > 0);
+  for (const aim of [-2.3, 0, 1.4]) {
+    tank.update({ aim, pintleAim: 1.4, pintlePitch: close });
+    const direction = tank.pintleMuzzle.getWorldDirection(new T.Vector3());
+    assert(Math.abs(direction.y + Math.sin(close)) < 1e-9);
+    assert(direction.clone().setY(0).normalize().distanceTo(axisMG) < 1e-9);
+    const rest = tank.pintleMuzzle.getWorldPosition(new T.Vector3());
+    const cannon = tank.muzzle.getWorldPosition(new T.Vector3());
+    tank.update({ aim, pintleAim: 1.4, pintlePitch: close, pintleFire: 1 });
+    assert(rest.sub(tank.pintleMuzzle.getWorldPosition(new T.Vector3())).normalize().distanceTo(direction) < 1e-9);
+    assert.deepEqual(tank.muzzle.getWorldPosition(new T.Vector3()), cannon);
+  }
+  assert.equal(pintlePitch(instance, shooter, { now: 500 }), close);
+  assert.equal(pintlePitch(instance, shooter, { now: 700 }), close / 2);
+  assert.equal(pintlePitch(instance, shooter, { now: 800 }), 0);
+  tank.update({});
+  assert.equal(tank.pintleMuzzle.getWorldDirection(new T.Vector3()).y, 0);
   const turret = tank.muzzle.parent.parent;
   const hull = turret.parent;
   const chassis = hull.parent;

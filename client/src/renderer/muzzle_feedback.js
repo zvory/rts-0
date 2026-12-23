@@ -10,6 +10,8 @@ import { attackFeedbackKindForWeapon, attackFeedbackOriginForWeapon } from "./at
 import { muzzleFeedbackStyle } from "./weapon_feedback_style.js";
 import { isDiscipleProjectile } from "./disciple_projectiles.js";
 import { experimentalRiflemanMuzzle } from "./rigs/rifleman_experimental_png_strip.js";
+import { MODEL_CAMERA_ELEVATION } from "./model_lighting.js";
+import { pintleTargetHeight } from "./pintle.js";
 import { uprightWorldPoint } from "./upright_unit_sprite.js";
 import { rigContainerScale } from "./rigs/animation.js";
 import { tankEightMuzzle } from "./rigs/tank_eight_animation.js";
@@ -39,7 +41,7 @@ export function _drawMuzzleFlashes(state, colorByOwner) {
     const attacker = state.entityById(f.from);
     if (!attacker) continue;
     const target = state.entityById(f.to);
-    const targetPos = f.shotOrigin ? (f.targetPos || target) : (target || f.targetPos);
+    let targetPos = f.shotOrigin ? (f.targetPos || target) : (target || f.targetPos);
 
     const renderedPool = attacker.shotReveal || attacker.aboveFogReveal ? this._liveRigPools?.liveShotRevealRigs : this._liveRigPools?.liveUnitRigs;
     const renderedInstance = renderedPool?.get?.(attacker.id);
@@ -100,6 +102,14 @@ export function _drawMuzzleFlashes(state, colorByOwner) {
       && (f.weaponKind === WEAPON_KIND.TANK_COAX ? renderedInstance.pintleMuzzle : renderedInstance.muzzle);
     if (modelMuzzle) {
       origin = uprightWorldPoint(this, renderedInstance.container.position, modelMuzzle);
+    }
+    if (modelMuzzle && f.weaponKind === WEAPON_KIND.TANK_COAX && targetPos) {
+      const height = pintleTargetHeight(target?.kind);
+      targetPos = uprightWorldPoint(this, targetPos, {
+        x: targetPos.x,
+        y: targetPos.y - height * Math.cos(MODEL_CAMERA_ELEVATION),
+        modelDepth: height * Math.sin(MODEL_CAMERA_ELEVATION),
+      });
     }
     const mx = origin.x;
     const my = origin.y;
