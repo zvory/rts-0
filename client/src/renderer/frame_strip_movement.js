@@ -10,8 +10,13 @@ const DEFAULT_RADIUS_SQ = 0.05 ** 2;
 
 export function frameStripMovementVisual(e, state, motion, now) {
   const previousMotion = motion?.get?.(e.id);
-  const resting = e.state === STATE.IDLE && e.targetId == null &&
+  // Rally attack-moves retain MOVE after arrival. Require displacement to
+  // start a run, and keep normal sensitivity during travel and pursuit.
+  const untargetedInfantry = e.targetId == null &&
     (e.kind === KIND.RIFLEMAN || e.kind === KIND.PANZERFAUST || e.kind === KIND.MACHINE_GUNNER);
+  const settledMove = e.state === STATE.MOVE && previousMotion?.state === STATE.MOVE &&
+    (previousMotion.lastMovementAt == null || now - previousMotion.lastMovementAt > FRAME_STRIP_MOVEMENT_HOLD_MS);
+  const resting = untargetedInfantry && (e.state === STATE.IDLE || settledMove);
   const radiusSq = resting ? IDLE_INFANTRY_RADIUS_SQ : DEFAULT_RADIUS_SQ;
   const renderAnchor = resting ? previousMotion?.renderAnchor : null;
   const snapshotAnchor = resting ? previousMotion?.snapshotAnchor : null;
@@ -24,7 +29,8 @@ export function frameStripMovementVisual(e, state, motion, now) {
   const observedMovement = moveState && (
     renderMoving ||
     (freshSnapshot && snapshotMotion.moving) ||
-    (e?.state !== STATE.IDLE && snapshotMotion == null && previousMotion == null)
+    (e.state !== STATE.IDLE && snapshotMotion == null && previousMotion == null &&
+      !(untargetedInfantry && e.state === STATE.MOVE))
   );
   let lastMovementAt = null;
   if (moveState) {

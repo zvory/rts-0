@@ -193,6 +193,31 @@ for (const kind of ["rifleman", "panzerfaust", "machine_gunner"]) {
   assert.ok(sample(start + 40, 105.5).moving, "orders still animate immediately");
 }
 
+// A barracks rally leaves attack-move active after arrival on the road.
+{
+  const unit = { id: 216, kind: "rifleman", state: "move", owner: 1, x: 624, y: 1424,
+    orderPlan: [{ kind: "attackMove", x: 624, y: 1424 }] };
+  const rig = {}, motion = new Map();
+  function sample(tick, x) {
+    const previous = { ...unit };
+    unit.x = x;
+    const frame = { tick, units: [unit], _curById: new Map([[216, unit]]) };
+    if (tick) frame._prevById = new Map([[216, previous]]);
+    const { moving } = frameStripMovementVisual(unit, frame, motion, tick * 1000 / 30);
+    return { moving, pose: watchPose(rig, unit, frame, !moving, 0) };
+  }
+  assert.equal(sample(0, 624).moving, false);
+  sample(1, 624);
+  const start = rig.watch.start;
+  assert.equal(sample(90, 624.8).moving, false);
+  assert.ok(sample(start, 624).pose);
+  assert.equal(sample(start + 1, 626.4).moving, false);
+  assert.equal(sample(start + 2, 628.8).moving, true);
+  assert.equal(rig.watch, null);
+  assert.equal(sample(start + 10, 628.8).moving, false);
+  assert.ok(rig.watch.start >= start + 1810);
+}
+
 // Either source can lead while interpolation catches up.
 for (const source of ["render", "snapshot"]) {
   const unit = { id: 1, kind: "rifleman", state: "idle", x: 0, y: 0 };

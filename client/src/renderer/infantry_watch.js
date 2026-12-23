@@ -100,7 +100,9 @@ function outward(unit, units, facing, side) {
 
 export function watchPose(instance, unit, frame, idle, facing) {
   const tick = frame?.tick;
-  if (!idle || unit.state !== STATE.IDLE || unit.targetId != null || !Number.isFinite(tick)
+  // An arrived attack-move keeps its order. The caller checks displacement.
+  const canRest = unit.state === STATE.IDLE || unit.state === STATE.MOVE;
+  if (!idle || !canRest || unit.targetId != null || !Number.isFinite(tick)
       || revealOnly(unit) || unit.setupState === SETUP.TEARING_DOWN
       || unit.hp < instance.watch?.hp || enemyInSight(unit, frame)) {
     instance.watch = null;
