@@ -43,6 +43,36 @@ console.log('Rocket rack slots, presentation field, detached tint identity, laun
   assert.equal(buffers.liveMortarImpacts(2250)[1].createdAt, 2250);
 }
 
+{
+  const buffers = new VisualEffectBuffers();
+  buffers.applySnapshotEvents([{...event, rocket:false}, {...event, from:43}], 1000);
+  buffers.addMortarImpact({x:600, y:300, rocket:true}, 1900);
+  assert.deepEqual(buffers.liveMortarTargets(1900).map(t => t.rocket), [false],
+    'a simultaneous rocket cannot retire a mortar marker with the same visual seed');
+  assert.equal(buffers.liveMortarImpacts(1900).length, 1, 'rocket impacts remain immediate');
+}
+
+{
+  const buffers = new VisualEffectBuffers();
+  const warning = {e:'mortarWarning', x:600, y:300, radiusTiles:2, delayTicks:47};
+  buffers.applySnapshotEvents([warning], 1000);
+  buffers.addMortarImpact({...warning, rocket:true}, 1100);
+  assert.equal(buffers.liveMortarTargets(1100).length, 1, 'a rocket cannot consume an enemy mortar warning');
+  buffers.addMortarImpact(warning, 1200);
+  assert.equal(buffers.liveMortarTargets(1200).length, 0);
+  assert.equal(buffers.liveMortarImpacts(1200).length, 2, 'target-only impacts have no descent to finish');
+}
+
+{
+  const buffers = new VisualEffectBuffers();
+  buffers.addMortarLaunch({...event, rocket:false}, 1000);
+  buffers.addMortarImpact({x:600, y:300}, 1000);
+  assert.equal(buffers.liveMortarShells(1119)[0].durationMs, 120);
+  assert.equal(buffers.liveMortarImpacts(1119).length, 0);
+  assert.equal(buffers.liveMortarShells(1120).length, 0);
+  assert.equal(buffers.liveMortarImpacts(1120)[0].createdAt, 1120, 'batched events wait at most 120 ms');
+}
+
 for (const rocket of [false, true]) {
   const buffers = new VisualEffectBuffers();
   buffers.addMortarLaunch({...event, rocket}, 1000);

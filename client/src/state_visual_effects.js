@@ -42,9 +42,9 @@ export class VisualEffectBuffers {
     this.missToasts = [];
     /** @type {Array<{x:number,y:number,createdAt:number}>} */
     this.mortarLaunches = [];
-    /** @type {Array<{fromX:number,fromY:number,toX:number,toY:number,radiusTiles:number,durationMs:number,seed:number,createdAt:number}>} */
+    /** @type {Array<{flightId:number,from:number,rocket:boolean,fromX:number,fromY:number,toX:number,toY:number,radiusTiles:number,durationMs:number,seed:number,createdAt:number,impactAt?:number}>} */
     this.mortarShells = [];
-    /** @type {Array<{fromX:number,fromY:number,x:number,y:number,radiusTiles:number,durationMs:number,seed:number,createdAt:number}>} */
+    /** @type {Array<{flightId?:number,tentative?:boolean,rocket?:boolean,fromX?:number,fromY?:number,x:number,y:number,radiusTiles:number,durationMs:number,seed?:number,createdAt:number}>} */
     this.mortarTargets = [];
     /** @type {Array<{x:number,y:number,radiusTiles:number,seed:number,createdAt:number}>} */
     this.mortarImpacts = [];
@@ -66,6 +66,7 @@ export class VisualEffectBuffers {
     /** @type {Map<number, object>} attacker id -> temporary fog reveal entity. */
     this.shotRevealsById = new Map();
     this._nextMissToastId = 1;
+    this._nextMortarFlightId = 1;
   }
 
   applyEscapeTransitions(entities, previousById, now) {
@@ -219,7 +220,9 @@ export class VisualEffectBuffers {
       createdAt: now,
       rocket: ev.rocket === true,
     });
+    const flightId = this._nextMortarFlightId++;
     this.mortarShells.push({
+      flightId,
       from: ev.from,
       owner: shooter?.owner,
       facing: shooter?.facing,
@@ -237,6 +240,7 @@ export class VisualEffectBuffers {
     });
     this.mortarTargets = this.mortarTargets.filter(t => !t.tentative || t.x !== ev.toX || t.y !== ev.toY);
     this.mortarTargets.push({
+      flightId,
       fromX: ev.fromX,
       fromY: ev.fromY,
       x: ev.toX,
@@ -253,9 +257,11 @@ export class VisualEffectBuffers {
     if (!Number.isFinite(ev.x) || !Number.isFinite(ev.y)) return;
     const radiusTiles = Number.isFinite(ev.radiusTiles) ? ev.radiusTiles : MORTAR_OUTER_RADIUS_TILES;
     // Resolve one round per event, even when several crews share an aim point.
-    const shell = this.mortarShells.find(f => f.impactAt == null && f.rocket === (ev.rocket === true)
+    const rocket = ev.rocket === true;
+    const shellIndex = this.mortarShells.findIndex(f => f.impactAt == null && f.rocket === rocket
       && (ev.from == null || f.from === ev.from) && f.radiusTiles === radiusTiles
       && Math.hypot(f.toX - ev.x, f.toY - ev.y) <= 2);
+    const shell = this.mortarShells[shellIndex];
     let impactAt = now;
     if (shell) {
       // Absorb snapshot jitter within the same grace period as a late impact.
@@ -265,12 +271,14 @@ export class VisualEffectBuffers {
         shell.durationMs = impactAt - shell.createdAt;
         shell.impactAt = impactAt;
       } else {
-        this.mortarShells.splice(this.mortarShells.indexOf(shell), 1);
+        this.mortarShells.splice(shellIndex, 1);
       }
     }
-    const marker = this.mortarTargets.findIndex(t => t.radiusTiles === radiusTiles
-      && (shell ? t.seed === shell.seed : t.seed == null)
-      && Math.hypot(t.x - ev.x, t.y - ev.y) <= 2);
+    // An impact without a flight can clear a confirmed warning, never tentative aim.
+    const marker = shell
+      ? this.mortarTargets.findIndex(t => t.flightId === shell.flightId)
+      : this.mortarTargets.findIndex(t => !rocket && !t.tentative && t.flightId == null
+        && t.radiusTiles === radiusTiles && Math.hypot(t.x - ev.x, t.y - ev.y) <= 2);
     if (marker >= 0) this.mortarTargets.splice(marker, 1);
     this.mortarImpacts.push({
       x: ev.x,
@@ -278,7 +286,7 @@ export class VisualEffectBuffers {
       radiusTiles,
       seed: Math.floor(ev.x * 13 + ev.y * 7 + now) >>> 0,
       createdAt: impactAt,
-      rocket: ev.rocket === true,
+      rocket,
     });
   }
 
