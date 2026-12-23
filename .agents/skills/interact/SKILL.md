@@ -5,55 +5,57 @@ description: Arrange authoritative Lab scenes and inspect isolated matches, dev 
 
 # Interact capture
 
-Run from the task worktree with Node 22.18+. Prefix each example with
-`node scripts/interact/cli.mjs`. Use `lab help camera` or `<namespace> help <command>`
-for exact options without starting the daemon. Replace `<id>` with `result.sessionId`
-from the current `open`. One session per worktree. Stop on `ok:false`.
+Run from the task worktree with Node 22.18+ and dependencies installed (`npm ci`).
+Use one session per worktree. For Lab reviews use the helper below. It opens an ephemeral
+scene, pauses it, checks the catalog, passes the session ID and closes on exit.
 
-## Lab still
+## Lab screenshot or video
 
-Lab changes are ephemeral. Run through `catalog` first, then adapt the owner, kind and
-world coordinates to the scene. Batch related spawns, updates or removals (up to 400).
-Use short aliases across commands.
+Run this from the worktree root. Adapt the owner, kind and world coordinates. For a still,
+replace the last two lines inside the callback with the screenshot call below.
 
-```text
-lab open '{"viewport":{"width":1000,"height":700}}'
-lab catalog '{"sessionId":"<id>","categories":["players","units","commands"]}'
-lab time '{"sessionId":"<id>","control":{"action":"pause"}}'
-lab spawn '{"sessionId":"<id>","spawns":[{"owner":1,"kind":"rifleman","x":960,"y":960,"alias":"subject"}]}'
-lab inspect '{"sessionId":"<id>","refs":["subject"]}'
-lab camera '{"sessionId":"<id>","camera":{"action":"focus","refs":["subject"]}}'
-lab screenshot '{"sessionId":"<id>","name":"detail","presentation":"clean","subjects":["subject"]}'
+```bash
+node --input-type=module <<'JS'
+import { withLab } from "./scripts/interact/review.ts";
+await withLab(async lab => {
+  await lab.spawn([{ owner: 1, kind: "rifleman", x: 960, y: 960, alias: "subject" }]);
+  await lab.focus("subject", 160);
+  await lab.move("subject", 1100, 960);
+  console.log(await lab.video("motion"));
+});
+JS
 ```
 
-- Focus defaults to 32 world pixels of padding for one unit, 48 otherwise. Add
-  `"padding":160` inside `camera` for more context. Screenshot subjects check readiness.
-  For rings, cones or HUD run `lab select '{"sessionId":"<id>","refs":["subject"]}'`
-  before capture. Clear with `"refs":[]`. Use `"presentation":"normal"` for UI.
-- Lab and dev scenarios default to clean, game and editor to normal. Screenshots use
-  DPR 4 and videos DPR 2 at the session's CSS dimensions. Override on the capture with
-  `"viewport":{"width":1000,"height":700,"deviceScaleFactor":1}`.
-- To advance a paused scene run `lab time '{"sessionId":"<id>","control":{"action":"step","ticks":3}}'`.
-  Check `activity`, `targetId` and HP changes for combat even when explicit orders look idle.
+- For a still use `console.log((await lab.screenshot("detail", { subjects: ["subject"] })).preview)`.
+  Subjects check readiness. For UI select with `await lab.call("select", { refs: ["subject"] })`
+  and set `presentation: "normal"` on the screenshot. Default Lab presentation is clean.
+- For combat spawn both sides in one batch, then `await lab.attack("subject", "target")`.
+  Use `await lab.step(3)` to advance three ticks. Check activity, target and HP with
+  `await lab.call("inspect", { refs: ["subject", "target"] })`.
+- Video defaults to three seconds at 30 FPS, exported and published as WebM.
+  For two playback speeds from one capture use
+  `console.log(await lab.video("motion", { speeds: [1, 0.25], frames: [0, 15, 30, 60] }))`.
+  Frame indices select review thumbnails only. Screenshots default to DPR 4, videos DPR 2.
+  For smaller captures pass `viewport: { width: 1000, height: 700, deviceScaleFactor: 1 }`
+  on the capture itself.
 
-## Motion and comparisons
+## Inspect, deliver and compare
 
-For a real-time MP4, start from the paused setup. `resumeSpeed` starts the simulation
-after the first frame. Issue orders while recording, then wait for the bounded clip.
+Inspect the local `review` PNG once with image tools. Deliver each requested entry in
+`outputs` using `localPath` if present, otherwise link `url`. For stills and CLI captures
+use the same fields on `preview`. Follow [visual delivery](../../../docs/visual-delivery.md).
+Never recheck Tailscale or share raw capture paths.
 
-```text
-lab record-start '{"sessionId":"<id>","name":"motion","maxDurationMs":10000,"resumeSpeed":1}'
-lab order '{"sessionId":"<id>","playerId":1,"command":{"c":"move","units":["subject"],"x":1100,"y":960}}'
-lab record-wait '{"sessionId":"<id>"}'
-```
-
-For deterministic video, queue the order while paused and use
-`lab capture-fixed '{"sessionId":"<id>","name":"motion","fps":30,"frameCount":60}'`
-instead. Match state, camera, ticks, viewport, DPR and render time for comparisons.
-Set the same future `visualStartMs` on both fixed captures.
+To review different frames or finish an existing video, use
+[reviewSheet or finishVideo](../../../docs/interact-cli.md#batch-recipe-capture-finish-verify-deliver)
+with the saved artifact ID. For [media compare](../../../docs/interact-cli.md#media-finishing-and-artifact-recovery)
+keep the original capture IDs. Match state, camera, ticks, viewport, DPR and the same
+future `visualStartMs` for both fixed captures.
 
 ## Matches and other scenes
 
+Prefix commands with `node scripts/interact/cli.mjs`. Use `<namespace> help <command>`
+for options. Replace `<id>` with `result.sessionId` from `open`. Stop on `ok:false`.
 Close the previous scene before switching. For a fixed whole-map AI time lapse, use
 the new game ID. Overview disables the automatic spectator camera.
 
@@ -72,18 +74,12 @@ Use `dev-scenario open '{"id":"direct_reverse_order","unit":"tank","count":1}'` 
 server-authored observation or `map-editor open '{"map":"1v1.json"}'` for a bundled map.
 See [commands](../../../docs/interact-cli.md#commands) for namespace-specific inputs.
 
-## Finish and recover
+For real-time MP4 with live orders see [recording](../../../docs/interact-cli.md#real-time-recording).
+Close manual sessions with `game close '{"sessionId":"<id>"}'` using the active namespace.
+Use `shutdown` for immediate teardown.
 
-- For WebM, use `media export '{"artifactId":"<capture>","format":"webm","preset":"balanced"}'`
-  then `media publish '{"artifactId":"<export>"}'` using each preceding
-  command’s `result.artifactId`. Use
-  [media compare and the batch recipe](../../../docs/interact-cli.md#media-finishing-and-artifact-recovery)
-  for supported tasks. Avoid custom wrappers, manual FFmpeg and capture directory searches.
-- Inspect once. Deliver `result.preview.localPath` if present, otherwise link
-  `result.preview.url`. Follow [visual delivery](../../../docs/visual-delivery.md).
-  Never recheck Tailscale or share raw capture paths. For Lab run
-  `lab close '{"sessionId":"<id>"}'`. For other sessions substitute their namespace.
-  Use `shutdown` for immediate teardown.
+## Recover
+
 - Cold builds take time. Check `status` after interruption. Repeat `open` to recover the ID.
   For `daemonCheckoutMismatch`, inspect status and use the returned shutdown command only
   when safe to discard the scene. Never silently replace a daemon.

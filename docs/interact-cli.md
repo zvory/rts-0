@@ -16,6 +16,8 @@ tooling with `npm ci`, and run the strict no-emit check with `npm run check:inte
 The stable `cli.mjs` entry point only checks the Node version and imports `cli.ts`; the browser
 bridge remains native JavaScript because the client is buildless.
 
+For scripted Lab stills and videos start with the [batch recipe](#batch-recipe-capture-finish-verify-deliver).
+
 ## Commands
 
 Run commands from the worktree root. `lab` is required before every Lab command, and the optional
@@ -556,42 +558,44 @@ the render clock can age transient visual effects, so arrange those effects at c
 
 ### Batch recipe: capture, finish, verify, deliver
 
-Use the existing `runCli` API rather than spawning a subprocess and rewriting a JSON/error wrapper
-per operation. The following example records one configured scene and delivers a WebM. Use `catalog`
-and legal placement/normal `order` calls to arrange the task's actual subjects before capture.
-A response with `ok:false` must stop the batch. Teardown belongs in `finally`; media operations can
-run after it. To build comparisons, retain each variant's capture ID and call `media compare`.
+Run this from the worktree root. One fixed capture supplies both playback speeds.
+The helper uses the existing CLI in process and closes the Lab even if the callback throws.
 
-```js
-import { runCli } from "./scripts/interact/cli.ts";
-const command = async (namespace, name, input = {}) => {
-  const response = await runCli([namespace, name, JSON.stringify(input)]);
-  if (!response.ok) throw new Error(JSON.stringify(response.error));
-  return response.result;
-};
-let capture;
-try {
-  const { sessionId } = await command("lab", "open", {
-    seed: 42, viewport: { width: 1000, height: 700, deviceScaleFactor: 1 },
-  });
-  const catalog = await command("lab", "catalog", { sessionId });
-  // Arrange legal subjects, selection, camera and normal orders using this catalog.
-  await command("lab", "time", { sessionId, control: { action: "pause" } });
-  capture = await command("lab", "capture-fixed", {
-    sessionId, name: "review", fps: 30, frameCount: 180,
-  });
-} finally {
-  await command("lab", "shutdown");
-}
-const video = await command("media", "export", {
-  artifactId: capture.artifactId, format: "webm", preset: "balanced",
-});
-console.log(JSON.stringify(await command("media", "inspect", { artifactId: video.artifactId })));
-console.log(JSON.stringify(await command("media", "publish", { artifactId: video.artifactId })));
+```bash
+node --input-type=module <<'JS'
+import { withLab } from "./scripts/interact/review.ts";
+await withLab(async lab => {
+  await lab.spawn([{ owner: 1, kind: "rifleman", alias: "scout", x: 960, y: 960 }]);
+  await lab.focus("scout", 180);
+  await lab.move("scout", 1100, 960);
+  console.log(await lab.video("advance", {
+    seconds: 3, speeds: [1, 0.25], frames: [0, 15, 45, 89],
+    viewport: { width: 1000, height: 700, deviceScaleFactor: 1 },
+  }));
+}, { seed: 42 });
+JS
 ```
 
-Run a saved `.mjs` recipe from the repository root, or use `node --input-type=module` with the code on
-stdin. Inspect the resulting clip/contact sheet once; verification does not replace visual QA.
+- `withLab(callback, openOptions)` opens, pauses and queries the catalog. Pass optional
+  `lab open` fields as the second argument. Use `lab.call(command, input)` for other Lab
+  operations. The helper supplies the session ID and returns the command result.
+- `lab.focus(aliasOrArray, padding)` accepts optional padding in world pixels.
+  `lab.move(alias, x, y, playerId)` and `lab.attack(alias, targetAlias, playerId)` default
+  to player 1. Use `lab.step(ticks)` to advance before capture or
+  `lab.screenshot(name, { subjects: ["scout"] })` for a still with a `preview`.
+- `lab.video(name, options)` defaults to three seconds at 30 FPS. Capture options include
+  `seconds`, `viewport` and `visualStartMs`. Finishing options include `format` (WebM),
+  `preset` (balanced), `speeds` (default `[1]`) and optional zero-based source `frames`
+  for the contact sheet. The frame selection leaves the exported clips intact.
+- Keep the returned `artifactId` for the original capture. Inspect the local `review` PNG
+  once with image tools. Each entry in `outputs` includes its own artifact ID, playback
+  speed and delivery location. Use `localPath` when present, otherwise link `url`.
+
+Import `reviewSheet` and `finishVideo` from the same module to reuse a saved video ID
+after closing the Lab. `await reviewSheet(artifactId, { frames: [0, 5, 10] })` returns a
+local PNG path without publishing. `await finishVideo(artifactId, { speeds: [0.5] })`
+accepts the same finishing options and returns the same compact review and delivery fields.
+To renew a link to an existing export, use `media publish` directly.
 
 ## Recovery
 
