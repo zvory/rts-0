@@ -72,7 +72,10 @@ export class GroundDecalBuffer {
       const animate = typeof animateInfantryDeath === "function"
         ? animateInfantryDeath(decal)
         : !!animateInfantryDeath;
-      this._pending.push({ ...decal, animateInfantryDeath: animate });
+      const pending = { ...decal, animateInfantryDeath: !!animate };
+      // Only the transient delivery carries the matching visible entity ID.
+      if (Number.isSafeInteger(animate)) pending.deathEntityId = animate;
+      this._pending.push(pending);
       queued += 1;
     }
     for (const record of Array.isArray(tankTrails) ? tankTrails : []) {

@@ -152,7 +152,7 @@ function isRevision(value) {
 }
 
 function liveInfantryDeathMatcher(events) {
-  const deaths = new Set();
+  const deaths = new Map();
   for (const event of Array.isArray(events) ? events : []) {
     if (
       event?.e !== "death"
@@ -160,7 +160,9 @@ function liveInfantryDeathMatcher(events) {
       || !Number.isFinite(event.x)
       || !Number.isFinite(event.y)
     ) continue;
-    deaths.add(`${event.kind}:${event.x}:${event.y}`);
+    const key = `${event.kind}:${event.x}:${event.y}`;
+    // Coincident casualties have no reliable decal-to-unit ordering.
+    deaths.set(key, !deaths.has(key) && Number.isSafeInteger(event.id) && event.id > 0 ? event.id : true);
   }
-  return (decal) => deaths.has(`${decal?.kind}:${decal?.x}:${decal?.y}`);
+  return (decal) => deaths.get(`${decal?.kind}:${decal?.x}:${decal?.y}`) ?? false;
 }

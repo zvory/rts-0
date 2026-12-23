@@ -95,7 +95,8 @@ export function bakeClips(T, human, clips, shoes, muzzle, kit, gunner) {
       action.sample(i * action.duration / action.steps);
       bakeRow(action.start + i);
     }
-    delete action.sample; // Release track interpolants after the one-time bake.
+    // Only ordinary Riflemen resample their last live pose for an articulated fall.
+    if (gunner || kit) delete action.sample;
   }
   const texture = new T.DataTexture(data, stride / 4, rows, T.RGBAFormat, T.FloatType);
   texture.needsUpdate = true;

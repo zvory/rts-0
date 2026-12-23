@@ -50,7 +50,7 @@ export class ModelAtlas {
     }
   }
 
-  push(root, kind, instance, entrenched = false, shadow = null, pose) {
+  push(root, kind, instance, entrenched = false, shadow = null, pose, articulated = false) {
     if (this.targets.length === this.side ** 2) this.renderPage();
     this.positionTile(instance);
     const dx = this.tileDx, dz = this.tileDz;
@@ -59,7 +59,7 @@ export class ModelAtlas {
     if (shadow) shadow.groundScale = this.groundScale;
     // Vehicles reuse the stage but swap its child. Infantry poses the
     // same root repeatedly. Each builder fixes its hierarchy at creation.
-    if (root.baked) {
+    if (root.baked && !articulated) {
       root.baked.push(this, kind, entrenched, shadow, dx, dz);
       instance.modelBounds = this.outline.bounds;
       return;

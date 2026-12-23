@@ -40,10 +40,19 @@ const CORPSE_HOLD_MS = 1800;
 const CORPSE_FADE_MS = 2400;
 export const MAX_TRANSIENT_CORPSE_SPRITES = 256;
 
+export function riflemanFallsFor(renderer) {
+  return {
+    start: (decal) => renderer._experimentalGraphicsEnabled
+      && renderer._rifleman3dExperiment?.beginFall(renderer, decal, renderer.visualNow()),
+    reset: () => renderer._rifleman3dExperiment?.resetFalls(),
+  };
+}
+
 export class GroundDecalLayer {
   constructor({
     layer,
     corpseLayer = layer,
+    falls = null,
     pixi = globalThis.PIXI,
     createCanvas = createWorkerSafeCanvas,
     downsample = GROUND_DECAL_TEXTURE_WORLD_SCALE,
@@ -51,6 +60,7 @@ export class GroundDecalLayer {
     loadAtlas = loadGroundDecalAtlas,
   } = {}) {
     this.layer = layer;
+    this.falls = falls;
     this.corpseLayer = corpseLayer;
     this.pixi = pixi;
     this.createCanvas = createCanvas;
@@ -127,6 +137,7 @@ export class GroundDecalLayer {
 
   beginPerspectiveTransition(map = this._map) {
     if (!map) return false;
+    this.falls?.reset();
     this._destroyReplacement();
     const replacement = new GroundDecalLayer({
       layer: this.layer,
@@ -319,7 +330,8 @@ export class GroundDecalLayer {
         if (authoredCorpse && decal.animateInfantryDeath === false) {
           didStamp = true;
         } else if (authoredCorpse && atlas) {
-          didStamp = this._stampInfantryCorpse(decal, atlas);
+          didStamp = (decal.kind === KIND.RIFLEMAN && decal.animateInfantryDeath === true
+            && this.falls?.start(decal)) || this._stampInfantryCorpse(decal, atlas);
         } else {
           didStamp = stampGroundDecal(this.ctx, decal, this.downsample, {
             atlas: authoredCorpse ? atlas : null,
@@ -417,6 +429,7 @@ export class GroundDecalLayer {
   }
 
   destroy() {
+    this.falls?.reset();
     this._destroyReplacement();
     this._destroySurface();
     this._map = null;

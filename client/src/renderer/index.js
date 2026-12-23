@@ -88,7 +88,7 @@ import { _drawFog, _fogLevel } from "./fog.js";
 import { buildRendererFeedbackView } from "./feedback_view_model.js";
 import { LabRulerOverlay } from "./lab_ruler_overlay.js";
 import { createEntityPools, LAYERS, _sweep } from "./layers.js";
-import { GroundDecalLayer, _drawGroundDecals, _initGroundDecalsForMap } from "./decals.js";
+import { GroundDecalLayer, riflemanFallsFor, _drawGroundDecals, _initGroundDecalsForMap } from "./decals.js";
 import {
   TrenchDecalLayer,
   normalizedTrenches,
@@ -246,6 +246,7 @@ export class Renderer {
     this._groundDecals = new GroundDecalLayer({
       layer: this.layers.decals,
       corpseLayer: this.layers.corpses,
+      falls: riflemanFallsFor(this),
       pixi: PIXI,
       recordDiagnostic: (label, amount) => this._recordRenderDiagnostic(label, amount),
     });
@@ -789,6 +790,7 @@ export class Renderer {
         }
       }
     });
+    this._drawSafely("riflemanFalls", () => this._rifleman3dExperiment?.drawFalls(this, this.visualNow()));
     this._drawSafely("modelShadows", () => this._projectedUnitShadows?.flushModelShadows());
     time("renderer.forestUnitOutlines", () => {
       this._drawSafely(
