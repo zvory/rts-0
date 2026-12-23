@@ -1,6 +1,11 @@
 # Unit selection voices, round 2
 
-These 24 audition masters have no playback binding. The game does not load this directory.
+The game uses MP3 copies of these 24 masters. Rebuild them from the repo root with
+`python3 docs/sound/sources/unit-selection/encode.py`. The encoder measures both Command Car
+Breakthrough shouts, targets their mean integrated loudness (−17.55 LUFS) and checks
+decoded MP3 levels within 0.2 LU and true peaks at or below −1 dBTP.
+[Playback records](playback.json) map every production MP3 to its source, filters and hashes.
+The game does not load this directory.
 The accent and delivery notes describe directions given to ElevenLabs. The account plan
 and commercial rights for these recordings are unverified. Check them before shipping.
 

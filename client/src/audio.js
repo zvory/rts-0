@@ -39,6 +39,7 @@ const DEFAULT_OTHER = 1.0;
 
 /** Maximum concurrent voices. Beyond this, eviction kicks in. */
 const VOICE_CAP = 48;
+export const SELECTION_VOICE_KEY = "unit-selection";
 /** Drop repeats of the same `id` within this window (ms). */
 const DEDUP_MS = 60;
 /** Spoken feedback should never stack faster than the line itself. */
@@ -68,6 +69,10 @@ const STICKY_BONUS = Object.freeze({
   alert: 20,
   ui: 10,
 });
+function interruptsSelection(category, id, ducking) {
+  return ducking || category === "unit_voice" || (category === "ui" && id !== "build_confirm");
+}
+
 const SPOKEN_CATEGORIES = new Set(["alert", "ui", "unit_voice"]);
 
 export { CATEGORIES };
@@ -218,6 +223,10 @@ export class Audio {
     return !!this.ctx && this.ctx.state === "running";
   }
 
+  hasBuffer(id) {
+    return this.buffers.has(id);
+  }
+
   /**
    * Subscribe to unlock state changes.
    * @param {() => void} fn
@@ -258,6 +267,8 @@ export class Audio {
 
     const now = performance.now();
     const category = opts.category && CATEGORY_SET.has(opts.category) ? opts.category : "ui";
+    const selection = opts.key === SELECTION_VOICE_KEY;
+    if (selection && this.voices.some((v) => interruptsSelection(v.category, v.id, v.ducking))) return false;
     const priorityBonus = typeof opts.priority === "number" ? opts.priority : 0;
 
     // Spatial gate: if a position is supplied, compute attenuation/pan/lpHz from
@@ -358,6 +369,9 @@ export class Audio {
     }
     const key = typeof opts.key === "string" && opts.key ? opts.key : null;
     const ducking = opts.duck === true || category === "alert";
+    if (!selection && interruptsSelection(category, id, ducking)) {
+      this.stopByKey(SELECTION_VOICE_KEY, { fadeOutMs: 50 });
+    }
     const voice = {
       node: src,
       priorityBonus,
@@ -806,21 +820,4 @@ export class Audio {
   }
 }
 
-export { SOUND_MANIFEST } from "./sound_manifest.js";
-
-/**
- * Pick a notice sound id from a server `Notice` message text, or null when
- * there is no matching voice line.
- */
-export function noticeSoundId(msg) {
-  const m = (msg || "").toLowerCase();
-  if (m.includes("under_attack") || m.includes("under attack")) return "notice_under_attack";
-  if (m.includes("supply") || m.includes("depot")) return "notice_supply";
-  if (m.includes("steel")) return "notice_steel";
-  if (m.includes("oil")) return "notice_oil";
-  if (m.includes("cannot build") || m.includes("can't build") || m.includes("blocked")) {
-    return "notice_cannot_build";
-  }
-  if (m.includes("out of range") || m.includes("too far")) return "notice_out_of_range";
-  return null;
-}
+export { SOUND_MANIFEST, noticeSoundId } from "./sound_manifest.js";

@@ -6,6 +6,10 @@ import {
   assertApprox,
   assertHasMethod,
 } from "./assertions.mjs";
+import { GameState } from "../../client/src/state.js";
+import { bindSelectionAudio } from "../../client/src/match_selection_audio.js";
+import { _commitClickSelection } from "../../client/src/input/selection.js";
+import { _handleControlGroupHotkey } from "../../client/src/input/control_groups.js";
 import {
   Audio,
   SOUND_MANIFEST,
@@ -301,6 +305,91 @@ assert(
   };
   for (const [cat, gain] of Object.entries(audio.gains)) {
     gain.gain.value = audio.getCategoryVolume(cat);
+  }
+
+  {
+    const entries = SOUND_MANIFEST.filter(({ id }) => id.startsWith("select-"));
+    assert(entries.length === 24 && entries.every((e) => e.category === "unit_voice"), "selection preload");
+    for (const { id } of entries) audio.buffers.set(id, { duration: 1 });
+    let time = 0;
+    const entities = [KIND.RIFLEMAN, KIND.TANK, KIND.RIFLEMAN, KIND.COMMAND_CAR,
+      KIND.WORKER, KIND.ROCKET_LAUNCHER, KIND.TANK, KIND.ARTILLERY, KIND.ARTILLERY]
+      .map((kind, id) => ({ kind, id, owner: id === 6 ? 2 : 1 }));
+    const state = Object.assign(Object.create(GameState.prototype), {
+      playerId: 1, selection: new Set(), _curById: new Map(entities.map((e) => [e.id, e])),
+      entityById: (id) => entities[id], controlGroups: [[1, 0, 2, 3]],
+    });
+    const input = {
+      state, _selectionEntityById: state.entityById, _entityAtScreen: (i) => entities[i],
+      _visibleSelectionIds: (ids) => ids, _controlGroupSlotFromKey: () => 0,
+    };
+    const release = bindSelectionAudio(state, audio, null, () => time);
+    const select = (...ids) => state.setSelection(ids, { userInitiated: true });
+    const end = (kind) => {
+      const voice = audio.voices[0];
+      assert(audio.voices.length === 1 && voice.id.startsWith("select-" + kind + "-"), "speaker " + kind);
+      assert(voice.gainNode.connections.has(audio.gains.unit_voice) && voice.gainNode.gain.value === 1 &&
+        voice.node.playbackRate.value === 1 && !voice.spatial && !voice.ducking, "centered unchanged Voices gain");
+      voice.node.onended();
+      // The fake clock advances only for the match, not the engine’s per-ID debounce.
+      audio.lastPlay.clear();
+      return voice.id;
+    };
+    _commitClickSelection.call(input, 0, false, false);
+    const rifle = [end("rifleman")];
+    time = 2400;
+    select(1);
+    time = 3000;
+    select(2);
+    assert(!audio.voices.length, "global and same-kind throttles");
+    time = 6000;
+    select(1, 0, 2);
+    rifle.push(end("rifleman"));
+    time += 6000;
+    select(2, 1, 0);
+    _commitClickSelection.call(input, 3, true, false);
+    state.setSelection([1]);
+    select(4);
+    select(5);
+    select(6);
+    assert(!audio.voices.length, "same members, shift, programmatic, unvoiced and foreign selections stay silent");
+    select(7, 8, 0);
+    assert(!audio.voices.length, "a rifleman does not speak for an artillery majority");
+    _handleControlGroupHotkey.call(input, { preventDefault() {} });
+    end("command-car");
+    for (const id of [0, 2]) {
+      time += 6000;
+      select(id);
+      rifle.push(end("rifleman"));
+    }
+    assert(new Set(rifle.slice(0, 3)).size === 3 && rifle[2] !== rifle[3], "shuffle bag avoids repeats");
+    time += 6000;
+    select(0, 1);
+    assert(audio.voices[0].id.startsWith("select-tank-"), "tank wins tie");
+    for (const category of ["alert", "unit_voice"]) {
+      const id = "interrupt-" + category;
+      audio.buffers.set(id, { duration: 1 });
+      audio.play(id, { category });
+      assert(audio.voices.length === 1 && audio.voices[0].id === id, "important speech interrupts selection");
+      time += 6000;
+      select(3);
+      audio.voices[0].node.onended();
+      assert(!audio.voices.length, "selection suppressed without queuing");
+      select(0);
+    }
+    release();
+    assert(!audio.voices.length && !state.onUserSelection, "selection voice teardown");
+    const releasePartial = bindSelectionAudio(state, audio, null, () => time);
+    audio.buffers.delete("select-rifleman-3");
+    const partial = [];
+    for (const id of [2, 0, 2]) {
+      time += 6000;
+      select(id);
+      partial.push(end("rifleman"));
+    }
+    assert(partial[0] !== partial[1] && partial[0] === partial[2], "rotate available takes after a decode failure");
+    releasePartial();
+    audio.lastPlay.clear();
   }
 
   const originalRng = audio.rng;

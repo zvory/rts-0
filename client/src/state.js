@@ -17,7 +17,7 @@ import { KIND, MOVEMENT_PATH_DIAGNOSTICS, isBuilding, isResource, isUnit } from 
 import { admitControlGroupIds } from "./state_control_groups.js";
 import { GroundDecalBuffer } from "./state_ground_decals.js";
 import { autoBuild as ab } from "./state_auto_build.js";
-import { pruneSelection } from "./state_selection.js";
+import { pruneSelection, replaceSelection } from "./state_selection.js";
 import {
   isAllyOwner as queryIsAllyOwner,
   isEnemyOwner as queryIsEnemyOwner,
@@ -668,9 +668,7 @@ export class GameState extends VisualEffectBackedState {
    * @param {Iterable<number>} ids
    */
   setSelection(ids, options = {}) {
-    const admitted = admitSelectionIds(this, ids, options);
-    this.selection = new Set(admitted.ids);
-    this._recordSelectionBudgetOverflow(admitted);
+    replaceSelection(this, ids, options);
   }
 
   /**

@@ -1,0 +1,242 @@
+{
+  "client/assets/sound/units/select-anti-tank-1.mp3": {
+    "source": "docs/sound/sources/unit-selection/masters/anti-tank-1.wav",
+    "source_sha256": "dbb2fa942e903c9fe03272dea1c5b411510b13528c2ce512b67e360e113c00cc",
+    "invocation": "python3 docs/sound/sources/unit-selection/encode.py",
+    "target_lufs": -17.55,
+    "filters": "volume=-1.30dB,alimiter=limit=0.8600:level=false:latency=true",
+    "lufs": -17.5,
+    "dbtp": -3.2,
+    "sha256": "35f511af58e82c649845c434f31e085dfbd8bfbb4d72f9735843e907a6573de7"
+  },
+  "client/assets/sound/units/select-anti-tank-2.mp3": {
+    "source": "docs/sound/sources/unit-selection/masters/anti-tank-2.wav",
+    "source_sha256": "51f37ced695f2acde88c45217d9c1861511014fbef7eb0ed1d1f86eadd26d58b",
+    "invocation": "python3 docs/sound/sources/unit-selection/encode.py",
+    "target_lufs": -17.55,
+    "filters": "volume=2.20dB,alimiter=limit=0.8600:level=false:latency=true",
+    "lufs": -17.6,
+    "dbtp": -1.7,
+    "sha256": "5577f132ea908493abc0cf66d656864c4c1b5e90263b4b29fbb9fd8bc6244cb7"
+  },
+  "client/assets/sound/units/select-anti-tank-3.mp3": {
+    "source": "docs/sound/sources/unit-selection/masters/anti-tank-3.wav",
+    "source_sha256": "35a06990a0ecc2a9d5ccd7a66bcc3edf03697ceb6178f071e937e4a311bc48ba",
+    "invocation": "python3 docs/sound/sources/unit-selection/encode.py",
+    "target_lufs": -17.55,
+    "filters": "volume=0.20dB,alimiter=limit=0.8600:level=false:latency=true",
+    "lufs": -17.6,
+    "dbtp": -1.7,
+    "sha256": "c224fd5770fb625ebe1b5b010437d718981065dc99917916757ab12bd83798ab"
+  },
+  "client/assets/sound/units/select-command-car-1.mp3": {
+    "source": "docs/sound/sources/unit-selection/masters/command-car-1.wav",
+    "source_sha256": "af39dd2e61704ae1fc18bdc25456a259662aff4a63593c8edc1940e83d27be07",
+    "invocation": "python3 docs/sound/sources/unit-selection/encode.py",
+    "target_lufs": -17.55,
+    "filters": "volume=-0.60dB,alimiter=limit=0.8600:level=false:latency=true",
+    "lufs": -17.5,
+    "dbtp": -2.7,
+    "sha256": "ed032413e54e390dbec9fe7e265d9d0b23cf52fd9ebd4670bcfc02d2e8f028b3"
+  },
+  "client/assets/sound/units/select-command-car-2.mp3": {
+    "source": "docs/sound/sources/unit-selection/masters/command-car-2.wav",
+    "source_sha256": "cad5e2698db471acfcf05a6f8dafe588210132dd82c721b3303f7eba1b0f20e2",
+    "invocation": "python3 docs/sound/sources/unit-selection/encode.py",
+    "target_lufs": -17.55,
+    "filters": "volume=-2.70dB,alimiter=limit=0.8600:level=false:latency=true",
+    "lufs": -17.5,
+    "dbtp": -4.8,
+    "sha256": "de87f56f6c6dc50db49edb5a8145f7ce2c5199645ac58fb8313a3e87025e5304"
+  },
+  "client/assets/sound/units/select-command-car-3.mp3": {
+    "source": "docs/sound/sources/unit-selection/masters/command-car-3.wav",
+    "source_sha256": "62abc1030cf3f4fccad4c1b8d0ee9dfedde4440a318dedc28cb23d77043c29c7",
+    "invocation": "python3 docs/sound/sources/unit-selection/encode.py",
+    "target_lufs": -17.55,
+    "filters": "volume=-2.70dB,alimiter=limit=0.8600:level=false:latency=true",
+    "lufs": -17.5,
+    "dbtp": -4.8,
+    "sha256": "4c05d99ca90d2bf20203df24af1005826a0b12b621f505d00e431c0c0b380356"
+  },
+  "client/assets/sound/units/select-machine-gunner-1.mp3": {
+    "source": "docs/sound/sources/unit-selection/masters/machine-gunner-1.wav",
+    "source_sha256": "d4237aac6b9252b4537487bc5435b039c9c2c442529d4c69cdfcf128d83c1661",
+    "invocation": "python3 docs/sound/sources/unit-selection/encode.py",
+    "target_lufs": -17.55,
+    "filters": "volume=-1.50dB,alimiter=limit=0.8600:level=false:latency=true",
+    "lufs": -17.6,
+    "dbtp": -3.6,
+    "sha256": "3f343f57a79c7215f5039dd00a21c3b14f606ff14d0ef699959aa9a7c05b5293"
+  },
+  "client/assets/sound/units/select-machine-gunner-2.mp3": {
+    "source": "docs/sound/sources/unit-selection/masters/machine-gunner-2.wav",
+    "source_sha256": "e681906b222b2d06692cfea6aa4a8cfeeba043a9dcb710a736d1feb367d60f17",
+    "invocation": "python3 docs/sound/sources/unit-selection/encode.py",
+    "target_lufs": -17.55,
+    "filters": "volume=-2.10dB,alimiter=limit=0.8600:level=false:latency=true",
+    "lufs": -17.5,
+    "dbtp": -4.2,
+    "sha256": "7f953e96d2569e06ad02e6c570c38afe0612759e1327aa9df45fe49a1f044498"
+  },
+  "client/assets/sound/units/select-machine-gunner-3.mp3": {
+    "source": "docs/sound/sources/unit-selection/masters/machine-gunner-3.wav",
+    "source_sha256": "44d7a7b090df3d1e4b1691b8a78b2b9d5a931f298a935dab42e279c709b7bd62",
+    "invocation": "python3 docs/sound/sources/unit-selection/encode.py",
+    "target_lufs": -17.55,
+    "filters": "volume=3.20dB,alimiter=limit=0.8600:level=false:latency=true",
+    "lufs": -17.6,
+    "dbtp": -1.7,
+    "sha256": "9788172411043c062e1a930903a5baae77e3c9ff45de74e336dd8ba167c75ed7"
+  },
+  "client/assets/sound/units/select-mortar-1.mp3": {
+    "source": "docs/sound/sources/unit-selection/masters/mortar-1.wav",
+    "source_sha256": "41059257b1b84d8ec27eec3d19624052a8d2a51bf05ed42c0a00843aebf11107",
+    "invocation": "python3 docs/sound/sources/unit-selection/encode.py",
+    "target_lufs": -17.55,
+    "filters": "volume=-2.10dB,alimiter=limit=0.8600:level=false:latency=true",
+    "lufs": -17.6,
+    "dbtp": -4.2,
+    "sha256": "b437bc72fe1807411bf966d3747de17d726805ac46c2869a195f2614631ebb04"
+  },
+  "client/assets/sound/units/select-mortar-2.mp3": {
+    "source": "docs/sound/sources/unit-selection/masters/mortar-2.wav",
+    "source_sha256": "8e33e7256e4d312ddfb63e54b6aeac6a9658ff45de64c496ef91cee6cc3b2525",
+    "invocation": "python3 docs/sound/sources/unit-selection/encode.py",
+    "target_lufs": -17.55,
+    "filters": "volume=-0.40dB,alimiter=limit=0.8600:level=false:latency=true",
+    "lufs": -17.6,
+    "dbtp": -2.5,
+    "sha256": "9018ffd6c9b5e1cbb7e2503bae8c726640926dbb4310e8a0ff7adb891df7ee7e"
+  },
+  "client/assets/sound/units/select-mortar-3.mp3": {
+    "source": "docs/sound/sources/unit-selection/masters/mortar-3.wav",
+    "source_sha256": "e2dbf3b22e5c057a3ce4fa207c0205da9d39637f0da4e6af1007335256aa8b14",
+    "invocation": "python3 docs/sound/sources/unit-selection/encode.py",
+    "target_lufs": -17.55,
+    "filters": "volume=-1.40dB,alimiter=limit=0.8600:level=false:latency=true",
+    "lufs": -17.6,
+    "dbtp": -3.6,
+    "sha256": "0ee9ed8433945a594c6f8735a13364ea8adf769ae8643c113cfcdbdf06028d82"
+  },
+  "client/assets/sound/units/select-panzerfaust-1.mp3": {
+    "source": "docs/sound/sources/unit-selection/masters/panzerfaust-1.wav",
+    "source_sha256": "f69d0ab9cfb6a3c18048f4c6a7cc90fb100f588fcb36f19f6dd1e773b8b9c4b9",
+    "invocation": "python3 docs/sound/sources/unit-selection/encode.py",
+    "target_lufs": -17.55,
+    "filters": "volume=-3.80dB,alimiter=limit=0.8600:level=false:latency=true",
+    "lufs": -17.5,
+    "dbtp": -6.0,
+    "sha256": "5ab03ca95a248a6147ac1833be0ba258399499315a8d7574776d4ec8afbeeeef"
+  },
+  "client/assets/sound/units/select-panzerfaust-2.mp3": {
+    "source": "docs/sound/sources/unit-selection/masters/panzerfaust-2.wav",
+    "source_sha256": "91015de9e8d9fa3d8f93d1c8e5fd5237845b2a13962a3bae23177f3db42fe05c",
+    "invocation": "python3 docs/sound/sources/unit-selection/encode.py",
+    "target_lufs": -17.55,
+    "filters": "volume=-0.70dB,alimiter=limit=0.8600:level=false:latency=true",
+    "lufs": -17.5,
+    "dbtp": -2.8,
+    "sha256": "05583d8cdeb44b90307548678554228e5b82d65a3e46869235dd8653d109b000"
+  },
+  "client/assets/sound/units/select-panzerfaust-3.mp3": {
+    "source": "docs/sound/sources/unit-selection/masters/panzerfaust-3.wav",
+    "source_sha256": "7dc528c1fa5397f6296a10ac66d28508647403e195f87033002affe6f10d887b",
+    "invocation": "python3 docs/sound/sources/unit-selection/encode.py",
+    "target_lufs": -17.55,
+    "filters": "volume=-1.60dB,alimiter=limit=0.8600:level=false:latency=true",
+    "lufs": -17.5,
+    "dbtp": -3.6,
+    "sha256": "4c271b59e62748f0601efc6b79bfd811a48fe003995fce275132db4a770620f6"
+  },
+  "client/assets/sound/units/select-rifleman-1.mp3": {
+    "source": "docs/sound/sources/unit-selection/masters/rifleman-1.wav",
+    "source_sha256": "c53296ffe82231b167b9111d127b2c98803eeab170ebf3a50fcf3867eade7921",
+    "invocation": "python3 docs/sound/sources/unit-selection/encode.py",
+    "target_lufs": -17.55,
+    "filters": "volume=-1.50dB,alimiter=limit=0.8600:level=false:latency=true",
+    "lufs": -17.6,
+    "dbtp": -3.6,
+    "sha256": "02c86d4a2974516212255279034fa9a7dcb26fd757fea87888c8370c3dcb70eb"
+  },
+  "client/assets/sound/units/select-rifleman-2.mp3": {
+    "source": "docs/sound/sources/unit-selection/masters/rifleman-2.wav",
+    "source_sha256": "4983725f7ea4f4aba5e71666b70eddfb4e295312e50f9095abda2166d2cc4acb",
+    "invocation": "python3 docs/sound/sources/unit-selection/encode.py",
+    "target_lufs": -17.55,
+    "filters": "volume=-1.20dB,alimiter=limit=0.8600:level=false:latency=true",
+    "lufs": -17.5,
+    "dbtp": -3.4,
+    "sha256": "9677c0e38bd10430b01566c6b11196f555e64f9296e11f0fd5860d3850ff57d9"
+  },
+  "client/assets/sound/units/select-rifleman-3.mp3": {
+    "source": "docs/sound/sources/unit-selection/masters/rifleman-3.wav",
+    "source_sha256": "39de1db759f822382ee85ddec6e16f501cc1db1e513341aaa609676812bd7cbd",
+    "invocation": "python3 docs/sound/sources/unit-selection/encode.py",
+    "target_lufs": -17.55,
+    "filters": "volume=0.70dB,alimiter=limit=0.8600:level=false:latency=true",
+    "lufs": -17.7,
+    "dbtp": -1.6,
+    "sha256": "411ef274aafe6b24e0407986abcc810e30ff2f891f2b39300c3570191ce0f4d9"
+  },
+  "client/assets/sound/units/select-scout-car-1.mp3": {
+    "source": "docs/sound/sources/unit-selection/masters/scout-car-1.wav",
+    "source_sha256": "5b372d6c1009c30889f9b959b9aa390ef0cbee73a745a4f3e4ee8b86d1c273bd",
+    "invocation": "python3 docs/sound/sources/unit-selection/encode.py",
+    "target_lufs": -17.55,
+    "filters": "volume=-1.60dB,alimiter=limit=0.8600:level=false:latency=true",
+    "lufs": -17.6,
+    "dbtp": -3.7,
+    "sha256": "249d1a8f8da7c805324834e78d2bc8849080f8ab1fc8c2ddbc17958bed6100f8"
+  },
+  "client/assets/sound/units/select-scout-car-2.mp3": {
+    "source": "docs/sound/sources/unit-selection/masters/scout-car-2.wav",
+    "source_sha256": "5eb445db8c5cec353c469733b6dc65c895df851fd7d4ae764a28ae9c1bc1f36b",
+    "invocation": "python3 docs/sound/sources/unit-selection/encode.py",
+    "target_lufs": -17.55,
+    "filters": "volume=-0.50dB,alimiter=limit=0.8600:level=false:latency=true",
+    "lufs": -17.6,
+    "dbtp": -2.6,
+    "sha256": "cc42cca0ba88e30accdd7b8b99dae9c8fecf0b318e964d4b7d0246a821063a34"
+  },
+  "client/assets/sound/units/select-scout-car-3.mp3": {
+    "source": "docs/sound/sources/unit-selection/masters/scout-car-3.wav",
+    "source_sha256": "b24e9f5fd79bbb21157d335465dad4b6d3b5d9252a0bd0a95f88db92f2488eab",
+    "invocation": "python3 docs/sound/sources/unit-selection/encode.py",
+    "target_lufs": -17.55,
+    "filters": "volume=0.30dB,alimiter=limit=0.8600:level=false:latency=true",
+    "lufs": -17.6,
+    "dbtp": -1.7,
+    "sha256": "2c4e016650328db4572a87c94d010fc6fe865c7fcd3d9e7f48016accaca7da3f"
+  },
+  "client/assets/sound/units/select-tank-1.mp3": {
+    "source": "docs/sound/sources/unit-selection/masters/tank-1.wav",
+    "source_sha256": "c5f26bd53414b9e7fa498c36b8188b0f71ebbc81ad9f4df0db77e2e4e073c996",
+    "invocation": "python3 docs/sound/sources/unit-selection/encode.py",
+    "target_lufs": -17.55,
+    "filters": "volume=-0.40dB,alimiter=limit=0.8600:level=false:latency=true",
+    "lufs": -17.6,
+    "dbtp": -2.5,
+    "sha256": "5b5909974f1161ec90ede8748cf1acbaf4c4a41cd11062b98974c85216eee6ae"
+  },
+  "client/assets/sound/units/select-tank-2.mp3": {
+    "source": "docs/sound/sources/unit-selection/masters/tank-2.wav",
+    "source_sha256": "2d9355dae386856a1b3be2baaa89511beb9ae444698d8625f2ba72994efcdd01",
+    "invocation": "python3 docs/sound/sources/unit-selection/encode.py",
+    "target_lufs": -17.55,
+    "filters": "volume=1.00dB,alimiter=limit=0.8600:level=false:latency=true",
+    "lufs": -17.5,
+    "dbtp": -1.7,
+    "sha256": "d631cf44e02bb4bb4b168e0efe9844e260280078744f97a071ab8860f43d1dd5"
+  },
+  "client/assets/sound/units/select-tank-3.mp3": {
+    "source": "docs/sound/sources/unit-selection/masters/tank-3.wav",
+    "source_sha256": "2d09be73c15dadbd98fab36115f279d8218c977411105b8517d10247c1108457",
+    "invocation": "python3 docs/sound/sources/unit-selection/encode.py",
+    "target_lufs": -17.55,
+    "filters": "volume=-2.20dB,alimiter=limit=0.8600:level=false:latency=true",
+    "lufs": -17.5,
+    "dbtp": -4.3,
+    "sha256": "55adfc78e045389e9ffc4885ee102bc448c463276c3d57d168149560d1a283af"
+  }
+}

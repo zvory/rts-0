@@ -142,6 +142,7 @@ src/
   match.js        # Match lifecycle, module dependency wiring, render loop, transient events
   match_startup_inbox.js # semantic buffering while asynchronous Match construction completes
   match_combat_audio.js # Match-owned combat sound routing and machine-gunner sound cleanup
+  match_selection_audio.js # Player selection acknowledgments and variation
   match_ability_audio.js # Visible Dao cast cues and authoritative Anchor sustain lifetime
   match_notice_presenter.js # Match-owned existing-notice fanout and under-attack incident admission
   match_room_time.js # authoritative room-time presentation clock and combat-audio synchronization
@@ -1474,7 +1475,7 @@ export class GameState {
   // selection (client-only):
   selection                              // Set<entityId>; playable own selections are admitted by command supply
   selectionBudgetOverflow               // null | {used, cap, seq}; short-lived HUD feedback after ignored overflow
-  setSelection(ids), addToSelection(ids), clearSelection()
+  setSelection(ids, {userInitiated?}?), addToSelection(ids), clearSelection()
   selectedEntities()                     // resolved entity objects from current snapshot
   entityById(id)
   setProgressPredictionPaused(paused)    // exposes frozen/resumed WASM progress state to diagnostics
@@ -1958,6 +1959,19 @@ export class Audio {
 export const SOUND_MANIFEST
 export function noticeSoundId(msg)
 ```
+
+`match_selection_audio.js` binds to changed, nonempty user selection replacements
+after command-budget admission (click, box, HUD portrait or group recall). Shift edits,
+automatic changes, inspection by spectators and replay selection are silent. Only controlled
+units speak. A Command Car leads, otherwise the most numerous combat type speaks.
+Ties favor tank, rocket truck, scout car, anti-tank gun, mortar, machine gunner,
+Panzerfaust, rifleman, then artillery. Workers, artillery and rocket trucks have no recordings.
+
+Selection lines play centered on Voices at Breakthrough loudness without pitch jitter or
+combat ducking. Successful starts impose 2.5 seconds of global silence between starts and
+6 seconds per type. Each type shuffles its three lines without immediate repeats.
+Skip busy selections without queuing. Alerts, spoken UI cues and Breakthrough fade
+a playing selection out over 50 ms. Match teardown releases the callback and stops its cue.
 
 Disciple attack events use dedicated cues in `match_combat_audio.js`: Dao of Magic's
 `disciple_orb` weapon plays the orb launch, and Dao of Wind's spear plays the spear thrust.
@@ -2997,7 +3011,7 @@ removed `GameState` intent shims such as `state.commandTarget`, `state.placement
 update methods; use injected `ClientIntent` or a renderer read model instead.
 
 Current areas:
-- `app-shell`: `main.js`, `app.js`, `match.js`, `match_startup_inbox.js`, `prediction_runtime_startup.js`, `match_combat_audio.js`, `match_ability_audio.js`,
+- `app-shell`: `main.js`, `app.js`, `match.js`, `match_startup_inbox.js`, `prediction_runtime_startup.js`, `match_combat_audio.js`, `match_selection_audio.js`, `match_ability_audio.js`,
   `match_notice_presenter.js`, `match_room_time.js`,
   `match_net_reporter.js`, `match_observer_diagnostics.js`, `match_settings_context.js`,
   `match_settings_toggles.js`, `match_auto_spectator.js`, `auto_spectator.js`,
