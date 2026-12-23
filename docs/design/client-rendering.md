@@ -927,7 +927,11 @@ The renderer freezes the launch heading from the shot snapshot and clips the
 shell at the muzzle until its tail clears the bore. Constant horizontal velocity
 and the tube pitch determine a quadratic altitude that reaches zero at the
 server impact time. The shell rotates with its velocity and uses the carriage’s pixel size at each model resolution. Its shadow follows the ground track.
-The dots sample the same projected 3D arc as the shell, from the muzzle to the impact point. Only recipients
+Dots stay fixed on the projected arc ahead of the shell and disappear as it passes.
+Each blast retires one matching flight. If the impact arrives early, the client
+finishes the descent and starts the blast on the same visual deadline, allowing
+up to 120 ms for snapshot jitter. Late impacts have the same grace period with
+the shell at ground level. Server damage timing is unchanged. Only recipients
 of the launch see this path. Target-only warnings retain the ground marker.
 The carriage supplies the flash and recoil, with a short burst of dust fanning out
 behind the wheels along the reverse launch heading. Dust and its shadow use

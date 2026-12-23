@@ -111,7 +111,7 @@ export function drawMortarFlight(renderer, shell, t, color, alpha) {
   gfxReset(g);
   gfxFill(g, color, alpha);
   const count = Math.min(90, Math.ceil(speed / 10));
-  for (let i = 1; i < count; i++) {
+  for (let i = Math.floor(t * count) + 1; i < count; i++) {
     const dot = sample(i / count);
     gfxCircle(g, dot.x, dot.y, 1.55);
   }

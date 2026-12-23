@@ -3,6 +3,7 @@ import { EVENT, KIND, STATE, WEAPON_KIND, daoForKind, isUnit } from "./protocol.
 import { sampleWeaponRecoilCycle } from "./weapon_recoil_cycle.js";
 
 const SHOT_REVEAL_MS = 1500;
+const MORTAR_IMPACT_GRACE_MS = 120;
 const MISS_TOAST_MS = 760;
 const WEAPON_KINDS = new Set(Object.values(WEAPON_KIND));
 const DISCIPLE_PROJECTILE_KINDS = new Set([WEAPON_KIND.DISCIPLE_ARROW, WEAPON_KIND.DISCIPLE_ORB]);
@@ -251,20 +252,32 @@ export class VisualEffectBuffers {
   addMortarImpact(ev, now = performance.now()) {
     if (!Number.isFinite(ev.x) || !Number.isFinite(ev.y)) return;
     const radiusTiles = Number.isFinite(ev.radiusTiles) ? ev.radiusTiles : MORTAR_OUTER_RADIUS_TILES;
-    // Shared impact visuals also carry instant tank HE blasts. Only retire flights
-    // with a matching blast profile, so HE cannot erase an incoming mortar shell.
-    this.mortarTargets = this.mortarTargets.filter(
-      (target) => target.radiusTiles !== radiusTiles || Math.hypot(target.x - ev.x, target.y - ev.y) > 2,
-    );
-    this.mortarShells = this.mortarShells.filter(
-      (shell) => shell.radiusTiles !== radiusTiles || Math.hypot(shell.toX - ev.x, shell.toY - ev.y) > 2,
-    );
+    // Resolve one round per event, even when several crews share an aim point.
+    const shell = this.mortarShells.find(f => f.impactAt == null && f.rocket === (ev.rocket === true)
+      && (ev.from == null || f.from === ev.from) && f.radiusTiles === radiusTiles
+      && Math.hypot(f.toX - ev.x, f.toY - ev.y) <= 2);
+    let impactAt = now;
+    if (shell) {
+      // Absorb snapshot jitter within the same grace period as a late impact.
+      // Never replay a full flight after a long stall or a batched snapshot.
+      if (!shell.rocket) impactAt = Math.max(now, Math.min(now + MORTAR_IMPACT_GRACE_MS, shell.createdAt + shell.durationMs));
+      if (impactAt > now) {
+        shell.durationMs = impactAt - shell.createdAt;
+        shell.impactAt = impactAt;
+      } else {
+        this.mortarShells.splice(this.mortarShells.indexOf(shell), 1);
+      }
+    }
+    const marker = this.mortarTargets.findIndex(t => t.radiusTiles === radiusTiles
+      && (shell ? t.seed === shell.seed : t.seed == null)
+      && Math.hypot(t.x - ev.x, t.y - ev.y) <= 2);
+    if (marker >= 0) this.mortarTargets.splice(marker, 1);
     this.mortarImpacts.push({
       x: ev.x,
       y: ev.y,
       radiusTiles,
       seed: Math.floor(ev.x * 13 + ev.y * 7 + now) >>> 0,
-      createdAt: now,
+      createdAt: impactAt,
       rocket: ev.rocket === true,
     });
   }
@@ -398,19 +411,20 @@ export class VisualEffectBuffers {
   }
 
   liveMortarShells(now) {
-    this.mortarShells = this.mortarShells.filter((f) => now - f.createdAt <= f.durationMs + 120);
+    this.mortarShells = this.mortarShells.filter((f) => f.impactAt != null
+      ? now < f.impactAt : now - f.createdAt <= f.durationMs + MORTAR_IMPACT_GRACE_MS);
     return this.mortarShells;
   }
 
   liveMortarTargets(now) {
-    this.mortarTargets = this.mortarTargets.filter((f) => now - f.createdAt <= f.durationMs + (f.tentative ? 0 : 120));
+    this.mortarTargets = this.mortarTargets.filter((f) => now - f.createdAt <= f.durationMs + (f.tentative ? 0 : MORTAR_IMPACT_GRACE_MS));
     return this.mortarTargets;
   }
 
   liveMortarImpacts(now) {
     const ttlMs = MORTAR_IMPACT_DURATION_MS;
     this.mortarImpacts = this.mortarImpacts.filter((f) => now - f.createdAt <= ttlMs);
-    return this.mortarImpacts;
+    return this.mortarImpacts.filter(f => now >= f.createdAt);
   }
 
   liveArtilleryTargets(now) {

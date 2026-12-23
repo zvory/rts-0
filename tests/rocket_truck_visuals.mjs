@@ -27,6 +27,22 @@ effects.addMortarImpact({x:600,y:300,rocket:true},2000);
 assert.equal(effects.mortarShells.length, 0);
 console.log('Rocket rack slots, presentation field, detached tint identity, launch pose and impact cleanup passed');
 
+{
+  const buffers = new VisualEffectBuffers();
+  buffers.addMortarLaunch({...event, rocket:false}, 1000);
+  buffers.addMortarLaunch({...event, rocket:false, from:43}, 1200);
+  buffers.addMortarImpact({x:600,y:300}, 1940);
+  assert.equal(buffers.liveMortarShells(1999).length, 2);
+  assert.equal(buffers.liveMortarImpacts(1999).length, 0);
+  assert.deepEqual(buffers.liveMortarShells(2000).map(f => f.from), [43]);
+  assert.equal(buffers.liveMortarImpacts(2000)[0].createdAt, 2000);
+  assert.equal(buffers.liveMortarTargets(2000).length, 1);
+  assert.equal(buffers.liveMortarShells(2250).length, 1);
+  buffers.addMortarImpact({x:600,y:300}, 2250);
+  assert.equal(buffers.liveMortarShells(2250).length, 0);
+  assert.equal(buffers.liveMortarImpacts(2250)[1].createdAt, 2250);
+}
+
 for (const rocket of [false, true]) {
   const buffers = new VisualEffectBuffers();
   buffers.addMortarLaunch({...event, rocket}, 1000);

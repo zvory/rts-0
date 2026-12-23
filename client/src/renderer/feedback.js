@@ -760,8 +760,7 @@ export function _drawMortarShells(state) {
     if (shell.rocket) continue;
     const duration = Math.max(1, shell.durationMs || 1);
     const t = clamp01((now - shell.createdAt) / duration);
-    const fade = 1 - smoothstep01(Math.max(0, t - 0.78) / 0.22);
-    drawMortarFlight(this, shell, t, MORTAR_WARNING_COLOR, 0.85 * fade);
+    drawMortarFlight(this, shell, t, MORTAR_WARNING_COLOR, 0.85);
   }
 }
 
