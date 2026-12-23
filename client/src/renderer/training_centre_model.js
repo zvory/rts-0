@@ -1,6 +1,6 @@
 import { productionActive } from "./production_activity.js";
 import { fieldBuilding } from "./field_building.js";
-export function build(T) {
+export function build(T, stage) {
   const school = new T.Group();
   const { mats, mesh, box, rod, combine, rand, texture, finish } =
     fieldBuilding(T, school, 737, true);
@@ -158,10 +158,12 @@ export function build(T) {
   box(3.12, 2.1, 4.61, 4.68, 0.09, 0.56, "steel");
   box(3.12, 1.02, 4.6, 1.23, 1.72, 0.21, "dark");
   box(3.12, 0.14, 4.98, 1.44, 0.26, 0.5, "wall");
-  combine(school);
+  if (!stage) combine(school);
+  const assemble = stage?.(school, combine);
   school.scale.setScalar(6.18);
   return {
     root: school,
+    assemble,
     update(time, color, entity) {
       mats.blue.color.setHex(color);
       // Counterweighted targets fold down and spring back one at a time.

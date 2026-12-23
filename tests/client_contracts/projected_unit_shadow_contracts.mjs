@@ -328,3 +328,55 @@ assert.equal(layer.hasShadowFor(entities[0].id), false, "failed uploads retain n
   projection.draw(empty, { viewport });
   assert.equal(projection.lights.length, 0);
 }
+
+// Repeated truck parts share a sunlight draw but remain separate, ordered
+// flash writers. Two trucks at the same X may see different impacts.
+{
+  const { ModelShadowBatches } = await import("../../client/src/renderer/model_shadow_batches.js");
+  const { FlashMask } = await import("../../client/src/renderer/flash_mask.js");
+  class Stub {
+    constructor(options) { Object.assign(this, options); }
+    addChild() {}
+    setDataWithSize(data) { this.data = data; }
+    destroy() { assert.ok(!this.destroyed); this.destroyed = true; }
+  }
+  const pixi = { Container: Stub, Mesh: Stub, Buffer: Stub, Geometry: Stub, BufferUsage: {}, UniformGroup: Stub };
+  const batches = new ModelShadowBatches(pixi, new Stub());
+  const shape = () => ({ attributes: { position: { array: new Float32Array(9) } } });
+  const shadowShape = {};
+  const a = { ...shape(), shadowShape }, b = shape(), c = { ...shape(), shadowShape };
+  const renderer = { render() {} };
+  const flash = new FlashMask(pixi, () => new Stub());
+  flash.uniforms.uniforms = { uMaskOrigin: new Float32Array(2) };
+  const viewport = { impacts: [{ x: 10, y: 20, createdAt: 0, radiusTiles: 2 }], now: 0 };
+  const scene = {
+    modelBatches: batches, renderer, flashTexture: { resize() {} }, uniforms: { uniforms: {} },
+    unitGeometry: { instanceCount: 0, attributes: { aInstanceOrigin: { buffer: {}, stride: 44 } } },
+  };
+  function add(source, label, y) {
+    const matrix = new Float32Array(16);
+    matrix[12] = label;
+    batches.add(source, matrix, { x: 20, y, scale: 1, groundScale: 1, soil: 0 });
+  }
+  function draw() {
+    batches.flush(renderer, null);
+    flash.draw(scene, { viewport, mask: { minX: 0, minY: 0, widthPx: 100, heightPx: 100 } });
+    return [...flash.batches.values()].filter(({ mesh }) => mesh.visible).map(({ mesh, buffer }) =>
+      Array.from({ length: mesh.geometry.instanceCount }, (_, i) => buffer.data[i * 20 + 3]));
+  }
+  for (let i = 0; i < 6; i++) {
+    add(a, i, 20);
+    add(b, i + 10, 20);
+    add(c, i + 20, i === 0 ? 500 : 20);
+  }
+  assert.deepEqual(draw(), [[0,1,2,3,4,5], [10,11,12,13,14,15], [21,22,23,24,25]]);
+  assert.equal(batches.casters.size, 2);
+  assert.equal(batches.casters.get(shadowShape).mesh.geometry.instanceCount, 12);
+  add(c, 30, 20);
+  assert.deepEqual(draw(), [[30]], "hidden parts leave no stale rows");
+  viewport.impacts[0].x = 500;
+  add(a, 40, 20);
+  assert.deepEqual(draw(), [], "light choices expire every frame");
+  flash.destroy();
+  batches.destroy();
+}

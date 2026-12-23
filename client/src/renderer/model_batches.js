@@ -93,8 +93,12 @@ export class ModelBatches {
         }
         // Flash-mask writes depend on part order. Keep one shadow key per
         // source part and page even when the color pass combines them.
-        if (part?.copies > 1) {
-          item.shadowGeometry = { attributes: batch.geometry.attributes, index: batch.geometry.index };
+        if (kind === "rocket_launcher") {
+          item.shadowGeometry = {
+            attributes: batch.geometry.attributes, index: batch.geometry.index,
+            // Pages pose the same scratch rig, including its unique beveled panels.
+            shadowShape: part ?? mesh.geometry,
+          };
         }
         item[slot] = batch;
       }

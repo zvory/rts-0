@@ -1,4 +1,6 @@
 import { steelMine, pumpJack } from "../../client/src/renderer/extractor_models.js";
+import { build as barracks } from "../../client/src/renderer/barracks_model.js";
+import { stageBuilding } from "../../client/src/renderer/building_construction.js";
 import { loadPngRigAtlasTexture } from "../../client/src/renderer/rigs/png_routing.js";
 import { build as trainingCentre } from "../../client/src/renderer/training_centre_model.js";
 import { build as depot } from "../../client/src/renderer/resource_depot_model.js";
@@ -552,26 +554,29 @@ try {
   renderer._kjExperiment = { renderBuilding: (_, e) => models.push(!!e.observationPost) };
   renderer._drawBuilding(nexus, colorByOwner, state);
   renderer._drawBuilding({ ...nexus, observationPost: true }, colorByOwner, state);
+  renderer._drawBuilding({ ...nexus, buildProgress: 0.3 }, colorByOwner, state);
   nexus.factionId = "cultivators";
   renderer._drawBuilding(nexus, colorByOwner, state);
-  strictAssert.deepEqual(models, [false, true], "only industrial depots route to the direct model");
+  renderer._drawBuilding({ ...nexus, buildProgress: 0.3 }, colorByOwner, state);
+  strictAssert.deepEqual(models, [false, true, false], "only industrial depots route to the direct model");
   const modelKinds = [KIND.BARRACKS, KIND.TRAINING_CENTRE, KIND.FACTORY, KIND.STEELWORKS, KIND.ENGINEERING_COMPLEX];
   const directModels = [];
-  renderer._kjExperiment.renderBuilding = (_, e, tint) => directModels.push([e.kind, tint]);
+  renderer._kjExperiment.renderBuilding = (_, e, tint) => directModels.push([e.kind, tint, e.buildProgress]);
   for (const kind of modelKinds) {
     const building = { ...military, kind, owner: 2 };
     renderer._buildingPngRigAtlasTextures.set(kind, PIXI.Texture.from(kind));
     renderer._experimentalGraphicsEnabled = true;
     renderer._drawBuilding(building, colorByOwner, state);
     renderer._drawBuilding({ ...building, buildProgress: 0.5 }, colorByOwner, state);
-    assert(renderer._liveRigPools.buildingRigs.get(building.id)?.container.alpha === 0.45,
-      "military construction retains the translucent raster");
     renderer._experimentalGraphicsEnabled = false;
+    renderer._drawBuilding({ ...building, buildProgress: 0.5 }, colorByOwner, state);
+    assert(renderer._liveRigPools.buildingRigs.get(building.id)?.container.alpha === 0.45,
+      "construction without model graphics retains the translucent raster");
     renderer._drawBuilding(building, colorByOwner, state);
     renderer._buildingPngRigAtlasTextures.delete(kind);
   }
-  strictAssert.deepEqual(directModels, modelKinds.map(kind => [kind, 0xc85050]),
-    "only completed military and industrial buildings with model graphics route to the direct renderer with owner tint");
+  strictAssert.deepEqual(directModels, modelKinds.flatMap(kind => [[kind, 0xc85050, military.buildProgress], [kind, 0xc85050, 0.5]]),
+    "completed and unfinished military and industrial buildings with model graphics route to the direct renderer with owner tint");
   delete renderer._kjExperiment;
   renderer._buildingPngRigAtlasTextures.delete(nexusKey);
   renderer._drawBuilding(nexus, colorByOwner, state);
@@ -669,6 +674,33 @@ try {
     strictAssert.notDeepEqual(sample(0.1, true, 0xffcc00), running);
     strictAssert.deepEqual(sample(1, false), idle);
     strictAssert.deepEqual(sample(0.1, true), running);
+  }
+  for (const [kind, build] of [
+    [KIND.RESOURCE_DEPOT, (T, stage) => depot(T, false, stage)],
+    [KIND.BARRACKS, barracks], [KIND.TRAINING_CENTRE, trainingCentre],
+    [KIND.FACTORY, factory], [KIND.STEELWORKS, steelworks], [KIND.ENGINEERING_COMPLEX, engineeringComplex],
+  ]) {
+    const rig = build(THREE, (root, combine) => stageBuilding(THREE, root, kind, combine));
+    function snapshot(progress) {
+      rig.update(0, 0x207bc1, { buildProgress: progress });
+      rig.assemble(progress);
+      rig.root.updateMatrixWorld();
+      const parts = [];
+      rig.root.traverseVisible(part => {
+        if (part.isMesh) parts.push([part.id, ...part.matrixWorld.toArray()]);
+      });
+      return parts;
+    }
+    const foundation = snapshot(0);
+    const frame = snapshot(0.36);
+    const walls = snapshot(0.58);
+    const finished = snapshot(1);
+    strictAssert.ok(foundation.length > 0 && frame.length > foundation.length, kind);
+    strictAssert.notDeepEqual(walls, frame, kind);
+    strictAssert.notDeepEqual(finished, walls, kind);
+    strictAssert.deepEqual(snapshot(0.36), frame, kind + " resets between neighbours");
+    strictAssert.deepEqual(snapshot(0), foundation, kind + " rewinds to foundation");
+    strictAssert.equal(build(THREE).assemble, undefined, kind + " retains the finished rig");
   }
   const rig = engineeringComplex(THREE);
   function pose(time, entity) {

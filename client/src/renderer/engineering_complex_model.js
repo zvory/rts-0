@@ -191,7 +191,7 @@ const parts = [
   ["trim", "b", [0, 6.11, 0.1], [3, 0.32, 0.2]],
 ];
 
-export function build(T) {
+export function build(T, stage) {
   const pi = Math.PI, V = T.Vector3;
   const { root, mats, texture, primitives, mesh, box, rod, post, combine, group, rotors, fan, litBay, update } =
     createIndustrialModel(T, 0x81827b);
@@ -393,10 +393,13 @@ export function build(T) {
   box(0, 3.39, 6.13, 3.07, 0.28, 0.125, "blue");
   litBay(0, 3.1, 5.54);
   box(-5.7, 5.43, -3.8, 0.65, 0.27, 0.65, "dark");
-  for (const g of [root, ...rotors]) combine(g);
+  if (!stage) combine(root);
+  for (const g of rotors) combine(g);
+  const assemble = stage?.(root, combine);
   root.scale.setScalar(7.8);
   return {
     root,
+    assemble,
     update(time, color, entity) {
       animateLab(time, entity);
       update(time, color);

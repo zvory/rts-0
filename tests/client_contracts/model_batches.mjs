@@ -149,6 +149,19 @@ import { ModelBatches, MODEL_BATCH_CAPACITY } from "../../client/src/renderer/mo
     }
     assert.deepEqual(actual, expected, "each truck receives its own visible parts across a full page");
   }
+  // A second page of the same rig shares only the solid sunlight shapes.
+  const shapes = new Set([...casters].map(source => source.shadowShape));
+  assert.ok(shapes.size < 80 && !shapes.has(undefined));
+  const firstPage = new Set(casters);
+  const overflow = new VehicleBatches(T, new T.Scene(), camera, 320);
+  casters.clear();
+  overflow.push(model.root, "rocket_launcher", { model }, false, shadow);
+  assert.equal(casters.size, firstPage.size);
+  for (const source of casters) {
+    assert.ok(shapes.has(source.shadowShape), "sunlight reuses the same geometry across pages");
+    assert.ok(!firstPage.has(source), "each page keeps its own flash ordering");
+  }
+  overflow.destroy();
   models.destroy();
 }
 const lighting = createModelLighting(T, new T.Scene());
