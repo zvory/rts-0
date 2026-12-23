@@ -151,8 +151,7 @@ export function build(T, kind, mergeGeometries) {
       const z = side * 2;
       box(rack, black, 0, 0.24, z, 3.78, 2.45, 0.42);
       box(rack, brass, s * 1.92, 0.64, z, 0.17, 0.73, 0.61);
-      arms.push({ s, arm, rack });
-    box(rack, oil, 0, 1.5, side * 0.93, 0.58, 0.36, 0.34);
+      box(rack, oil, 0, 1.5, side * 0.93, 0.58, 0.36, 0.34);
     }
     bar(rack, edge, [0, 1.7, -1], [0, 1.7, 1], 0.14);
     for (const z of [-0.5, 0.5]) box(rack, brass, s * 1.79, 0, z, 0.1, 1.24, 0.37);

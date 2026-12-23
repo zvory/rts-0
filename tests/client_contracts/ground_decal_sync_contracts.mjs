@@ -306,10 +306,6 @@ assert(
           rotate() {},
           scale() {},
           beginPath() {},
-          moveTo() {},
-          lineTo() {},
-          closePath() {},
-          fillRect() {},
           ellipse() {},
           fill() {},
           getImageData: (_x, _y, width, height) => ({
@@ -364,17 +360,6 @@ assert(
       { ...mark, id: 56, animateInfantryDeath: false },
     ]) === 2 && animated.join() === "929" && corpseLayer._corpseSprites.length === 3,
       "a visible 3D fall replaces its corpse sprite once and historical marks stay silent");
-    const groundDecals = new GroundDecalBuffer();
-    const sync = new GroundDecalSync({ state: { groundDecals } });
-    const tankMark = inlineDecal(57, { sourceKind: KIND.TANK, decalClass: "scorch" });
-    sync.observeSnapshot(1, { afterRevision: 0, decals: [tankMark] },
-      [{ e: "death", id: 930, kind: KIND.TANK, x: tankMark.x, y: tankMark.y }]);
-    assert(corpseLayer.stampBatch(groundDecals.consumePending()) === 1 && animated.join() === "929,930"
-      && corpseLayer.texture.sourceUpdateCount === 2, "visible tank breakup still stamps its permanent scorch");
-    groundDecals.requeueAuthoritative();
-    assert(corpseLayer.stampBatch(groundDecals.consumePending()) === 1 && animated.join() === "929,930"
-      && corpseLayer.texture.sourceUpdateCount === 3, "rebuilding the scorch never plays the wreck twice");
-    sync.destroy();
     corpseLayer.updateInfantryCorpseFades(4000);
     assert(corpseLayer._corpseSprites.every(({ sprite }) => sprite.alpha === 0.47),
       "authored infantry deaths fade after their 1.8 second hold interval");
@@ -465,6 +450,26 @@ assert(
     assert(decalLayer.stampLiveTankTreads([{ ...tank, x: 96 }]) === 0 &&
       decalLayer.tankTreads.poses.get(tank.id)?.x === 96,
     "a tank that leaves fog is forgotten even between uploads, so reappearance starts a new trail");
+
+    const wrecks = [];
+    const wreckLayer = new GroundDecalLayer({
+      layer: new PIXI.Container(),
+      falls: { start: (decal) => wrecks.push(decal.deathEntityId), reset() {} },
+    });
+    wreckLayer.resetForMap(map);
+    wreckLayer.assetStatus = "ready";
+    const groundDecals = new GroundDecalBuffer();
+    const sync = new GroundDecalSync({ state: { groundDecals } });
+    const tankMark = inlineDecal(57, { sourceKind: KIND.TANK, decalClass: "scorch" });
+    sync.observeSnapshot(1, { afterRevision: 0, decals: [tankMark] },
+      [{ e: "death", id: 930, kind: KIND.TANK, x: tankMark.x, y: tankMark.y }]);
+    assert(wreckLayer.stampBatch(groundDecals.consumePending()) === 1 && wrecks.join() === "930"
+      && wreckLayer.texture.sourceUpdateCount === 1, "visible tank breakup still stamps its permanent scorch");
+    groundDecals.requeueAuthoritative();
+    assert(wreckLayer.stampBatch(groundDecals.consumePending()) === 1 && wrecks.join() === "930"
+      && wreckLayer.texture.sourceUpdateCount === 2, "rebuilding the scorch never plays the wreck twice");
+    sync.destroy();
+    wreckLayer.destroy();
 
     const trenchLayer = new TrenchDecalLayer({ layer: new PIXI.Container() });
     trenchLayer.resetForMap(map);

@@ -165,6 +165,13 @@ for (const kind of [
   for (let i = 0; i < (kind === "tank" ? 3 : 1); i++) {
     const wreck = sample(720, i);
     assert.notDeepEqual(start, wreck);
+    if (kind === "mortar_team") {
+      const racks = [];
+      rig.root.traverse((part) => {
+        if (part.isGroup && Math.abs(part.rotation.z) === Math.PI) racks.push(part.position.x);
+      });
+      assert.deepEqual(racks.sort((a, b) => a - b), [-13.75, 13.75], "each rack flies outward once");
+    }
     for (let ms = 0; ms <= 1150; ms += 25) sample(ms, i);
     assert.deepEqual(sample(720, i), wreck);
     assert.deepEqual(sample(), start);
