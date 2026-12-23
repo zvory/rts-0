@@ -1133,6 +1133,13 @@ health-bar clearance without changing placement or selection geometry.
 
 ## Vehicle works, gun works and engineering-complex raster grounding
 
+Completed Kriegsia Vehicle Works and Gun Works use the direct model pass in experimental
+graphics once their atlases are ready. The Vehicle Works displays two unfinished scout cars
+and a turretless tank beneath three skylights. These are decorative poses of the unit rigs.
+The Gun Works has one chimney and a moving gantry. Fans and the gantry follow visual time
+independently of production. Both retain soil, owner tint and the 3x3 gameplay footprint.
+Construction and matches without the model renderer retain their raster path.
+
 The user-approved A1 sources in `industrial-buildings-v1` use two 1024-square fixed/team-paint
 frames packed at four pixels per world pixel. Runtime scaling uniformly fits each structural
 alpha envelope inside the legacy 96x96 visual area around its ground anchor. `scripts/art/industrial-buildings-pipeline.mjs` preserves
