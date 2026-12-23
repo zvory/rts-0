@@ -52,11 +52,6 @@ export function _drawMuzzleFlashes(state, colorByOwner) {
     const contact = target && !target.shotReveal && !target.aboveFogReveal && f.bulletContact;
     let targetPos = contact || (f.shotOrigin ? (f.targetPos || target) : (target || f.targetPos));
 
-    const renderedPool = attacker.shotReveal || attacker.aboveFogReveal ? this._liveRigPools?.liveShotRevealRigs : this._liveRigPools?.liveUnitRigs;
-    const renderedInstance = renderedPool?.get?.(attacker.id);
-    const directional = isDirectionalInfantryStrip(renderedInstance?.strip) || renderedInstance?.strip?.directional?.setupFrames > 0
-      ? {strip:renderedInstance.strip} : this._infantryFrameStrip?.(attacker);
-    const tank = this._vehicleFrameStrip?.(attacker);
     const age = now - f.createdAt;
     if (age < 0 || age > 240) continue;
     const t = clamp01(age / 240);
@@ -67,50 +62,59 @@ export function _drawMuzzleFlashes(state, colorByOwner) {
     const baseR = style.flashRadius;
     if (baseR <= 0) continue;
 
-    const stat = STATS[feedbackKind] || STATS[attacker.kind] || {};
-    let bodyAnchor = attacker;
-    let origin = directional
-      ? riflemanPoseMuzzle(attacker, rigContainerScale(this._unitRenderContexts?.get?.(attacker.id)), this._unitRenderContexts?.get?.(attacker.id)?.occupiedTrench) : attackFeedbackOriginForWeapon({
-      definitionsByKind: this._liveRigDefinitionsByKind,
-      attacker,
-      weaponKind: f.weaponKind,
-      targetPos,
-      state,
-      now,
-      map: this._map,
-      stat,
-    });
-    if(directional?.strip?.infantryAnimation || directional?.strip?.riflemanEightAnimation || directional?.strip?.mgHumanAnimation || directional?.strip?.panzerfaustCardinalAnimation || directional?.strip?.directional?.setupFrames > 0){
-      const pool=attacker.shotReveal||attacker.aboveFogReveal?this._liveRigPools?.liveShotRevealRigs:this._liveRigPools?.liveUnitRigs;
-      const instance=pool?.get?.(attacker.id),context=this._unitRenderContexts?.get?.(attacker.id);
-      const facing=Number.isFinite(attacker.weaponFacing)?attacker.weaponFacing:attacker.facing||0;
-      const d=((Math.round((facing-Math.PI/2)/(Math.PI/8))%16)+16)%16;
-      const defaultPose=directional.strip.infantryAnimation==='machine_gunner'?(context?.occupiedTrench?15:11):12;
-      let fallbackFrame = d * 16 + defaultPose;
-      if (directional.strip.panzerfaustCardinalAnimation) {
-        fallbackFrame = panzerfaustCardinalFrame({strip: directional.strip}, attacker, context || {});
-      }
-      if (directional.strip.riflemanEightAnimation || directional.strip.mgHumanAnimation || directional.strip.directional?.setupFrames > 0) {
-        const spec = directional.strip.directional, count = spec.directionCount;
-        const direction = ((Math.round((facing - spec.firstFacing) / (Math.PI * 2 / count)) % count) + count) % count;
-        fallbackFrame = spec.firingStart + direction * spec.firingFrames + Math.min(1, spec.firingFrames - 1);
-      }
-      // The MG candidate has no trench pose/sink; keep its flash on the rendered barrel.
-      const sinkInTrench = context?.occupiedTrench
-        && (!directional.strip.mgHumanAnimation || directional.strip.trenchOccupant);
-      origin=infantryMuzzle(directional.strip,attacker,instance?._frameIndex>=0?instance._frameIndex:fallbackFrame,rigContainerScale(context),sinkInTrench,INFANTRY_TRENCH.sinkPx,context);
-      const kick=supportRecoilOffset(directional.strip,instance?._frameIndex>=0?instance._frameIndex:fallbackFrame,context);
-      origin.x+=kick.x*rigContainerScale(context);origin.y+=kick.y*rigContainerScale(context);
-      bodyAnchor = infantryGroundAnchor(attacker, context);
-    }
-    if (directional) origin = uprightWorldPoint(this, bodyAnchor, origin);
-    if (tank) origin = uprightWorldPoint(this, attacker, tankEightMuzzle(tank.strip,
-      attacker, f.weaponKind, rigContainerScale(this._unitRenderContexts?.get?.(attacker.id)),
-      this._unitRenderContexts?.get?.(attacker.id)));
+    const renderedPool = attacker.shotReveal || attacker.aboveFogReveal ? this._liveRigPools?.liveShotRevealRigs : this._liveRigPools?.liveUnitRigs;
+    const renderedInstance = renderedPool?.get?.(attacker.id);
+    // A live model already supplied the final muzzle. Avoid sampling a
+    // second rig animation just to overwrite its projected origin.
     const modelMuzzle = (renderedInstance?.kjKind || renderedInstance?.rawRifleman3d)
       && (f.weaponKind === WEAPON_KIND.TANK_COAX ? renderedInstance.pintleMuzzle : renderedInstance.muzzle);
+    let origin, directional, tank;
     if (modelMuzzle) {
       origin = uprightWorldPoint(this, renderedInstance.container.position, modelMuzzle);
+    } else {
+      directional = isDirectionalInfantryStrip(renderedInstance?.strip) || renderedInstance?.strip?.directional?.setupFrames > 0
+        ? {strip:renderedInstance.strip} : this._infantryFrameStrip?.(attacker);
+      tank = this._vehicleFrameStrip?.(attacker);
+      const stat = STATS[feedbackKind] || STATS[attacker.kind] || {};
+      let bodyAnchor = attacker;
+      origin = directional
+        ? riflemanPoseMuzzle(attacker, rigContainerScale(this._unitRenderContexts?.get?.(attacker.id)), this._unitRenderContexts?.get?.(attacker.id)?.occupiedTrench) : attackFeedbackOriginForWeapon({
+        definitionsByKind: this._liveRigDefinitionsByKind,
+        attacker,
+        weaponKind: f.weaponKind,
+        targetPos,
+        state,
+        now,
+        map: this._map,
+        stat,
+      });
+      if(directional?.strip?.infantryAnimation || directional?.strip?.riflemanEightAnimation || directional?.strip?.mgHumanAnimation || directional?.strip?.panzerfaustCardinalAnimation || directional?.strip?.directional?.setupFrames > 0){
+        const pool=attacker.shotReveal||attacker.aboveFogReveal?this._liveRigPools?.liveShotRevealRigs:this._liveRigPools?.liveUnitRigs;
+        const instance=pool?.get?.(attacker.id),context=this._unitRenderContexts?.get?.(attacker.id);
+        const facing=Number.isFinite(attacker.weaponFacing)?attacker.weaponFacing:attacker.facing||0;
+        const d=((Math.round((facing-Math.PI/2)/(Math.PI/8))%16)+16)%16;
+        const defaultPose=directional.strip.infantryAnimation==='machine_gunner'?(context?.occupiedTrench?15:11):12;
+        let fallbackFrame = d * 16 + defaultPose;
+        if (directional.strip.panzerfaustCardinalAnimation) {
+          fallbackFrame = panzerfaustCardinalFrame({strip: directional.strip}, attacker, context || {});
+        }
+        if (directional.strip.riflemanEightAnimation || directional.strip.mgHumanAnimation || directional.strip.directional?.setupFrames > 0) {
+          const spec = directional.strip.directional, count = spec.directionCount;
+          const direction = ((Math.round((facing - spec.firstFacing) / (Math.PI * 2 / count)) % count) + count) % count;
+          fallbackFrame = spec.firingStart + direction * spec.firingFrames + Math.min(1, spec.firingFrames - 1);
+        }
+        // The MG candidate has no trench pose/sink; keep its flash on the rendered barrel.
+        const sinkInTrench = context?.occupiedTrench
+          && (!directional.strip.mgHumanAnimation || directional.strip.trenchOccupant);
+        origin=infantryMuzzle(directional.strip,attacker,instance?._frameIndex>=0?instance._frameIndex:fallbackFrame,rigContainerScale(context),sinkInTrench,INFANTRY_TRENCH.sinkPx,context);
+        const kick=supportRecoilOffset(directional.strip,instance?._frameIndex>=0?instance._frameIndex:fallbackFrame,context);
+        origin.x+=kick.x*rigContainerScale(context);origin.y+=kick.y*rigContainerScale(context);
+        bodyAnchor = infantryGroundAnchor(attacker, context);
+      }
+      if (directional) origin = uprightWorldPoint(this, bodyAnchor, origin);
+      if (tank) origin = uprightWorldPoint(this, attacker, tankEightMuzzle(tank.strip,
+        attacker, f.weaponKind, rigContainerScale(this._unitRenderContexts?.get?.(attacker.id)),
+        this._unitRenderContexts?.get?.(attacker.id)));
     }
     if (!contact && modelMuzzle && f.weaponKind === WEAPON_KIND.TANK_COAX && targetPos) {
       const height = pintleTargetHeight(target?.kind);

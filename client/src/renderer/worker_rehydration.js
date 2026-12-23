@@ -1,4 +1,4 @@
-import { WEAPON_KIND } from "../protocol.js";
+import { KIND, WEAPON_KIND } from "../protocol.js";
 
 export function createWorkerPresentationState() {
   let staticMap = null;
@@ -97,6 +97,65 @@ export function createWorkerPresentationState() {
   };
 }
 
+// Current XY, previous XY, cannon amplitude/phase, coax amplitude/phase.
+// NaN denotes an absent position or phase. Never narrow simulation values.
+const STRIDE = 8;
+const COMPATIBILITY_ENTITY_TYPES = new Set(["entity", "intelEntity", "shotRevealEntity"]);
+
+export function compatibilitySnapshot(frame, state) {
+  const entities = [];
+  for (const records of Object.values(frame.layers || {})) {
+    for (const record of records || []) {
+      if (COMPATIBILITY_ENTITY_TYPES.has(record?.type)) entities.push(record);
+    }
+  }
+  // Preserve numeric and string ids without coercion. Each row is owned by
+  // this submission, so transferring it cannot detach retained frame data.
+  const ids = [];
+  const recoilKinds = [];
+  const samples = new Float64Array(entities.length * STRIDE);
+  for (const entity of entities) {
+    const current = state?._curById?.get?.(entity.id);
+    const previous = state?._prevById?.get?.(entity.id);
+    let recoil = 0;
+    let recoilPhase = 0;
+    let recoilKind = null;
+    let coaxRecoil = 0;
+    let coaxRecoilPhase = 0;
+    try {
+      if (entity.kind === KIND.TANK) {
+        coaxRecoil = finiteOrZero(state?.weaponRecoil?.(entity.id, entity.kind, frame.visualTimeMs, WEAPON_KIND.TANK_COAX));
+        coaxRecoilPhase = state?.weaponRecoilPhase?.(entity.id, entity.kind, frame.visualTimeMs, WEAPON_KIND.TANK_COAX);
+      }
+      recoil = finiteOrZero(state?.weaponRecoil?.(entity.id, entity.kind, frame.visualTimeMs));
+      recoilPhase = finiteOrZero(state?.weaponRecoilPhase?.(entity.id, entity.kind, frame.visualTimeMs));
+      if (recoil > 0) recoilKind = state?.weaponRecoilKind?.(entity.id) || null;
+    } catch {}
+    const hasCurrent = Number.isFinite(current?.x) && Number.isFinite(current.y);
+    const hasPrevious = Number.isFinite(previous?.x) && Number.isFinite(previous.y);
+    if (!hasCurrent && !hasPrevious && !recoil && !recoilPhase && !recoilKind && !coaxRecoil) continue;
+    const i = ids.length * STRIDE;
+    ids.push(entity.id);
+    recoilKinds.push(recoilKind);
+    samples[i] = hasCurrent ? current.x : NaN;
+    samples[i + 1] = hasCurrent ? current.y : NaN;
+    samples[i + 2] = hasPrevious ? previous.x : NaN;
+    samples[i + 3] = hasPrevious ? previous.y : NaN;
+    samples[i + 4] = recoil;
+    samples[i + 5] = recoilPhase;
+    samples[i + 6] = coaxRecoil;
+    samples[i + 7] = Number.isFinite(coaxRecoilPhase) ? coaxRecoilPhase : NaN;
+  }
+  return {
+    oil: Number.isFinite(state?.resources?.oil) ? state.resources.oil : null,
+    ids, recoilKinds, samples: samples.subarray(0, ids.length * STRIDE),
+  };
+}
+
+function finiteOrZero(value) {
+  return Number.isFinite(value) ? value : 0;
+}
+
 export function compatibilityState(record) {
   const currentById = new Map();
   const previousById = new Map();
@@ -105,23 +164,40 @@ export function compatibilityState(record) {
   const coaxRecoilPhaseById = new Map();
   const recoilPhaseById = new Map();
   const recoilKindById = new Map();
-  for (const pose of record?.poses || []) {
-    if (pose.current) currentById.set(pose.id, pose.current);
-    if (pose.previous) previousById.set(pose.id, pose.previous);
-    if (pose.recoil) recoilById.set(pose.id, pose.recoil);
-    if (pose.coaxRecoil) coaxRecoilById.set(pose.id, pose.coaxRecoil);
-    if (Number.isFinite(pose.coaxRecoilPhase)) coaxRecoilPhaseById.set(pose.id, pose.coaxRecoilPhase);
-    if (pose.recoilPhase) recoilPhaseById.set(pose.id, pose.recoilPhase);
-    if (pose.recoilKind) recoilKindById.set(pose.id, pose.recoilKind);
+  const { ids, recoilKinds, samples, oil } = record;
+  if (!(samples instanceof Float64Array) || !Array.isArray(ids) || !Array.isArray(recoilKinds)
+      || samples.length !== ids.length * STRIDE || recoilKinds.length !== ids.length) {
+    throw new TypeError("Invalid worker pose samples");
   }
+  for (let row = 0; row < ids.length; row++) {
+    const id = ids[row];
+    const i = row * STRIDE;
+    if (Number.isFinite(samples[i]) && Number.isFinite(samples[i + 1])) {
+      currentById.set(id, Object.freeze({ x: samples[i], y: samples[i + 1] }));
+    }
+    if (Number.isFinite(samples[i + 2]) && Number.isFinite(samples[i + 3])) {
+      previousById.set(id, Object.freeze({ x: samples[i + 2], y: samples[i + 3] }));
+    }
+    recoilById.set(id, samples[i + 4]);
+    recoilPhaseById.set(id, samples[i + 5]);
+    coaxRecoilById.set(id, samples[i + 6]);
+    if (Number.isFinite(samples[i + 7])) coaxRecoilPhaseById.set(id, samples[i + 7]);
+    if (recoilKinds[row]) recoilKindById.set(id, recoilKinds[row]);
+  }
+  return poseFacade({ oil, currentById, previousById, recoilById, recoilPhaseById,
+    coaxRecoilById, coaxRecoilPhaseById, recoilKindById });
+}
+
+export function poseFacade({ oil, currentById, previousById, recoilById, recoilPhaseById,
+  coaxRecoilById, coaxRecoilPhaseById, recoilKindById }) {
   return {
-    resources: { oil: Number.isFinite(record?.oil) ? record.oil : null },
+    resources: { oil: Number.isFinite(oil) ? oil : null },
     _curById: currentById,
     _prevById: previousById,
     weaponRecoil: (id, kind, now, weaponKind) =>
-      (weaponKind === WEAPON_KIND.TANK_COAX ? coaxRecoilById : recoilById).get(id) || 0,
+      (weaponKind === WEAPON_KIND.TANK_COAX ? coaxRecoilById : recoilById).get(id) ?? 0,
     weaponRecoilPhase: (id, kind, now, weaponKind) => weaponKind === WEAPON_KIND.TANK_COAX
-      ? coaxRecoilPhaseById.get(id) : recoilPhaseById.get(id) || 0,
+      ? coaxRecoilPhaseById.get(id) : recoilPhaseById.get(id) ?? 0,
     weaponRecoilKind: (id) => recoilKindById.get(id),
   };
 }

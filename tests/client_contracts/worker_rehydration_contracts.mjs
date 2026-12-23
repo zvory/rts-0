@@ -1,6 +1,6 @@
 import { assert } from "./assertions.mjs";
 import { KIND, WEAPON_KIND } from "../../client/src/protocol.js";
-import { compatibilityState, createWorkerPresentationState } from "../../client/src/renderer/worker_rehydration.js";
+import { compatibilitySnapshot, compatibilityState, createWorkerPresentationState } from "../../client/src/renderer/worker_rehydration.js";
 
 const state = createWorkerPresentationState();
 state.reset(1);
@@ -59,7 +59,37 @@ function frame(frameId, revision) {
   };
 }
 
-const recoilState = compatibilityState({ poses: [{ id: 5, recoil: 0.7, coaxRecoil: 0.4, recoilPhase: 0.2, coaxRecoilPhase: 0.6 }] });
+const poseFrame = {
+  layers: {
+    fogGatedWorld: [{ type: "entity", id: 5, kind: KIND.TANK }, { type: "smoke", id: 7 }],
+    belowFogIntel: [{ type: "intelEntity", id: "5" }],
+    aboveFogReveal: [{ type: "shotRevealEntity", id: 9 }],
+  },
+  visualTimeMs: 42,
+};
+const sampled = {
+  _curById: new Map([[5, { x: Math.PI, y: -0 }], [7, { x: 1, y: 1 }], [9, { x: Infinity, y: 2 }]]),
+  _prevById: new Map([["5", { x: -3, y: 1 / 3 }]]),
+  resources: { oil: 20 },
+  weaponRecoil: (id, kind, now, weapon) => !kind ? 0 : weapon === WEAPON_KIND.TANK_COAX ? 0.4 : 0.7,
+  weaponRecoilPhase: (id, kind, now, weapon) => !kind ? 0 : weapon === WEAPON_KIND.TANK_COAX ? 0.6 : 0.2,
+  weaponRecoilKind: () => WEAPON_KIND.TANK_CANNON,
+};
+const packed = compatibilitySnapshot(poseFrame, sampled);
+const received = structuredClone(packed, { transfer: [packed.samples.buffer] });
+sampled._curById.get(5).x = 20;
+const recoilState = compatibilityState(received);
+assert(packed.samples.buffer.byteLength === 0 && received.ids.length === 2, "only admitted pose rows cross the wire");
+assert(recoilState._curById.get(5).x === Math.PI && Object.is(recoilState._curById.get(5).y, -0)
+  && Object.isFrozen(recoilState._curById.get(5)), "worker poses retain full precision and stay frozen");
+assert(!recoilState._curById.has("5") && !recoilState._prevById.has(5)
+  && recoilState._prevById.get("5").y === 1 / 3, "string and numeric ids stay distinct with missing poses");
+assert(recoilState.resources.oil === 20 && recoilState.weaponRecoilKind(5) === WEAPON_KIND.TANK_CANNON,
+  "worker retains oil and weapon kind");
+let malformed = false;
+try { compatibilityState({ ...received, samples: received.samples.subarray(1) }); }
+catch (error) { malformed = error instanceof TypeError; }
+assert(malformed, "worker rejects truncated pose rows");
 assert(recoilState.weaponRecoil(5, KIND.TANK, 0) === 0.7,
   "worker retains cannon recoil alongside machine gun recoil");
 assert(recoilState.weaponRecoil(5, KIND.TANK, 0, WEAPON_KIND.TANK_COAX) === 0.4,

@@ -124,7 +124,7 @@ assert(outgoingFrame !== representative && outgoingFrame.layers !== representati
 assert(outgoingFrame.layers.fogGatedWorld === representative.layers.fogGatedWorld
   && outgoingFrame.layers.fogGatedWorld[0] === representative.layers.fogGatedWorld[0],
   "immutable entity records avoid a redundant local clone before postMessage isolation");
-outgoingFrame.pixiCompatibility = { oil: 10, poses: [] };
+outgoingFrame.pixiCompatibility = { oil: 10, ids: [], recoilKinds: [], samples: new Float64Array(0) };
 assert(!Object.hasOwn(representative, "pixiCompatibility")
   && JSON.stringify(representative) === sourceJson,
   "host compatibility decoration and lifetime filtering leave the retained source frame unchanged");

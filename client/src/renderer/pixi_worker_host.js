@@ -1,5 +1,5 @@
 import { useFrameBatching } from "./frame_batching.js";
-import { KIND, WEAPON_KIND } from "../protocol.js";
+import { compatibilitySnapshot } from "./worker_rehydration.js";
 import {
   createCompleteGroundDecalTransitionMessage,
   createCaptureMessage,
@@ -458,18 +458,21 @@ export class PixiWorkerPresentationAdapter {
         : this._framePackets(job.frame);
       const submittedAtMs = job.enqueuedAtMs;
       for (const packet of packets) {
+        let transfer = packet.transfer;
         if (packet.message.type === RENDER_WORKER_MESSAGE.FRAME) {
           packet.message.payload.submittedAtMs = submittedAtMs;
           packet.message.payload.capturePixels = this._captureMode;
           if (packet.message.payload.frame) {
-            packet.message.payload.frame.pixiCompatibility = compatibilitySnapshot(job.frame, this._sources?.state?.());
+            const snapshot = compatibilitySnapshot(job.frame, this._sources?.state?.());
+            packet.message.payload.frame.pixiCompatibility = snapshot;
+            if (snapshot.samples.length) transfer = [...transfer, snapshot.samples.buffer];
             packet.message.payload.frame.visualProfile = cloneOptional(this._sources?.visualProfile?.());
           }
         }
         if (countsInWindow) {
-          this._stats.clonedBytes += packet.transfer.reduce((sum, item) => sum + (item?.byteLength || 0), 0);
+          this._stats.clonedBytes += transfer.reduce((sum, item) => sum + (item?.byteLength || 0), 0);
         }
-        this._post(packet);
+        this._post(packet, transfer);
       }
       const mainSubmitMs = performance.now() - startedAt;
       if (countsInWindow) pushTiming(this._stats.mainSubmitMs, mainSubmitMs);
@@ -709,9 +712,8 @@ export class PixiWorkerPresentationAdapter {
     this._canvas.remove();
   }
 
-  _post(packet) {
+  _post(packet, transfer = packet?.transfer || []) {
     const message = packet?.message || packet;
-    const transfer = packet?.transfer || [];
     this._worker.postMessage(message, transfer);
   }
 
@@ -835,53 +837,8 @@ function createEditorJob(record, generation) {
   };
 }
 
-const COMPATIBILITY_ENTITY_TYPES = new Set(["entity", "intelEntity", "shotRevealEntity"]);
-
-function compatibilitySnapshot(frame, state) {
-  const entities = [];
-  for (const records of Object.values(frame.layers || {})) {
-    for (const record of records || []) {
-      if (COMPATIBILITY_ENTITY_TYPES.has(record?.type)) entities.push(record);
-    }
-  }
-  const poses = [];
-  for (const entity of entities) {
-    const current = finitePose(state?._curById?.get?.(entity.id));
-    const previous = finitePose(state?._prevById?.get?.(entity.id));
-    let recoil = 0;
-    let recoilPhase = 0;
-    let recoilKind = null;
-    let coaxRecoil = 0;
-    let coaxRecoilPhase = 0;
-    try {
-      if (entity.kind === KIND.TANK) {
-        coaxRecoil = finiteOrZero(state?.weaponRecoil?.(entity.id, entity.kind, frame.visualTimeMs, WEAPON_KIND.TANK_COAX));
-        coaxRecoilPhase = state?.weaponRecoilPhase?.(entity.id, entity.kind, frame.visualTimeMs, WEAPON_KIND.TANK_COAX);
-      }
-      recoil = finiteOrZero(state?.weaponRecoil?.(entity.id, entity.kind, frame.visualTimeMs));
-      recoilPhase = finiteOrZero(state?.weaponRecoilPhase?.(entity.id, entity.kind, frame.visualTimeMs));
-      if (recoil > 0) recoilKind = state?.weaponRecoilKind?.(entity.id) || null;
-    } catch {}
-    if (current || previous || recoil || recoilPhase || recoilKind || coaxRecoil) {
-      poses.push({ id: entity.id, current, previous, recoil, recoilPhase, recoilKind, coaxRecoil, coaxRecoilPhase });
-    }
-  }
-  return {
-    oil: Number.isFinite(state?.resources?.oil) ? state.resources.oil : null,
-    poses,
-  };
-}
-
 function cloneOptional(value) {
   return value == null ? null : structuredClone(value);
-}
-
-function finitePose(value) {
-  return Number.isFinite(value?.x) && Number.isFinite(value?.y) ? { x: value.x, y: value.y } : null;
-}
-
-function finiteOrZero(value) {
-  return Number.isFinite(value) ? value : 0;
 }
 
 function assertWorkerCapabilities() {

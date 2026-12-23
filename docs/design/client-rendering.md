@@ -349,7 +349,11 @@ opens another group in the same frame. Vehicle self-shading uses a separate
 light-camera grid. The color shader removes this displacement and clips
 fragments to their assigned frame to prevent neighboring poses from bleeding
 together. Pixi places the completed sprites in world-Y order alongside
-trench rims, effects and other sprites.
+trench rims, effects and other sprites. Queued bodies resolve their sprite or
+upright mesh visibility once when the page is ready. The upright 8×8 mesh
+can reuse its projected grid when the local bounds, scale, camera projection
+and screen anchor are identical. Refresh the texture, tint, filters and glow
+each frame. A custom rocking transform always rebuilds the projected grid.
 
 3D buildings share the unit layer. When a building’s entire color tile lies
 outside the camera crop, reserve its original page slot and skip geometry
@@ -402,6 +406,8 @@ and depth dz in zoomed pixels, the result is
 This changes the visible side as the camera pans without rotating the unit.
 The same per-instance correction applies inside each model tile before
 Pixi places their upright quads. Muzzle points retain depth for reprojection.
+When the model supplies a muzzle for the firing weapon, feedback projects that
+point directly and skips the fallback rig animation.
 Model depth ordering, flat mode, shadow geometry and sprite art stay unchanged.
 A render boundary resets projection before screen overlays. Intermediate filter and shadow
 textures stay orthographic. Presentation restores the world transform even on exceptions.
@@ -646,6 +652,7 @@ For live 3D units, the worker returns a modelOutlines map on the presented
 acknowledgement. Each unit id maps to the billboard foot x/y, world span, normalized anchor x/y
 and four min/max pairs for normalized model x, y, x+y and x−y. The worker caches extreme vertices along
 26 local directions for each rigid batch. Each live instance keeps one model-local click shape.
+Buildings and falling models skip sampling because they do not publish live-unit click shapes.
 The worker refreshes it when relative camera perspective changes, the heading changes bins (64 directions), the unit enters
 or leaves a trench, or a relevant stance, weapon or deployment state changes. It keeps the
 shape steady through small animation changes such as idle breathing and tread motion.
@@ -936,6 +943,13 @@ values and durable ground decals without mutating retained records; it does not 
 entire graph locally. The host posts each packet synchronously, and `postMessage` performs the
 worker-isolating structured clone. Static-map, durable-decal and transferred grid copies retain their
 existing lifetimes. Pending and capture frames keep their original immutable source snapshots.
+
+At dispatch, the host samples current and previous positions, weapon recoil and coax recoil
+into a frame-owned transferable Float64Array. Each row contains current XY, previous XY,
+primary amplitude and phase, then coax amplitude and phase. NaN indicates a missing position
+or coax phase. Parallel id and weapon-kind arrays preserve string and numeric ids. The worker
+adapter reconstructs frozen poses and recoil lookups once for that frame. The buffer belongs
+to the same frame and is never reused for another submission.
 
 Worker diagnostics retain counters and bounded timing histories on every event, but compute
 summaries only when `diagnostics()`, the control snapshot, or the published diagnostic getter is read.

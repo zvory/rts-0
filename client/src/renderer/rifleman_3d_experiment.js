@@ -175,7 +175,7 @@ export async function createRifleman3dExperiment(panzerfaust = false) {
     const model = models[pose.gunner ? 1 : 0];
     for (const m of model.paint) m.color.setHex(pose.color).multiplyScalar(m.userData.teamPaint);
     drawInfantryPose(THREE, model, pose, age);
-    groups.push(renderer, model.human, pose.kind, instance, false, shadow, undefined, true);
+    groups.push(renderer, model.human, pose.kind, instance, false, shadow, null, true);
   }
   function createInstance() {
     const container = new PIXI.Container();

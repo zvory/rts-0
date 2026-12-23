@@ -12,7 +12,6 @@ function present(instance, texture, size) {
   instance.sprite.texture = texture;
   instance.sprite.anchor.set(.5, instance.modelAnchor);
   instance.sprite.scale.set(instance.modelSize / size);
-  instance.sprite.visible = true;
 }
 
 export class DirectModels {
@@ -65,6 +64,7 @@ export class DirectModels {
     });
     this.render(group, texture, [texture]);
     present(instance, texture, size);
+    instance.sprite.visible = true;
     this.effects.push(instance);
   }
 
@@ -80,7 +80,13 @@ export class DirectModels {
       for (let i = 0; i < group.targets.length; i++) {
         const body = group.targets[i], view = page.views[i];
         present(body, view, view.frame.width);
-        updateUprightUnitSprite(this.owner, body);
+        // A queued page is presented before the world draw. Toggling both
+        // objects off and on in between dirties Pixi's whole instruction list.
+        if (!updateUprightUnitSprite(this.owner, body)) {
+          body.sprite.visible = true;
+          if (body.uprightMesh) body.uprightMesh.visible = false;
+          if (body.uprightGlowMesh) body.uprightGlowMesh.visible = false;
+        }
       }
     }
   }

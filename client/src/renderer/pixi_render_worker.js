@@ -8,7 +8,7 @@ import {
 import { PIXI_WORKER_URL, configurePixiForWorker, installPixiWorkerEnvironment } from "./worker_environment.js";
 import { readFramebufferPixels } from "./framebuffer_readback.js";
 import { installPixiBatchBufferStreaming } from "./pixi_streamed_batch_buffers.js";
-import { compatibilityState, createWorkerPresentationState } from "./worker_rehydration.js";
+import { createWorkerPresentationState } from "./worker_rehydration.js";
 import { ensureUnitModels } from "./unit_model_loader.js";
 
 let renderer = null;
@@ -16,7 +16,6 @@ let adapter = null;
 let surface = "match";
 let generation = 0;
 let visualTimeMs = 0;
-let compatibility = null;
 let visualProfile = null;
 let destroyed = false;
 let activeMessage = null;
@@ -153,7 +152,6 @@ async function initialize(message) {
   } else {
     installPixiBatchBufferStreaming(renderer.app.renderer, pixi.VERSION);
     adapter = new PixiPresentationAdapter(parent, {
-      state: () => compatibility,
       profiler: () => null,
       visualProfile: () => visualProfile,
       staticMap: () => presentation.staticMap,
@@ -188,7 +186,6 @@ async function presentFrame(message) {
   } else {
     const frame = presentation.frame(message);
     frameId = frame.frameId;
-    compatibility = compatibilityState(frame.pixiCompatibility);
     visualProfile = frame.visualProfile || null;
     visualTimeMs = frame.visualTimeMs;
     submission = adapter.render(frame);
