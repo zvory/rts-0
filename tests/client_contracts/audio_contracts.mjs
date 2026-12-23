@@ -355,6 +355,8 @@ assert(
     state.players[0].factionId = DEFAULT_FACTION_ID;
     select(6);
     assert(!audio.voices.length, "same members, shift, programmatic, unvoiced and foreign selections stay silent");
+    select(4, 6);
+    assert(!audio.voices.length, "a Worker cannot speak for a mixed-owner selection");
     select(7, 8, 0);
     assert(!audio.voices.length, "a rifleman does not speak for an artillery majority");
     _handleControlGroupHotkey.call(input, { preventDefault() {} });

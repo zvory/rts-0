@@ -14,26 +14,24 @@ const TIE_ORDER = [
 
 function speaker(entities, state, policy) {
   const counts = new Map();
-  let onlyKriegsiaWorkers = true;
   for (const entity of entities) {
     if (!entity || entity.shotReveal || entity.visionOnly) continue;
     const own = policy?.kind === "lab"
       ? policy.canControlOwner(entity.owner, state)
       : state.isOwnOwner(entity.owner);
     if (!own) continue;
-    // Cultivator Serfs share the Worker kind. The Lab can control multiple owners.
-    if (entity.kind === KIND.WORKER) {
-      const owner = state.players?.find((p) => p.id === entity.owner);
-      if (owner?.factionId !== DEFAULT_FACTION_ID) onlyKriegsiaWorkers = false;
-    }
     counts.set(entity.kind, (counts.get(entity.kind) || 0) + 1);
+  }
+  // Cultivator Serfs share the Worker kind. Check the entire admitted selection.
+  if (counts.get(KIND.WORKER) === entities.length &&
+      entities.every((entity) => state.playerById(entity.owner)?.factionId === DEFAULT_FACTION_ID)) {
+    return KIND.WORKER;
   }
   if (counts.has(KIND.COMMAND_CAR)) return KIND.COMMAND_CAR;
   let best = null;
   for (const kind of TIE_ORDER) {
     if ((counts.get(kind) || 0) > (counts.get(best) || 0)) best = kind;
   }
-  if (counts.size === 1 && counts.has(KIND.WORKER) && onlyKriegsiaWorkers) return KIND.WORKER;
   return best;
 }
 
