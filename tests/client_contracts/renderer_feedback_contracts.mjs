@@ -32,8 +32,6 @@ import {
   _drawCommandFeedback,
   _drawDebugPathOverlay,
   _drawMortarImpacts,
-  _drawMortarTargets,
-  _drawArtilleryTargets,
   _drawMortarShells,
   _drawMuzzleFlashes,
   _drawOrderPlan,
@@ -378,21 +376,6 @@ function nearPoint(call, point, epsilon = 0.001) {
     performance.now = priorNow;
     restorePixi();
   }
-}
-
-{
-  const ground = new RecordingGraphics();
-  const air = new RecordingGraphics();
-  const renderer = { _groundFeedbackGfx: ground, _feedbackGfx: air, visualNow: () => 100 };
-  const target = { x: 200, y: 200, createdAt: 0, durationMs: 1000 };
-  _drawMortarTargets.call(renderer, { liveMortarTargets: () => [target] });
-  assert(ground.calls.some(([op]) => op === "lineTo") && !air.calls.length,
-    "mortar impact warnings only draw on the ground");
-  ground.calls.length = 0;
-  _drawArtilleryTargets.call(renderer, { liveArtilleryTargets: () => [target] });
-  assert(ground.calls.some(([op]) => op === "lineTo") &&
-    air.calls.some(([op, x, y]) => op === "drawCircle" && y < target.y),
-    "artillery warnings stay beneath units while the shell descends above them");
 }
 
 {

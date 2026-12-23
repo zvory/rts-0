@@ -85,7 +85,7 @@ import { _drawSelectedMortarRanges, _drawSelectedUnitRanges } from "./unit_range
 import { _drawFog, _fogLevel } from "./fog.js";
 import { buildRendererFeedbackView } from "./feedback_view_model.js";
 import { LabRulerOverlay } from "./lab_ruler_overlay.js";
-import { createEntityPools, LAYERS, _sweep } from "./layers.js";
+import { createEntityPools, createWorldLayers, _sweep } from "./layers.js";
 import { unitFallsFor } from "./unit_falls.js";
 import { GroundDecalLayer, _drawGroundDecals, _initGroundDecalsForMap } from "./decals.js";
 import {
@@ -221,14 +221,7 @@ export class Renderer {
     this.world.sortableChildren = false;
     this.app.stage.addChild(this.world);
 
-    // One persistent container per layer, in the documented draw order.
-    /** @type {Record<string, PIXI.Container>} */
-    this.layers = {};
-    for (const name of LAYERS) {
-      const c = new PIXI.Container();
-      this.layers[name] = c;
-      this.world.addChild(c);
-    }
+    this.layers = createWorldLayers(PIXI, this.world);
     configureOverlayBatching(this);
     this.layers.units.sortableChildren = true;
     this.layers.forestUnitOutlines.sortableChildren = true;
