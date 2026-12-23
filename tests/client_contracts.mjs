@@ -45,7 +45,7 @@ await import("./client_contracts/frame_strip_runtime_contracts.mjs");
 await import("./client_contracts/kriegsia_lab_models.mjs");
 await import("./client_contracts/panzerfaust_carry.mjs");
 await import("./client_contracts/infantry_batches.mjs");
-await import("./client_contracts/model_atlas.mjs");
+await import("./client_contracts/model_batches.mjs");
 await import("./client_contracts/gpu_models.mjs");
 await import("./client_contracts/mortar_approved_contracts.mjs");
 await import("./client_contracts/mortar_sixteen_contracts.mjs");

@@ -3,14 +3,12 @@ import { readFile } from "node:fs/promises";
 import * as T from "../../client/assets/experiments/rifleman-live-3d/three/three.module.js";
 import { GLTFLoader } from "../../client/assets/experiments/rifleman-live-3d/three/loaders/GLTFLoader.js";
 import { mergeGeometries } from "../../client/assets/experiments/rifleman-live-3d/three/utils/BufferGeometryUtils.js";
-import { ModelAtlas } from "../../client/src/renderer/model_atlas.js";
-import { VehicleAtlas } from "../../client/src/renderer/vehicle_atlas.js";
+import { ModelBatches } from "../../client/src/renderer/model_batches.js";
+import { VehicleBatches } from "../../client/src/renderer/vehicle_batches.js";
 import { equipPanzerfaust } from "../../client/src/renderer/panzerfaust_model.js";
 import { mergeHuman } from "../../client/src/renderer/merge_infantry.js";
 import { gunnerTurn, gunnerDeploymentAnchor, infantrySoleBase, prepareGunnerDeployment } from "../../client/src/renderer/gunner_deployment.js";
-import { modelScale } from "../../client/src/renderer/lab_model_render.js";
-import { VehicleTiles } from "../../client/src/renderer/vehicle_tiles.js";
-import { MODEL_CAMERA_ELEVATION, VEHICLE_TILE_SPAN } from "../../client/src/renderer/model_lighting.js";
+import { MODEL_CAMERA_ELEVATION } from "../../client/src/renderer/model_lighting.js";
 import { INFANTRY_MODEL_WORLD_PX_PER_METER } from "../../client/src/renderer/rigs/infantry_visual_scale.js";
 import { fallPose } from "../../client/src/renderer/rifleman_fall.js";
 import { bakeClips } from "../../client/src/renderer/infantry_clip.js";
@@ -36,30 +34,26 @@ function rigLayer() {
   };
   return layer;
 }
-const gpu = {
-  capabilities: { maxTextureSize: 8192 },
-  getContext: () => ({ MAX_RENDERBUFFER_SIZE: 1, getParameter: key => key === 1 ? 8192 : [8192, 8192] }),
-};
 // A second push with the same stance must skip support projection, including
 // track shoes, even when using the CPU terrain-caster fallback.
-function checkOutlineReuse(atlas, model, kind) {
+function checkOutlineReuse(models, model, kind) {
   const instance = { model };
   const capture = pose => {
     const parts = [];
     const layer = { addModelPart(geometry, matrix) {
       parts.push([geometry.attributes.position.count, ...matrix]);
     } };
-    atlas.push(model, kind, instance, false, { layer }, pose);
-    atlas.resetPage();
+    models.push(model, kind, instance, false, { layer }, pose);
+    models.reset();
     return parts;
   };
   const parts = capture(0);
   const bounds = instance.modelBounds;
   assert.ok(parts.length && bounds.every(Number.isFinite));
-  atlas.outline.add = () => assert.fail(kind + " resampled a cached shape");
+  models.outline.add = () => assert.fail(kind + " resampled a cached shape");
   assert.deepEqual(capture(0), parts);
   assert.equal(instance.modelBounds, bounds);
-  delete atlas.outline.add;
+  delete models.outline.add;
   capture(1);
   assert.notEqual(instance.modelBounds, bounds);
 }
@@ -69,55 +63,10 @@ camera.position.set(0, 140, 145);
 camera.lookAt(0, 0, 0);
 camera.updateMatrixWorld();
 
-// Project the radial envelope of every visible vertex, so a sampled pose
-// covers every possible facing. Include flashes, moving treads and tools.
-for (const kind of ["tank", "scout_car", "command_car", "artillery", "mortar_team", "anti_tank_gun", "worker"]) {
-  const { build } = await import("../../client/src/renderer/kj_" + kind + ".js");
-  const model = build(T, kind, mergeGeometries);
-  const stage = new T.Group().add(model.root);
-  stage.scale.setScalar(modelScale[kind] * 320 / VEHICLE_TILE_SPAN);
-  const instance = {};
-  new VehicleTiles(4800).place(kind, instance);
-  const {width, height, top} = instance.packedTile;
-  const point = new T.Vector3(), world = new T.Matrix4();
-  const wheelsState = {};
-  let radius = 0, above = 0, below = 0;
-  const sin = Math.sin(MODEL_CAMERA_ELEVATION), cos = Math.cos(MODEL_CAMERA_ELEVATION);
-  // Include peak tank pitch, gun rollback and the fully settled pose.
-  const ages = [0, .02, .04, .06, .08, .18, .30, .39, Infinity];
-  for (let i = 0; i < 108; ++i) {
-    model.update({
-      time: i * .0214, moving: i % 2 === 0, shotAge: ages[i % ages.length], aim: i * .89,
-      fire: [0, .85, 1][Math.floor(i / 9) % 3], setupProgress: i % 9 / 8,
-      turretKick: i % 4 / 3, wheelsState,
-    });
-    stage.updateMatrixWorld();
-    stage.traverseVisible(node => {
-      if (!node.isMesh) return;
-      const positions = node.geometry.attributes.position;
-      for (let j = 0; j < (node.isInstancedMesh ? node.count : 1); ++j) {
-        if (node.isInstancedMesh) {
-          node.getMatrixAt(j, world);
-          world.premultiply(node.matrixWorld);
-        } else world.copy(node.matrixWorld);
-        for (let k = 0; k < positions.count; ++k) {
-          point.fromBufferAttribute(positions, k).applyMatrix4(world);
-          const r = Math.sqrt(point.x ** 2 + point.z ** 2);
-          radius = Math.max(radius, r);
-          above = Math.max(above, point.y * cos + r * sin);
-          below = Math.max(below, -point.y * cos + r * sin);
-        }
-      }
-    });
-  }
-  assert.ok(radius + 2 < width / 2 && above + 2 < top && below + 2 < height - top,
-    kind + " exceeds packed vehicle tile");
-}
-
 for (const kind of ["tank", "scout_car", "command_car", "artillery", "mortar_team", "anti_tank_gun"]) {
   const { build } = await import("../../client/src/renderer/kj_" + kind + ".js");
-  const reference = new ModelAtlas(T, gpu, new T.Scene(), camera, 320);
-  const atlas = new VehicleAtlas(T, { ...gpu, shadowMap: { enabled: false } }, new T.Scene(), camera, 320, -Infinity, mergeGeometries);
+  const reference = new ModelBatches(T, new T.Scene(), camera, 320);
+  const models = new VehicleBatches(T, new T.Scene(), camera, 320, -Infinity, mergeGeometries);
   const model = build(T, kind, mergeGeometries);
   model.root.traverse(n => {
     if (n.isMesh) n.castShadow = n.receiveShadow = !n.material.isMeshBasicMaterial && !n.material.transparent;
@@ -140,18 +89,22 @@ for (const kind of ["tank", "scout_car", "command_car", "artillery", "mortar_tea
     model.update(opts);
     reference.push(stage, kind, expected, false, detailed ? shadow(before) : null);
     if (!detailed) model.update({ ...opts, gpuTracks: true });
-    atlas.push(stage, kind, actual, false, detailed ? shadow(after) : null);
+    models.push(stage, kind, actual, false, detailed ? shadow(after) : null);
     assert.deepEqual(after.sort(), before.sort(), kind + " terrain casters");
     assert.deepEqual(actual.modelBounds, expected.modelBounds, kind + " picking");
     if (kind === "tank") {
-      const rig = atlas.rigs.get(kind);
+      const rig = models.rigs.get(kind);
       const belt = rig.joints.find(j => j.belt);
       const travel = rig.data[i * rig.stride + belt.index * 16 + 3];
       assert.equal(travel > 0, wheelsState === moving, "tread phase is per tank");
     }
   }
-  const rig = atlas.rigs.get(kind);
-  for (const { mesh } of rig.batches) {
+  const rig = models.rigs.get(kind);
+  models.prepareBatches();
+  for (const { mesh, copies } of rig.batches) {
+    assert.equal(mesh.directCopies, copies);
+    assert.equal(mesh.count, 24 * copies);
+    assert.equal(mesh.directSlots[23], 23);
     if (!mesh.castShadow) continue;
     const shader = { vertexShader: T.ShaderLib.depth.vertexShader, uniforms: {} };
     mesh.customDepthMaterial.onBeforeCompile(shader);
@@ -159,11 +112,11 @@ for (const kind of ["tank", "scout_car", "command_car", "artillery", "mortar_tea
     assert.match(shader.vertexShader, /mat4 vehiclePose/);
     assert.equal(mesh.customDepthMaterial.onBeforeCompile, mesh.material.onBeforeCompile);
   }
-  atlas.resetPage();
+  models.reset();
   assert.equal(rig.count, 0);
   for (let i=0;i<129;i++) {
     model.update({wheelsState:moving,time:i/30,moving:true,gpuTracks:true});
-    atlas.push(stage,kind,{model},false,{layer,x:i,y:10,scale:1,soil:0});
+    models.push(stage,kind,{model},false,{layer,x:i,y:10,scale:1,soil:0});
   }
   const [first,last]=layer.modelBatches.rigs.get(rig);
   assert.equal(first.count,128);
@@ -182,8 +135,8 @@ for (const kind of ["tank", "scout_car", "command_car", "artillery", "mortar_tea
   assert.equal(first.mesh.geometry.instanceCount,128);
   assert.equal(first.count,0);
   assert.equal(last.mesh.geometry.instanceCount, 1);
-  atlas.resetPage();
-  atlas.push(stage, kind, {model}, false, {layer, x:1, y:0, scale:1, soil:0});
+  models.reset();
+  models.push(stage, kind, {model}, false, {layer, x:1, y:0, scale:1, soil:0});
   layer.modelBatches.flush({render(){}}, null);
   assert.equal(first.mesh.geometry.instanceCount, 1);
   assert.equal(last.mesh.visible, false, "unused overflow batch cannot cast stale shadows");
@@ -193,11 +146,11 @@ for (const kind of ["tank", "scout_car", "command_car", "artillery", "mortar_tea
   for (const batch of [first,last]) {
     assert.ok(batch.source.disposed && batch.shader.disposed && batch.mesh.geometry.disposed);
   }
-  checkOutlineReuse(atlas, stage, kind);
+  checkOutlineReuse(models, stage, kind);
   let disposed = false;
   rig.texture.addEventListener("dispose", () => disposed = true);
-  atlas.destroy();
-  assert.ok(disposed && !atlas.scene.children.length);
+  models.destroy();
+  assert.ok(disposed && !models.scene.children.length);
   reference.destroy();
 }
 
@@ -278,7 +231,7 @@ for (const kind of ["rifleman", "machine-gunner", "panzerfaust"]) {
     }
   }
   bytes += baked.texture.image.data.byteLength;
-  const atlas = new ModelAtlas(T, gpu, new T.Scene(), camera, 192, 1.21, mergeGeometries);
+  const models = new ModelBatches(T, new T.Scene(), camera, 192, 1.21, mergeGeometries);
   const layer = rigLayer();
   human.traverse(n=>{if(n.isMesh)n.castShadow=!n.material.isMeshBasicMaterial&&!n.material.transparent;});
   const mixer = new T.AnimationMixer(human);
@@ -311,7 +264,7 @@ for (const kind of ["rifleman", "machine-gunner", "panzerfaust"]) {
       positions().forEach((p, i) => assert.ok(p.distanceTo(expected[i]) < 0.002, kind + " " + name + " anchor " + i));
       human.baked = baked;
       const instance = {};
-      atlas.push(human, kind, instance, name === "trench",{layer,x:2,y:3,scale:1,soil:1.21});
+      models.push(human, kind, instance, name === "trench",{layer,x:2,y:3,scale:1,soil:1.21});
       const [caster] = [...layer.modelBatches.rigs.values()][0];
       assert.equal(caster.source.resource,baked.texture.image.data);
       assert.equal(caster.data[7],Math.fround(1.21));
@@ -320,12 +273,23 @@ for (const kind of ["rifleman", "machine-gunner", "panzerfaust"]) {
       layer.modelBatches.flush({render(){}},null);
       assert.ok(instance.modelBounds.every(Number.isFinite));
       let drawn = 0;
-      for (const batch of atlas.batches.values()) drawn += batch.count * batch.geometry.index.count;
+      for (const batch of models.batches.values()) drawn += batch.count * batch.geometry.index.count;
       assert.equal(drawn, indices, kind + " " + name + " part visibility");
-      atlas.resetPage();
+      models.reset();
     }
   }
-  for (const batch of atlas.batches.values()) {
+  // A second draw group shares the baked animation but owns its own
+  // counts and buffers, even when the same scratch rig feeds both groups.
+  const overflow = new ModelBatches(T, new T.Scene(), camera, 192, 1.21, mergeGeometries);
+  overflow.push(human, kind, {});
+  overflow.push(human, kind, {});
+  overflow.prepareBatches();
+  const active = overflow.scene.children.filter(mesh => mesh.visible);
+  assert.ok(active.length);
+  assert.ok(active.every(mesh => mesh.count === 2 && mesh.directSlots[1] === 1));
+  assert.ok(models.scene.children.every(mesh => mesh.count === 0));
+  overflow.destroy();
+  for (const batch of models.batches.values()) {
     const shader = { ...T.ShaderLib.standard, uniforms: {} };
     batch.material.onBeforeCompile(shader);
     assert.equal(shader.uniforms.posePalette.value, baked.texture);
@@ -348,7 +312,7 @@ for (const kind of ["rifleman", "machine-gunner", "panzerfaust"]) {
       heights[1].push(right.y);
       assert.ok(tip.x * Math.sin(yaw) + tip.z * Math.cos(yaw) > .98 * Math.hypot(tip.x, tip.z), "barrel points at target");
       const masks = [];
-      atlas.push(human, kind, instance, false, { layer: {
+      models.push(human, kind, instance, false, { layer: {
         addRig(rig, shadow, matrix, row, weight, mask) {
           assert.ok(masks.every(other => !(mask & other)), "casters draw once");
           masks.push(mask);
@@ -360,7 +324,7 @@ for (const kind of ["rifleman", "machine-gunner", "panzerfaust"]) {
         assert.ok(mesh.matrixWorld.elements.every((v, k) => Math.abs(v - planted[j].elements[k]) < 1e-5),
           "tripod stays planted during tracking and recoil");
       });
-      atlas.resetPage();
+      models.reset();
     }
     for (const foot of heights) assert.ok(Math.max(...foot) - Math.min(...foot) > .08);
     assert.ok(gunnerTurn(T, instance, Math.PI * 2, 1, 4000).shift === 0);
@@ -382,31 +346,31 @@ for (const kind of ["rifleman", "machine-gunner", "panzerfaust"]) {
       human.rotation.y = yaw;
       const turn = gunnerTurn(T, instance, yaw, t, 4300 + i * 16);
       baked.pose(setup, t, false, false, true, turn);
-      atlas.push(human, kind, instance);
+      models.push(human, kind, instance);
       const center = new T.Vector3().setFromMatrixPosition(mount.matrixWorld.clone().multiply(joint));
       assert.ok(center.distanceTo(new T.Vector3().setFromMatrixPosition(cradle.matrixWorld)) < 1e-5,
         "folding tripod stays attached at the cradle");
       const pad = new T.Vector3().setFromMatrixPosition(pads[0].matrixWorld);
       if (previous) assert.ok(pad.distanceTo(previous) < .15, "teardown keeps a continuous turn");
       previous = pad;
-      atlas.resetPage();
+      models.reset();
     }
   }
-  checkOutlineReuse(atlas, human, kind);
+  checkOutlineReuse(models, human, kind);
   if (kind === "rifleman") {
     const captureFall = (action, age) => {
       action.sample(action.duration * 0.43);
       if (age === null) muzzle.visible = false;
       else fallPose(T, human, age);
       const instance = {};
-      atlas.push(human, kind, instance, false, null, undefined, true);
+      models.push(human, kind, instance, false, null, undefined, true);
       assert.ok(instance.modelBounds.every(Number.isFinite));
       assert.equal(muzzle.visible, false);
       const matrices = [];
       human.traverseVisible(node => {
         if (node.isMesh) matrices.push(...node.matrixWorld.elements);
       });
-      atlas.resetPage();
+      models.reset();
       return matrices;
     };
     for (const [name, action] of baked.actions) {
@@ -432,7 +396,7 @@ for (const kind of ["rifleman", "machine-gunner", "panzerfaust"]) {
   assert.equal(group[0].buffer.size, 513 * 24);
   assert.equal(group[0].buffer.data[512 * 24], 512);
   assert.equal(group[0].buffer.data[24], 1);
-  atlas.destroy();
+  models.destroy();
   layer.modelBatches.destroy();
   assert.ok(palette.disposed);
   baked.texture.dispose();
