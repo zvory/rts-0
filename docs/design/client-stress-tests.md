@@ -8,12 +8,20 @@ This document owns the cross-file contract for the shareable client-only Hellhol
 `/stress-test` automatically launches the checked-in `fixed-roster-hellhole.rtsstream` through
 `SnapshotStreamNet`. It uses the normal snapshot decode, `GameState`, `Match`, Pixi module worker, fog, HUD,
 minimap, and animation-frame paths, but never opens a WebSocket or runs a server simulation.
-The canonical recording starts with 388 projected entities: the fixed 77-unit-per-player 2v2 armies and structures
-plus Player 1's 120 map-wide, deterministically scattered Tank Traps.
-The roster is an authored mix—1 Worker, 1 Golem, 8 Riflemen, 8 Machine Gunners, 8 Panzerfausts,
-8 Anti-Tank Guns, 8 Mortar Teams, 1 Artillery, 9 Scout Cars, 16 Tanks, and 9 Command Cars per
-player. Supply costs are not an input to composition, so balance changes cannot silently alter the
-unit count or ratio used for performance comparisons.
+The canonical recording starts with 395 projected entities. It uses Player 1's view of the
+2v2 battle plus all 120 scattered Tank Traps. The server starts with 480 entities. Each player
+has 77 ground units (2 Workers, 13 Riflemen, 8 Machine Gunners, 8 Panzerfausts, 8 Mortar Teams,
+4 Rocket Trucks, 9 Scout Cars, 16 Tanks and 9 Command Cars). Up to four temporary Scout Planes
+can join the fight. Supply costs do not determine the mix.
+
+The two central armies fire barrages, launch planes and use Breakthrough amid overlapping Scout
+Car and mortar smoke. Rear batteries use both manual fire and autocast. The map includes barbed
+wire and each depot starts its rooftop Observation Post upgrade. The decoded recording contract
+checks actual effects in the nominal default sample (ticks 91–240), including moving troops
+under Breakthrough inside smoke, and checks for sustained combat in the last five seconds.
+Completion of the rooftop upgrade is checked over the whole recording. Compare results only
+against the same recording revision. Earlier recordings used a different workload.
+
 The static benchmark map carries two long parallel five-level ridges and a northwesterly sunset sun
 at 12 degrees above the horizon. This intentionally keeps terrain relief, long terrain shadows, and
 the active GPU unit-shadow path inside the canonical renderer workload rather than measuring the

@@ -1,3 +1,5 @@
+mod combined_arms;
+
 use std::collections::BTreeMap;
 
 use super::lab_replay_operations::lab_op_to_replay_operation;
@@ -81,6 +83,9 @@ impl LabScenarioDriver {
                     .filter_map(|shuttle| shuttle.command_for_epoch(game, tick, epoch))
                     .map(LabScenarioAction::Command),
             );
+        }
+        if !self.target_composition.is_empty() {
+            combined_arms::orders(game, tick, &mut actions);
         }
         actions.retain(|action| {
             !self
@@ -571,6 +576,13 @@ mod tests {
             .filter(|kind| *kind == EntityKind::Tank)
             .count();
         assert_eq!(driver.actions_for_tick(&game).len(), 2);
+        let initial_supply = game
+            .snapshot_full_for(1)
+            .player_resources
+            .iter()
+            .find(|p| p.id == 1)
+            .unwrap()
+            .supply_used;
         let victim = game
             .snapshot_full_for(1)
             .entities
@@ -588,7 +600,7 @@ mod tests {
             .player_resources
             .iter()
             .find(|player| player.id == 1)
-            .is_some_and(|player| player.supply_used < 228));
+            .is_some_and(|player| player.supply_used < initial_supply));
 
         let actions = driver.actions_for_tick(&game);
         let respawns: Vec<_> = actions
@@ -623,7 +635,7 @@ mod tests {
             .player_resources
             .iter()
             .find(|player| player.id == 1)
-            .is_some_and(|player| player.supply_used == 228));
+            .is_some_and(|player| player.supply_used == initial_supply));
         assert_eq!(
             restored
                 .entities

@@ -781,7 +781,7 @@ are rejected rather than guessing at missing authoritative trail ownership or co
 
 The canonical Hellhole server benchmark is a direct `Game`-API harness, not a live room. Running
 `scripts/hellhole-perf-harness.sh` restores `fixed-roster-hellhole`, issues its deterministic Lab
-movement commands through the public Lab command seam, replenishes missing central units through a
+movement and ability commands through the public Lab command seam, replenishes missing central units through a
 single replayable `SpawnEntities` batch before the next tick, calls `tick()`, and produces one
 full-world snapshot through the normal compaction and MessagePack encoding path for every tick. It starts no
 HTTP listener, WebSocket, or browser and does not pace itself from wall time, so a slow renderer
@@ -799,6 +799,16 @@ the owner-count backstop even though the driver never observed its id. Placement
 planned spawns, and emits at most one spawn batch. Unresolved requests are reported and retried.
 `Game::lab_owned_units` and `Game::lab_plan_unit_spawns` are the typed Lab queries at this seam;
 callers do not inspect simulation stores.
+
+The [central army schedule](../../server/src/lobby/lab_scenario_driver/combined_arms.rs) repeats
+every 900 ticks. It selects live casters by sorted id and issues replayable Lab orders. Initially,
+half of each rear mortar battery is reserved for manual salvos and the rest can acquire targets
+automatically. Rocket Trucks fire staggered barrages. Scout Cars and mortars cast smoke while
+Command Cars use Breakthrough and launch Scout Planes. Temporary planes are counted separately
+from the fixed ground roster and never replenished by the driver. Each Resource Depot starts
+with an Observation Post order. The harness counts effects from full snapshots and the union of
+recipient events. Tank HE shares the mortar impact event but has its own radius and is excluded
+from the mortar shell count.
 
 Players 3 and 4 remain invulnerable. At every 30-tick boundary the driver statelessly ranks their 77
 ids from scenario seed, player, epoch, and id, selects exactly 43, and sends one unqueued move to a

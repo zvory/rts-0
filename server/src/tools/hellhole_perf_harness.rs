@@ -489,6 +489,20 @@ mod tests {
     }
 
     #[test]
+    fn hellhole_exercises_combined_arms_in_the_default_client_window() {
+        let summary = run_harness(CliConfig {
+            ticks: 8 * TICK_RATE_HZ,
+            json: false,
+        })
+        .unwrap();
+        assert_eq!(summary.shuttle_commands, 16);
+        assert_eq!(
+            summary.selected_units,
+            16 * super::super::hellhole_spec::SHUTTLE_SELECTION_COUNT
+        );
+    }
+
+    #[test]
     fn smoke_run_drives_one_snapshot_out_for_each_tick_in() {
         let summary = run_harness(CliConfig {
             ticks: 2,

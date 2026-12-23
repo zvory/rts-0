@@ -465,12 +465,19 @@ canary runs own a private server; the browser shard passes its existing loopback
   intentional staleness, cross-frame staggering, or unmeasured relocation of main-thread work do not
   satisfy the target. Exact redundant-work elimination remains valid when the same state is reflected
   without added latency and deterministic pixel parity is preserved.
+- Refresh Hellhole from the repository root with
+  `cargo run --release --manifest-path server/Cargo.toml --bin generate_fixed_roster_hellhole`,
+  then `cargo run --release --manifest-path server/Cargo.toml --bin generate_hellhole_snapshot_stream`.
+  Run `node tests/client_contracts/snapshot_stream_contracts.mjs` to check the decoded Player 1
+  recording, including smoke overlap, mortar and rocket fire, planes and Breakthrough during
+  the default sample. The server harness checks its own observed effects after tick 240 and
+  again for the full 900 ticks. Shorter diagnostic runs skip unfinished windows.
 - Hellhole server performance: run `scripts/hellhole-perf-harness.sh --ticks 900` in release mode.
   This direct API-in/API-out lane includes simulation, full-world projection, compaction, and
   MessagePack encoding plus pre-tick scripted commands and respawn placement, but no room task,
   network transport, browser, or wall-clock pacing. Its JSON reports shuttle commands/selected
   units, deaths, respawn batches/units, and the minimum outgoing snapshot entity count. The entity
-  invariant is checked after pre-tick actions; a death tick's outgoing snapshot may intentionally
+  invariant includes up to four temporary planes and is checked after pre-tick actions; a death tick's outgoing snapshot may intentionally
   be lower until the following pre-tick restores the roster. Use
   `scripts/hellhole-perf-harness.sh --integrated` only when the live Lab server and visible Pixi
   client need to be inspected together; do not use its timings as isolated server evidence. The

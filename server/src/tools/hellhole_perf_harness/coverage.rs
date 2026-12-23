@@ -46,6 +46,8 @@ impl Coverage {
 #[derive(Debug, Default, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub(super) struct Effects {
+    tentative_warnings: usize,
+    smoke_launches: usize,
     mortar_launches: usize,
     mortar_impacts: usize,
     rocket_launches: usize,
@@ -59,8 +61,8 @@ impl std::fmt::Display for Effects {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         write!(
             f,
-            "mortar_launches={} mortar_impacts={} rocket_launches={} rocket_impacts={} smoke_ticks={} breakthrough_ticks={} peak_scout_planes={}",
-            self.mortar_launches, self.mortar_impacts, self.rocket_launches, self.rocket_impacts,
+            "tentative_warnings={} smoke_launches={} mortar_launches={} mortar_impacts={} rocket_launches={} rocket_impacts={} smoke_ticks={} breakthrough_ticks={} peak_scout_planes={}",
+            self.tentative_warnings, self.smoke_launches, self.mortar_launches, self.mortar_impacts, self.rocket_launches, self.rocket_impacts,
             self.smoke_ticks, self.breakthrough_ticks, self.peak_scout_planes
         )
     }
@@ -78,6 +80,10 @@ impl Effects {
 
     fn record_event(&mut self, event: &Event) {
         match event {
+            Event::MortarWarning {
+                tentative: true, ..
+            } => self.tentative_warnings += 1,
+            Event::SmokeLaunch { .. } => self.smoke_launches += 1,
             Event::MortarLaunch { rocket: true, .. } => self.rocket_launches += 1,
             Event::MortarLaunch { rocket: false, .. } => self.mortar_launches += 1,
             Event::MortarImpact { rocket: true, .. } => self.rocket_impacts += 1,
@@ -93,6 +99,8 @@ impl Effects {
 
     fn validate(&self, interval: &str, minimum: usize) -> Result<(), String> {
         let missing: Vec<_> = [
+            (self.tentative_warnings, "autocast warnings"),
+            (self.smoke_launches, "Scout Car smoke launches"),
             (self.mortar_launches, "mortar launches"),
             (self.mortar_impacts, "mortar shell impacts"),
             (self.rocket_launches, "rocket launches"),
