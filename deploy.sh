@@ -174,7 +174,6 @@ deploy_cmd=(
   --config "$config_path"
   --build-arg "COMMIT_HASH=$short_commit"
   --ha=false
-  --now
 )
 
 deploy_cmd+=("$deploy_dir")
