@@ -49,6 +49,7 @@ pub(crate) fn death_system(
             weapon_facing: e.weapon_facing(),
             killer: e.last_damage_owner(),
             killer_entity: e.last_damage_entity(),
+            quiet_wreck: e.quiet_wreck,
             construction_producer: e.construction_producer_id(),
             extractor_producer: e.resource_extractor_producer_id(),
             queued_units: e
@@ -267,6 +268,7 @@ pub(crate) fn death_system(
             }
             events.entry(pid).or_default().push(Event::Death {
                 id: dead.id,
+                quiet_wreck: dead.quiet_wreck,
                 x: dead.x,
                 y: dead.y,
                 kind: crate::protocol::kind_to_wire(dead.kind).to_string(),
@@ -289,6 +291,7 @@ pub(crate) fn death_system(
                 continue;
             }
             events.entry(pid).or_default().push(Event::Death {
+                quiet_wreck: false,
                 id,
                 x,
                 y,
@@ -364,6 +367,7 @@ struct DeadEntity {
     weapon_facing: Option<f32>,
     killer: Option<u32>,
     killer_entity: Option<u32>,
+    quiet_wreck: bool,
     construction_producer: Option<u32>,
     extractor_producer: Option<u32>,
     queued_units: Vec<EntityKind>,

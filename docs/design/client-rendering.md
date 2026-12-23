@@ -164,6 +164,8 @@ The worker samples each pose on every submitted frame, including outline and
 shot-reveal passes. It groups matching parts into Three.js instanced draws on
 the shared battlefield framebuffer. Each instance snapshots its own transforms,
 visibility and paint. Procedural models share a scratch rig per kind.
+On a live `quietWreck` death the Tank settles on its tracks, dips its barrel and fades without particles. Entity ID varies the suspension failure. Other Tank deaths retain the explosive breakups. Historical decals never trigger either animation.
+
 Each Tank retains its own tread travel, and each Scout or Command Car retains
 its own wheel state. Tanks, both cars, AT guns, mortars and artillery merge
 rigid meshes by material. A vertex joint index selects a transform from the

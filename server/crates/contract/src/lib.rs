@@ -1165,6 +1165,8 @@ pub enum Event {
         to: u32,
     },
     Death {
+        #[serde(default, skip_serializing_if = "is_false")]
+        quiet_wreck: bool,
         id: u32,
         x: f32,
         y: f32,
