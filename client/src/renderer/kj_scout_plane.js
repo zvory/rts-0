@@ -37,7 +37,9 @@ export function build(T, kind) {
     const part = add(p, new T.Mesh(g, materials.get(c)), x, y, z);
     // Primitive geometry is unmodified. Extrusions include baked translations.
     if (g.type === "BoxGeometry" || g.type === "CylinderGeometry" || g.type === "SphereGeometry") {
-      const key = JSON.stringify([part.material.id, g.type, g.parameters]);
+      // Tint is per instance, so differently colored parts can still share a finish.
+      const { roughness, metalness } = part.material;
+      const key = JSON.stringify([roughness, metalness, g.type, g.parameters]);
       let shape = shapes.get(key);
       if (!shape) shapes.set(key, shape = { id: shapes.size, copies: 0 });
       shape.copies++;
@@ -45,25 +47,10 @@ export function build(T, kind) {
     }
     return part;
   }
-  function box(p, c, x, y, z, w, h, d, r = 0) {
-    if (!r) return mesh(p, c, new T.BoxGeometry(w, h, d), x, y, z);
-    const a = w / 2 - r,
-      b = h / 2 - r;
-    return polygon(
-      p,
-      c,
-      x,
-      y,
-      z,
-      [
-        [-a, -b],
-        [a, -b],
-        [a, b],
-        [-a, b],
-      ],
-      d,
-      r,
-    );
+  function box(p, c, x, y, z, w, h, d) {
+    const m = mesh(p, c, new T.BoxGeometry(), x, y, z);
+    m.scale.set(w, h, d);
+    return m;
   }
   function polygon(p, c, x, y, z, points, d, r) {
     const shape = new T.Shape(points.map(([u, v]) => new T.Vector2(u, v)));
@@ -71,19 +58,20 @@ export function build(T, kind) {
       depth: d - 2 * r,
       bevelSize: r,
       bevelThickness: r,
-      bevelSegments: 2,
+      bevelSegments: 1,
     });
     g.translate(0, 0, r - d / 2);
     return mesh(p, c, g, x, y, z);
   }
-  function tube(p, c, x, y, z, r, h, axis = "y", top = r, n = 16) {
-    const m = mesh(p, c, new T.CylinderGeometry(top, r, h, n), x, y, z);
+  function tube(p, c, x, y, z, r, h, axis = "y", top = r, n = 12) {
+    const m = mesh(p, c, new T.CylinderGeometry(top / r, 1, 1, n), x, y, z);
+    m.scale.set(r, h, r);
     if (axis === "x") m.rotation.z = -half;
     if (axis === "z") m.rotation.x = half;
     return m;
   }
   function oval(p, c, x, y, z, a, b, d) {
-    const m = mesh(p, c, new T.SphereGeometry(1, 16, 12), x, y, z);
+    const m = mesh(p, c, new T.SphereGeometry(1, 10, 6), x, y, z);
     m.scale.set(a, b, d);
     return m;
   }
@@ -152,11 +140,7 @@ export function build(T, kind) {
       tube(frame, steel, x, 0, 9.3, 2.86, 0.85, "z");
       tube(frame, paint, x, 0, 11, 2.8, 2.8, "z", 2.35);
       tube(frame, black, x, 0, 12.5, 2.38, 0.65, "z");
-      for (const z of [-18, -12, -6]) {
-        const r = 0.95 + (z + 27) * 0.064;
-        tube(frame, steel, x, 0, z, r, 0.27, "z");
-      }
-      for (let i = 0; i < 5; i++) box(frame, black, x, 2.67, 5 + i * 0.63, 2, 0.32, 0.3);
+      box(frame, black, x, 2.67, 6.26, 2, 0.32, 2.82);
       polygon(
         frame,
         paint,
@@ -178,10 +162,7 @@ export function build(T, kind) {
       // Prop shaft joins the spinner to the cowling.
       tube(frame, steel, x, 0, 13, 0.84, 1.28, "z");
       for (const side of sides) {
-        for (const z of [6, 7.5, 9]) {
-          tube(frame, steel, x + side * 2.65, 0.41, z, 0.43, 1.3, "z", 0.31, 8);
-          tube(frame, black, x + side * 2.65, 0.41, z - 0.66, 0.32, 0.09, "z", 0.32, 8);
-        }
+        tube(frame, steel, x + side * 2.65, 0.41, 7.5, 0.43, 4.3, "z", 0.31, 8);
       }
       const hub = group(frame, x, 0, 13.4);
       props.push(hub);
@@ -190,7 +171,7 @@ export function build(T, kind) {
         const blade = group(hub);
         blade.rotation.z = (j * Math.PI * 2) / 3;
         oval(blade, rubber, 0, 3.2, 0, 0.68, 3, 0.24).rotation.y = 0.37;
-        box(blade, amber, 0, 5.7, 0, 0.77, 0.65, 0.35, 0.1).rotation.y = 0.37;
+        box(blade, amber, 0, 5.7, 0, 0.77, 0.65, 0.35).rotation.y = 0.37;
       }
     }
     // Framed glass observation pod runs forward of the two propellers.

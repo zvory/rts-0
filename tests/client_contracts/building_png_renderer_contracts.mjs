@@ -626,6 +626,24 @@ try {
         createLinearGradient: () => gradient, createRadialGradient: () => gradient };
     }
   };
+  // A single scratch rig supplies every visible building of the same kind.
+  // Include roof fittings and off-duty machinery, even when temporarily hidden.
+  function triangles(model) {
+    let total = 0;
+    model.root.traverse(part => {
+      if (!part.isMesh) return;
+      const { index, attributes } = part.geometry;
+      total += (index?.count ?? attributes.position.count) * (part.count ?? 1) / 3;
+      if (part.material.map) strictAssert.equal(attributes.uv.count, attributes.position.count);
+      if (part.material.vertexColors) strictAssert.equal(attributes.color.count, attributes.position.count);
+    });
+    return total;
+  }
+  for (const [build, limit] of [[barracks, 8500], [depot, 5600], [engineeringComplex, 7000], [steelworks, 5500]]) {
+    const model = build(THREE);
+    const count = triangles(model);
+    strictAssert.ok(count > 0 && count <= limit, `${build.name} has ${count} triangles`);
+  }
   for (const build of [trainingCentre, depot, factory, steelworks]) {
     const model = build(THREE);
     function snapshot(entity) {
@@ -659,6 +677,16 @@ try {
       return parts;
     }
     const idle = sample(0, false);
+    strictAssert.ok(idle.length <= (build === steelMine ? 6 : 11), "rigid extractor parts share draws");
+    strictAssert.ok(triangles(model) < 1500, "extractor fittings stay within the simplified geometry budget");
+    let sharedColors = false;
+    model.root.traverse(part => {
+      if (part.material?.vertexColors) {
+        const rgb = part.geometry.attributes.color;
+        if (new Set(Array.from({ length: rgb.count }, (_, i) => rgb.getX(i))).size > 1) sharedColors = true;
+      }
+    });
+    strictAssert.ok(sharedColors, "the same fixed mesh retains multiple finishes");
     const running = sample(0.1, true);
     strictAssert.ok(running.some(([color]) => color === 0x207bc1));
     strictAssert.notDeepEqual(sample(0.4, true), running);

@@ -22,7 +22,15 @@ function stats(scene) {
   return { bounds, meshes, triangles, cloth };
 }
 
-for (const name of ["rifleman", "machine-gunner", "panzerfaust"]) {
+// The source rigs include their equipment and hidden flash. Keep the detailed
+// bind-pose extents within 1.5 cm (less than a third of a world pixel).
+const rigLimits = {
+  rifleman: [5000, [-0.5019, 0, -0.2077], [0.2529, 2.1133, 1.2115]],
+  "machine-gunner": [7600, [-0.6726, -0.0006, -0.3414], [0.6726, 2.5241, 1.5997]],
+  panzerfaust: [6100, [-0.5558, -0.1476, -0.2283], [0.913, 2.1133, 1.2115]],
+};
+
+for (const [name, [budget, min, max]] of Object.entries(rigLimits)) {
   const file = name === "panzerfaust" ? "rifleman" : name;
   const url = new URL("../../client/assets/experiments/rifleman-live-3d/" + file + "-animated.glb", import.meta.url);
   const bytes = await readFile(url);
@@ -30,6 +38,9 @@ for (const name of ["rifleman", "machine-gunner", "panzerfaust"]) {
   const { scene } = gltf;
   const kit = name === "panzerfaust" ? equipPanzerfaust(T, scene) : null;
   const before = stats(scene);
+  assert.ok(before.triangles <= budget, name + " exceeds its triangle budget");
+  assert.ok(before.bounds.min.distanceTo(new T.Vector3(...min)) < 0.015, name + " minimum");
+  assert.ok(before.bounds.max.distanceTo(new T.Vector3(...max)) < 0.015, name + " maximum");
   const attachments = ["shoe_l", "shoe_r", "MuzzleFire"].map(id => scene.getObjectByName(id));
   mergeHuman(T, scene, gltf, mergeGeometries);
   const after = stats(scene);

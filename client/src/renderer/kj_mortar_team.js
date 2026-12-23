@@ -1,3 +1,4 @@
+import { carriageWheel } from "./kj_carriage_wheel.js";
 import { carriageReset, progress, bounce, breakCarriage } from "./kj_carriage_wreck.js";
 import { MORTAR_PITCH, MORTAR_PIVOT, MORTAR_REST, MORTAR_LENGTH } from "./mortar_geometry.js";
 
@@ -49,7 +50,7 @@ export function build(T, kind, mergeGeometries) {
     batches.get(parent)[Number(color === team)].push(geometry);
   }
   const box = (p, c, x, y, z, w, h, d, ...a) => add(p, new T.BoxGeometry(w, h, d), c, x, y, z, ...a);
-  const cyl = (p, c, x, y, z, r, h, axis = "y", r2 = r, n = 16) =>
+  const cyl = (p, c, x, y, z, r, h, axis = "y", r2 = r, n = 8) =>
     add(
       p,
       new T.CylinderGeometry(r2, r, h, n),
@@ -64,7 +65,7 @@ export function build(T, kind, mergeGeometries) {
   const ring = (p, c, x, y, z, r, t, axis = "x") =>
     add(
       p,
-      new T.TorusGeometry(r, t, 6, 24),
+      new T.TorusGeometry(r, t, 4, 12),
       c,
       x,
       y,
@@ -75,7 +76,7 @@ export function build(T, kind, mergeGeometries) {
   function bar(p, c, a, b, r) {
     const delta = new T.Vector3(...b).sub(new T.Vector3(...a));
     const midpoint = new T.Vector3(...a).addScaledVector(delta, 0.5);
-    const g = new T.CylinderGeometry(r, r, delta.length(), 10);
+    const g = new T.CylinderGeometry(r, r, delta.length(), 6);
     g.applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 1, 0), delta.normalize()));
     add(p, g, c, ...midpoint.toArray());
   }
@@ -99,27 +100,7 @@ export function build(T, kind, mergeGeometries) {
     wheels.push(wheel);
     wheel.scale.setScalar(R);
     const width = 0.48;
-    cyl(wheel, rubber, 0, 0, 0, 0.965, width, "x", 0.965, 32);
-    for (const face of [-1, 1]) {
-      const x = (face * width) / 2;
-      ring(wheel, rubber, x * 0.85, 0, 0, 0.795, 0.14);
-      cyl(wheel, steel, x, 0, 0, 0.65, 0.055, "x");
-      cyl(wheel, oil, x * 1.09, 0, 0, 0.57, 0.04, "x");
-      ring(wheel, edge, x * 1.16, 0, 0, 0.575, 0.029);
-    }
-    for (let i = 0; i < 26; i++) {
-      const a = (i * Math.PI) / 13;
-      box(wheel, 0x35353a, 0, 0.97 * Math.cos(a), 0.97 * Math.sin(a), width * 0.97, 0.06, 0.151, a, 0, 0.0);
-    }
-    const lip = s * width * 0.6;
-    for (let i = 0; i < 8; i++) {
-      const a = (i * Math.PI) / 4;
-      box(wheel, steel, lip, 0.4 * Math.cos(a), 0.4 * Math.sin(a), 0.055, 0.33, 0.093, a);
-      cyl(wheel, edge, lip + s * 0.07, 0.21 * Math.cos(a), 0.21 * Math.sin(a), 0.038, 0.09, "x", 0.038, 6);
-    }
-    cyl(wheel, team, lip, 0, 0, 0.305, 0.15, "x");
-    cyl(wheel, steel, lip + s * 0.095, 0, 0, 0.14, 0.095, "x");
-    cyl(wheel, edge, lip + s * 0.15, 0, 0, 0.075, 0.04, "x", 0.075, 6);
+    carriageWheel(wheel, s, width, { cyl, box, team, steel, oil, rubber, edge });
 
     const x = s * 0.63 * R;
     box(turn, team, x, -0.18 * R, 0, 0.33 * R, 0.84 * R, 0.87 * R);
@@ -169,10 +150,10 @@ export function build(T, kind, mergeGeometries) {
   cyl(turn, brass, sight - 0.065 * R, 0.05 * R, -0.58 * R, 0.065 * R, 0.24 * R, "x");
 
   const r = caliber;
-  cyl(slide, oil, 0, 0, 5.25, r, 13.5, "z", r, 24);
+  cyl(slide, oil, 0, 0, 5.25, r, 13.5, "z", r, 12);
   // The tube slides through the yoke while the bipod stays attached to the cradle.
-  cyl(cradle, team, 0, 0, 8, r * 1.16, 2.7, "z", r * 1.16, 24);
-  for (const z of [6.63, 9.37]) cyl(cradle, steel, 0, 0, z, r * 1.2, 0.31, "z", r * 1.2, 24);
+  cyl(cradle, team, 0, 0, 8, r * 1.16, 2.7, "z", r * 1.16, 12);
+  for (const z of [6.63, 9.37]) cyl(cradle, steel, 0, 0, z, r * 1.2, 0.31, "z", r * 1.2, 12);
   for (const z of [1, 13]) cyl(slide, steel, 0, 0, z, r * 1.1, 0.61, "z");
   for (const s of [-1, 1]) {
     cyl(cradle, oil, s * 2.53, 0, 8, 0.95, 0.76, "x");
@@ -186,16 +167,16 @@ export function build(T, kind, mergeGeometries) {
   bar(cradle, oil, [-4.4, -5.6, 1.6], [4.4, -5.6, 1.6], 0.41);
   // Stepped muzzle and dark recessed bore.
   const end = r * 1.19;
-  const tube = (radius, depth) => new T.CylinderGeometry(radius, radius, depth, 24, 1, true);
+  const tube = (radius, depth) => new T.CylinderGeometry(radius, radius, depth, 12, 1, true);
   add(slide, tube(r, 3), oil, 0, 0, 13.5, Math.PI / 2);
   add(slide, tube(end, 1.5), steel, 0, 0, 14.25, Math.PI / 2);
-  cyl(slide, oil, 0, 0, 13.5, end * 1.04, 0.38, "z", end * 1.04, 24);
+  cyl(slide, oil, 0, 0, 13.5, end * 1.04, 0.38, "z", end * 1.04, 12);
   const bore = tube(end * 0.78, 1.5);
   const index = bore.index.array;
   for (let i = 0; i < index.length; i += 3) [index[i], index[i + 1]] = [index[i + 1], index[i]];
   bore.computeVertexNormals();
   add(slide, bore, black, 0, 0, 14.25, Math.PI / 2);
-  cyl(slide, 0x05060a, 0, 0, 13.71, end * 0.79, 0.04, "z", end * 0.79, 24);
+  cyl(slide, 0x05060a, 0, 0, 13.71, end * 0.79, 0.04, "z", end * 0.79, 12);
   ring(slide, edge, 0, 0, length, end * 0.89, end * 0.115, "z");
   const flash = group(slide, 0, 0, length);
   for (const sign of [-1, 0, 1]) {

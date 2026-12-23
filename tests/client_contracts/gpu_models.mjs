@@ -148,7 +148,7 @@ for (const kind of ["tank", "scout_car", "command_car", "artillery", "mortar_tea
     const gun = model.muzzle.parent, turret = gun.parent, hull = turret.parent;
     assert.equal(joints.size, 4);
     for (const node of [gun, turret, hull, hull.parent]) assert.ok(joints.has(node));
-    assert.equal(geometry.indexBuffer.length, 692 * 3);
+    assert.equal(geometry.indexBuffer.length, 564 * 3);
     assert.ok(geometry.attributes.aCorner.buffer.every(Number.isFinite));
     assert.ok(geometry.indexBuffer.every(index => index < tags.length / 2));
   } else assert.equal(first.mesh.geometry.indexBuffer.length,expectedCount);

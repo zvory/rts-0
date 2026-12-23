@@ -68,7 +68,7 @@ export function build(T, kind) {
       geometry.computeVertexNormals();
       return add(name, geometry, v(), color);
     }
-    function rod(name, a, b, r1, r2, color, sides = 10) {
+    function rod(name, a, b, r1, r2, color, sides = 8) {
       const delta = b.clone().sub(a);
       return add(
         name,
@@ -96,8 +96,8 @@ export function build(T, kind) {
   function curvedPlate(scene, name, point, color) {
     const positions = [],
       indices = [],
-      cols = 10,
-      rows = 3,
+      cols = 6,
+      rows = 2,
       stride = cols + 1,
       skin = stride * (rows + 1);
     const quad = (a, b, c, d) => indices.push(a, b, c, a, c, d);
@@ -352,7 +352,7 @@ export function build(T, kind) {
     ];
     const bowl = new T.LatheGeometry(
       bands.map(([radius, y]) => new T.Vector2(radius, y)),
-      32,
+      16,
     );
     const vertices = bowl.attributes.position;
     for (let i = 0; i < vertices.count; i++) {
@@ -456,11 +456,9 @@ export function build(T, kind) {
     const { add, rod } = kit(scene);
 
     const at = (d) => base.clone().addScaledVector(axis, d);
-    rod("Lacquered ash spear shaft", at(0.044), at(2.12), 0.021, 0.019, "#743e29", 12);
+    rod("Lacquered ash spear shaft", at(0.044), at(2.12), 0.021, 0.019, "#743e29", 8);
     rod("Iron ground shoe", at(0), at(0.105), 0.014, 0.017, steel, 8);
     rod("Gilt spear socket", at(2.025), at(2.18), 0.022, 0.029, gold, 8);
-    for (const t of [0.103, 0.17, 1.92, 1.98, 2.09])
-      rod("Socket band " + t, at(t), at(t + 0.021), 0.029, 0.03, bevel, 10);
     const width = v(1, 0, 0).addScaledVector(axis, -axis.x).normalize(),
       ridge = axis.clone().cross(width).normalize();
     const coords = [

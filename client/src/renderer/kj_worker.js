@@ -22,9 +22,9 @@ export function build(THREE, kind) {
     wood = paint(0xb47339);
   const iron = paint(0x485865),
     steel = paint(0x99afbc);
-  const sphere = new THREE.SphereGeometry(0.5, 10, 7);
+  const sphere = new THREE.SphereGeometry(0.5, 8, 4);
   const cube = new THREE.BoxGeometry();
-  const cylinder = new THREE.CylinderGeometry(0.5, 0.5, 1, 10);
+  const cylinder = new THREE.CylinderGeometry(0.5, 0.5, 1, 8);
   // The paints differ only by color, which each instance supplies separately.
   const shapes = new Map();
   function part(parent, geo, mat, x, y, z, w, h, d) {
@@ -72,7 +72,7 @@ export function build(THREE, kind) {
       bevelThickness: 0.18,
       bevelSize: 0.15,
       bevelSegments: 1,
-      curveSegments: 4,
+      curveSegments: 2,
     }),
     steel,
     0,
@@ -83,7 +83,6 @@ export function build(THREE, kind) {
     1,
   );
   part(shovel, cube, iron, 0, 20, 0, 8, 1, 1.6);
-  part(shovel, sphere, iron, 0, 22, 0, 1.7, 6, 1.5);
 
   // Place two equal-length bones through the elbow/knee nearest the pole.
   function bend(upper, lower, from, to, pole, length) {
@@ -106,7 +105,7 @@ export function build(THREE, kind) {
   }
   const limbs = [-1, 1].map((side) => {
     part(head, sphere, skin, side * 4, 2.6, 0, 1.6, 2.6, 1.8);
-    part(head, sphere, sole, side * 1.55, 3.1, 3.94, 0.85, 1.1, 0.6);
+    part(head, cube, sole, side * 1.55, 3.1, 3.94, 0.85, 1.1, 0.6);
     part(head, cube, hair, side * 1.55, 3.9, 3.86, 2.4, 0.58, 0.6).rotation.z = side * 0.13;
     part(shovel, cube, iron, side * 1.25, -1.5, 0, 0.7, 4, 0.7).rotation.z = side * 0.63;
     const thigh = group(root),

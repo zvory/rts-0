@@ -1,3 +1,4 @@
+import { groupDiscipleParts } from "./disciple_parts.js";
 import { stageBuilding } from "./building_construction.js";
 import { isConstructionScaffold } from "./entity_state.js";
 import { drawWreckEffect, wreckKinds } from "./wreck_effect.js";
@@ -235,6 +236,7 @@ export function createKjExperiment() {
     const model = constructionKind
       ? buildingBuilders[constructionKind](THREE, (root, combine) => stageBuilding(THREE, root, constructionKind, combine))
       : buildingBuilders[kind]?.(THREE) ?? builders[kind](THREE, kind, mergeGeometries);
+    if (isDiscipleKind(kind)) groupDiscipleParts(model.root);
     const assets = new Set();
     model.root.traverse((part) => {
       // Muzzle flashes emit light and should never cast shadows.

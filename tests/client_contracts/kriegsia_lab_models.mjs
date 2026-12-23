@@ -177,6 +177,36 @@ for (const [kind, weapon] of [
   }
   assert.ok(pose(1400).distanceTo(rest) < 1e-6, kind + " returns to rest");
 }
+// Count the full rig, including all articulated shoes and hidden flash parts.
+// Compare only the visible rest pose against the original model-space extents.
+for (const [kind, budget, original] of [
+  ["tank", 6100, [-20.38, -0.07, -34.66, 20.38, 36.63, 55.56]],
+  ["scout_car", 2800, [-10.87, 0, -20.94, 10.87, 20.48, 19.26]],
+  ["command_car", 3300, [-9.27, 0, -17.38, 9.27, 36.74, 16.43]],
+  ["mortar_team", 3200, [-8.69, -0.03, -18.38, 8.69, 21.64, 8.94]],
+  ["anti_tank_gun", 3400, [-17.16, -0.03, -23.76, 17.16, 16, 26.43]],
+  ["artillery", 3700, [-27.62, -0.01, -36.41, 27.62, 36.68, 42.46]],
+  ["worker", 1700, [-10.45, 0, -18.53, 10.39, 42.08, 12.81]],
+  ["scout_plane", 3500, [-36.97, -3.75, -28.45, 36.97, 8.27, 20.25]],
+]) {
+  const { build } = await import("../../client/src/renderer/kj_" + kind + ".js");
+  const model = build(T, kind, mergeGeometries);
+  model.update({ time: 0, fire: 0, color: 0xffffff });
+  model.root.updateMatrixWorld(true);
+  let triangles = 0;
+  model.root.traverse(node => {
+    if (!node.isMesh) return;
+    const count = node.geometry.index?.count ?? node.geometry.attributes.position.count;
+    triangles += count / 3 * (node.isInstancedMesh ? node.count : 1);
+  });
+  assert.ok(triangles <= budget, kind + " triangle count: " + triangles);
+  const bounds = new T.Box3();
+  model.root.traverseVisible(node => {
+    if (node.isMesh) bounds.expandByObject(node, true);
+  });
+  const extents = [...bounds.min.toArray(), ...bounds.max.toArray()];
+  assert.ok(extents.every((x, i) => Math.abs(x - original[i]) < 0.25), kind + " changed size at rest");
+}
 const rack = {};
 const launch = (count, now) => modelMotion(rack, { kind: KIND.ROCKET_LAUNCHER, rocketRackCount: count }, { now });
 assert.equal(launch(18, 0).fire, 0);

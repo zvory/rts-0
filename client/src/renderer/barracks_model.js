@@ -2,7 +2,7 @@ import { fieldBuilding } from "./field_building.js";
 export function build(T, stage) {
   const pi = Math.PI,
     root = new T.Group();
-  const { mats, mesh, box, rod, post, combine, rand, texture, finish } =
+  const { mats, mesh, box, post, combine, rand, texture, finish } =
     fieldBuilding(T, root, 942);
   finish("roof", 0x979891);
   finish("wall", 0xbcb59e, 32);
@@ -24,11 +24,11 @@ export function build(T, stage) {
       Math.cos(a) * (2.5 + rise) * k,
     ];
     section.moveTo(...point(-arc, 1));
-    for (let i = 1; i <= 32; i++)
-      section.lineTo(...point((i / 16 - 1) * arc, 1));
+    for (let i = 1; i <= 16; i++)
+      section.lineTo(...point((i / 8 - 1) * arc, 1));
     if (inner) {
-      for (let i = 32; i >= 0; i--)
-        section.lineTo(...point((i / 16 - 1) * arc, inner));
+      for (let i = 16; i >= 0; i--)
+        section.lineTo(...point((i / 8 - 1) * arc, inner));
     } else section.lineTo(0, 0);
     section.closePath();
     const geo = new T.ExtrudeGeometry(section, { depth, bevelEnabled: false });
@@ -70,19 +70,9 @@ export function build(T, stage) {
     arch(x, -0.2, 7.34, 0, "roof", 0.97);
     for (let j = 0; j <= 10; j++) {
       const z = -3.86 + j * 0.733;
-      arch(x, z, 0.064, 0.046, "steel", 0.971);
-      arch(x, z + 0.038, 0.018, 0.024, "dark", 0.984);
+      arch(x, z, 0.082, 0.046, "steel", 0.971);
     }
     arch(x, 3.49, 0.13, 0.06, "steel", 0.93);
-    for (let n = -4; n <= 4; n++) {
-      const a = (n * pi) / 10;
-      rod(
-        [x + 1.5 * Math.sin(a), 0.28 + 2.48 * Math.cos(a), 3.55],
-        [x + 1.5 * Math.sin(a), 0.28 + 2.48 * Math.cos(a), 3.59],
-        0.035,
-        "trim",
-      );
-    }
     // Painted company stripe and weathered individual billet numbers
     arch(x, 2.37, 0.62, 0.019, "blue", 0.99);
     const code = texture((g, n) => {
@@ -140,8 +130,6 @@ export function build(T, stage) {
     for (const i of [-1, 1]) {
       box(s * 2.32 + i * 0.54, 0.27, 4.6, 0.13, 0.54, 0.49, "door");
       box(s * 2.32, 0.57, 4.6 + i * 0.15, 1.45, 0.115, 0.264, "wood");
-      for (const j of [-1, 1])
-        post(s * 2.32 + i * 0.54, 4.6 + j * 0.15, 0.62, 0.027, 0.041, "steel");
     }
     box(s * 2.32, 0.24, 4.6, 1.18, 0.12, 0.11, "dark");
   }

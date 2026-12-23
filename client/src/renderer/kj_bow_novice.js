@@ -18,7 +18,7 @@ export function build(THREE, kind) {
   const skin = paint(0xd7956c), hair = paint(0x241c20, 0.64);
   const cedar = paint(0xb54729), string = paint(0xffdda2);
   const box = new THREE.BoxGeometry();
-  const ring = new THREE.CylinderGeometry(0.5, 0.5, 1, 12);
+  const ring = new THREE.CylinderGeometry(0.5, 0.5, 1, 8);
   function part(parent, geometry, material, x = 0, y = 0, z = 0, w = 1, h = 1, d = 1) {
     const mesh = new THREE.Mesh(geometry, material);
     mesh.position.set(x, y, z);
@@ -27,7 +27,7 @@ export function build(THREE, kind) {
     return mesh;
   }
   // Sculpt the figure from oval cross sections [height, width, depth, forward, lateral].
-  function loft(parent, material, sections, n = 12, pleat = 0) {
+  function loft(parent, material, sections, n = 8, pleat = 0) {
     const vertices = [], faces = [];
     for (const [y, w, d, z = 0, x = 0] of sections) {
       const base = vertices.length / 3;

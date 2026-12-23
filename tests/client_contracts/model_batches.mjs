@@ -1,3 +1,5 @@
+import { isDiscipleKind } from "../../client/src/protocol.js";
+import { groupDiscipleParts } from "../../client/src/renderer/disciple_parts.js";
 import { mergeGeometries } from "../../client/assets/experiments/rifleman-live-3d/three/utils/BufferGeometryUtils.js";
 import { VehicleBatches } from "../../client/src/renderer/vehicle_batches.js";
 import { createModelLighting, MODEL_CAMERA_ELEVATION } from "../../client/src/renderer/model_lighting.js";
@@ -171,10 +173,18 @@ import { ModelBatches, MODEL_BATCH_CAPACITY } from "../../client/src/renderer/mo
 }
 // The page can combine colors and poses, but flash masks still need one
 // ordered caster per part, and picking must see the same transformed geometry.
-for (const [kind, build] of [["worker", buildWorker], ["scout_plane", buildPlane]]) {
+const repeatedModels = [
+  ["worker", buildWorker, 0.5], ["scout_plane", buildPlane, 0.5],
+];
+for (const kind of ["magic_adept", "warrior", "wind_adept", "bow_novice"]) {
+  const { build } = await import("../../client/src/renderer/kj_" + kind + ".js");
+  repeatedModels.push([kind, build, 0.9]);
+}
+for (const [kind, build, limit] of repeatedModels) {
   const camera = new T.OrthographicCamera(-80, 80, 80, -80, 0.01, 500);
   const model = build(T, kind);
   const reference = build(T, kind);
+  if (isDiscipleKind(kind)) groupDiscipleParts(model.root);
   for (const rig of [model, reference]) rig.root.traverse(node => {
     if (!node.isMesh) return;
     node.castShadow = node.receiveShadow = true;
@@ -186,7 +196,7 @@ for (const [kind, build] of [["worker", buildWorker], ["scout_plane", buildPlane
     const casters = new Set(), bounds = [], rows = [];
     const shadow = { layer: { addModelPart(source) { casters.add(source); } } };
     for (let i = 0; i < page.capacity; i++) {
-      model.update({ time: i * 0.3, moving: i % 2, fire: i % 3, color: i % 2 ? 0xff0000 : 0x00ff00 });
+      model.update({ time: i * 0.3, distance: i * 20, moving: i % 2, fire: i % 3, color: i % 2 ? 0xff0000 : 0x00ff00 });
       const instance = { model };
       page.push(model.root, kind, instance, false, shadow);
       bounds.push(instance.modelBounds);
@@ -206,7 +216,7 @@ for (const [kind, build] of [["worker", buildWorker], ["scout_plane", buildPlane
     return result;
   }
   const expected = capture(reference), actual = capture(model);
-  assert.ok(actual.draws < expected.draws / 2, kind + " repeated shapes share draws");
+  assert.ok(actual.draws < expected.draws * limit, kind + " repeated shapes share draws");
   assert.deepEqual(actual.rows, expected.rows);
   assert.deepEqual(actual.bounds, expected.bounds);
   assert.deepEqual(actual.parts, expected.parts);

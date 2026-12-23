@@ -1,3 +1,4 @@
+import { combineBuildingParts, rodSides } from "./building_geometry.js";
 const graphite = 0x363734,
   metal = 0x737875,
   ice = 0xcecfc4,
@@ -8,8 +9,7 @@ const graphite = 0x363734,
 export const steelMine = (T) => build(T, true);
 export const pumpJack = (T) => build(T, false);
 function build(T, isMine) {
-  const paints = [],
-    animations = [];
+  const animations = [];
   const canvas = new OffscreenCanvas(128, 128),
     g = canvas.getContext("2d");
   g.fillStyle = "#eeeae4";
@@ -34,31 +34,30 @@ function build(T, isMine) {
   }
   const root = new T.Group();
   root.rotation.y = isMine ? -0.24 : 0.32;
+  const painted = new T.MeshStandardMaterial({ color: teamPaint, map, roughness: 0.67 });
+  const fixed = new T.MeshStandardMaterial({ vertexColors: true, map, roughness: 0.67 });
   function shape(parent, geo, c, x, y, z) {
-    const m = new T.Mesh(
-      geo,
-      new T.MeshStandardMaterial({
-        color: c,
-        map,
-
-        roughness: 0.67,
-      }),
-    );
-    if (c === teamPaint) paints.push(m.material);
+    if (c !== teamPaint) {
+      const rgb = new T.Color(c);
+      const colors = new Float32Array(geo.attributes.position.count * 3);
+      for (let i = 0; i < colors.length; i += 3) rgb.toArray(colors, i);
+      geo.setAttribute("color", new T.BufferAttribute(colors, 3));
+    }
+    const m = new T.Mesh(geo, c === teamPaint ? painted : fixed);
     m.position.set(x, y, z);
     m.castShadow = m.receiveShadow = true;
     parent.add(m);
     return m;
   }
   const box = (p, c, x, y, z, w, h, d) => shape(p, new T.BoxGeometry(w, h, d), c, x, y, z);
-  const drum = (p, c, x, y, z, r, h, n = 12, rb = r) => shape(p, new T.CylinderGeometry(r, rb, h, n), c, x, y, z);
+  const drum = (p, c, x, y, z, r, h, n = rodSides(r), rb = r) => shape(p, new T.CylinderGeometry(r, rb, h, n), c, x, y, z);
   function link(p, c, x, y, X, Y, z, w, d = w) {
     const b = box(p, c, (x + X) / 2, (y + Y) / 2, z, w, Math.hypot(X - x, Y - y), d);
     b.rotation.z = Math.atan2(x - X, Y - y);
     return b;
   }
   function axle(p, c, x, y, z, r, d) {
-    const part = drum(p, c, x, y, z, r, d, 16);
+    const part = drum(p, c, x, y, z, r, d);
     part.rotation.x = Math.PI / 2;
     return part;
   }
@@ -66,7 +65,7 @@ function build(T, isMine) {
   const pipe = (p, c, r, ...pts) =>
     shape(
       p,
-      new T.TubeGeometry(new T.CatmullRomCurve3(pts.map((a) => new T.Vector3(...a))), 20, r, 8, false),
+      new T.TubeGeometry(new T.CatmullRomCurve3(pts.map((a) => new T.Vector3(...a))), (pts.length - 1) * 3, r, 6, false),
       c,
       0,
       0,
@@ -133,11 +132,13 @@ function build(T, isMine) {
       const height = 5.1 + arc * (rear ? 4.7 : -0.9) + 0.33 * noise(hit * 7 + 2, id);
       out.set(x, height, z);
     }
+    combineBuildingParts(T, shell);
+    combineBuildingParts(T, bit);
     const flecks = Array.from({ length: 3 }, (_, i) => box(root, i === 0 ? ice : brass, 0, 0, 0, 1, 1, 1));
     return {
       root,
       update(time, color, e) {
-        for (const p of paints) p.color.setHex(color);
+        painted.color.setHex(color);
         const beat = e.extractorActive ? time * 6.3 + e.id * 0.37 : 0;
         const stroke = Math.floor(beat),
           u = beat - stroke;
@@ -193,6 +194,10 @@ function build(T, isMine) {
   drum(root, graphite, -16, 3, 0, 1.65, 5);
   for (const y of [2.4, 5.2]) drum(root, brass, -16, y, 0, 2.18, 0.75);
   pipe(root, rust, 0.68, [-16, 4, 0], [-16, 4, 5], [-12, 3, 7], [-7, 2, 7], [-6, 0, 7]);
+  // The piston, cables and pitman rods move independently of the fixed base.
+  axle(root, teamPaint, 11, 7.4, 0, 4.32, 7);
+  axle(root, metal, 11, 10, 0, 1.75, 11.3);
+  combineBuildingParts(T, root);
   const carrier = group(root, -16, 16, 0);
   axle(carrier, metal, 0, 0, 0, 0.75, 3.9);
   const piston = drum(root, ice, -16, 10, 0, 0.66, 1);
@@ -220,15 +225,15 @@ function build(T, isMine) {
     shape(arm, new T.ExtrudeGeometry(head, { depth: 0.66, bevelEnabled: false }), 0xbd6937, 0, 0, s * 1.44 - 0.33);
   }
   axle(arm, metal, -13, 0, 0, 1.15, 4.2);
-  // Gearbox, crank throws, eccentric counterweights and pitman rods.
-  axle(root, teamPaint, 11, 7.4, 0, 4.32, 7);
-  axle(root, metal, 11, 10, 0, 1.75, 11.3);
+  combineBuildingParts(T, arm);
+  // Crank throws, eccentric counterweights and pitman rods.
   for (const s of [-1, 1]) {
     const crank = group(root, 11, 10, 4.8 * s);
     box(crank, graphite, -0.28, 0, 0, 10.6, 1.73, 1.28);
     axle(crank, rust, -3.6, 0, 0, 2.78, 1.78);
     axle(crank, brass, 4.2, 0, s, 1.04, 2.6);
     axle(crank, ice, 0, 0, s * 0.88, 0.86, 0.57);
+    combineBuildingParts(T, crank);
     const pitman = box(root, ice, 0, 0, 6.1 * s, 1.02, 15, 1.02);
     animations.push((phase, angle, x, y) => {
       crank.rotation.z = phase;
@@ -241,7 +246,7 @@ function build(T, isMine) {
   return {
     root,
     update(time, color, e) {
-      for (const p of paints) p.color.setHex(color);
+      painted.color.setHex(color);
       const phase = e.extractorActive ? tau * (time / 2.4 + e.id * 0.17) : 0;
       const x = 11 + 4.2 * Math.cos(phase),
         y = 10 + 4.2 * Math.sin(phase);
