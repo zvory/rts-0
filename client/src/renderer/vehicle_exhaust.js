@@ -27,6 +27,8 @@ export class VehicleExhaust {
     this.layer = layer;
     this.trails = new Map();
     this.pool = [];
+    this.used = 0;
+    this.frame = 0;
   }
 
   puff(x, y, radius, tint, alpha) {
@@ -47,17 +49,20 @@ export class VehicleExhaust {
   }
 
   update(entities, shots, now, project) {
+    const previouslyVisible = this.used;
     this.used = 0;
     if (now < this.lastTime) this.trails.clear();
     this.lastTime = now;
-    const previous = this.trails;
-    this.trails = new Map();
+    this.frame++;
     for (const e of entities) {
       const engine = engines.get(e.kind);
       if (!engine || e.visionOnly || e.hp === 0) continue;
-      const trail = previous.get(e.id) ?? { x: e.x, y: e.y, moved: -Infinity,
-        next: now + (e.id * 137) % 500, puffs: [] };
-      this.trails.set(e.id, trail);
+      let trail = this.trails.get(e.id);
+      if (!trail) {
+        trail = { x: e.x, y: e.y, moved: -Infinity, next: now + (e.id * 137) % 500, puffs: [] };
+        this.trails.set(e.id, trail);
+      }
+      trail.frame = this.frame;
       if (Math.hypot(e.x - trail.x, e.y - trail.y) > 0.1) {
         if (now - trail.moved > 100) trail.next = now;
         trail.moved = now;
@@ -86,6 +91,9 @@ export class VehicleExhaust {
           0x454646, (p.moving ? 0.55 : 0.32) * (1 - t));
       }
     }
+    for (const [id, trail] of this.trails) {
+      if (trail.frame !== this.frame) this.trails.delete(id);
+    }
     for (const shot of shots) {
       const t = (now - shot.createdAt) / 440;
       if (!shot.rocket || t < 0 || t >= 1 || !this.trails.has(shot.from)) continue;
@@ -98,7 +106,7 @@ export class VehicleExhaust {
           6 + 16 * t, i === 0 ? 0xffeed5 : 0xd6d3c8, 0.59 * (1 - t) ** 1.5);
       }
     }
-    for (let i = this.used; i < this.pool.length; i++) this.pool[i].visible = false;
+    for (let i = this.used; i < previouslyVisible; i++) this.pool[i].visible = false;
   }
 
   destroy() {
