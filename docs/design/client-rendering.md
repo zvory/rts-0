@@ -892,6 +892,17 @@ for ordinary as well as component building atlases. The approved source and dete
 key/paint-mask generator live in `client/assets/rigs/cultivator-nexus/` and
 `scripts/art/nexus-pipeline.mjs`.
 
+### Mortar flight
+
+The model and projectile share the resting tube geometry in `mortar_geometry.js`.
+The renderer freezes the launch heading from the shot snapshot and clips the
+shell at the muzzle until its tail clears the bore. Constant horizontal velocity
+and the tube pitch determine a quadratic altitude that reaches zero at the
+server impact time. The shell rotates with its velocity and uses the carriage’s pixel size at each model resolution. Its shadow follows the
+ground track and the warning dots sample the same projected arc. Only recipients
+of the launch see this path. Target-only warnings retain the ground marker.
+The carriage supplies the flash and recoil, with a short burst of dust at its feet.
+
 ### Rocket Truck raster preview
 
 The Rocket Truck uses the selected PNG with team-light multiplication and a 20% larger

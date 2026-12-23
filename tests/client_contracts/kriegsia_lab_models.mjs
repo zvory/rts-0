@@ -113,7 +113,6 @@ for (let spent = 0; spent <= rounds.length; spent++) {
 }
 truck.update({ rocketRackCount: 18 });
 assert.ok(rounds.every(round => round.visible), "Rocket Truck reload restores every round");
-console.log("Kriegsia Lab weapon motion contracts passed");
 
 const { ensureUnitModels } = await import("../../client/src/renderer/unit_model_loader.js");
 const { readExperimentalGraphicsEnabled } = await import("../../client/src/experimental_graphics_settings.js");
@@ -173,3 +172,25 @@ for (const [kind, height, relative] of [
   const release = kind === KIND.BOW_NOVICE ? 0.593 : kind === KIND.MAGIC_ADEPT ? 0.46 : 0.1;
   assert.ok(Math.abs(pose.shotAge - release) < 1e-6);
 }
+
+// Compare the launch sampler with the actual resting bore around a full turn.
+{
+  const { mortarFlight } = await import("../../client/src/renderer/mortar_flight.js");
+  const { build } = await import("../../client/src/renderer/kj_mortar_team.js");
+  const { MODEL_CAMERA_ELEVATION: elevation } = await import("../../client/src/renderer/model_lighting.js");
+  const model = build(T, KIND.MORTAR_TEAM, mergeGeometries);
+  const scale = createRigRenderContext({ kind: KIND.MORTAR_TEAM, id: 1 }, {}).visualScale;
+  model.root.scale.setScalar(scale * modelScale[KIND.MORTAR_TEAM]);
+  for (let i = 0; i < 16; i++) {
+    const facing = i * Math.PI / 8;
+    model.root.rotation.y = Math.PI / 2 - facing;
+    const tip = model.muzzle.getWorldPosition(new T.Vector3());
+    const { sample } = mortarFlight({}, {
+      fromX: 0, fromY: 0, facing, toX: 320 * Math.cos(facing), toY: 320 * Math.sin(facing),
+    });
+    const p = sample(0);
+    assert.ok(Math.abs(p.x - tip.x) < 1e-6);
+    assert.ok(Math.abs(p.y - (tip.z * Math.sin(elevation) - tip.y * Math.cos(elevation))) < 1e-6);
+  }
+}
+console.log("Kriegsia Lab weapon motion contracts passed");

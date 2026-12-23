@@ -1,3 +1,4 @@
+import { drawMortarDust, drawMortarFlight } from "./mortar_flight.js";
 import { drawItemIcon } from "./carried_items.js";
 import { drawVectorField, drawVectorFieldPreview } from "./vector_field.js";
 import { drawEscapeTrails } from "./escape_trail.js";
@@ -53,7 +54,6 @@ import {
   dashedLine,
   drawAntiTankGun,
   drawFacingWedge,
-  drawFreeRotatedRect,
   drawInfantryBase,
   drawInfantryMachineGun,
   drawInfantryRifle,
@@ -712,7 +712,6 @@ export function _drawSmokeCanisters(state) {
 }
 
 export function _drawMortarLaunches(state) {
-  const g = this._feedbackGfx;
   if (!state || typeof state.liveMortarLaunches !== "function") return;
   const now = rendererVisualNow(this);
   const launches = state.liveMortarLaunches(now);
@@ -721,54 +720,7 @@ export function _drawMortarLaunches(state) {
   for (const launch of launches) {
     if (launch.rocket) continue;
     const age = now - launch.createdAt;
-    const fade = 1 - clamp01(age / 360);
-    const r = 11;
-    const dx = finiteNumber(launch.toX) ? launch.toX - launch.x : 1;
-    const dy = finiteNumber(launch.toY) ? launch.toY - launch.y : 0;
-    const len = Math.hypot(dx, dy) || 1;
-    const ux = dx / len;
-    const uy = dy / len;
-    const flashFade = 1 - clamp01(age / 150);
-    const flashLen = 22;
-    const flashWidth = 8;
-    gfxStroke(g, 0, 0x000000, 0);
-    gfxFill(g, 0xfff3b0, 0.88 * flashFade);
-    gfxPoly(g, [
-      launch.x + ux * 2 - uy * 2.8,
-      launch.y + uy * 2 + ux * 2.8,
-      launch.x + ux * flashLen,
-      launch.y + uy * flashLen,
-      launch.x + ux * 5 + uy * flashWidth,
-      launch.y + uy * 5 - ux * flashWidth,
-    ]);
-    gfxNoFill(g);
-    gfxFill(g, 0xff8b23, 0.48 * flashFade);
-    gfxPoly(g, [
-      launch.x - uy * 4.5,
-      launch.y + ux * 4.5,
-      launch.x + ux * 16,
-      launch.y + uy * 16,
-      launch.x + uy * 4.5,
-      launch.y - ux * 4.5,
-      launch.x - ux * 5,
-      launch.y - uy * 5,
-    ]);
-    gfxNoFill(g);
-    gfxFill(g, 0x8a806b, 0.24 * fade);
-    gfxPoly(g, [
-      launch.x - r * 0.95, launch.y - r * 0.14,
-      launch.x - r * 0.5, launch.y - r * 0.58,
-      launch.x + r * 0.22, launch.y - r * 0.5,
-      launch.x + r * 0.86, launch.y - r * 0.16,
-      launch.x + r * 0.64, launch.y + r * 0.38,
-      launch.x - r * 0.18, launch.y + r * 0.52,
-      launch.x - r * 0.82, launch.y + r * 0.28,
-    ]);
-    gfxNoFill(g);
-    gfxFill(g, 0xc0b092, 0.18 * fade);
-    gfxCircle(g, launch.x - 4, launch.y + 1, 4.5);
-    gfxCircle(g, launch.x + 4, launch.y - 2, 3.8);
-    gfxNoFill(g);
+    drawMortarDust(this, launch, clamp01(age / 360));
   }
 }
 
@@ -789,10 +741,6 @@ export function _drawMortarTargets(state) {
     const radius = Math.max(20, (target.radiusTiles || 1) * ts);
     const pulse = 1 + Math.sin(t * Math.PI * 5) * 0.035;
 
-    if (!target.tentative && finiteNumber(target.fromX) && finiteNumber(target.fromY)) {
-      dashedLine(g, target.fromX, target.fromY, target.x, target.y, 10, 7,
-        1.8, MORTAR_WARNING_COLOR, 0.72 * fade);
-    }
     drawDashedCircle(g, target.x, target.y, radius * pulse, 24,
       2.3, MORTAR_WARNING_COLOR, 0.9 * fade);
     if (target.tentative) continue;
@@ -805,7 +753,6 @@ export function _drawMortarTargets(state) {
 }
 
 export function _drawMortarShells(state) {
-  const g = this._feedbackGfx;
   if (!state || typeof state.liveMortarShells !== "function") return;
   const now = rendererVisualNow(this);
   const shells = state.liveMortarShells(now);
@@ -815,36 +762,8 @@ export function _drawMortarShells(state) {
     if (shell.rocket) continue;
     const duration = Math.max(1, shell.durationMs || 1);
     const t = clamp01((now - shell.createdAt) / duration);
-    const dx = shell.toX - shell.fromX;
-    const dy = shell.toY - shell.fromY;
-    const len = Math.hypot(dx, dy);
-    const x = shell.fromX + dx * t;
-    const y = shell.fromY + dy * t;
-    const stretch = Math.sin(Math.PI * t);
-    const shellLen = (5.5 + stretch * 6.5) * 1.25;
-    const shellWidth = (4.2 - stretch * 1.2) * 1.25;
-    const angle = len > 0.001 ? Math.atan2(dy, dx) : 0;
-    const ux = Math.cos(angle);
-    const uy = Math.sin(angle);
-    const shadowAlpha = 0.22 * (1 - stretch * 0.55);
-
-    gfxStroke(g, 0, 0x000000, 0);
-    gfxFill(g, 0x050505, shadowAlpha);
-    gfxEllipse(g, x, y, 4.4, 2.2);
-    gfxNoFill(g);
-    gfxFill(g, 0x050505, 1);
-    drawFreeRotatedRect(g, x, y, shellLen, shellWidth, angle);
-    gfxNoFill(g);
-    gfxFill(g, 0x2d2d2d, 1);
-    drawFreeRotatedRect(
-      g,
-      x - uy * shellWidth * 0.24,
-      y + ux * shellWidth * 0.24,
-      shellLen * 0.55,
-      shellWidth * 0.35,
-      angle,
-    );
-    gfxNoFill(g);
+    const fade = 1 - smoothstep01(Math.max(0, t - 0.78) / 0.22);
+    drawMortarFlight(this, shell, t, MORTAR_WARNING_COLOR, 0.85 * fade);
   }
 }
 

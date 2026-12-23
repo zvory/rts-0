@@ -1,3 +1,4 @@
+import { mortarFlight } from "../../client/src/renderer/mortar_flight.js";
 // tests/client_contracts/renderer_feedback_contracts.mjs
 // Domain contract assertions imported by ../client_contracts.mjs.
 
@@ -120,17 +121,6 @@ import { RecordingGraphics, installFakePixi } from "./pixi_fakes.mjs";
     orderGfx.calls.some((call) => call[0] === "lineTo"),
     "passive omniscient spectators draw server-projected unit order plans",
   );
-}
-
-function polygonCenter(points) {
-  let x = 0;
-  let y = 0;
-  const count = points.length / 2;
-  for (let i = 0; i < points.length; i += 2) {
-    x += points[i];
-    y += points[i + 1];
-  }
-  return { x: x / count, y: y / count };
 }
 
 function nearPoint(call, point, epsilon = 0.001) {
@@ -1350,17 +1340,24 @@ function nearPoint(call, point, epsilon = 0.001) {
     performance.now = priorNow;
   }
 
-  const expectedX = 150;
-  const expectedY = 100;
+  const { sample } = mortarFlight({}, shell);
+  const start = sample(0), current = sample(0.25), end = sample(1);
+  assert(start.z > 20 && start.x > shell.fromX, "shot starts above and ahead of the wheels");
+  assert(start.slope > 0 && end.slope < 0, "nose turns down over the crest");
+  assert(end.z === 0 && nearPoint([null, end.x, end.y], { x: shell.toX, y: shell.toY }),
+    "shot reaches the target on the ground");
   const shadow = feedbackGfx.calls.find((call) => call[0] === "drawEllipse");
-  const body = feedbackGfx.calls.find((call) => call[0] === "drawPolygon");
-  assert(shadow, "mortar shell renderer draws the shell shadow");
-  assert(body, "mortar shell renderer draws the shell body");
-  const bodyCenter = polygonCenter(body[1]);
-  assertApprox(shadow[1], expectedX, 0.001, "mortar shell shadow advances linearly on x");
-  assertApprox(shadow[2], expectedY, 0.001, "mortar shell shadow advances linearly on y");
-  assertApprox(bodyCenter.x, expectedX, 0.001, "mortar shell body center advances linearly on x");
-  assertApprox(bodyCenter.y, expectedY, 0.001, "mortar shell body center advances linearly on y");
+  assert(shadow && nearPoint(shadow, current.ground), "shadow follows the ground track");
+  const rows = feedbackGfx.calls.filter(call => call[0] === "drawRect");
+  const texel = 192 * 1.2 / 320;
+  const onGrid = value => Math.abs(value / texel - Math.round(value / texel)) < 1e-6;
+  assert(rows.length > 8 && rows.every(([, x, y, w, h]) =>
+    onGrid(x - current.x) && onGrid(y - current.y) && onGrid(w) && h === texel &&
+    Math.hypot(x + w / 2 - current.x, y + h / 2 - current.y) < 8 && y < shadow[2]),
+    "shell pixels match the mortar model resolution around the elevated flight point");
+  const dots = feedbackGfx.calls.filter(call => call[0] === "drawCircle");
+  assert(dots.length > 10 && dots.every((dot, i) => nearPoint(dot, sample((i + 1) / (dots.length + 1)))),
+    "every warning dot lies on the shell trajectory");
 }
 
 {

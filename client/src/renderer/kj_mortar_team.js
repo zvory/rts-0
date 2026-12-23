@@ -1,3 +1,5 @@
+import { MORTAR_PITCH, MORTAR_PIVOT, MORTAR_REST, MORTAR_LENGTH } from "./mortar_geometry.js";
+
 // Match the game's 520 ms mortar cycle. Hold the kick through the flash.
 function mortarKick(age) {
   if (!(age >= 0 && age < 0.52)) return 0;
@@ -10,8 +12,8 @@ export function build(T, kind, mergeGeometries) {
   if (kind !== "mortar_team") throw new Error("Expected mortar_team");
   const R = 3.86,
     track = 6.92,
-    height = 8.05;
-  const length = 15,
+    height = MORTAR_PIVOT;
+  const length = MORTAR_LENGTH,
     caliber = 2.22,
     trailLength = 14;
   const steel = 0x49515a,
@@ -76,12 +78,12 @@ export function build(T, kind, mergeGeometries) {
     g.applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 1, 0), delta.normalize()));
     add(p, g, c, ...midpoint.toArray());
   }
-  const restZ = -2.4;
+  const restZ = MORTAR_REST;
   const frame = group(root, 0, 0, restZ);
   const turn = group(frame, 0, height, 0);
   const cradle = group(turn),
     slide = group(cradle);
-  cradle.rotation.x = -0.91; // Fixed elevation. Only the tube translates along the bore.
+  cradle.rotation.x = -MORTAR_PITCH; // Fixed elevation. Only the tube translates along the bore.
   const wheels = [],
     arms = [];
   cyl(frame, steel, 0, R, 0, 0.2 * R, 2 * track, "x");
