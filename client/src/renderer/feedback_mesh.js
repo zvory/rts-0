@@ -13,8 +13,7 @@ export function feedbackMesh(P) {
   mesh.clear = () => {
     paths.length = 0;
     shape = points = path = null;
-    mesh.visible = false;
-    return mesh;
+    return mesh.clearGeometry();
   };
   mesh.rect = (a, b, width, height) => {
     shape = "rect";

@@ -81,6 +81,13 @@ drawRocketExhaust(air, { x: 10, y: 20, ux: 1, uy: 0 });
 drawPanzerfaustProjectile(air, { createdAt: 0, durationMs: 100, fromX: 0, fromY: 23, toX: 32, toY: 78 }, 52);
 air.finish();
 check(air);
+// A frame interrupted before finish must not leak geometry into the next frame.
+air.clear().rect(0, 0, 5, 5).fill({ color: 0xff0000 });
+air.moveTo(1, 1).lineTo(2, 2);
+air.clear().moveTo(3, 3).lineTo(4, 4).stroke({ color: 0xffffff, width: 1 });
+air.finish();
+assert.equal(air.geometry.indexBuffer.data.length, 6);
+assert.equal(air.geometry.buffer.size, 12);
 air.clear();
 air.finish();
 assert(!air.visible);

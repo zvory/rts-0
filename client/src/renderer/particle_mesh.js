@@ -135,6 +135,11 @@ export function particleMesh(P, IndexArray = Uint16Array) {
     point(u + ox, v + oy, color);
     for (let i = 0; i < 6; i++) indices[used++] = start + (i < 3 ? i : i - 2);
   };
+  mesh.clearGeometry = () => {
+    used = count = 0;
+    mesh.visible = false;
+    return mesh;
+  };
   mesh.finish = () => {
     mesh.visible = used > 0;
     if (used) {
