@@ -481,8 +481,9 @@ mod tests {
         assert_eq!(summary.serialized_snapshots, 2);
         assert_eq!(summary.initial_entities, INITIAL_ENTITY_COUNT);
         assert_eq!(
-            summary.final_entities, INITIAL_ENTITY_COUNT,
-            "alternating combat precedence keeps the opening shot from becoming lethal"
+            summary.final_entities + summary.death_events,
+            summary.initial_entities + summary.respawned_units,
+            "opening volleys can kill units between snapshots, but every loss must be accounted for"
         );
         assert!(summary.snapshot_bytes > 0);
     }

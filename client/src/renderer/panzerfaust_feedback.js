@@ -106,7 +106,7 @@ export function _drawPanzerfaustImpacts(state) {
   const g = this._feedbackGfx;
   if (!state || typeof state.livePanzerfaustImpacts !== "function") return;
   const now = rendererVisualNow(this);
-  const impacts = state.livePanzerfaustImpacts(now);
+  const impacts = state.livePanzerfaustImpacts(now).filter(hit => hit.createdAt <= now);
   for (const impact of impacts) {
     if (Number.isFinite(impact.backAngle)) drawArmorStrike(g, impact, now - impact.createdAt);
   }

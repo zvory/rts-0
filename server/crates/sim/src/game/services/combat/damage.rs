@@ -113,9 +113,22 @@ pub(super) fn apply_damage(
     let flight = match weapon_profile.id {
         combat_rules::WeaponKind::RiflemanRifle => Some(Flight::Rifle),
         combat_rules::WeaponKind::DiscipleOrb => Some(Flight::Orb),
+        combat_rules::WeaponKind::AntiTankGun => Some(Flight::AntiTankGun),
+        combat_rules::WeaponKind::TankCannon
+            if infantry_shell
+                && victim_kind
+                    .is_some_and(crate::rules::target::is_anti_tank_gun_infantry_target) =>
+        {
+            Some(Flight::TankHe {
+                doubled: entities.get(attacker).is_some_and(|e| {
+                    e.shop_item_active(crate::game::ability::AbilityKind::DoubleDamage)
+                }),
+            })
+        }
+        combat_rules::WeaponKind::TankCannon => Some(Flight::TankCannon),
         _ => None,
     };
-    let outcome = if let Some(flight) = flight.filter(|_| !primary_missed) {
+    if let Some(flight) = flight.filter(|_| !primary_missed) {
         direct_shots.schedule(
             flight,
             attacker_owner,
@@ -152,26 +165,7 @@ pub(super) fn apply_damage(
             None,
             tick,
         )
-    };
-    if !primary_missed
-        && infantry_shell
-        && victim_kind.is_some_and(crate::rules::target::is_anti_tank_gun_infantry_target)
-    {
-        apply_tank_he_splash(
-            map,
-            entities,
-            teams,
-            events,
-            fog,
-            attacker,
-            shot_victim,
-            attacker_owner,
-            (ax, ay),
-            shot_victim_pos,
-            tick,
-        );
     }
-    outcome
 }
 
 /// Shared direct-impact effects for resolved hits, independent of trajectory geometry.
@@ -289,7 +283,7 @@ pub(super) fn apply_direct_hit(
 /// Mortar-style center-distance splash, with direct-fire entrenchment protection.
 /// The resolved primary already received its normal cannon hit and is excluded here.
 #[allow(clippy::too_many_arguments)]
-fn apply_tank_he_splash(
+pub(super) fn apply_tank_he_splash(
     map: &Map,
     entities: &mut EntityStore,
     teams: &TeamRelations,
@@ -301,11 +295,9 @@ fn apply_tank_he_splash(
     source: (f32, f32),
     impact: (f32, f32),
     tick: u32,
+    doubled: bool,
 ) {
-    let splash_damage = if entities
-        .get(attacker)
-        .is_some_and(|e| e.shop_item_active(crate::game::ability::AbilityKind::DoubleDamage))
-    {
+    let splash_damage = if doubled {
         crate::config::TANK_HE_SPLASH_DAMAGE.saturating_mul(2)
     } else {
         crate::config::TANK_HE_SPLASH_DAMAGE

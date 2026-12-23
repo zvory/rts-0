@@ -161,22 +161,29 @@ pub(super) fn resolve_impacts_due(
             store.shots.push(shot);
             continue;
         }
-        if !entities.get(shot.target).is_some_and(|target| {
+        let valid = entities.get(shot.target).is_some_and(|target| {
             target.hp > 0
                 && target.is_targetable()
                 && (target.owner == shot.owner
                     || teams.is_enemy_owner(shot.owner, target.owner)
                     || target.is_neutral_obstacle())
-        }) {
+        });
+        use crate::game::direct_shot::Flight;
+        let source = (shot.source[0].to_world(), shot.source[1].to_world());
+        if !valid && !matches!(shot.flight, Flight::TankHe { .. }) {
             continue;
         }
-        use crate::game::direct_shot::Flight;
         use crate::rules::combat::WeaponKind;
         let kind = match shot.flight {
+            Flight::AntiTankGun => WeaponKind::AntiTankGun,
+            Flight::TankCannon | Flight::TankHe { .. } => WeaponKind::TankCannon,
             Flight::Orb => WeaponKind::DiscipleOrb,
             Flight::Rifle => WeaponKind::RiflemanRifle,
         };
-        if let Some(mut weapon) = crate::rules::combat::weapon_profile(kind).copied() {
+        if valid {
+            let Some(mut weapon) = crate::rules::combat::weapon_profile(kind).copied() else {
+                continue;
+            };
             weapon.armor_penetration = shot.penetration;
             damage::apply_direct_hit(
                 map,
@@ -189,9 +196,25 @@ pub(super) fn resolve_impacts_due(
                 &weapon,
                 shot.damage,
                 shot.owner,
-                (shot.source[0].to_world(), shot.source[1].to_world()),
+                source,
                 None,
                 tick,
+            );
+        }
+        if let Flight::TankHe { doubled } = shot.flight {
+            damage::apply_tank_he_splash(
+                map,
+                entities,
+                teams,
+                events,
+                fog,
+                shot.attacker,
+                shot.target,
+                shot.owner,
+                source,
+                (shot.endpoint[0].to_world(), shot.endpoint[1].to_world()),
+                tick,
+                doubled,
             );
         }
     }

@@ -292,3 +292,68 @@ fn only_the_lethal_weapon_selects_the_tank_wreck() {
         assert_eq!(tank.quiet_wreck, quiet, "{last:?}");
     }
 }
+
+#[test]
+fn cannon_damage_and_he_wait_for_the_distance_based_impact_tick() {
+    use combat_rules::WeaponKind::{AntiTankGun, TankCannon};
+    for kind in [TankCannon, AntiTankGun] {
+        let map = open_map(16);
+        let mut entities = EntityStore::new();
+        let attacker = entities
+            .spawn_unit(1, EntityKind::Tank, 100.0, 100.0)
+            .unwrap();
+        let primary = entities
+            .spawn_unit(2, EntityKind::Rifleman, 221.0, 100.0)
+            .unwrap();
+        let nearby = entities
+            .spawn_unit(2, EntityKind::Rifleman, 241.0, 100.0)
+            .unwrap();
+        let hp = |entities: &EntityStore| [primary, nearby].map(|id| entities.get(id).unwrap().hp);
+        let before = hp(&entities);
+        let teams = default_team_relations();
+        let fog = visible_fog(&map, &entities);
+        let mut events = HashMap::from([(1, Vec::new()), (2, Vec::new())]);
+        let blockers = ShotBlockerIndex::build(&map, &entities);
+        let mut shots = crate::game::direct_shot::DirectShotStore::default();
+        let weapon = combat_rules::weapon_profile(kind).unwrap();
+        super::super::damage::apply_damage(
+            &map,
+            &mut entities,
+            &blockers,
+            &teams,
+            &mut events,
+            &fog,
+            &mut shots,
+            &mut PortableRng::seed_from_u64(1),
+            attacker,
+            primary,
+            weapon,
+            weapon.dmg,
+            1,
+            100.0,
+            100.0,
+            221.0,
+            100.0,
+            0.0,
+            10,
+        );
+        assert_eq!(shots.shots[0].impact_tick, 12);
+        for tick in 10..=12 {
+            super::super::shot::resolve_impacts_due(
+                &map,
+                &mut entities,
+                &teams,
+                &fog,
+                &mut events,
+                &mut shots,
+                tick,
+            );
+            if tick < 12 {
+                assert_eq!(hp(&entities), before);
+            }
+        }
+        assert!(hp(&entities)[0] < before[0]);
+        assert_eq!(hp(&entities)[1] < before[1], kind == TankCannon);
+        assert!(shots.shots.is_empty());
+    }
+}

@@ -543,7 +543,7 @@ function nearPoint(call, point, epsilon = 0.001) {
   assertApprox(coax.tracerCoreWidth, 0.375, 0.0001, "tank coax tracer core width is 50% of the old coax core");
 
   const antiTankGun = muzzleFeedbackStyle(KIND.ANTI_TANK_GUN, WEAPON_KIND.ANTI_TANK_GUN);
-  assertApprox(antiTankGun.tracerWidth, 0, 0.0001, "anti-tank gun has no tracer");
+  assertApprox(antiTankGun.tracerWidth, 0, 0.0001, "anti-tank gun has no full-length tracer");
 }
 
 {
