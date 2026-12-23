@@ -84,7 +84,7 @@ function authoritativeRecord(id, overrides = {}) {
     const ctx = {
       save() {},
       restore() {},
-      fillRect(x, y, w, h) { pixels.push([x, y, w, h, this.fillStyle]); },
+      fillRect(x, y, w, h) { pixels.push([x, y, w, h, this.fillStyle, this.globalCompositeOperation]); },
     };
     assert(stampGroundDecal(ctx, record), "renderer stamps a valid scorch record");
     return pixels;
@@ -95,7 +95,7 @@ function authoritativeRecord(id, overrides = {}) {
     "a zero scorch seed determines the pattern independently of the record ID");
 
   const tank = { ...decal, kind: KIND.TANK, decalClass: GROUND_DECAL_CLASS.SCORCH, facing: 0.7 };
-  for (const [record, paintPixels] of [[decal, 20], [tank, 10], [{ ...tank, kind: KIND.ANTI_TANK_GUN }, 7]]) {
+  for (const [record, chips] of [[decal, 5], [tank, 3], [{ ...tank, kind: KIND.ANTI_TANK_GUN }, 2]]) {
     const pixels = recordedMark(record);
     assert(JSON.stringify(pixels) === JSON.stringify(recordedMark({ ...record })),
       "rebuilding a scorch reproduces the same soot and chips");
@@ -104,13 +104,21 @@ function authoritativeRecord(id, overrides = {}) {
     const soot = pixels.filter(([, , w]) => w === 2);
     assert(soot.length > 10 && soot.every(([x, y, , h]) => x % 2 === 0 && y % 2 === 0 && h === 2),
       "scorch cells stay aligned with the four-world-pixel grid even on rotated hulls");
+    assert(soot.every(pixel => pixel[5] === "destination-over"),
+      "fresh soot goes behind fragments from earlier kills");
     const paint = pixels.filter(([, , , , color]) => color === "rgba(255,0,0,1)");
-    assert(paint.length === paintPixels && paint.every(([, , w, h]) => w === 1 && h === 1),
+    assert(paint.length >= chips * 3 && paint.length <= chips * 5
+      && paint.every(([, , w, h, , mode]) => w === 1 && h === 1 && mode === "source-over"),
       "five building, three tank or two support chips use small owner-colored pixels");
     const other = recordedMark({ ...record, color: "#00ff00" });
-    assert(other.filter(([, , , , color]) => color === "rgba(0,255,0,1)").length === paintPixels,
+    assert(other.filter(([, , , , color]) => color === "rgba(0,255,0,1)").length === paint.length,
       "a second owner's fragments use its projected color");
   }
+  const sizes = new Set();
+  for (let seed = 0; seed < 32; seed++) {
+    sizes.add(recordedMark({ ...tank, seed }).filter(pixel => pixel[4] === "rgba(255,0,0,1)").length);
+  }
+  assert(sizes.size > 1, "tank seeds vary the mix of fragment shapes");
   assert(!stampGroundDecal({}, { ...decal, footprintWidth: Infinity }),
     "invalid building footprints cannot start a raster loop");
 }

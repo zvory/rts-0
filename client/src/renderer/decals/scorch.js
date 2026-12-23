@@ -60,10 +60,14 @@ export function stampScorch(ctx, decal, downsample) {
   if (span > 128) return false;
   ctx.save();
   try {
+    // Fill gaps behind earlier fragments without reading back the shared texture.
+    ctx.globalCompositeOperation = "destination-over";
     for (let j = -span; j < span; j++) {
       for (let i = -span; i < span; i++) {
         const u = ((i + 0.5) * cos + (j + 0.5) * sin) / rx;
         const v = ((j + 0.5) * cos - (i + 0.5) * sin) / ry;
+        // Even the largest edge (1.21) and patch (+0.25) cannot reach this far.
+        if (u * u + v * v > 1.66 * 1.66) continue;
         const angle = Math.atan2(v, u);
         const edge = 1 + 0.12 * Math.cos(3 * angle + phase) + 0.09 * Math.sin(5 * angle + phase2);
         const patch = 0.29 * shade(i >> 1, j >> 1) + 0.21 * shade(i, j);
@@ -74,16 +78,17 @@ export function stampScorch(ctx, decal, downsample) {
       }
     }
 
+    ctx.globalCompositeOperation = "source-over";
     const color = rgba(normalizeColorNumber(decal.color), 1);
     const count = building ? 5 : tank ? 3 : 2;
     const start = random() * TURN;
     for (let k = 0; k < count; k++) {
-      const angle = start + (k + random() * 0.33) * TURN / count;
-      const radius = 0.49 + random() * 0.32;
+      const angle = start + (k + random() * 0.82) * TURN / count;
+      const radius = 0.25 + random() * 0.83;
       const a = rx * radius * Math.cos(angle), b = ry * radius * Math.sin(angle);
       const px = Math.round((x + a * cos - b * sin) * step);
       const py = Math.round((y + a * sin + b * cos) * step);
-      const shape = CHIPS[(k + (building ? 3 : 0)) % CHIPS.length];
+      const shape = CHIPS[Math.floor(random() * CHIPS.length)];
       stampChip(ctx, shape, color, px, py, random() < 0.5 ? 1 : -1);
     }
   } finally {
