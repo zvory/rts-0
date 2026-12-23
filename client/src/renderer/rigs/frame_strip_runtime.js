@@ -83,6 +83,11 @@ export function renderFrameStripUnit(renderer, entity, strip, texture, options =
   } else {
     updateUprightUnitSprite(renderer, instance);
   }
+  if (options.poolName === "liveUnitRigs") {
+    instance.dissolve?.clear();
+    instance.lastPose = entity.daoMaster && !renderContext.occupiedTrench
+      ? { kind: entity.kind, owner: entity.owner, master: true } : null;
+  }
   updateTrenchMask(instance, renderContext);
   return instance;
 }

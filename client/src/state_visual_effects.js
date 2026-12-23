@@ -87,6 +87,13 @@ export class VisualEffectBuffers {
       if (!reveal) continue;
       this.shotRevealsById.set(ev.from, reveal);
     }
+    // A final shot and a visible death can share a snapshot in either order.
+    // Keep the projectile, but never draw a standing ghost over the casualty.
+    if (this.shotRevealsById.size) {
+      for (const ev of events) {
+        if (ev?.e === EVENT.DEATH) this.shotRevealsById.delete(ev.id);
+      }
+    }
   }
 
   applySnapshotEvents(events, snapshotTime, entityById, experimentalGraphicsEnabled = false, eventTimes) {

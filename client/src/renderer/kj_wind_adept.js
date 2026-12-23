@@ -284,5 +284,5 @@ export function build(THREE, kind) {
     }
   }
   update({});
-  return { root, update };
+  return { body: torso, limbs, weapon: sword, root, update };
 }

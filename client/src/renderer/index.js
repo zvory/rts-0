@@ -32,9 +32,7 @@ import { gfxNoFill, gfxRect, gfxReset, gfxFill, gfxStroke } from "./native_graph
 //
 // Terrain is drawn once into a cached RenderTexture (it never changes mid-match).
 // Snapshot-backed ground decals and classic trenches stamp into persistent textures.
-// Per-entity Graphics are pooled and reconciled by entity id so we never churn the
-// scene graph: each frame we touch the live ids, then hide any pooled object whose
-// id was not seen.
+// Each frame marks pooled graphics by entity ID, then hides unseen objects.
 //
 // PixiJS v8.19.0 is installed as `globalThis.PIXI` by the render worker entry.
 // This module is worker-owned production code; main-thread client modules must not import it.
@@ -88,7 +86,8 @@ import { _drawFog, _fogLevel } from "./fog.js";
 import { buildRendererFeedbackView } from "./feedback_view_model.js";
 import { LabRulerOverlay } from "./lab_ruler_overlay.js";
 import { createEntityPools, LAYERS, _sweep } from "./layers.js";
-import { GroundDecalLayer, riflemanFallsFor, _drawGroundDecals, _initGroundDecalsForMap } from "./decals.js";
+import { unitFallsFor } from "./unit_falls.js";
+import { GroundDecalLayer, _drawGroundDecals, _initGroundDecalsForMap } from "./decals.js";
 import {
   TrenchDecalLayer,
   normalizedTrenches,
@@ -246,7 +245,7 @@ export class Renderer {
     this._groundDecals = new GroundDecalLayer({
       layer: this.layers.decals,
       corpseLayer: this.layers.corpses,
-      falls: riflemanFallsFor(this),
+      falls: unitFallsFor(this),
       pixi: PIXI,
       recordDiagnostic: (label, amount) => this._recordRenderDiagnostic(label, amount),
     });
@@ -792,7 +791,7 @@ export class Renderer {
         }
       }
     });
-    this._drawSafely("riflemanFalls", () => this._rifleman3dExperiment?.drawFalls(this, this.visualNow()));
+    this._drawSafely("unitFalls", () => this._groundDecals?.falls?.draw(this.visualNow()));
     this._drawSafely("modelShadows", () => this._projectedUnitShadows?.flushModelShadows());
     time("renderer.forestUnitOutlines", () => {
       this._drawSafely(
