@@ -51,7 +51,7 @@ export function build(T, kind) {
   }
   const box = (part, c, x, y, z, w, h, d, ...angles) =>
     add(part, c, new T.BoxGeometry(w, h, d), x, y, z, ...angles);
-  function cyl(part, c, x, y, z, r, h, axis = "y", n = 14, rTop = r) {
+  function cyl(part, c, x, y, z, r, h, axis = "y", n = 8, rTop = r) {
     add(
       part,
       c,
@@ -105,7 +105,7 @@ export function build(T, kind) {
   }
   function antenna(x, y, z, h) {
     cyl(hull, black, x, y, z, 0.112, 0.33);
-    for (let i = 0; i < 4; i++) cyl(hull, steel, x, y + i * 0.06, z, 0.13, 0.033);
+    cyl(hull, steel, x, y + 0.09, z, 0.13, 0.18);
     const whip = make(hull, x, y + 0.16, z);
     whip.userData.excludeFromPicking = true;
     const tip = make(whip, 0, h / 2, 0);
@@ -115,7 +115,7 @@ export function build(T, kind) {
     cyl(tip, edge, 0, h / 2 - 0.12, 0, 0.054, 0.11);
     cyl(tip, black, 0, h / 2, 0, 0.074, 0.14);
   }
-  const wheels = carWheels(body, { make, cyl, box, black, tire, steel, edge });
+  const wheels = carWheels(body, { make, cyl, black, tire, steel, edge });
   box(chassis, black, 0, 0.548, 0, 1.79, 0.36, 4.13);
   plate(hull, shade, [0.625, 1.779, 4.175, 0.123], [0.839, 1.838, 4.205, 0.097]);
   plate(
@@ -126,7 +126,7 @@ export function build(T, kind) {
     [1.326, 1.51, 1.464, 0.117, 1.297],
   );
   box(hull, black, 0, 0.984, 2.114, 1.56, 0.525, 0.071);
-  for (let i = -4; i <= 4; i++) box(hull, steel, i * 0.14, 0.986, 2.158, 0.052, 0.461, 0.052);
+  for (let i = -2; i <= 2; i++) box(hull, steel, i * 0.28, 0.986, 2.158, 0.09, 0.461, 0.052);
   for (const s of sides) {
     box(hull, steel, 0, 0.617, s * 2.207, 2.185, 0.171, 0.143);
     box(hull, team, s * 0.856, 1.067, -0.707, 0.14, 0.548, 2.743);
@@ -164,7 +164,7 @@ export function build(T, kind) {
   box(hull, steel, 0, 1.619, 0.506, 0.055, 0.698, 0.086, -0.19);
   box(hull, steel, 0, 1.945, 0.445, 1.729, 0.086, 0.092);
   box(hull, steel, 0, 1.33, 0.575, 1.72, 0.098, 0.122);
-  add(hull, black, new T.TorusGeometry(0.225, 0.038, 6, 16), -0.39, 1.328, 0.274, 0.77);
+  add(hull, black, new T.TorusGeometry(0.225, 0.038, 4, 10), -0.39, 1.328, 0.274, 0.77);
   box(hull, black, -0.39, 1.328, 0.274, 0.464, 0.037, 0.035);
   cyl(hull, steel, -0.39, 1.328, 0.408, 0.043, 0.344, "z");
   // Twin field radios and telescoping aerials.
@@ -174,7 +174,6 @@ export function build(T, kind) {
     box(hull, gold, s * 0.431, 1.554, -1.134, 0.699, 0.13, 1.385);
     for (const z of [-0.75, -1.376]) box(hull, 0x634532, s * 0.431, 1.621, z, 0.702, 0.052, 0.1);
     box(hull, black, s * 0.431, 1.647, -0.962, 0.39, 0.084, 0.25);
-    for (let j = -1; j <= 1; j++) cyl(hull, edge, s * 0.431 + j * 0.122, 1.703, -0.962, 0.046, 0.044);
   }
   for (const [x, z] of [
     [0, 1.692],
@@ -200,8 +199,8 @@ export function build(T, kind) {
     }
   }
   // Rear-mounted spare and its clamp.
-  cyl(hull, black, 0, 1.122, -2.18, 0.48, 0.26, "z", 20);
-  cyl(hull, tire, 0, 1.122, -2.18, 0.51, 0.2, "z", 20);
+  cyl(hull, black, 0, 1.122, -2.18, 0.48, 0.26, "z", 12);
+  cyl(hull, tire, 0, 1.122, -2.18, 0.51, 0.2, "z", 12);
   cyl(hull, steel, 0, 1.122, -2.31, 0.304, 0.07, "z");
   cyl(hull, black, 0, 1.122, -2.35, 0.226, 0.03, "z");
   cyl(hull, edge, 0, 1.122, -2.38, 0.11, 0.062, "z", 6);

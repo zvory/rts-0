@@ -54,7 +54,7 @@ export function build(T, kind) {
   }
   const box = (part, c, x, y, z, w, h, d, ...angles) =>
     add(part, c, new T.BoxGeometry(w, h, d), x, y, z, ...angles);
-  function cyl(part, c, x, y, z, r, h, axis = "y", n = 14, rTop = r) {
+  function cyl(part, c, x, y, z, r, h, axis = "y", n = 8, rTop = r) {
     add(
       part,
       c,
@@ -106,7 +106,7 @@ export function build(T, kind) {
     cyl(hull, edge, x, y, z + 0.077, r * 0.84, 0.04, "z");
     cyl(hull, 0xffedac, x, y, z + 0.1, r * 0.68, 0.04, "z", 12, r * 0.52);
   }
-  const wheels = carWheels(chassis, { make, cyl, box, black, tire, steel, edge });
+  const wheels = carWheels(chassis, { make, cyl, black, tire, steel, edge });
   box(chassis, black, 0, 0.548, 0, 1.79, 0.36, 4.13);
   plate(hull, shade, [0.625, 1.779, 4.175, 0.123], [0.839, 1.838, 4.205, 0.097]);
   if (!assembly) plate(
@@ -145,7 +145,7 @@ export function build(T, kind) {
     }
   }
   box(hull, black, 0, 0.984, 2.114, 1.56, 0.525, 0.071);
-  for (let i = -4; i <= 4; i++) box(hull, steel, i * 0.14, 0.986, 2.158, 0.052, 0.461, 0.052);
+  for (let i = -2; i <= 2; i++) box(hull, steel, i * 0.28, 0.986, 2.158, 0.09, 0.461, 0.052);
   for (const s of sides) {
     box(hull, steel, 0, 0.617, s * 2.207, 2.185, 0.171, 0.143);
     box(hull, team, s * 0.856, 1.067, -0.707, 0.14, 0.548, 2.743);
@@ -184,7 +184,7 @@ export function build(T, kind) {
   box(hull, steel, 0, 1.619, 0.506, 0.055, 0.698, 0.086, -0.19);
   box(hull, steel, 0, 1.945, 0.445, 1.729, 0.086, 0.092);
   box(hull, steel, 0, 1.33, 0.575, 1.72, 0.098, 0.122);
-  add(hull, black, new T.TorusGeometry(0.225, 0.038, 6, 16), -0.39, 1.328, 0.274, 0.77);
+  add(hull, black, new T.TorusGeometry(0.225, 0.038, 4, 10), -0.39, 1.328, 0.274, 0.77);
   box(hull, black, -0.39, 1.328, 0.274, 0.464, 0.037, 0.035);
   cyl(hull, steel, -0.39, 1.328, 0.408, 0.043, 0.344, "z");
   box(hull, black, 0, 0.96, -1.2, 0.8, 0.098, 0.8);
@@ -200,8 +200,8 @@ export function build(T, kind) {
     for (const z of [-1.79, -1.35]) cyl(hull, 0x423427, s * 0.563, 1.093, z, 0.201, 0.068, "z");
   }
   // Spare tyre on the tailgate.
-  cyl(hull, tire, 0, 1.126, -2.236, 0.462, 0.289, "z", 20);
-  cyl(hull, black, 0, 1.126, -2.385, 0.319, 0.03, "z", 20);
+  cyl(hull, tire, 0, 1.126, -2.236, 0.462, 0.289, "z", 12);
+  cyl(hull, black, 0, 1.126, -2.385, 0.319, 0.03, "z", 12);
   cyl(hull, team, 0, 1.126, -2.406, 0.253, 0.053, "z", 12);
   cyl(hull, steel, 0, 1.126, -2.446, 0.108, 0.061, "z", 8);
   for (const [part, materials] of batches) {
