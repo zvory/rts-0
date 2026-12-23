@@ -1,3 +1,4 @@
+import { combineBuildingParts, rodSides } from "./building_geometry.js";
 export function fieldBuilding(T, root, seed, brickPaint = false) {
   const V = T.Vector3;
   function rand() {
@@ -124,7 +125,7 @@ export function fieldBuilding(T, root, seed, brickPaint = false) {
     const v = new V(...b).sub(new V(...a)),
       mid = new V(...a).addScaledVector(v, 0.5);
     const o = mesh(
-      new T.CylinderGeometry(rTop, r, v.length(), r > 0.25 ? 40 : 10),
+      new T.CylinderGeometry(rTop, r, v.length(), rodSides(Math.max(r, rTop) * 7.45)),
       m,
       ...mid.toArray(),
       p,
@@ -135,31 +136,7 @@ export function fieldBuilding(T, root, seed, brickPaint = false) {
   function post(x, z, y, h, r, m, p, rt) {
     return rod([x, y, z], [x, y + h, z], r, m, p, rt);
   }
-  function combine(parent) {
-    const batches = new Map();
-    for (const o of parent.children.slice()) {
-      if (!o.isMesh || o.material.transparent) continue;
-      const mat = o.material;
-      if (!batches.has(mat))
-        batches.set(mat, { position: [], normal: [], uv: [] });
-      const batch = batches.get(mat);
-      o.updateMatrix();
-      const g = (
-        o.geometry.index ? o.geometry.toNonIndexed() : o.geometry
-      ).applyMatrix4(o.matrix);
-      for (const name in batch) batch[name].push(...g.attributes[name].array);
-      parent.remove(o);
-    }
-    for (const [material, attrs] of batches) {
-      const geometry = new T.BufferGeometry();
-      for (const k in attrs)
-        geometry.setAttribute(
-          k,
-          new T.Float32BufferAttribute(attrs[k], k === "uv" ? 2 : 3),
-        );
-      mesh(geometry, material, 0, 0, 0, parent);
-    }
-  }
+  const combine = parent => combineBuildingParts(T, parent);
 
   return { mats, mesh, box, rod, post, combine, rand, texture, finish };
 }

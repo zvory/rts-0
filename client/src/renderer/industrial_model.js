@@ -1,3 +1,4 @@
+import { combineBuildingParts, rodSides } from "./building_geometry.js";
 // Each scratch rig owns its materials, geometry and animated roof fans.
 export function createIndustrialModel(T, roofColor, { works = false } = {}) {
   const pi = Math.PI,
@@ -163,7 +164,7 @@ export function createIndustrialModel(T, roofColor, { works = false } = {}) {
     function rod(a, b, r, m, p, rTop = r) {
       const v = new V(...b).sub(new V(...a)),
         mid = new V(...a).addScaledVector(v, 0.5);
-      const o = mesh(new T.CylinderGeometry(rTop, r, v.length(), r > 0.25 ? 24 : 8), m, ...mid.toArray(), p);
+      const o = mesh(new T.CylinderGeometry(rTop, r, v.length(), rodSides(Math.max(r, rTop) * 7.95)), m, ...mid.toArray(), p);
       o.quaternion.setFromUnitVectors(new V(0, 1, 0), v.normalize());
       return o;
     }
@@ -173,24 +174,7 @@ export function createIndustrialModel(T, roofColor, { works = false } = {}) {
     return { mesh, box, rod, post };
   }
   const { mesh, box, rod, post } = primitives(root);
-  function combine(parent) {
-    const batches = new Map();
-    for (const o of parent.children.slice()) {
-      if (!o.isMesh || o.material.transparent) continue;
-      const mat = o.material;
-      if (!batches.has(mat)) batches.set(mat, { position: [], normal: [], uv: [] });
-      const batch = batches.get(mat);
-      o.updateMatrix();
-      const g = (o.geometry.index ? o.geometry.toNonIndexed() : o.geometry).applyMatrix4(o.matrix);
-      for (const name in batch) batch[name].push(...g.attributes[name].array);
-      parent.remove(o);
-    }
-    for (const [material, attrs] of batches) {
-      const geometry = new T.BufferGeometry();
-      for (const k in attrs) geometry.setAttribute(k, new T.Float32BufferAttribute(attrs[k], k === "uv" ? 2 : 3));
-      mesh(geometry, material, 0, 0, 0, parent);
-    }
-  }
+  const combine = parent => combineBuildingParts(T, parent);
 
   function group() {
     const g = new T.Group();

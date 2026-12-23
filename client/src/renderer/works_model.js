@@ -108,7 +108,7 @@ function build(T, parts, scale, stage) {
       box(s * 7.17, 1.01, 3, 0.35, 0.13, 5, "trim");
     }
     for (const x of [3.19, 6.41]) {
-      const tire = mesh(new T.TorusGeometry(0.363, 0.119, 8, 24), "door", x, 0.393, 5.88);
+      const tire = mesh(new T.TorusGeometry(0.363, 0.119, 5, 12), "door", x, 0.393, 5.88);
       tire.rotation.x = Math.PI / 2;
       post(x, 5.88, 0.24, 0.21, 0.279, "steel");
       post(x, 5.88, 0.45, 0.055, 0.181, "dark");
@@ -185,7 +185,7 @@ function build(T, parts, scale, stage) {
       for (const u of [0.14, 0.56, 0.83, 0.97]) post(x, z, 4.65 + u * (height - 4.65), 0.145, 1.06 - u * 0.35, "dark");
       post(x, z, height - 0.99, 0.45, 0.714, "trim");
       post(x, z, height - 0.2, 0.28, 0.79, "soot");
-      const lip = mesh(new T.TorusGeometry(0.67, 0.105, 8, 32), "steel", x, height + 0.1, z);
+      const lip = mesh(new T.TorusGeometry(0.67, 0.105, 6, 16), "steel", x, height + 0.1, z);
       lip.rotation.x = Math.PI / 2;
       post(x, z, height + 0.08, 0.014, 0.588, new T.MeshBasicMaterial({ color: 0x191715 }));
     }
@@ -212,7 +212,7 @@ function build(T, parts, scale, stage) {
     for (let j = 0; j < 4; j++) box(-4.17, 2.55 + j * 0.3, 3.65, 2.51, 0.235, 0.12, "steel");
     // Loose wheels, hubs, spare recoil cylinders, and a breech on timber blocks.
     function wheel(x, z, r) {
-      const tire = mesh(new T.TorusGeometry(r * 0.83, r * 0.17, 8, 24), "door", x, 0.2 + r * 0.17, z);
+      const tire = mesh(new T.TorusGeometry(r * 0.83, r * 0.17, 5, 12), "door", x, 0.2 + r * 0.17, z);
       tire.rotation.x = Math.PI / 2;
       post(x, z, 0.2, 0.18, r * 0.72, "olive");
       for (let i = 0; i < 4; i++) box(x, 0.345, z, r * 1.44, 0.1, 0.08, "steel").rotation.y = (i * Math.PI) / 4;

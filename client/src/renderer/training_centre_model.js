@@ -70,23 +70,16 @@ export function build(T, stage) {
     box(0, 1.386, 0.122, 0.48, 0.62, 0.04, "ink", target);
     rod([0, 1.895, 0.119], [0, 1.895, 0.16], 0.19, "ink", target);
     box(0, 1.695, 0.14, 0.19, 0.23, 0.033, "ink", target);
-    for (let j = 0; j < 3; j++)
-      box(
-        rand() * 0.3 - 0.15,
-        1.28 + rand() * 0.35,
-        0.15,
-        0.049,
-        0.053,
-        0.02,
-        "wall",
-        target,
-      );
     combine(target);
     box(x, 0.93, 3.21, 1.28, 0.13, 0.78, "wood");
     for (const sign of [-1, 1])
       box(x + sign * 0.45, 0.51, 3.21, 0.11, 0.83, 0.61, "dark");
     if (i === 1 || i === 3) crate(x + 0.24, 1.14, 3.29, 0.48, 0.28, 0.38);
   }
+
+  // Preserve the chalk flecks and desk layouts after removing the tiny
+  // bullet-hole meshes (three random coordinate pairs per target).
+  for (let i = 0; i < targets.length * 6; i++) rand();
 
   // Open classroom. Lower the front wall enough to see all six desks.
   box(3.12, 0.14, 0.01, 4.54, 0.28, 9.66, "wall");
