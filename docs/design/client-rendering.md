@@ -190,15 +190,18 @@ visibility and paint. Procedural models share a scratch rig per kind.
 On a live `quietWreck` death the Tank settles on its tracks, dips its barrel and fades without particles. Entity ID varies the suspension failure. Other Tank deaths retain the explosive breakups. Historical decals never trigger either animation.
 
 Tank and Scout Car damage is cosmetic and local to the viewer. The display-only
-`vehicleHits` field carries up to three distinct, hull-relative contacts on a 7×7
-grid (seven bits per contact, low six bits index cells 1–49, bit six selects a
-shell crater). Bit 21 fixes the side of loose panels at the first hit. The
+`vehicleHits` field carries up to three distinct, hull-relative contacts across
+four armor faces (seven bits per contact, low six bits index 15 positions each
+on −X, +X, rear and front in order, bit six selects a shell crater). Bit 21 fixes the side of loose panels at the first hit. The
 worker replaces that bit with the HP tier in the existing model depth attribute.
 The color pass samples a shared 64×64 scorch texture. No damage state travels on
 the wire. A repaired-to-full vehicle, visibility loss or a runtime reset clears
 the history. Damage sustained outside vision can still show through HP-based wear.
 
 Direct marks reuse visible spark or explosion contacts at visual arrival.
+The dominant normalized contact axis selects the face before rounding. Marks
+use a model-specific strike height and the rest pose of each outward plate.
+Horizontal decks receive no marks and far-side scars rotate into view with the hull.
 Area blasts approximate the side from the visible blast center and require an
 observed HP drop within the blast radius. At 55% HP or below, grilles bend,
 the Tank loses a skirt panel, the Scout Car loses windshield glass and four

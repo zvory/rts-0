@@ -8,7 +8,14 @@ export const modelHull = {
 };
 export const CONTACT_LIFT = 6;
 const MAX_PENDING = 24;
-const cell = x => Math.round(Math.max(0, Math.min(6, 3 + 6 * x)));
+// Choose the face before rounding, so neighboring hits at a corner
+// cannot jump from the flank to the bow. Faces are -X, +X, -Z, +Z.
+function contactCell(side, front) {
+  const flank = Math.abs(side) >= Math.abs(front);
+  const face = (flank ? 0 : 2) + ((flank ? side : front) > 0 ? 1 : 0);
+  const along = flank ? front : side;
+  return 1 + face * 15 + Math.round(Math.max(0, Math.min(14, 7 + 14 * along)));
+}
 
 function visible(target) {
   return target && modelHull[target.kind] && !target.shotReveal && !target.aboveFogReveal &&
@@ -25,9 +32,8 @@ export class VehicleHits {
     const hull = modelHull[target.kind];
     const dx = contact.x - target.x, dy = contact.y + CONTACT_LIFT - target.y;
     const c = Math.cos(target.facing || 0), s = Math.sin(target.facing || 0);
-    const side = cell((dx * s - dy * c) / hull.width);
-    const front = cell((dx * c + dy * s) / hull.length);
-    const code = 1 + side + front * 7 + (explosive ? 64 : 0);
+    const cell = contactCell((dx * s - dy * c) / hull.width, (dx * c + dy * s) / hull.length);
+    const code = cell + (explosive ? 64 : 0);
     if (!Number.isFinite(code)) return;
     let record = this.records.get(target.id);
     if (!record) {
@@ -75,7 +81,8 @@ export class VehicleHits {
       // Anchor the loose panels to the first hit. Never swap missing parts
       // to the other side when another gun starts firing.
       if (!marks.length) {
-        const side = ((code & 63) - 1) % 7 - 3;
+        const cell = (code & 63) - 1;
+        const side = cell < 15 ? -1 : cell < 30 ? 1 : cell % 15 - 7;
         record.side = side ? Math.sign(side) : (target.id % 2 ? 1 : -1);
       }
       const old = marks.indexOf(code);

@@ -215,7 +215,7 @@ export function build(T, kind) {
       geometry.setAttribute("position", new T.Float32BufferAttribute(positions, 3));
       geometry.setAttribute("color", new T.Float32BufferAttribute(colors, 3));
       geometry.computeVertexNormals();
-      hullCoordinates(T, geometry, part, hull, 1.18, 2.2);
+      hullCoordinates(T, geometry, part, hull, 1.18, 2.2, 1.02);
       part.add(new T.Mesh(geometry, material));
     }
   }
