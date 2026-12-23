@@ -1,3 +1,4 @@
+import { unitTeamColor } from "./rigs/unit_team_color.js";
 import { carWheels, poseCar } from "./kj_car_suspension.js";
 import { progress, arc, scorch } from "./kj_car_wreck.js";
 
@@ -228,7 +229,7 @@ export function build(T, kind) {
   function update(params) {
     const { wreckMs, whipPitch = 0, whipRoll = 0, color = 0xffffff } = params;
     const ms = wreckMs ?? 0;
-    fixed.color.setScalar(scorch(paints, color, ms));
+    fixed.color.setScalar(scorch(paints, unitTeamColor(color, kind), ms));
     const live = poseCar(hull, wheels, scale, params);
     // Rear axle fails, pitching the radio deck down onto the road.
     const fall = progress(ms, 360);
