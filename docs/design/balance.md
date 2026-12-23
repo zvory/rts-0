@@ -946,7 +946,12 @@ See [Vector Field](vector-field.md) for placement, rank geometry, force, and pre
 
 ### Building repair and AT gun Dao targets
 
-Right-clicking a damaged owned completed building, Tank, Scout Car, Rocket Truck, Mortar Team, or AT Gun
+Auto-repair defaults off. Every ten ticks, idle workers with auto-repair enabled and no queued
+orders choose the nearest eligible target within six tiles (center to center, lowest id breaks ties).
+They use the same repair order and costs. Leaving that radius or disabling the toggle ends automatic
+work. Manual repairs can follow a vehicle beyond that range.
+
+Right-clicking a damaged owned completed building, Tank, Scout Car, Command Car, Rocket Truck, Artillery, Mortar Team, or AT Gun
 with Engineers or Serfs assigns repairs at
 2 HP per second per worker; multiple repairers add their rates. Healing Seals retain their
 non-repairable consumable capacity, and neutral field obstacles remain outside owned-building

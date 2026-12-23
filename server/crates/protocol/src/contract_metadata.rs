@@ -589,6 +589,8 @@ const ABILITY_CODES: &[(&str, u8)] = &[
     (abilities::ARMOR_TREASURE, 25),
     (abilities::VITALITY_TREASURE, 26),
     (abilities::BREAKTHROUGH_TREASURE, 29),
+    // Worker order toggle only, never a useAbility spell.
+    ("repair", 30),
 ];
 
 const ABILITY_OBJECT_KIND_CODES: &[(&str, u8)] = &[

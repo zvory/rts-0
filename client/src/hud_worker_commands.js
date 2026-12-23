@@ -2,7 +2,7 @@ import { KIND } from "./protocol.js";
 import { STATS, UPGRADES, workerBuildCardSlotsForFaction, workerBuildablesForFaction } from "./config.js";
 import { attackDescriptor, holdDescriptor, moveDescriptor, stopDescriptor } from "./hud_unit_commands.js";
 
-export function workerCommandSlots(ctx, unitIds, factionId) {
+export function workerCommandSlots(ctx, unitIds, factionId, autoRepair) {
   return [
     moveDescriptor(ctx, unitIds),
     holdDescriptor(unitIds),
@@ -34,6 +34,20 @@ export function workerCommandSlots(ctx, unitIds, factionId) {
       enabled: unitIds.length > 0,
     } : null,
     null,
+    {
+      id: "worker:repair",
+      commandId: "worker.repair",
+      kind: "button",
+      action: "repair",
+      intent: { type: "beginCommandTarget", target: "repair" },
+      contextIntent: { type: "setAutocast", ability: "repair", unitIds, enabled: !autoRepair },
+      contextHotkeyModifiers: ["alt"],
+      icon: "REP",
+      label: "Repair",
+      title: "Repair an owned vehicle or building for resources. Right-click to toggle auto-repair within 6 tiles while idle.",
+      enabled: unitIds.length > 0,
+      cls: [ctx.commandTarget === "repair" && "active", autoRepair && "autocast-enabled"].filter(Boolean).join(" "),
+    },
   ];
 }
 

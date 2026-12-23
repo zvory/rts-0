@@ -98,6 +98,7 @@ impl Order {
 
     pub fn repair(target: u32) -> Self {
         Order::Repair(RepairOrder {
+            automatic: false,
             intent: TargetIntent { target },
             ticks: 0,
             routing: FootprintRouting::default(),
@@ -713,6 +714,8 @@ pub enum GatherPhase {
 /// Repair intent and authoritative work timer; path routing is rebuilt normally after restores.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct RepairOrder {
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub(crate) automatic: bool,
     pub intent: TargetIntent,
     pub ticks: u32,
     #[serde(default)]

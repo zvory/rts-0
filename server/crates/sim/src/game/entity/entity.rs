@@ -80,6 +80,8 @@ pub struct Entity {
     pub(crate) escape_treasure: Option<u32>,
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub(crate) escape_autocast_disabled: bool,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub(crate) auto_repair: bool,
     pub hp: u32,
     /// Full health ceiling. Construction earns current HP over time; damage never lowers this value.
     pub max_hp: u32,
@@ -153,6 +155,7 @@ impl Entity {
             shield: None,
             escape_treasure: None,
             escape_autocast_disabled: false,
+            auto_repair: false,
             last_damage_tick: None,
             last_damage_pos: None,
             movement: Some(MovementState::default()),
@@ -216,6 +219,7 @@ impl Entity {
             shield: None,
             escape_treasure: None,
             escape_autocast_disabled: false,
+            auto_repair: false,
             last_damage_tick: None,
             last_damage_pos: None,
             movement: None,
@@ -281,6 +285,7 @@ impl Entity {
             shield: None,
             escape_treasure: None,
             escape_autocast_disabled: false,
+            auto_repair: false,
             last_damage_tick: None,
             last_damage_pos: None,
             movement: None,

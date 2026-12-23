@@ -322,8 +322,9 @@ export function buildUnitCard(ctx, selection) {
     (workerSelected ? "worker-main" : "no-build");
 
   if (workerSelected) {
-    const slots = workerCommandSlots(ctx, unitIds, factionId);
-    return card("unit", signature, slots, { abilityAffordances: clocks });
+    const autoRepair = ownUnits.some((unit) => abilityAutocastEnabled(unit, "repair"));
+    const slots = workerCommandSlots(ctx, unitIds, factionId, autoRepair);
+    return card("unit", signature + "|autoRepair:" + autoRepair, slots, { abilityAffordances: clocks });
   }
 
   const slots = new Array(9).fill(null);

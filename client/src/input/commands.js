@@ -63,6 +63,13 @@ export function _onRightClick(p, ev = {}) {
 export function _issueTargetedCommand(p, ev = {}) {
   const intent = clientIntent(this);
   const commandTarget = intent?.commandTarget;
+  if (commandTarget === "repair") {
+    const target = this._entityAtScreen(p, false, (entity) => repairableTarget(this, entity));
+    const action = repairAction(this, target);
+    if (!action) return false;
+    issueNormalRightClickAction(this, action, !!ev.shiftKey);
+    return true;
+  }
   const ownUnits = this._selectedOwnUnitIds();
   const landUnits = selectedOwnLandUnitIds(this, ownUnits);
   const producers = ownUnits.length === 0 ? this._selectedProducerBuildingIds() : [];
@@ -238,6 +245,19 @@ export function _issueTargetedCommand(p, ev = {}) {
   return true;
 }
 
+function repairableTarget(input, target) {
+  return target && ownOwner(input.state, target.owner, input.controlPolicy) && (isBuilding(target.kind) || REPAIRABLE_UNIT_KINDS.includes(target.kind))
+      && ![KIND.HEALING_SEAL, KIND.BARBED_WIRE].includes(target.kind)
+      && !Number.isFinite(target.buildProgress) && target.hp > 0 && target.hp < target.maxHp;
+}
+
+function repairAction(input, target) {
+  if (!repairableTarget(input, target)) return null;
+  const units = input._selectedWorkerIds();
+  return units.length ? { kind: "repair", units, target,
+    feedback: rightClickFeedback("move", target.x, target.y) } : null;
+}
+
 function normalRightClickAction(input, p) {
   const ownUnits = input._selectedOwnUnitIds();
   const landUnits = selectedOwnLandUnitIds(input, ownUnits);
@@ -262,13 +282,8 @@ function normalRightClickAction(input, p) {
     };
   }
 
-  if (target && ownOwner(input.state, target.owner, input.controlPolicy) && (isBuilding(target.kind) || REPAIRABLE_UNIT_KINDS.includes(target.kind))
-      && ![KIND.HEALING_SEAL, KIND.BARBED_WIRE].includes(target.kind)
-      && !Number.isFinite(target.buildProgress) && target.hp > 0 && target.hp < target.maxHp) {
-    const repairers = input._selectedWorkerIds();
-    if (repairers.length) return { kind: "repair", units: repairers, target,
-      feedback: rightClickFeedback("move", target.x, target.y) };
-  }
+  const repair = repairAction(input, target);
+  if (repair) return repair;
   if ([KIND.TOURNAMENT_GROUNDS, KIND.PROVEN_GROUNDS].includes(target?.kind) && ownOwner(input.state, target.owner, input.controlPolicy)
       && !Number.isFinite(target.buildProgress)) {
     const entrants = ownUnits.filter((id) => {

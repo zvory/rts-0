@@ -185,3 +185,106 @@ fn vehicle_repair_stacks_workers_and_waits_for_funds() {
         "active vehicle repair billing",
     );
 }
+
+fn toggle(game: &mut Game, worker: u32, enabled: bool) {
+    game.enqueue(
+        1,
+        Command::from_protocol(crate::protocol::Command::SetAutocast {
+            units: vec![worker],
+            ability: "repair".into(),
+            enabled,
+        }),
+    );
+}
+
+#[test]
+fn auto_repair_prefers_nearest_then_continues_to_building_and_can_be_disabled() {
+    let (mut game, worker, target) = fixture(EntityKind::CommandCar);
+    let building = game
+        .state
+        .entities
+        .spawn_building(1, EntityKind::Barracks, 416.0, 608.0, true)
+        .unwrap();
+    game.state
+        .entities
+        .get_mut(building)
+        .unwrap()
+        .apply_damage(50, None);
+    game.state.entities.get_mut(target).unwrap().restore_hp(19);
+    for _ in 0..12 {
+        game.tick();
+    }
+    assert!(matches!(
+        game.state.entities.get(worker).unwrap().order(),
+        Order::Idle
+    ));
+    toggle(&mut game, worker, true);
+    for _ in 0..10 {
+        game.tick();
+    }
+    assert!(
+        matches!(game.state.entities.get(worker).unwrap().order(), Order::Repair(o) if o.automatic && o.intent.target == target)
+    );
+    assert!(game.snapshot_for(1).entities.iter().any(|e| e.id == worker
+        && e.abilities
+            .iter()
+            .any(|a| a.ability == "repair" && a.autocast_enabled == Some(true))));
+    let mut restored = restore_checkpoint_and_assert_equivalent(&game, "auto repair");
+    tick_pair_for(&mut game, &mut restored, 40, "auto repair continues");
+    assert!(
+        matches!(game.state.entities.get(worker).unwrap().order(), Order::Repair(o) if o.automatic && o.intent.target == building)
+    );
+    toggle(&mut game, worker, false);
+    for _ in 0..15 {
+        game.tick();
+    }
+    assert!(matches!(
+        game.state.entities.get(worker).unwrap().order(),
+        Order::Idle
+    ));
+}
+
+#[test]
+fn auto_repair_respects_range_ownership_and_manual_work() {
+    let (mut game, worker, target) = fixture(EntityKind::Tank);
+    let far = game
+        .state
+        .entities
+        .spawn_unit(1, EntityKind::Worker, 900.0, 600.0)
+        .unwrap();
+    let other = game
+        .state
+        .entities
+        .spawn_unit(2, EntityKind::Worker, 630.0, 600.0)
+        .unwrap();
+    for id in [worker, far, other, target] {
+        toggle(&mut game, id, true);
+    }
+    game.enqueue(
+        1,
+        Command::HoldPosition {
+            units: vec![worker],
+            queued: false,
+        },
+    );
+    for _ in 0..30 {
+        game.tick();
+    }
+    assert!(matches!(
+        game.state.entities.get(worker).unwrap().order(),
+        Order::HoldPosition
+    ));
+    assert!(matches!(
+        game.state.entities.get(far).unwrap().order(),
+        Order::Idle
+    ));
+    for id in [other, target] {
+        assert!(!game.state.entities.get(id).unwrap().auto_repair);
+    }
+    issue(&mut game, worker, target, false);
+    toggle(&mut game, worker, false);
+    game.tick();
+    assert!(
+        matches!(game.state.entities.get(worker).unwrap().order(), Order::Repair(o) if !o.automatic)
+    );
+}

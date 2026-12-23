@@ -563,6 +563,19 @@ pub fn project_entity(
                 });
             }
         }
+        if entity.kind == EntityKind::Worker && entity.auto_repair {
+            view.abilities.push(AbilityCooldownView {
+                ability: "repair".into(),
+                cooldown_left: 0,
+                remaining_uses: None,
+                autocast_enabled: Some(true),
+                active_object_id: None,
+                available_tick: None,
+                lockout_until_tick: None,
+                expires_in: None,
+                charge_recharge_left: None,
+            });
+        }
         if entity.escape_treasure.is_some() {
             view.abilities.push(AbilityCooldownView {
                 ability: "escapeTreasure".into(),
