@@ -12,16 +12,17 @@ scene, pauses it, checks the catalog, passes the session ID and closes on exit.
 ## Lab screenshot or video
 
 Run this from the worktree root. Adapt the owner, kind and world coordinates. For a still,
-replace the last two lines inside the callback with the screenshot call below.
+replace the last three lines inside the callback with the screenshot call below.
 
 ```bash
 node --input-type=module <<'JS'
 import { withLab } from "./scripts/interact/review.ts";
 await withLab(async lab => {
-  await lab.spawn([{ owner: 1, kind: "rifleman", x: 960, y: 960, alias: "subject" }]);
+  await lab.spawn([{ owner: 1, kind: "rifleman", x: 1088, y: 960, alias: "subject" }]);
   await lab.focus("subject", 160);
-  await lab.move("subject", 1100, 960);
-  console.log(await lab.video("motion"));
+  await lab.move("subject", 1220, 960);
+  const viewport = { width: 1000, height: 700, deviceScaleFactor: 1 };
+  console.log(await lab.video("motion", { viewport }));
 });
 JS
 ```
@@ -80,6 +81,7 @@ Use `shutdown` for immediate teardown.
 
 ## Recover
 
+- For `sessionActive`, check `lab status`. The helper leaves an existing session untouched.
 - Cold builds take time. Check `status` after interruption. Repeat `open` to recover the ID.
   For `daemonCheckoutMismatch`, inspect status and use the returned shutdown command only
   when safe to discard the scene. Never silently replace a daemon.

@@ -26,7 +26,7 @@ final argument must be one JSON object:
 ```bash
 node scripts/interact/cli.mjs lab open '{"viewport":{"width":1000,"height":700,"deviceScaleFactor":1}}'
 node scripts/interact/cli.mjs lab catalog '{"sessionId":"<id>","categories":["players","units","commands"]}'
-node scripts/interact/cli.mjs lab spawn '{"sessionId":"<id>","spawns":[{"owner":1,"kind":"rifleman","x":960,"y":960,"alias":"subject"}]}'
+node scripts/interact/cli.mjs lab spawn '{"sessionId":"<id>","spawns":[{"owner":1,"kind":"rifleman","x":1088,"y":960,"alias":"subject"}]}'
 node scripts/interact/cli.mjs lab update '{"sessionId":"<id>","updates":[{"operation":"move","entity":"subject","x":1100,"y":960}]}'
 node scripts/interact/cli.mjs lab remove '{"sessionId":"<id>","refs":["subject"]}'
 node scripts/interact/cli.mjs lab vision '{"sessionId":"<id>","vision":{"mode":"team","teamId":1}}'
@@ -560,14 +560,16 @@ the render clock can age transient visual effects, so arrange those effects at c
 
 Run this from the worktree root. One fixed capture supplies both playback speeds.
 The helper uses the existing CLI in process and closes the Lab even if the callback throws.
+It sets `exclusive: true` on Lab open. An existing or opening session produces `sessionActive`
+without changing that scene. Ordinary CLI opens still recover the existing session.
 
 ```bash
 node --input-type=module <<'JS'
 import { withLab } from "./scripts/interact/review.ts";
 await withLab(async lab => {
-  await lab.spawn([{ owner: 1, kind: "rifleman", alias: "scout", x: 960, y: 960 }]);
+  await lab.spawn([{ owner: 1, kind: "rifleman", alias: "scout", x: 1088, y: 960 }]);
   await lab.focus("scout", 180);
-  await lab.move("scout", 1100, 960);
+  await lab.move("scout", 1220, 960);
   console.log(await lab.video("advance", {
     seconds: 3, speeds: [1, 0.25], frames: [0, 15, 45, 89],
     viewport: { width: 1000, height: 700, deviceScaleFactor: 1 },
@@ -586,7 +588,9 @@ JS
 - `lab.video(name, options)` defaults to three seconds at 30 FPS. Capture options include
   `seconds`, `viewport` and `visualStartMs`. Finishing options include `format` (WebM),
   `preset` (balanced), `speeds` (default `[1]`) and optional zero-based source `frames`
-  for the contact sheet. The frame selection leaves the exported clips intact.
+  for the contact sheet. Choose 1–4 distinct speeds from 0.25 to 8 and 1–12 strictly increasing
+  frame indices. Omit indices for up to six evenly spaced samples. The frame selection leaves
+  the exported clips intact.
 - Keep the returned `artifactId` for the original capture. Inspect the local `review` PNG
   once with image tools. Each entry in `outputs` includes its own artifact ID, playback
   speed and delivery location. Use `localPath` when present, otherwise link `url`.

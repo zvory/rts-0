@@ -18,7 +18,7 @@ export async function reviewSheet(artifactId: string, options: { frames?: number
     throw mediaError("invalidInput", `Choose 1–12 strictly increasing frame indices from 0 to ${total - 1}.`);
   }
 
-  const columns = Math.min(3, frames.length);
+  const columns = frames.length === 4 ? 2 : Math.min(3, frames.length);
   const rows = Math.ceil(frames.length / columns);
   const filter = [
     `select='${frames.map(n => `eq(n,${n})`).join("+")}'`,

@@ -32,8 +32,9 @@ try {
   const sample = await readSheet(id);
   assert.deepEqual([sample.width, sample.height], [964, 482]);
   const selected = await readSheet(id, [1, 3, 6, 8]);
+  assert.deepEqual([selected.width, selected.height], [642, 482]);
   const red = (x, y) => selected.data[(y * selected.width + x) * 4];
-  assert.ok(red(160, 120) < 10 && red(482, 120) > 245 && red(804, 120) < 10 && red(160, 362) < 10);
+  assert.ok(red(160, 120) < 10 && red(482, 120) > 245 && red(160, 362) < 10 && red(482, 362) < 10);
   const single = await readSheet(await render("single.webm", 1));
   assert.deepEqual([single.width, single.height], [320, 240]);
   for (const frames of [[], [1, 1], [2, 0], [9], [-1], [0.5], ["0"], Array(2), Array(13).fill(1)]) {

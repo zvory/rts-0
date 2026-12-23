@@ -21,6 +21,7 @@ export interface ServiceInput extends JsonObject {
   seed?: string | number;
   scenario?: string;
   visualProfile?: string;
+  exclusive?: boolean;
   id?: string;
   unit?: string;
   count?: number;
