@@ -63,7 +63,7 @@ function tri([x, y, z], [a, b, c], [u, v, w], base, fade) {
       }
     }
 }
-function compact(cx, cy, r, time, id) {
+function compact(cx, cy, r, time, id, wall = false) {
   r *= 0.5;
   let seed = 125 + id * 321,
     rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -89,13 +89,13 @@ function compact(cx, cy, r, time, id) {
 
   // Short-lived dust and cooling fire
   for (let i = 0; i < 9; i++) {
-    const angle = i * 2.4,
+    const angle = wall ? 1.35 * Math.sin(i * 2.4) : i * 2.4,
       d = (0.55 + 0.35 * rnd()) * spread,
       s = (0.1 + 0.15 * rnd()) * grow;
     chunk(cos(angle) * d, sin(angle) * d, 0.05, s, s, s * 0.65, angle, q, 3, 0.65 - 1.3 * q);
   }
   for (let i = 0; i < 10; i++) {
-    const angle = i * 2.4 + q * 0.5,
+    const angle = wall ? 0.97 * Math.sin(i * 2.4) : i * 2.4 + q * 0.5,
       d = i === 0 ? 0 : (0.27 + 0.33 * rnd()) * spread;
     const size =
       (i === 0 ? 0.58 : 0.25 + 0.21 * rnd()) * (0.42 + 0.58 * grow) * max(0, 1 - 1.68 * max(0, q - 0.19));
@@ -118,10 +118,10 @@ function compact(cx, cy, r, time, id) {
   chunk(0, 0.09, 0.45, core, core * 1.22, core, 0.1, 3 * q, 14 - 9 * q, 1);
   // Slim tapered streaks break up into tumbling flecks
   for (let i = 0; i < 48; i++) {
-    const angle = i * 2.4 + 0.27 * rnd(),
+    const angle = wall ? (rnd() - 0.5) * 2.25 : i * 2.4 + 0.27 * rnd(),
       life = 0.44 + 0.56 * rnd(),
       u = q / life;
-    const reach = 1.08 + 0.78 * rnd(),
+    const reach = wall ? 1.55 + 1.45 * rnd() : 1.08 + 0.78 * rnd(),
       height = 0.09 + 0.51 * rnd(),
       width = 0.041 + 0.042 * rnd(),
       spin = rnd() * 10;
@@ -153,7 +153,7 @@ function compact(cx, cy, r, time, id) {
 }
 // The prototype sampled a 64-world-pixel mortar radius at 1.237x zoom
 // and half resolution. Keep this projection fixed for all weapon profiles.
-const sheet = new PNG({ width: 10 * W, height: 10 * H });
+const sheet = new PNG({ width: 10 * W, height: 13 * H });
 sheet.data.fill(0);
 function stamp(cell) {
   for (let y = 0; y < H; y++)
@@ -188,6 +188,13 @@ for (let y = 0; y < H; y++)
       .reduce((value, start, k) => value * 256 + round(start * (1 - t) + b[k + 1] * t), 0);
   }
 stamp(90);
+// One-sided ejecta, pointing out of the hull along local +X.
+for (let i = 0; i < 30; i++) {
+  depth.fill(-Infinity);
+  rgba.fill(0);
+  compact(22, H / 2, 39.552, i * 500 / 30, 3, true);
+  stamp(100 + i);
+}
 writeFileSync(
   new URL("../../client/assets/effects/compact-impact.png", import.meta.url),
   PNG.sync.write(sheet),

@@ -910,8 +910,12 @@ inner-radius-plus-eight minimum. A pooled pair of sprites overlays the scene wit
 Run `node scripts/art/compact-impact.mjs` to regenerate the three seeded low-poly
 animations and glow mask in `client/assets/effects/compact-impact.png`. Each animation
 has 30 frames with 48 fragments. The previous vector effect covers pending or failed loads.
-Panzerfaust direct hits use the same frames and glow in an independent sprite pool
-at an 18 world-pixel visual radius. Damage, decals and visibility are unchanged.
+Panzerfaust hits use an independent sprite pool at an 18 world-pixel visual radius.
+For a launch aligned with a visible vehicle, the client intersects the incoming
+line with the oriented hull and tracks that contact while visible. A matching
+impact freezes the point and rotates a separate one-sided burst (cells 100–129)
+along the struck face’s outward normal. Impacts without a matched hull retain
+the radial effect so they disclose no unseen firing direction. Damage, decals and visibility are unchanged.
 The flying round shares the loaded model’s warhead profile. The worker projects
 its faceted 3D mesh and deployed fins along the existing flight path, retaining
 the launch origin, trail and end-of-flight fade.

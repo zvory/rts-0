@@ -103,6 +103,12 @@ try {
     "Panzerfaust reuses the seeded burst and flash");
   assert(direct.burst.scaleX / mortar.burst.scaleX === 18 / 64 && direct.glow.scaleX < tank.glow.scaleX,
     "direct hit uses a smaller burst and glow independent of splash radius");
+  visuals.updatePanzerfaust([{ ...impact, normal: Math.PI }], impact.createdAt);
+  assert(direct.burst.texture === visuals.frame(100) && direct.burst.rotation === Math.PI,
+    "hull hit uses the outward-facing fragment animation");
+  visuals.updatePanzerfaust([impact], impact.createdAt);
+  assert(direct.burst.rotation === 0 && direct.burst.alpha === 0.5,
+    "reused burst resets for an impact with no visible launch");
   _drawPanzerfaustImpacts.call(renderer, { livePanzerfaustImpacts: () => [] });
   assert(!direct.glow.visible && !direct.burst.visible && tank.burst.visible,
     "clearing direct hits leaves concurrent HE sprites alone");

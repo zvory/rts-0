@@ -53,6 +53,7 @@ export function _drawPanzerfaustShots(state) {
       const origin = uprightWorldPoint(this, { x: shot.fromX, y: shot.fromY }, launchOrigins.get(key));
       shot = { ...shot, fromX: origin.x, fromY: origin.y };
     }
+    if (shot.contact) shot = { ...shot, toX: shot.contact.x, toY: shot.contact.y };
     const age = now - shot.createdAt;
     const dx = shot.toX - shot.fromX;
     const dy = shot.toY - shot.fromY;
