@@ -1273,7 +1273,6 @@ export class Renderer {
       this._missToastPool.clear();
     }
     this._hpBatch?.destroy();
-    this._jadeSilkPortal?.destroy();
     this._unseen.clear();
     this._fogRenderFog = null;
     this._fogRenderKey = null;

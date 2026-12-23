@@ -82,15 +82,12 @@ client/assets/rigs/**/*.*
 !client/assets/rigs/extractor-animation-poc/pump-jack-atlas.png
 !client/assets/rigs/steel-mine-jackhammer/jackhammer-1940s-white.png
 !client/assets/rigs/resource-machinery/models.png
-!client/assets/rigs/cultivator-nexus/nexus-atlas.png
 !client/assets/rigs/command-car-packed-radio-preview/generated/command-car-packed-radio-stars-30-atlas-v4.png
 !client/assets/rigs/barbed-wire-tangled/barbed-wire.png
 !client/assets/rigs/tank-trap-grounded-v2/atlas.png
 !client/assets/rigs/three-dao-pavilion/pavilion-atlas.png
-!client/assets/rigs/technique-library/library-atlas.png
 !client/assets/rigs/tournament-grounds/tournament-atlas.png
 !client/assets/rigs/proven-grounds/proven-atlas.png
-!client/assets/rigs/cultivator-shop/shop-atlas.png
 
 # The arrow effect uses the cropped projectile.
 client/assets/effects/disciple-arrow/arrow-source.png
