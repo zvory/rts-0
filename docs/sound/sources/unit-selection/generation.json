@@ -1,0 +1,674 @@
+{
+  "docs/sound/sources/unit-selection/masters/anti-tank-1.wav": {
+    "sha256": "dbb2fa942e903c9fe03272dea1c5b411510b13528c2ce512b67e360e113c00cc",
+    "sources": [
+      "docs/sound/sources/unit-selection/raw/anti-tank-1.mp3"
+    ],
+    "processing": "python3 review.py",
+    "script_sha256": "17b4c58b6f7af18b7ad7bd59f57cd19ac90af7bafbed0b05b830cc770ea58a1b",
+    "generation": {
+      "provider": "ElevenLabs",
+      "method": "POST",
+      "endpoint": "https://api.elevenlabs.io/v1/text-to-speech/bIHbv24MWmeRgasZH58o?output_format=mp3_44100_128",
+      "parameters": {
+        "text": "[strong French accent][nasal, thin, impatient] Range?",
+        "model_id": "eleven_v4"
+      },
+      "voice": "Will",
+      "spoken": "Range?",
+      "defaults": "Seed omitted. Other settings provider defaults. Duration and prompt influence unavailable.",
+      "invocation": "python3 -i generate.py",
+      "version": "07fce61e17c40a6ab52c54be861fc41a26f5264a66901fe3f4b86b019ca4e0d6",
+      "utc": "2026-12-23T01:24:24.675022+00:00",
+      "raw": "anti-tank-1.mp3",
+      "sha256": "ca6293b457d986954f977683640f85607a5d46402dda7bf610511e234101f88a",
+      "request_id": "nzI8NG7rIxvERPpslJhg",
+      "history_id": "tOsKmaSf5JYlnGJr39cc",
+      "processing": null
+    }
+  },
+  "docs/sound/sources/unit-selection/masters/anti-tank-2.wav": {
+    "sha256": "51f37ced695f2acde88c45217d9c1861511014fbef7eb0ed1d1f86eadd26d58b",
+    "sources": [
+      "docs/sound/sources/unit-selection/raw/anti-tank-2.mp3"
+    ],
+    "processing": "python3 review.py",
+    "script_sha256": "17b4c58b6f7af18b7ad7bd59f57cd19ac90af7bafbed0b05b830cc770ea58a1b",
+    "generation": {
+      "provider": "ElevenLabs",
+      "method": "POST",
+      "endpoint": "https://api.elevenlabs.io/v1/text-to-speech/bIHbv24MWmeRgasZH58o?output_format=mp3_44100_128",
+      "parameters": {
+        "text": "[strong French accent][nasal, thin, impatient] Bearing?",
+        "model_id": "eleven_v4"
+      },
+      "voice": "Will",
+      "spoken": "Bearing?",
+      "defaults": "Seed omitted. Other settings provider defaults. Duration and prompt influence unavailable.",
+      "invocation": "python3 -i generate.py",
+      "version": "07fce61e17c40a6ab52c54be861fc41a26f5264a66901fe3f4b86b019ca4e0d6",
+      "utc": "2026-12-23T01:24:25.287328+00:00",
+      "raw": "anti-tank-2.mp3",
+      "sha256": "c4cb59616c6532a400ea6fb70e1162acdbbb942153a31b294c807ffd0b1e2f2e",
+      "request_id": "6IC4LYK2aO4VUKHvPi76",
+      "history_id": "HDklXu65hTBmrji3rDRY",
+      "processing": null
+    }
+  },
+  "docs/sound/sources/unit-selection/masters/anti-tank-3.wav": {
+    "sha256": "35a06990a0ecc2a9d5ccd7a66bcc3edf03697ceb6178f071e937e4a311bc48ba",
+    "sources": [
+      "docs/sound/sources/unit-selection/raw/anti-tank-3.mp3"
+    ],
+    "processing": "python3 review.py",
+    "script_sha256": "17b4c58b6f7af18b7ad7bd59f57cd19ac90af7bafbed0b05b830cc770ea58a1b",
+    "generation": {
+      "provider": "ElevenLabs",
+      "method": "POST",
+      "endpoint": "https://api.elevenlabs.io/v1/text-to-speech/bIHbv24MWmeRgasZH58o?output_format=mp3_44100_128",
+      "parameters": {
+        "text": "[strong French accent][nasal, thin, impatient] Elevation?",
+        "model_id": "eleven_v4"
+      },
+      "voice": "Will",
+      "spoken": "Elevation?",
+      "defaults": "Seed omitted. Other settings provider defaults. Duration and prompt influence unavailable.",
+      "invocation": "python3 -i generate.py",
+      "version": "07fce61e17c40a6ab52c54be861fc41a26f5264a66901fe3f4b86b019ca4e0d6",
+      "utc": "2026-12-23T01:24:25.430863+00:00",
+      "raw": "anti-tank-3.mp3",
+      "sha256": "47401fdbcff8640012cf3bbd8697b5a36f8c194ad6009db87d2fe0c9998e34c1",
+      "request_id": "r681X4ckH28n2z0a2P3r",
+      "history_id": "8Mcggn5y3TCUFvW1j4Xk",
+      "processing": null
+    }
+  },
+  "docs/sound/sources/unit-selection/masters/command-car-1.wav": {
+    "sha256": "af39dd2e61704ae1fc18bdc25456a259662aff4a63593c8edc1940e83d27be07",
+    "sources": [
+      "docs/sound/sources/unit-selection/raw/command-car-1.mp3"
+    ],
+    "processing": "python3 review.py",
+    "script_sha256": "17b4c58b6f7af18b7ad7bd59f57cd19ac90af7bafbed0b05b830cc770ea58a1b",
+    "generation": {
+      "provider": "ElevenLabs",
+      "method": "POST",
+      "endpoint": "https://api.elevenlabs.io/v1/text-to-speech/3kaQumuvT4NtcZsw8RVS?output_format=mp3_44100_128",
+      "parameters": {
+        "text": "[heavy German accent][stern, commanding, clipped] Report!",
+        "model_id": "eleven_v4"
+      },
+      "voice": "Commander Brake",
+      "spoken": "Report!",
+      "defaults": "Seed omitted. Other settings provider defaults. Duration and prompt influence unavailable.",
+      "invocation": "python3 -i generate.py",
+      "version": "07fce61e17c40a6ab52c54be861fc41a26f5264a66901fe3f4b86b019ca4e0d6",
+      "utc": "2026-12-23T01:24:28.517645+00:00",
+      "raw": "command-car-1.mp3",
+      "sha256": "0dd27c6c1bb11ae6f13fc9b300316bfca559a5cf7c28eb469b77a77ef188754e",
+      "request_id": "Khy1mFiwfRcBXCMMvcez",
+      "history_id": "6AGsLZSm5B6zSZ2SzF1C",
+      "processing": null
+    }
+  },
+  "docs/sound/sources/unit-selection/masters/command-car-2.wav": {
+    "sha256": "cad5e2698db471acfcf05a6f8dafe588210132dd82c721b3303f7eba1b0f20e2",
+    "sources": [
+      "docs/sound/sources/unit-selection/raw/command-car-2.mp3"
+    ],
+    "processing": "python3 review.py",
+    "script_sha256": "17b4c58b6f7af18b7ad7bd59f57cd19ac90af7bafbed0b05b830cc770ea58a1b",
+    "generation": {
+      "provider": "ElevenLabs",
+      "method": "POST",
+      "endpoint": "https://api.elevenlabs.io/v1/text-to-speech/3kaQumuvT4NtcZsw8RVS?output_format=mp3_44100_128",
+      "parameters": {
+        "text": "[heavy German accent][stern, commanding, clipped] Your orders?",
+        "model_id": "eleven_v4"
+      },
+      "voice": "Commander Brake",
+      "spoken": "Your orders?",
+      "defaults": "Seed omitted. Other settings provider defaults. Duration and prompt influence unavailable.",
+      "invocation": "python3 -i generate.py",
+      "version": "07fce61e17c40a6ab52c54be861fc41a26f5264a66901fe3f4b86b019ca4e0d6",
+      "utc": "2026-12-23T01:24:28.869316+00:00",
+      "raw": "command-car-2.mp3",
+      "sha256": "afcf53ef6d666650f06a55e3d220f4d857ec3aebd488b41dfd68e25f03b1251c",
+      "request_id": "7BhO52DMv5u2bxnwaKD9",
+      "history_id": "h6dlU81yvmpLMPJLf4VL",
+      "processing": null
+    }
+  },
+  "docs/sound/sources/unit-selection/masters/command-car-3.wav": {
+    "sha256": "62abc1030cf3f4fccad4c1b8d0ee9dfedde4440a318dedc28cb23d77043c29c7",
+    "sources": [
+      "docs/sound/sources/unit-selection/raw/command-car-3.mp3"
+    ],
+    "processing": "python3 review.py",
+    "script_sha256": "17b4c58b6f7af18b7ad7bd59f57cd19ac90af7bafbed0b05b830cc770ea58a1b",
+    "generation": {
+      "provider": "ElevenLabs",
+      "method": "POST",
+      "endpoint": "https://api.elevenlabs.io/v1/text-to-speech/3kaQumuvT4NtcZsw8RVS?output_format=mp3_44100_128",
+      "parameters": {
+        "text": "[heavy German accent][stern, commanding, clipped] Jawohl!",
+        "model_id": "eleven_v4"
+      },
+      "voice": "Commander Brake",
+      "spoken": "Jawohl!",
+      "defaults": "Seed omitted. Other settings provider defaults. Duration and prompt influence unavailable.",
+      "invocation": "python3 -i generate.py",
+      "version": "07fce61e17c40a6ab52c54be861fc41a26f5264a66901fe3f4b86b019ca4e0d6",
+      "utc": "2026-12-23T01:24:29.290667+00:00",
+      "raw": "command-car-3.mp3",
+      "sha256": "8034ce774557cfc6a3c5d2aba33f6cfe2cd2b8c39d61995f6e17434c68b3a918",
+      "request_id": "QNwykpQWdglROMcV6A1l",
+      "history_id": "o1sFddDmLoIahTTltxi2",
+      "processing": null
+    }
+  },
+  "docs/sound/sources/unit-selection/masters/machine-gunner-1.wav": {
+    "sha256": "d4237aac6b9252b4537487bc5435b039c9c2c442529d4c69cdfcf128d83c1661",
+    "sources": [
+      "docs/sound/sources/unit-selection/raw/machine-gunner-1.mp3"
+    ],
+    "processing": "python3 review.py",
+    "script_sha256": "17b4c58b6f7af18b7ad7bd59f57cd19ac90af7bafbed0b05b830cc770ea58a1b",
+    "generation": {
+      "provider": "ElevenLabs",
+      "method": "POST",
+      "endpoint": "https://api.elevenlabs.io/v1/text-to-speech/pqHfZKP75CvOlQylNhV4?output_format=mp3_44100_128",
+      "parameters": {
+        "text": "[strong Scottish accent][grizzled old sergeant, hoarse and brisk] Taking position.",
+        "model_id": "eleven_v4"
+      },
+      "voice": "Bill",
+      "spoken": "Taking position.",
+      "defaults": "Seed omitted. Other settings provider defaults. Duration and prompt influence unavailable.",
+      "invocation": "python3 -i generate.py",
+      "version": "07fce61e17c40a6ab52c54be861fc41a26f5264a66901fe3f4b86b019ca4e0d6",
+      "utc": "2026-12-23T01:24:21.954238+00:00",
+      "raw": "machine-gunner-1.mp3",
+      "sha256": "c1e5cf60858795f858b37ed500bae7ef499486a2f885b6336b0914773af8879c",
+      "request_id": "04eMUUB70hefBDNnI9mZ",
+      "history_id": "iKhCIt6KmUpp1XHiEbFk",
+      "processing": null
+    }
+  },
+  "docs/sound/sources/unit-selection/masters/machine-gunner-2.wav": {
+    "sha256": "e681906b222b2d06692cfea6aa4a8cfeeba043a9dcb710a736d1feb367d60f17",
+    "sources": [
+      "docs/sound/sources/unit-selection/raw/machine-gunner-2.mp3"
+    ],
+    "processing": "python3 review.py",
+    "script_sha256": "17b4c58b6f7af18b7ad7bd59f57cd19ac90af7bafbed0b05b830cc770ea58a1b",
+    "generation": {
+      "provider": "ElevenLabs",
+      "method": "POST",
+      "endpoint": "https://api.elevenlabs.io/v1/text-to-speech/pqHfZKP75CvOlQylNhV4?output_format=mp3_44100_128",
+      "parameters": {
+        "text": "[strong Scottish accent][grizzled old sergeant, hoarse and brisk] Covering left.",
+        "model_id": "eleven_v4"
+      },
+      "voice": "Bill",
+      "spoken": "Covering left.",
+      "defaults": "Seed omitted. Other settings provider defaults. Duration and prompt influence unavailable.",
+      "invocation": "python3 -i generate.py",
+      "version": "07fce61e17c40a6ab52c54be861fc41a26f5264a66901fe3f4b86b019ca4e0d6",
+      "utc": "2026-12-23T01:24:22.811860+00:00",
+      "raw": "machine-gunner-2.mp3",
+      "sha256": "080be741864a3b3800801ce4a8b260692628b72c8690782f6bbd8c4a84a549ec",
+      "request_id": "3Cpg1hpkfE1ytd2UEmYt",
+      "history_id": "JIwQCvLsmmySqvBCtCE9",
+      "processing": null
+    }
+  },
+  "docs/sound/sources/unit-selection/masters/machine-gunner-3.wav": {
+    "sha256": "44d7a7b090df3d1e4b1691b8a78b2b9d5a931f298a935dab42e279c709b7bd62",
+    "sources": [
+      "docs/sound/sources/unit-selection/raw/machine-gunner-3.mp3"
+    ],
+    "processing": "python3 review.py",
+    "script_sha256": "17b4c58b6f7af18b7ad7bd59f57cd19ac90af7bafbed0b05b830cc770ea58a1b",
+    "generation": {
+      "provider": "ElevenLabs",
+      "method": "POST",
+      "endpoint": "https://api.elevenlabs.io/v1/text-to-speech/pqHfZKP75CvOlQylNhV4?output_format=mp3_44100_128",
+      "parameters": {
+        "text": "[strong Scottish accent][grizzled old sergeant, hoarse and brisk] Sector clear.",
+        "model_id": "eleven_v4"
+      },
+      "voice": "Bill",
+      "spoken": "Sector clear.",
+      "defaults": "Seed omitted. Other settings provider defaults. Duration and prompt influence unavailable.",
+      "invocation": "python3 -i generate.py",
+      "version": "07fce61e17c40a6ab52c54be861fc41a26f5264a66901fe3f4b86b019ca4e0d6",
+      "utc": "2026-12-23T01:24:22.845922+00:00",
+      "raw": "machine-gunner-3.mp3",
+      "sha256": "c5c9cd538daa33be48867fb37177a7fa26a5e04b9da375cdddd4e6766e14afe8",
+      "request_id": "s1R9nMIYJWrReKPyOp8g",
+      "history_id": "IFPBahaLJ8w1fP5WNmuB",
+      "processing": null
+    }
+  },
+  "docs/sound/sources/unit-selection/masters/mortar-1.wav": {
+    "sha256": "41059257b1b84d8ec27eec3d19624052a8d2a51bf05ed42c0a00843aebf11107",
+    "sources": [
+      "docs/sound/sources/unit-selection/raw/mortar-1.mp3"
+    ],
+    "processing": "python3 review.py",
+    "script_sha256": "17b4c58b6f7af18b7ad7bd59f57cd19ac90af7bafbed0b05b830cc770ea58a1b",
+    "generation": {
+      "provider": "ElevenLabs",
+      "method": "POST",
+      "endpoint": "https://api.elevenlabs.io/v1/text-to-speech/JBFqnCBsd6RMkjVDRZzb?output_format=mp3_44100_128",
+      "parameters": {
+        "text": "[Northern English accent][casual, practical] Go ahead.",
+        "model_id": "eleven_v4"
+      },
+      "voice": "George",
+      "spoken": "Go ahead.",
+      "defaults": "Seed omitted. Other settings provider defaults. Duration and prompt influence unavailable.",
+      "invocation": "python3 -i generate.py",
+      "version": "07fce61e17c40a6ab52c54be861fc41a26f5264a66901fe3f4b86b019ca4e0d6",
+      "utc": "2026-12-23T01:24:26.113146+00:00",
+      "raw": "mortar-1.mp3",
+      "sha256": "64eca0c1966d1f8f701bd1dbda478408c79f8a29c22f03fef331295208b447bd",
+      "request_id": "6aqqclx4GjbqbCVqOt0Y",
+      "history_id": "0r7JUwpefan8MlEQ9ZlF",
+      "processing": null
+    }
+  },
+  "docs/sound/sources/unit-selection/masters/mortar-2.wav": {
+    "sha256": "8e33e7256e4d312ddfb63e54b6aeac6a9658ff45de64c496ef91cee6cc3b2525",
+    "sources": [
+      "docs/sound/sources/unit-selection/raw/mortar-2.mp3"
+    ],
+    "processing": "python3 review.py",
+    "script_sha256": "17b4c58b6f7af18b7ad7bd59f57cd19ac90af7bafbed0b05b830cc770ea58a1b",
+    "generation": {
+      "provider": "ElevenLabs",
+      "method": "POST",
+      "endpoint": "https://api.elevenlabs.io/v1/text-to-speech/JBFqnCBsd6RMkjVDRZzb?output_format=mp3_44100_128",
+      "parameters": {
+        "text": "[Northern English accent][casual, practical] Mortar here.",
+        "model_id": "eleven_v4"
+      },
+      "voice": "George",
+      "spoken": "Mortar here.",
+      "defaults": "Seed omitted. Other settings provider defaults. Duration and prompt influence unavailable.",
+      "invocation": "python3 -i generate.py",
+      "version": "07fce61e17c40a6ab52c54be861fc41a26f5264a66901fe3f4b86b019ca4e0d6",
+      "utc": "2026-12-23T01:24:26.157522+00:00",
+      "raw": "mortar-2.mp3",
+      "sha256": "09ae2ca5a754c04f11b94c6fd3b9ebe17b7bc05644bbc433ee77f496d145aaee",
+      "request_id": "4fSKhxsgbrwAeYtYy2Gd",
+      "history_id": "SjKy80dZduPwWZwlYcvV",
+      "processing": null
+    }
+  },
+  "docs/sound/sources/unit-selection/masters/mortar-3.wav": {
+    "sha256": "e2dbf3b22e5c057a3ce4fa207c0205da9d39637f0da4e6af1007335256aa8b14",
+    "sources": [
+      "docs/sound/sources/unit-selection/raw/mortar-3.mp3"
+    ],
+    "processing": "python3 review.py",
+    "script_sha256": "17b4c58b6f7af18b7ad7bd59f57cd19ac90af7bafbed0b05b830cc770ea58a1b",
+    "generation": {
+      "provider": "ElevenLabs",
+      "method": "POST",
+      "endpoint": "https://api.elevenlabs.io/v1/text-to-speech/JBFqnCBsd6RMkjVDRZzb?output_format=mp3_44100_128",
+      "parameters": {
+        "text": "[Northern English accent][casual, practical] Coordinates?",
+        "model_id": "eleven_v4"
+      },
+      "voice": "George",
+      "spoken": "Coordinates?",
+      "defaults": "Seed omitted. Other settings provider defaults. Duration and prompt influence unavailable.",
+      "invocation": "python3 -i generate.py",
+      "version": "07fce61e17c40a6ab52c54be861fc41a26f5264a66901fe3f4b86b019ca4e0d6",
+      "utc": "2026-12-23T01:24:26.842677+00:00",
+      "raw": "mortar-3.mp3",
+      "sha256": "a40031f908a1b374189d15259a147a2412d8651b5c25680844b113bd8d0ef9f3",
+      "request_id": "GLiTfREy4pGhlZR7GeGV",
+      "history_id": "7grvQ4EcVPZIx4nj65Oa",
+      "processing": null
+    }
+  },
+  "docs/sound/sources/unit-selection/masters/panzerfaust-1.wav": {
+    "sha256": "f69d0ab9cfb6a3c18048f4c6a7cc90fb100f588fcb36f19f6dd1e773b8b9c4b9",
+    "sources": [
+      "docs/sound/sources/unit-selection/raw/panzerfaust-1.mp3"
+    ],
+    "processing": "python3 review.py",
+    "script_sha256": "17b4c58b6f7af18b7ad7bd59f57cd19ac90af7bafbed0b05b830cc770ea58a1b",
+    "generation": {
+      "provider": "ElevenLabs",
+      "method": "POST",
+      "endpoint": "https://api.elevenlabs.io/v1/text-to-speech/SOYHLrjzK2X1ezoPC6cr?output_format=mp3_44100_128",
+      "parameters": {
+        "text": "[strong German accent][youthful, fervent, eager, breathless] Send me!",
+        "model_id": "eleven_v4"
+      },
+      "voice": "Harry",
+      "spoken": "Send me!",
+      "defaults": "Seed omitted. Other settings provider defaults. Duration and prompt influence unavailable.",
+      "invocation": "python3 -i generate.py",
+      "version": "07fce61e17c40a6ab52c54be861fc41a26f5264a66901fe3f4b86b019ca4e0d6",
+      "utc": "2026-12-23T01:24:20.886436+00:00",
+      "raw": "panzerfaust-1.mp3",
+      "sha256": "8b00f9ecdaa107000a57e98bcd10a93924d07eeaef77eecda397826e539550b8",
+      "request_id": "xCdwOHOz4pcShfg0uYCk",
+      "history_id": "ggzhTW0lrHpJ0f8ebb4m",
+      "processing": null
+    }
+  },
+  "docs/sound/sources/unit-selection/masters/panzerfaust-2.wav": {
+    "sha256": "91015de9e8d9fa3d8f93d1c8e5fd5237845b2a13962a3bae23177f3db42fe05c",
+    "sources": [
+      "docs/sound/sources/unit-selection/raw/panzerfaust-2.mp3"
+    ],
+    "processing": "python3 review.py",
+    "script_sha256": "17b4c58b6f7af18b7ad7bd59f57cd19ac90af7bafbed0b05b830cc770ea58a1b",
+    "generation": {
+      "provider": "ElevenLabs",
+      "method": "POST",
+      "endpoint": "https://api.elevenlabs.io/v1/text-to-speech/SOYHLrjzK2X1ezoPC6cr?output_format=mp3_44100_128",
+      "parameters": {
+        "text": "[strong German accent][youthful, fervent, eager, breathless] For victory!",
+        "model_id": "eleven_v4"
+      },
+      "voice": "Harry",
+      "spoken": "For victory!",
+      "defaults": "Seed omitted. Other settings provider defaults. Duration and prompt influence unavailable.",
+      "invocation": "python3 -i generate.py",
+      "version": "07fce61e17c40a6ab52c54be861fc41a26f5264a66901fe3f4b86b019ca4e0d6",
+      "utc": "2026-12-23T01:24:20.912872+00:00",
+      "raw": "panzerfaust-2.mp3",
+      "sha256": "5531fab322759ddba1828eec46181c476d920412356e44e65378b46ae52cc783",
+      "request_id": "1Jm0FxWFdmt3X4WlNBHt",
+      "history_id": "njd594vGoUl1AbhDJxDN",
+      "processing": null
+    }
+  },
+  "docs/sound/sources/unit-selection/masters/panzerfaust-3.wav": {
+    "sha256": "7dc528c1fa5397f6296a10ac66d28508647403e195f87033002affe6f10d887b",
+    "sources": [
+      "docs/sound/sources/unit-selection/raw/panzerfaust-3.mp3"
+    ],
+    "processing": "python3 review.py",
+    "script_sha256": "17b4c58b6f7af18b7ad7bd59f57cd19ac90af7bafbed0b05b830cc770ea58a1b",
+    "generation": {
+      "provider": "ElevenLabs",
+      "method": "POST",
+      "endpoint": "https://api.elevenlabs.io/v1/text-to-speech/SOYHLrjzK2X1ezoPC6cr?output_format=mp3_44100_128",
+      "parameters": {
+        "text": "[strong German accent][youthful, fervent, eager, breathless] No retreat!",
+        "model_id": "eleven_v4"
+      },
+      "voice": "Harry",
+      "spoken": "No retreat!",
+      "defaults": "Seed omitted. Other settings provider defaults. Duration and prompt influence unavailable.",
+      "invocation": "python3 -i generate.py",
+      "version": "07fce61e17c40a6ab52c54be861fc41a26f5264a66901fe3f4b86b019ca4e0d6",
+      "utc": "2026-12-23T01:24:21.954212+00:00",
+      "raw": "panzerfaust-3.mp3",
+      "sha256": "3dfc601d4d5b49699c9def636765e63d183422761687fb5d3dbc93ed56c8b111",
+      "request_id": "Ur6fn8rzgByCq5iOBhc9",
+      "history_id": "wmFA49bekXdOy8YrpCyi",
+      "processing": null
+    }
+  },
+  "docs/sound/sources/unit-selection/masters/rifleman-1.wav": {
+    "sha256": "c53296ffe82231b167b9111d127b2c98803eeab170ebf3a50fcf3867eade7921",
+    "sources": [
+      "docs/sound/sources/unit-selection/raw/rifleman-1.mp3"
+    ],
+    "processing": "python3 review.py",
+    "script_sha256": "17b4c58b6f7af18b7ad7bd59f57cd19ac90af7bafbed0b05b830cc770ea58a1b",
+    "generation": {
+      "provider": "ElevenLabs",
+      "method": "POST",
+      "endpoint": "https://api.elevenlabs.io/v1/text-to-speech/onwK4e9ZLuTAKqWW03F9?output_format=mp3_44100_128",
+      "parameters": {
+        "text": "[British accent][firm, short military replies] Orders?",
+        "model_id": "eleven_v4"
+      },
+      "voice": "Daniel",
+      "spoken": "Orders?",
+      "defaults": "Seed omitted. Other settings provider defaults. Duration and prompt influence unavailable.",
+      "invocation": "python3 -i generate.py",
+      "version": "07fce61e17c40a6ab52c54be861fc41a26f5264a66901fe3f4b86b019ca4e0d6",
+      "utc": "2026-12-23T01:24:19.129938+00:00",
+      "raw": "rifleman-1.mp3",
+      "sha256": "a18ac17fc5cf457caf620b5f42fdca7780c3035e08bfeb6335bc453717ca3d1c",
+      "request_id": "ytXfNXdMYPIc7J41Q7Im",
+      "history_id": "EzHemfNzYG5NcdnVFZVa",
+      "processing": null
+    }
+  },
+  "docs/sound/sources/unit-selection/masters/rifleman-2.wav": {
+    "sha256": "4983725f7ea4f4aba5e71666b70eddfb4e295312e50f9095abda2166d2cc4acb",
+    "sources": [
+      "docs/sound/sources/unit-selection/raw/rifleman-2.mp3"
+    ],
+    "processing": "python3 review.py",
+    "script_sha256": "17b4c58b6f7af18b7ad7bd59f57cd19ac90af7bafbed0b05b830cc770ea58a1b",
+    "generation": {
+      "provider": "ElevenLabs",
+      "method": "POST",
+      "endpoint": "https://api.elevenlabs.io/v1/text-to-speech/onwK4e9ZLuTAKqWW03F9?output_format=mp3_44100_128",
+      "parameters": {
+        "text": "[British accent][firm, short military replies] Sir!",
+        "model_id": "eleven_v4"
+      },
+      "voice": "Daniel",
+      "spoken": "Sir!",
+      "defaults": "Seed omitted. Other settings provider defaults. Duration and prompt influence unavailable.",
+      "invocation": "python3 -i generate.py",
+      "version": "07fce61e17c40a6ab52c54be861fc41a26f5264a66901fe3f4b86b019ca4e0d6",
+      "utc": "2026-12-23T01:24:19.950975+00:00",
+      "raw": "rifleman-2.mp3",
+      "sha256": "3ce508e9c7fd9fef55508f7139e11f52559b806bb66e994e56a3d1fb343ea984",
+      "request_id": "gSrmr7PhzkgS432SXu23",
+      "history_id": "aYnqx75Hs8E1HkF1p0hi",
+      "processing": null
+    }
+  },
+  "docs/sound/sources/unit-selection/masters/rifleman-3.wav": {
+    "sha256": "39de1db759f822382ee85ddec6e16f501cc1db1e513341aaa609676812bd7cbd",
+    "sources": [
+      "docs/sound/sources/unit-selection/raw/rifleman-3.mp3"
+    ],
+    "processing": "python3 review.py",
+    "script_sha256": "17b4c58b6f7af18b7ad7bd59f57cd19ac90af7bafbed0b05b830cc770ea58a1b",
+    "generation": {
+      "provider": "ElevenLabs",
+      "method": "POST",
+      "endpoint": "https://api.elevenlabs.io/v1/text-to-speech/onwK4e9ZLuTAKqWW03F9?output_format=mp3_44100_128",
+      "parameters": {
+        "text": "[British accent][firm, short military replies] Ready.",
+        "model_id": "eleven_v4"
+      },
+      "voice": "Daniel",
+      "spoken": "Ready.",
+      "defaults": "Seed omitted. Other settings provider defaults. Duration and prompt influence unavailable.",
+      "invocation": "python3 -i generate.py",
+      "version": "07fce61e17c40a6ab52c54be861fc41a26f5264a66901fe3f4b86b019ca4e0d6",
+      "utc": "2026-12-23T01:24:19.960546+00:00",
+      "raw": "rifleman-3.mp3",
+      "sha256": "4f792206fd76e58d516ac9f487fcc948fdfee38b7dbccf0b23b1b96385883326",
+      "request_id": "dExDHL5JIcVQCDqgG5HH",
+      "history_id": "LzVqSEqeDUp0wKywB2CB",
+      "processing": null
+    }
+  },
+  "docs/sound/sources/unit-selection/masters/scout-car-1.wav": {
+    "sha256": "5b372d6c1009c30889f9b959b9aa390ef0cbee73a745a4f3e4ee8b86d1c273bd",
+    "sources": [
+      "docs/sound/sources/unit-selection/raw/scout-car-1.mp3"
+    ],
+    "processing": "python3 review.py",
+    "script_sha256": "17b4c58b6f7af18b7ad7bd59f57cd19ac90af7bafbed0b05b830cc770ea58a1b",
+    "generation": {
+      "provider": "ElevenLabs",
+      "method": "POST",
+      "endpoint": "https://api.elevenlabs.io/v1/text-to-speech/TX3LPaxmHKxFdv7VOQHJ?output_format=mp3_44100_128",
+      "parameters": {
+        "text": "[strong Irish accent][manic, ecstatic, talking extremely fast] Go, go!",
+        "model_id": "eleven_v4"
+      },
+      "voice": "Liam",
+      "spoken": "Go, go!",
+      "defaults": "Seed omitted. Other settings provider defaults. Duration and prompt influence unavailable.",
+      "invocation": "python3 -i generate.py",
+      "version": "07fce61e17c40a6ab52c54be861fc41a26f5264a66901fe3f4b86b019ca4e0d6",
+      "utc": "2026-12-23T01:24:27.125058+00:00",
+      "raw": "scout-car-1.mp3",
+      "sha256": "3e6b8a06cb48868c724ad5ff6b88dfac81dc2eb88a7e0033f8b9c20bdb401b29",
+      "request_id": "MI3Ld5By49vJcU7Qn46L",
+      "history_id": "HiPUm6JUVnJ94Eam8UQ9",
+      "processing": null
+    }
+  },
+  "docs/sound/sources/unit-selection/masters/scout-car-2.wav": {
+    "sha256": "5eb445db8c5cec353c469733b6dc65c895df851fd7d4ae764a28ae9c1bc1f36b",
+    "sources": [
+      "docs/sound/sources/unit-selection/raw/scout-car-2.mp3"
+    ],
+    "processing": "python3 review.py",
+    "script_sha256": "17b4c58b6f7af18b7ad7bd59f57cd19ac90af7bafbed0b05b830cc770ea58a1b",
+    "generation": {
+      "provider": "ElevenLabs",
+      "method": "POST",
+      "endpoint": "https://api.elevenlabs.io/v1/text-to-speech/TX3LPaxmHKxFdv7VOQHJ?output_format=mp3_44100_128",
+      "parameters": {
+        "text": "[strong Irish accent][manic, ecstatic, talking extremely fast] Faster!",
+        "model_id": "eleven_v4"
+      },
+      "voice": "Liam",
+      "spoken": "Faster!",
+      "defaults": "Seed omitted. Other settings provider defaults. Duration and prompt influence unavailable.",
+      "invocation": "python3 -i generate.py",
+      "version": "07fce61e17c40a6ab52c54be861fc41a26f5264a66901fe3f4b86b019ca4e0d6",
+      "utc": "2026-12-23T01:24:27.643235+00:00",
+      "raw": "scout-car-2.mp3",
+      "sha256": "e003a3a1ef910546e955bb4cb31d2caaa41a6b57e25410c80b31158f458e0f18",
+      "request_id": "6KXtP2mLLItFqEEP8iEf",
+      "history_id": "paThpObECPO0OtdNQ1fz",
+      "processing": null
+    }
+  },
+  "docs/sound/sources/unit-selection/masters/scout-car-3.wav": {
+    "sha256": "b24e9f5fd79bbb21157d335465dad4b6d3b5d9252a0bd0a95f88db92f2488eab",
+    "sources": [
+      "docs/sound/sources/unit-selection/raw/scout-car-3.mp3"
+    ],
+    "processing": "python3 review.py",
+    "script_sha256": "17b4c58b6f7af18b7ad7bd59f57cd19ac90af7bafbed0b05b830cc770ea58a1b",
+    "generation": {
+      "provider": "ElevenLabs",
+      "method": "POST",
+      "endpoint": "https://api.elevenlabs.io/v1/text-to-speech/TX3LPaxmHKxFdv7VOQHJ?output_format=mp3_44100_128",
+      "parameters": {
+        "text": "[strong Irish accent][manic, ecstatic, talking extremely fast] What next?!",
+        "model_id": "eleven_v4"
+      },
+      "voice": "Liam",
+      "spoken": "What next?!",
+      "defaults": "Seed omitted. Other settings provider defaults. Duration and prompt influence unavailable.",
+      "invocation": "python3 -i generate.py",
+      "version": "07fce61e17c40a6ab52c54be861fc41a26f5264a66901fe3f4b86b019ca4e0d6",
+      "utc": "2026-12-23T01:24:27.949184+00:00",
+      "raw": "scout-car-3.mp3",
+      "sha256": "b2a592552535dcb8a126fa1be06d08e0f77bc286532290ddb5df82a2e92a5371",
+      "request_id": "JmEweMMEkpKPNzyMIBsD",
+      "history_id": "chCsShza9hs4SJydHTgd",
+      "processing": null
+    }
+  },
+  "docs/sound/sources/unit-selection/masters/tank-1.wav": {
+    "sha256": "c5f26bd53414b9e7fa498c36b8188b0f71ebbc81ad9f4df0db77e2e4e073c996",
+    "sources": [
+      "docs/sound/sources/unit-selection/raw/tank-1.mp3"
+    ],
+    "processing": "python3 review.py",
+    "script_sha256": "17b4c58b6f7af18b7ad7bd59f57cd19ac90af7bafbed0b05b830cc770ea58a1b",
+    "generation": {
+      "provider": "ElevenLabs",
+      "method": "POST",
+      "endpoint": "https://api.elevenlabs.io/v1/text-to-speech/N2lVS1w4EtoT3dr4eOWO?output_format=mp3_44100_128",
+      "parameters": {
+        "text": "[strong London Cockney accent][gravelly, cocky, with a smirk] Yeah?",
+        "model_id": "eleven_v4"
+      },
+      "voice": "Callum",
+      "spoken": "Yeah?",
+      "defaults": "Seed omitted. Other settings provider defaults. Duration and prompt influence unavailable.",
+      "invocation": "python3 -i generate.py",
+      "version": "07fce61e17c40a6ab52c54be861fc41a26f5264a66901fe3f4b86b019ca4e0d6",
+      "utc": "2026-12-23T01:24:23.631682+00:00",
+      "raw": "tank-1.mp3",
+      "sha256": "66f7c91b068d5472bb65953f8f94ea3a14e8fdf6b55c52881cfd966a64386ec4",
+      "request_id": "jBA44NokTcPGmC4og29d",
+      "history_id": "QdDjsKNxuU792KqfmjxU",
+      "processing": null
+    }
+  },
+  "docs/sound/sources/unit-selection/masters/tank-2.wav": {
+    "sha256": "2d9355dae386856a1b3be2baaa89511beb9ae444698d8625f2ba72994efcdd01",
+    "sources": [
+      "docs/sound/sources/unit-selection/raw/tank-2.mp3"
+    ],
+    "processing": "python3 review.py",
+    "script_sha256": "17b4c58b6f7af18b7ad7bd59f57cd19ac90af7bafbed0b05b830cc770ea58a1b",
+    "generation": {
+      "provider": "ElevenLabs",
+      "method": "POST",
+      "endpoint": "https://api.elevenlabs.io/v1/text-to-speech/N2lVS1w4EtoT3dr4eOWO?output_format=mp3_44100_128",
+      "parameters": {
+        "text": "[strong London Cockney accent][gravelly, cocky, with a smirk] Armour piercing!",
+        "model_id": "eleven_v4"
+      },
+      "voice": "Callum",
+      "spoken": "Armour piercing!",
+      "defaults": "Seed omitted. Other settings provider defaults. Duration and prompt influence unavailable.",
+      "invocation": "python3 -i generate.py",
+      "version": "07fce61e17c40a6ab52c54be861fc41a26f5264a66901fe3f4b86b019ca4e0d6",
+      "utc": "2026-12-23T01:24:23.816305+00:00",
+      "raw": "tank-2.mp3",
+      "sha256": "dce0e77eee1edcfa2f1a26f061f15b795ac18b5f60b58915f53cf2469149e293",
+      "request_id": "D1m0YyVLThernlPrkkSP",
+      "history_id": "EPXWhsxz1V6WSgRbZyYX",
+      "processing": null
+    }
+  },
+  "docs/sound/sources/unit-selection/masters/tank-3.wav": {
+    "sha256": "2d09be73c15dadbd98fab36115f279d8218c977411105b8517d10247c1108457",
+    "sources": [
+      "docs/sound/sources/unit-selection/raw/tank-3.mp3"
+    ],
+    "processing": "python3 review.py",
+    "script_sha256": "17b4c58b6f7af18b7ad7bd59f57cd19ac90af7bafbed0b05b830cc770ea58a1b",
+    "generation": {
+      "provider": "ElevenLabs",
+      "method": "POST",
+      "endpoint": "https://api.elevenlabs.io/v1/text-to-speech/N2lVS1w4EtoT3dr4eOWO?output_format=mp3_44100_128",
+      "parameters": {
+        "text": "[strong London Cockney accent][gravelly, cocky, with a smirk] Gunner up!",
+        "model_id": "eleven_v4"
+      },
+      "voice": "Callum",
+      "spoken": "Gunner up!",
+      "defaults": "Seed omitted. Other settings provider defaults. Duration and prompt influence unavailable.",
+      "invocation": "python3 -i generate.py",
+      "version": "07fce61e17c40a6ab52c54be861fc41a26f5264a66901fe3f4b86b019ca4e0d6",
+      "utc": "2026-12-23T01:24:24.533585+00:00",
+      "raw": "tank-3.mp3",
+      "sha256": "adb789e6979e2fcb2f575a1f2a4013280e4a59575b2ef38c766e092bf0802507",
+      "request_id": "3YiZJTnEOKYbsKlmoDAE",
+      "history_id": "dz49iMrAkYRp4DLSylNo",
+      "processing": null
+    }
+  }
+}

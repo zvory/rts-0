@@ -1,0 +1,53 @@
+# Unit selection voices, round 2
+
+These 24 audition masters have no playback binding. The game does not load this directory.
+The accent and delivery notes describe directions given to ElevenLabs. The account plan
+and commercial rights for these recordings are unverified. Check them before shipping.
+
+| Unit | Voice and delivery | Takes 1, 2, 3 |
+| --- | --- | --- |
+| Rifleman | Daniel, clipped British | Orders? / Sir! / Ready. |
+| Panzerfaust | Harry, young and fervent, German | Send me! / For victory! / No retreat! |
+| Machine gunner | Bill, grizzled Scottish sergeant | Taking position. / Covering left. / Sector clear. |
+| Tank | Callum, cocky Cockney | Yeah? / Armour piercing! / Gunner up! |
+| Anti-tank gun | Will, nasal and impatient, French | Range? / Bearing? / Elevation? |
+| Mortar | George, casual Northern English | Go ahead. / Mortar here. / Coordinates? |
+| Scout car | Liam, excited and fast, Irish | Go, go! / Faster! / What next?! |
+| Command car | Commander Brake, stern German | Report! / Your orders? / Jawohl! |
+
+## Verify the original recordings offline
+
+Run `python3 docs/sound/sources/unit-selection/rebuild.py` from the repo root.
+The verifier checks the original MP3s and WAVs, then runs the unchanged audition
+script in a temporary directory and compares every rebuilt WAV by SHA-256.
+The verified environment used Python 3.14.6 and FFmpeg 8.1.2 on a little-endian Mac.
+
+[review.py](review.py) decodes at 44.1 kHz mono. It raises pitch and increases tempo
+for Panzerfaust and scout car, trims quiet edges and scales each take to a peak
+of 27000 in signed 16-bit PCM. This preserves the audition mix. Check perceived
+loudness separately before encoding for gameplay.
+
+## Request a new take
+
+[generation.json](generation.json) maps each master to its raw file and original
+request. The nested generation record includes the SHA-256 of the original local
+generator in `version`, its invocation, UTC timestamp, request IDs and raw hash.
+The original generator used local Keychain access. The equivalent request below
+uses the recorded endpoint and JSON parameters directly.
+
+1. From this directory, choose a master and extract its request with jq.
+2. In a fresh output directory, use an authenticated ElevenLabs API client to POST
+   the exact JSON body to the URL printed below. This consumes credits. The voice
+   ID is part of the path. Keep the audio tags in the text. No seed was supplied,
+   so successive takes will vary.
+3. Save the new MP3 and a matching `<filename>.mp3.json` sidecar with fresh IDs,
+   invocation, timestamp and hashes following the [review process](../../REVIEW_PROCESS.md).
+   For a complete batch, place all 24 MP3s and sidecars beside a copy of
+   `review.py` and run `python3 review.py` there. Keep new output separate
+   from the archived originals.
+
+```sh
+master=docs/sound/sources/unit-selection/masters/panzerfaust-1.wav
+jq -er --arg m "$master" '.[$m].generation.endpoint' generation.json
+jq -e --arg m "$master" '.[$m].generation.parameters' generation.json
+```

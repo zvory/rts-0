@@ -5,6 +5,12 @@ See `COMBAT_EXAMPLES.md` for the downloaded CC0 mortar, artillery, tank-hit, and
 sets and their source links.
 See `REVIEW_PROCESS.md` for the one-by-one audition process and verdict format.
 
+## Unit selection auditions
+
+[Round 2 selection voices](sources/unit-selection/README.md) includes three takes each
+for eight units, with original ElevenLabs requests and offline rebuild instructions.
+These are source recordings only. Commercial rights remain unverified.
+
 ## Format
 
 - All current files: MP3 (OGG primary format deferred — no OGG sources found yet)
