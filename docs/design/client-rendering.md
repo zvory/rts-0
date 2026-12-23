@@ -735,6 +735,20 @@ layers use 64-pixel cutouts with a seven-color foliage ramp per species. The vis
 and its sun projection share one atlas and the same geometry. Switching between flat and
 tilted views refreshes the shadow cache even when the sun is unchanged. Panning a tilted
 camera reprojects crowns while their roots and shadows stay on the map.
+
+For tilted forests, `forest_fit.js` reconstructs brush spans from the live concealment tiles
+and checks generated records against the brush, including species and original coordinates.
+A high ID alone cannot move a hand-placed tree. Independent concealment overlays can make the
+original spans ambiguous. Unmatched records retain their authored roots and full perspective.
+The fitter samples the actual leaf cutouts on an eight-world-pixel grid at the standard
+35° tilt, using standing infantry torso height as the reference. In stable ID order it
+moves visual roots by at most 48 pixels on each axis to cover gaps and reduce overhang.
+World-Y sorting, shadows, culling and the canopy index use the same fitted roots.
+The renderer reuses the layout until a map, doodad or view-mode change. Fitted trees use
+one fifth of the off-axis perspective depth to limit drift during pans. Coverage remains
+approximate at edges and for different unit heights. The server still uses the original tiles.
+Flat views restore the baked placements.
+
 `tree_canopies.js` composites these planes on the model pixel grid and reuses the page
 while the camera, viewport and doodads are stationary. Dense or highly stretched views fit
 the projected trees into a maximum 2048×2048 page by reducing per-tree sample density.
