@@ -1965,11 +1965,12 @@ export function noticeSoundId(msg)
 ```
 
 `match_selection_audio.js` binds to changed, nonempty user selection replacements
-after command-budget admission (click, box, HUD portrait or group recall). Shift edits,
+after command-budget admission (click, box, HUD portrait, idle-worker hotkey or group recall). Shift edits,
 automatic changes, inspection by spectators and replay selection are silent. Only controlled
 units speak. A Command Car leads, otherwise the most numerous combat type speaks.
 Ties favor tank, rocket truck, scout car, anti-tank gun, mortar, machine gunner,
-Panzerfaust, rifleman, then artillery. Workers, artillery and rocket trucks have no recordings.
+Panzerfaust, rifleman, then artillery. Artillery stays silent.
+Workers speak when every selected unit is a Kriegsia Worker. Cultivator Serfs stay silent.
 
 Selection lines play centered on Voices at Breakthrough loudness without pitch jitter or
 combat ducking. Successful starts impose 2.5 seconds of global silence between starts and

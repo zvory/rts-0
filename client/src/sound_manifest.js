@@ -7,6 +7,8 @@ function takes(name) {
 }
 
 export const SELECTION_TAKES = Object.freeze({
+  worker: takes("worker"),
+  rocket_launcher: takes("rocket-truck"),
   rifleman: takes("rifleman"),
   panzerfaust: takes("panzerfaust"),
   machine_gunner: takes("machine-gunner"),

@@ -1,6 +1,6 @@
-# Unit selection voices, round 2
+# Kriegsia unit selection voices
 
-The game uses MP3 copies of these 24 masters. Rebuild them from the repo root with
+The game uses MP3 copies of these 30 masters. Rebuild them from the repo root with
 `python3 docs/sound/sources/unit-selection/encode.py`. The encoder measures both Command Car
 Breakthrough shouts, targets their mean integrated loudness (−17.55 LUFS) and checks
 decoded MP3 levels within 0.2 LU and true peaks at or below −1 dBTP.
@@ -19,6 +19,13 @@ and commercial rights for these recordings are unverified. Check them before shi
 | Mortar | George, casual Northern English | Go ahead. / Mortar here. / Coordinates? |
 | Scout car | Liam, excited and fast, Irish | Go, go! / Faster! / What next?! |
 | Command car | Commander Brake, stern German | Report! / Your orders? / Jawohl! |
+| Worker | George, frightened and eager to please, English | Yes, sir! / Sorry, sir! / Still working! |
+| Rocket Truck | Adam, booming Russian-accented artilleryman | Rockets ready! / Fire mission? / Full salvo! |
+
+[Worker and Rocket Truck retakes](review_worker_rocket.py) use separate trims to remove
+repeated phrases, with the Worker audition 1 LU louder. Production encoding matches
+both units to Breakthrough. The archive keeps the original audition scripts unchanged
+under distinct names. Use the processing script listed for each master.
 
 ## Verify the original recordings offline
 
@@ -47,8 +54,8 @@ uses the recorded endpoint and JSON parameters directly.
    so successive takes will vary.
 3. Save the new MP3 and a matching `<filename>.mp3.json` sidecar with fresh IDs,
    invocation, timestamp and hashes following the [review process](../../REVIEW_PROCESS.md).
-   For a complete batch, place all 24 MP3s and sidecars beside a copy of
-   `review.py` and run `python3 review.py` there. Keep new output separate
+   For a complete batch, place all MP3s for that batch and sidecars beside a copy of
+   its processing script saved as `review.py` and run `python3 review.py` there. Keep new output separate
    from the archived originals.
 
 ```sh

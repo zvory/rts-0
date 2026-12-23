@@ -20,9 +20,9 @@ def verify(path, expected):
 
 with tempfile.TemporaryDirectory() as tmp:
     work = Path(tmp)
-    script = here / "review.py"
-    shutil.copy(script, work)
+    scripts = {f"python3 {name}": here / name for name in ("review.py", "review_worker_rocket.py")}
     for master, record in records.items():
+        script = scripts[record["processing"]]
         verify(script, record["script_sha256"])
         master_path = here / "masters" / Path(master).name
         source = here / "raw" / master_path.with_suffix(".mp3").name
@@ -39,7 +39,10 @@ with tempfile.TemporaryDirectory() as tmp:
         shutil.copy(source, work)
         (work / (source.name + ".json")).write_text(json.dumps(generation))
 
-    subprocess.run([sys.executable, script.name], cwd=work, check=True)
+    for script in scripts.values():
+        # Each archived script records its own hash under the original filename.
+        shutil.copy(script, work / "review.py")
+        subprocess.run([sys.executable, "review.py"], cwd=work, check=True)
     for master, record in records.items():
         verify(work / Path(master).name, record["sha256"])
     print(f"Verified {len(records)} selection masters against raw recordings.")

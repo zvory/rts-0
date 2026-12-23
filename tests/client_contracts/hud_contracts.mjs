@@ -129,7 +129,8 @@ function commandCardCtx({
       options.includePrediction === false ? entities : predictedEntities
     ),
     entityById: (id) => entities.find((entity) => entity.id === id) || null,
-    setSelection(ids) {
+    setSelection(ids, options) {
+      assert(options.userInitiated, "idle worker hotkey requests selection feedback");
       selected = Array.from(ids);
       this.selection = new Set(selected);
     },

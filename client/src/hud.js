@@ -338,6 +338,7 @@ export class HUD {
     if (workers.length === 0) return false;
     this._intent()?.closeCommandCardMenu?.();
     this.state.setSelection(workers.map((worker) => worker.id), {
+      userInitiated: true,
       controlPolicy: this.controlPolicy,
     });
     this._intent()?.clearPlannedOrdersOutsideSelection?.(this.state.selection || []);
