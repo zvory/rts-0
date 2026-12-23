@@ -54,7 +54,8 @@ export function _drawResource(e, fog) {
 
   const mined = !!(this._miningNodes && this._miningNodes.has(e.id));
   const remainingKey = Number.isFinite(e.remaining) ? e.remaining : "full";
-  const renderKey = `${e.kind}|${e.golden ? 1 : 0}|${remainingKey}|${mined ? 1 : 0}`;
+  const models = this._resourceModels?.sheet ? this._resourceModels : null;
+  const renderKey = `${models ? "model" : "fallback"}|${e.kind}|${e.golden ? 1 : 0}|${remainingKey}|${mined ? 1 : 0}`;
   const g = this._staticSlot?.(
     "resources",
     e.id,
@@ -64,12 +65,12 @@ export function _drawResource(e, fog) {
   g.alpha = alpha;
   if (g.rtsStaticRedraw === false) return;
 
-  drawResourceNodeGraphic(g, e.kind, { remaining: e.remaining, mined, golden: e.golden });
+  drawResourceNodeGraphic(g, e.kind, { remaining: e.remaining, mined, golden: e.golden, models });
   g.rtsStaticRenderKey = renderKey;
 }
 
 /** Draw one resource node at a Graphics object's local origin. */
-export function drawResourceNodeGraphic(graphics, kind, { remaining = null, mined = false, golden = false } = {}) {
+export function drawResourceNodeGraphic(graphics, kind, { remaining = null, mined = false, golden = false, models = null } = {}) {
   const stat = STATS[kind] || {};
   const base = stat.size || 11;
   // Scale a little with remaining amount (clamped) so depleted nodes shrink.
@@ -77,7 +78,16 @@ export function drawResourceNodeGraphic(graphics, kind, { remaining = null, mine
   const frac = remaining == null ? 1 : clamp01(remaining / full);
   const radius = base * (0.55 + 0.45 * frac);
 
-  if (kind === KIND.OIL) {
+  if (models) {
+    const scale = radius / base;
+    if (golden) {
+      gfxNoFill(graphics);
+      gfxStroke(graphics, 3 * scale, 0xffcd54);
+      gfxCircle(graphics, 0, 0, 16 * scale);
+      gfxStroke(graphics, 0);
+    }
+    models.deposit(graphics, kind, scale);
+  } else if (kind === KIND.OIL) {
     drawOilSpring(graphics, radius, golden);
   } else {
     drawSteelBarStack(graphics, radius, golden);

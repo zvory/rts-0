@@ -112,6 +112,7 @@ import {
   createBuildingPngRigAtlases,
   createBuildingPngRigDefinitions,
 } from "./rigs/building_png.js";
+import { ResourceModels } from "./resource_models.js";
 import { _drawResource } from "./resources.js";
 import { DoodadLayer } from "./doodad_layer.js";
 import { createUnitOutlineFilter } from "./unit_outline_filter.js";
@@ -280,6 +281,7 @@ export class Renderer {
     this.layers.groundFeedback.addChild(this._groundFeedbackGfx);
     this._feedbackGfx = new PIXI.Graphics();
     this.layers.feedback.addChild(this._feedbackGfx);
+    this._resourceModels = new ResourceModels(PIXI, this);
     this._compactImpacts = new CompactImpacts(PIXI, this);
     this._discipleProjectiles = new DiscipleProjectileVisuals({
       pixi: PIXI, layer: this.layers.feedback,
@@ -1200,9 +1202,8 @@ export class Renderer {
    * @private
    */
   /**
-    * Resource node: steel = tan supply crates, oil = olive fuel drums; size/opacity
-   * scale with `remaining`. Dimmed when the tile is currently not visible (explored
-   * memory) so it reads as a remembered node.
+   * Resource node: ore or oil seep. Size scales with `remaining`.
+   * Dim explored nodes outside current vision.
    * @private
    */
   /**
@@ -1326,6 +1327,7 @@ export class Renderer {
     this._fogGfx.destroy();
     this._rocketTruckVisuals?.destroy();
     this._throwSwordVisuals?.destroy();
+    this._resourceModels?.destroy();
     this._compactImpacts?.destroy();
     this._discipleProjectiles?.destroy();
     this._groundFeedbackGfx.destroy();

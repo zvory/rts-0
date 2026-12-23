@@ -92,11 +92,68 @@ export function _drawBuilding(e, colorByOwner, state) {
   const ts = (this._map && this._map.tileSize) || 32;
   const w = (stat.footW || 2) * ts;
   const h = (stat.footH || 2) * ts;
+  const underConstruction = isConstructionScaffold(e);
+  const bodyAlpha = underConstruction ? 0.45 : 1;
+  const y0 = e.y - h / 2;
+  const extractor = e.kind === KIND.STEEL_MINE || e.kind === KIND.PUMP_JACK;
+  if (extractor && this._resourceModels?.sheet) {
+    this._resourceModels.extractor(this, e, this._tintFor(e.owner, colorByOwner), rendererVisualNow(this), underConstruction);
+  } else {
+    drawBuildingBody.call(this, e, colorByOwner, state, ts, w, h, underConstruction, bodyAlpha);
+  }
+
+  const tournamentFilling = e.kind === KIND.TOURNAMENT_GROUNDS && !underConstruction && !e.prodKind
+    && typeof e.tournamentEntrants === "number";
+  const progress = tournamentFilling ? e.tournamentEntrants / 4 : e.prodProgress;
+  const hasProductionProgress = tournamentFilling || (typeof progress === "number" && progress > 0);
+  const extractorInactive = extractor
+    && e.extractorActive === false
+    && !underConstruction;
+  if (hasProductionProgress || extractorInactive) {
+    const overlayKey = `${e.x}|${y0}|${w}|${progress ?? ""}|${tournamentFilling}|${extractorInactive}`;
+    const overlay = this._staticSlot?.(
+      "buildingOverlays",
+      e.id,
+      overlayKey,
+    ) || this._slot("buildingOverlays", e.id);
+    overlay.position.set(0, 0);
+    if (overlay.rtsStaticRedraw !== false) {
+      if (hasProductionProgress) {
+        // Unit production progress bar along the roof line.
+        const bw = tournamentFilling ? Math.min(w * 0.9, 56) : w * 0.78;
+        const bx = e.x - bw / 2;
+        const by = tournamentFilling ? y0 : y0 + 6;
+        gfxFill(overlay, COLORS.hpBack, 0.9);
+        gfxRect(overlay, bx, by, bw, 5);
+        gfxNoFill(overlay);
+        gfxFill(overlay, COLORS.hpGood);
+        gfxRect(overlay, bx, by, bw * clamp01(progress), 5);
+        if (tournamentFilling) {
+          // Four discrete admission slots, immediately below the health bar.
+          gfxFill(overlay, COLORS.hpBack, 0.95);
+          for (let slot = 1; slot < 4; slot += 1) {
+            gfxRect(overlay, bx + bw * slot / 4 - 1, by, 2, 5);
+          }
+        }
+        gfxNoFill(overlay);
+      }
+      if (extractorInactive) {
+        drawInactiveExtractorBadge(overlay, e.x, y0, ts);
+      }
+      overlay.rtsStaticRenderKey = overlayKey;
+    }
+  }
+
+  // Queue depth label: an unpaid front item is still waiting to begin, while a
+  // paid front item occupies the active production slot and is not queued.
+  const queueDepth = e.kind === KIND.TOURNAMENT_GROUNDS ? 0 : Math.max(0, (e.prodQueue ?? 0) - (e.prodWaiting ? 0 : 1));
+  this._queueLabel(e, e.x, y0 + 14, queueDepth, bodyAlpha);
+}
+
+function drawBuildingBody(e, colorByOwner, state, ts, w, h, underConstruction, bodyAlpha) {
   const x0 = e.x - w / 2;
   const y0 = e.y - h / 2;
 
-  const underConstruction = isConstructionScaffold(e);
-  const bodyAlpha = underConstruction ? 0.45 : 1;
   const svgDefinition = e.kind === KIND.TANK_TRAP
     ? null
     : buildingRigDefinitionFor(this._buildingRigDefinitions, e.kind);
@@ -262,53 +319,6 @@ export function _drawBuilding(e, colorByOwner, state) {
     effect.position.set(0, 0);
     drawTrainingLightning(effect, e, w, rendererVisualNow(this));
   }
-
-  const tournamentFilling = e.kind === KIND.TOURNAMENT_GROUNDS && !underConstruction && !e.prodKind
-    && typeof e.tournamentEntrants === "number";
-  const progress = tournamentFilling ? e.tournamentEntrants / 4 : e.prodProgress;
-  const hasProductionProgress = tournamentFilling || (typeof progress === "number" && progress > 0);
-  const extractorInactive = (e.kind === KIND.STEEL_MINE || e.kind === KIND.PUMP_JACK)
-    && e.extractorActive === false
-    && !underConstruction;
-  if (hasProductionProgress || extractorInactive) {
-    const overlayKey = `${e.x}|${y0}|${w}|${progress ?? ""}|${tournamentFilling}|${extractorInactive}`;
-    const overlay = this._staticSlot?.(
-      "buildingOverlays",
-      e.id,
-      overlayKey,
-    ) || this._slot("buildingOverlays", e.id);
-    overlay.position.set(0, 0);
-    if (overlay.rtsStaticRedraw !== false) {
-      if (hasProductionProgress) {
-        // Unit production progress bar along the roof line.
-        const bw = tournamentFilling ? Math.min(w * 0.9, 56) : w * 0.78;
-        const bx = e.x - bw / 2;
-        const by = tournamentFilling ? y0 : y0 + 6;
-        gfxFill(overlay, COLORS.hpBack, 0.9);
-        gfxRect(overlay, bx, by, bw, 5);
-        gfxNoFill(overlay);
-        gfxFill(overlay, COLORS.hpGood);
-        gfxRect(overlay, bx, by, bw * clamp01(progress), 5);
-        if (tournamentFilling) {
-          // Four discrete admission slots, immediately below the health bar.
-          gfxFill(overlay, COLORS.hpBack, 0.95);
-          for (let slot = 1; slot < 4; slot += 1) {
-            gfxRect(overlay, bx + bw * slot / 4 - 1, by, 2, 5);
-          }
-        }
-        gfxNoFill(overlay);
-      }
-      if (extractorInactive) {
-        drawInactiveExtractorBadge(overlay, e.x, y0, ts);
-      }
-      overlay.rtsStaticRenderKey = overlayKey;
-    }
-  }
-
-  // Queue depth label: an unpaid front item is still waiting to begin, while a
-  // paid front item occupies the active production slot and is not queued.
-  const queueDepth = e.kind === KIND.TOURNAMENT_GROUNDS ? 0 : Math.max(0, (e.prodQueue ?? 0) - (e.prodWaiting ? 0 : 1));
-  this._queueLabel(e, e.x, y0 + 14, queueDepth, bodyAlpha);
 }
 
 function drawPortalFrame(g, cx, cy, width, alpha) {
