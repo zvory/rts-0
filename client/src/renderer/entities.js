@@ -1,4 +1,4 @@
-import { cultivatorBuildingKey } from "./cultivator_buildings.js";
+import { cultivatorBuilding } from "./cultivator_buildings.js";
 import { isModeledProductionBuilding } from "./buildings.js";
 import { OBSERVATION_POST_VISUAL_TOP } from "./rigs/observation_post_shadow_geometry.js";
 import { uprightWorldPoint } from "./upright_unit_sprite.js";
@@ -321,10 +321,10 @@ export function _hpBar(g, e, status = null, ownerColor = null, showHp = true, ow
       topY = e.y - r - 8;
     }
   }
+  const cultivator = cultivatorBuilding(e);
   const depotLookout = e.kind === KIND.RESOURCE_DEPOT && e.observationPost === true
-    && e.factionId !== "cultivators";
-  if (e.kind === KIND.PORTAL) topY = e.y - 96;
-  if (e.kind === KIND.TECHNIQUE_LIBRARY) topY = e.y - 71;
+    && !cultivator;
+  if (cultivator) topY = e.y - cultivator.roof - (e.kind === KIND.SHOP ? 10 : 18);
   if (depotLookout) topY = e.y - 93;
   if (e.kind === KIND.OBSERVATION_POST) topY = e.y + OBSERVATION_POST_VISUAL_TOP - 8;
   const barW = halfW * 2;
@@ -388,7 +388,7 @@ export function _hpBar(g, e, status = null, ownerColor = null, showHp = true, ow
     if (!g.rtsBatch && dividerCount > 0) g.rtsTicks.fill({ color: 0x000000, alpha: 0.95 });
   }
   const barOrigin = directional || e.kind === KIND.OBSERVATION_POST || isModeledProductionBuilding(e.kind) || depotLookout
-    || cultivatorBuildingKey(e)
+    || cultivator
     ? uprightWorldPoint(this, bodyAnchor, { x: barX, y: topY }) : { x: barX, y: topY };
   g.position.set(barOrigin.x, barOrigin.y);
   let color = Number.isFinite(ownerColor)

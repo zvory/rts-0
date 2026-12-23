@@ -39,7 +39,8 @@ import { build as trainingCentre } from "./training_centre_model.js";
 import { factory, steelworks } from "./works_model.js";
 import { build as engineeringComplex } from "./engineering_complex_model.js";
 import { steelMine, pumpJack } from "./extractor_models.js";
-import { cultivatorBuildingKey, cultivatorBuildings } from "./cultivator_buildings.js";
+import { cultivatorBuilding } from "./cultivator_buildings.js";
+import { cultivatorBuildings } from "./cultivator_models.js";
 const buildingBuilders = {
   ...cultivatorBuildings,
   [KIND.STEEL_MINE]: steelMine,
@@ -88,7 +89,7 @@ export function createKjExperiment() {
     supports: (kind, entity) => !entity?.daoMaster && Object.hasOwn(builders, kind),
     groups,
     renderBuilding(renderer, entity, color, time) {
-      const cultivator = cultivatorBuildingKey(entity);
+      const cultivator = cultivatorBuilding(entity)?.key;
       const constructing = !cultivator && isConstructionScaffold(entity);
       const modelKind = cultivator ?? (constructing ? "construction:" + entity.kind
         : entity.kind === KIND.RESOURCE_DEPOT && entity.observationPost ? "depot_lookout" : entity.kind);

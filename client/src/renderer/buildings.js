@@ -1,7 +1,8 @@
 import { drawBuildingSoil } from './building_soil.js';
 import { drawTankTrapContactPatches, trapContactGroup } from "./tank_trap_contact_patches.js";
 import { drawResourceDepotGrounding } from "./resource_depot_grounding.js";
-import { cultivatorBuildingKey } from "./cultivator_buildings.js";
+import { uprightWorldPoint } from "./upright_unit_sprite.js";
+import { cultivatorBuilding } from "./cultivator_buildings.js";
 import { drawTrainingLightning } from "./training_lightning.js";
 import { gfxNoFill, gfxCircle, gfxRect, gfxStrokeLine, gfxFill, gfxStroke } from "./native_graphics.js";
 import {
@@ -98,8 +99,15 @@ export function _drawBuilding(e, colorByOwner, state) {
   const underConstruction = isConstructionScaffold(e);
   const bodyAlpha = underConstruction ? 0.45 : 1;
   const y0 = e.y - h / 2;
+  const cultivator = cultivatorBuilding(e);
   const extractor = e.kind === KIND.STEEL_MINE || e.kind === KIND.PUMP_JACK;
-  if (extractor && !underConstruction && this._kjExperiment) {
+  if (cultivator || isModeledProductionBuilding(e.kind) || e.kind === KIND.RESOURCE_DEPOT) {
+    drawBuildingSoil(this, e, 1);
+    if (!cultivator && e.kind === KIND.RESOURCE_DEPOT && !underConstruction) {
+      drawResourceDepotGrounding(this, e, bodyAlpha);
+    }
+    this._kjExperiment.renderBuilding(this, e, this._tintFor(e.owner, colorByOwner), rendererVisualNow(this) / 1000);
+  } else if (extractor && !underConstruction && this._kjExperiment) {
     this._kjExperiment.renderBuilding(this, e, this._tintFor(e.owner, colorByOwner), rendererVisualNow(this) / 1000);
   } else if (extractor && this._resourceModels?.sheet) {
     this._resourceModels.extractor(this, e, this._tintFor(e.owner, colorByOwner), rendererVisualNow(this), underConstruction);
@@ -115,21 +123,27 @@ export function _drawBuilding(e, colorByOwner, state) {
     && e.extractorActive === false
     && !underConstruction;
   if (hasProductionProgress || extractorInactive) {
-    const overlayKey = `${e.x}|${y0}|${w}|${progress ?? ""}|${tournamentFilling}|${extractorInactive}`;
+    const overlayKey = `${cultivator?.key ?? ""}|${e.x}|${y0}|${w}|${progress ?? ""}|${tournamentFilling}|${extractorInactive}`;
     const overlay = this._staticSlot?.(
       "buildingOverlays",
       e.id,
       overlayKey,
     ) || this._slot("buildingOverlays", e.id);
-    overlay.position.set(0, 0);
+    // Move the cached bar with the upright roof, even if progress is unchanged.
+    const roofBarY = cultivator ? e.y - cultivator.roof - 9 : null;
+    if (cultivator) {
+      const bar = uprightWorldPoint(this, e, { x: e.x, y: roofBarY });
+      overlay.position.set(bar.x - e.x, bar.y - roofBarY);
+    } else {
+      overlay.position.set(0, 0);
+    }
     if (overlay.rtsStaticRedraw !== false) {
       if (hasProductionProgress) {
         // Unit production progress bar along the roof line.
         const bw = tournamentFilling ? Math.min(w * 0.9, 56) : w * 0.78;
         const bx = e.x - bw / 2;
         // Keep the firing range visible below its research bar.
-        const by = e.kind === KIND.PORTAL ? e.y - 87
-          : e.kind === KIND.TRAINING_CENTRE ? y0 - 17 : tournamentFilling ? y0 : y0 + 6;
+        const by = roofBarY ?? (e.kind === KIND.TRAINING_CENTRE ? y0 - 17 : tournamentFilling ? y0 : y0 + 6);
         gfxFill(overlay, COLORS.hpBack, 0.9);
         gfxRect(overlay, bx, by, bw, 5);
         gfxNoFill(overlay);
@@ -160,16 +174,6 @@ export function _drawBuilding(e, colorByOwner, state) {
 function drawBuildingBody(e, colorByOwner, state, ts, w, h, underConstruction, bodyAlpha) {
   const x0 = e.x - w / 2;
   const y0 = e.y - h / 2;
-
-  const cultivator = cultivatorBuildingKey(e);
-  if (cultivator || isModeledProductionBuilding(e.kind) || e.kind === KIND.RESOURCE_DEPOT) {
-    drawBuildingSoil(this, e, 1);
-    if (!cultivator && e.kind === KIND.RESOURCE_DEPOT && !underConstruction) {
-      drawResourceDepotGrounding(this, e, bodyAlpha);
-    }
-    this._kjExperiment.renderBuilding(this, e, this._tintFor(e.owner, colorByOwner), rendererVisualNow(this) / 1000);
-    return;
-  }
 
   const svgDefinition = e.kind === KIND.TANK_TRAP
     ? null

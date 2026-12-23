@@ -1,36 +1,16 @@
 import { CULTIVATORS_FACTION_ID } from "../config.js";
 import { KIND } from "../protocol.js";
-import { isConstructionScaffold } from "./entity_state.js";
-import { build as nexus } from "./nexus_model.js";
-import { build as shop } from "./shop_model.js";
-import { build as portal } from "./portal_model.js";
-import { build as library } from "./library_model.js";
 
-export const cultivatorBuildings = Object.freeze({
-  nexus: withConstruction(nexus),
-  [KIND.SHOP]: withConstruction(shop),
-  [KIND.PORTAL]: withConstruction(portal),
-  [KIND.TECHNIQUE_LIBRARY]: withConstruction(library),
+// Projected roof heights at the model camera elevation, rounded up in world pixels.
+// Reserve a second row below health for production or research on producers.
+const buildings = Object.freeze({
+  [KIND.RESOURCE_DEPOT]: { key: "nexus", roof: 74 },
+  [KIND.PORTAL]: { key: KIND.PORTAL, roof: 82 },
+  [KIND.TECHNIQUE_LIBRARY]: { key: KIND.TECHNIQUE_LIBRARY, roof: 69 },
+  [KIND.SHOP]: { key: KIND.SHOP, roof: 62 },
 });
 
-export function cultivatorBuildingKey(entity) {
-  if (entity.kind === KIND.RESOURCE_DEPOT) {
-    return entity.factionId === CULTIVATORS_FACTION_ID ? "nexus" : null;
-  }
-  return Object.hasOwn(cultivatorBuildings, entity.kind) ? entity.kind : null;
-}
-
-// One shared model per kind. Set the complete pose on every submission so
-// construction and finished buildings can use the same batch in one frame.
-function withConstruction(build) {
-  return (T) => {
-    const model = build(T);
-    const update = model.update;
-    model.update = (time, color, entity) => {
-      const constructing = isConstructionScaffold(entity);
-      model.root.scale.y = constructing ? 0.15 + 0.85 * Math.max(0, entity.buildProgress) : 1;
-      update(time, color, entity, constructing);
-    };
-    return model;
-  };
+export function cultivatorBuilding(entity) {
+  if (entity.kind === KIND.RESOURCE_DEPOT && entity.factionId !== CULTIVATORS_FACTION_ID) return null;
+  return Object.hasOwn(buildings, entity.kind) ? buildings[entity.kind] : null;
 }
