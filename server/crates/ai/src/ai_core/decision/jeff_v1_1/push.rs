@@ -194,6 +194,11 @@ pub(in crate::ai_core::decision) struct PushMemory {
     fell: String,
     /// `pairmg`: whether an enemy Machine Gunner was ever seen.
     mg_seen: bool,
+    /// `spassive`: the most enemy fighter value seen at once near a Jeff Depot.
+    peak_home_threat: u32,
+    /// `spassive`: when the enemy last stood near a Jeff Depot with at least
+    /// `PASSIVE_VALUE`.
+    last_big_threat: Option<u32>,
 }
 
 impl PushMemory {
@@ -408,7 +413,59 @@ pub(in crate::ai_core::decision) fn note_enemy_army(
     }
     push.buildings
         .retain(|id, building| seen.contains(id) || !in_sight(building.at));
+    // `spassive`: the most enemy fighter value seen at once near a Jeff Depot.
+    if !super::off("spassive") {
+        let depots: Vec<(f32, f32)> = observation
+            .owned
+            .iter()
+            .filter(|unit| unit.kind == EntityKind::ResourceDepot && unit.hp > 0)
+            .map(|unit| (unit.x, unit.y))
+            .collect();
+        let threat: u32 = observation
+            .visible_enemies
+            .iter()
+            .filter(|enemy| {
+                is_fighter(enemy.kind)
+                    && enemy.hp > 0
+                    && depots.iter().any(|at| {
+                        dist2(enemy.x, enemy.y, at.0, at.1) <= squared(HOME_THREAT_TILES * ts)
+                    })
+            })
+            .map(|enemy| unit_value(enemy.kind))
+            .sum();
+        let push = &mut memory.jeff_v1_1.push;
+        push.peak_home_threat = push.peak_home_threat.max(threat);
+        if threat >= PASSIVE_VALUE {
+            push.last_big_threat = Some(tick);
+        }
+    }
 }
+
+/// `spassive`: enemy fighters this close to a Jeff Depot count toward the home threat.
+const HOME_THREAT_TILES: f32 = 30.0;
+/// `spassive`: the most enemy value near a Jeff base at once that still counts as passive.
+pub(in crate::ai_core::decision) const PASSIVE_VALUE: u32 = 1500;
+
+/// `spassive`: how long, in seconds, the enemy must have kept away to count as passive. Rush AI
+/// comes once, at ~4:00; Pressure AI keeps coming. Local testing may replace it with `spwin`.
+const PASSIVE_WINDOW_SECONDS: f32 = 240.0;
+
+/// `spassive`: whether the enemy has stayed passive: not near a Jeff base with `PASSIVE_VALUE` or
+/// more for `PASSIVE_WINDOW_SECONDS` (`spwin=0`: never in the whole game).
+pub(in crate::ai_core::decision) fn enemy_passive(memory: &AiDecisionMemory, tick: u32) -> bool {
+    let window = crate::ai_core::profiles::jeff_v1_1_param("spwin")
+        .unwrap_or(PASSIVE_WINDOW_SECONDS);
+    if window <= 0.0 {
+        return memory.jeff_v1_1.push.peak_home_threat < PASSIVE_VALUE;
+    }
+    let window = (window * config::TICK_HZ as f32) as u32;
+    memory
+        .jeff_v1_1
+        .push
+        .last_big_threat
+        .is_none_or(|last| tick.saturating_sub(last) >= window)
+}
+
 
 /// The enemy Tanks remembered (seen within `ARMY_FADE_TICKS` and not since seen gone).
 pub(in crate::ai_core::decision) fn remembered_tanks(memory: &AiDecisionMemory) -> usize {
@@ -610,6 +667,13 @@ pub(in crate::ai_core::decision) fn note_march_strike(
     let units = push_units(memory);
     let ours = push_army(observation, &units, 0);
     note_strike(observation, memory, ours);
+    // `sanswer` (testing, off): on Schone Tage's southern way a base under attack calls the push
+    // home as off it (`pushstation`). The strike rule alone wants the push 1.5 times the group:
+    // against Pressure AI (which drives through the V since #2231) 7 Tanks walked south at 6:50
+    // while 3 shelled the natural, turned back and lost 2,650 in 30 s (2026-12-19).
+    if !super::off("sanswer") {
+        answer_base(observation, memory, ours, &units);
+    }
 }
 
 /// The enemy fighters near a Jeff base forming a group the push outweighs `STRIKE_RATIO` times:
@@ -1296,7 +1360,9 @@ pub(in crate::ai_core::decision) fn trace_line(
         .count();
     Some(format!(
         // The trace keeps 256 characters a line: the aim comes before the unit ids.
-        "v1_1_push launched={launched} tanks={} enemy_army={:.0} ours={:.0} route_army={:.0} behind={:.0} fell={} target={:?} anchor={} short={} strike={:?} rally={:?} riflemen={} hot={} ids={:?} scout={:?} car={:?}{} {} convoy={} goin={} forced={}/{} enemy_depots_known={bases} enemies_known={} {}{}",
+        "v1_1_push launched={launched} nat_dead={} main_dead={} tanks={} enemy_army={:.0} ours={:.0} route_army={:.0} behind={:.0} fell={} target={:?} anchor={} short={} strike={:?} rally={:?} riflemen={} hot={} ids={:?} scout={:?} car={:?}{} {} convoy={} goin={} forced={}/{} enemy_depots_known={bases} enemies_known={} {}{}",
+        memory.enemy_natural_destroyed,
+        memory.enemy_main_destroyed,
         memory.containment.active_tanks.len(),
         enemy_army(observation, memory),
         push_army(observation, &units, 0),

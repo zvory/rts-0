@@ -664,11 +664,26 @@ fn update_enemy_main_state(
         return;
     }
     let confirmation_radius2 = (14.0 * tile_size).det_powi(2);
+    // Jeff's AI V1.1 (`mainsee`) confirms the main gone only with a unit that would
+    // see its Depot: Tanks see 9 tiles, a Rifleman spotter 11. On Schone Tage against Pressure AI a
+    // push 14 tiles off took the main for destroyed at 13:51 while its Depot stood, and searched
+    // around it in formation to the tick cap with 23 Tanks against no army (2026-12-19).
+    let sees_main = memory.profile_id().is_some_and(is_jeff_v1_1) && !jeff_v1_1::off("mainsee");
     let force_confirms_site = observation
         .owned
         .iter()
         .filter(|unit| tanks.contains(&unit.id) || scouts.contains(&unit.id))
-        .any(|unit| dist2(unit.x, unit.y, enemy_base.x, enemy_base.y) <= confirmation_radius2);
+        .any(|unit| {
+            let radius2 = if sees_main {
+                let sight = config::unit_stats(unit.kind)
+                    .map_or(9.0, |stats| stats.sight_tiles as f32 - 1.0)
+                    .min(14.0);
+                (sight * tile_size).det_powi(2)
+            } else {
+                confirmation_radius2
+            };
+            dist2(unit.x, unit.y, enemy_base.x, enemy_base.y) <= radius2
+        });
     if force_confirms_site {
         memory.enemy_main_destroyed = true;
         memory.endgame_search_waypoint = 0;
