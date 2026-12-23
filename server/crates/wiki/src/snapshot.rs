@@ -349,7 +349,9 @@ struct Burst {
 
 fn burst_rules(consts: &HashMap<String, f64>) -> Option<Burst> {
     Some(Burst {
-        rays: *consts.get("MG_CYCLE_BULLETS")? as u32,
+        rays: *consts
+            .get("MG_CYCLE_BULLETS")
+            .or_else(|| consts.get("MG_BURST_BULLETS"))? as u32,
         multiplier: *consts.get("MG_RAY_DAMAGE_MULTIPLIER")? as f32,
     })
 }
@@ -945,6 +947,20 @@ mod tests {
                 "{} not listed as a user of {entry}",
                 id(k)
             );
+        }
+    }
+
+    #[test]
+    fn machine_gun_damage_ranges_survive_the_cycle_constant_rename() {
+        let weapon = combat::weapon_profile(WeaponKind::MachineGunnerMg).unwrap();
+        for name in ["MG_BURST_BULLETS", "MG_CYCLE_BULLETS"] {
+            let constants = HashMap::from([
+                (name.to_string(), 3.0),
+                ("MG_RAY_DAMAGE_MULTIPLIER".to_string(), 0.6),
+            ]);
+            let cycle = burst_rules(&constants).unwrap();
+            assert_eq!(burst_damage(weapon, 1, &cycle), 2);
+            assert_eq!(burst_damage(weapon, cycle.rays, &cycle), 7);
         }
     }
 

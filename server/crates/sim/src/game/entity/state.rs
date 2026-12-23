@@ -234,7 +234,7 @@ pub(in crate::game) struct TankArmorReactionLock {
 pub(in crate::game) struct MachineGunCycle {
     pub ticks: u32,
     pub fired: u8,
-    pub victims: [u32; 2],
+    pub victims: [u32; crate::rules::combat::MG_CYCLE_BULLETS - 1],
 }
 
 /// Weapon and active target state. Present on combat-capable entities.

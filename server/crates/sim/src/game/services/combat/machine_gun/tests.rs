@@ -52,7 +52,7 @@ fn cone_geometry_has_expected_single_target_and_dense_coverage() {
                 &map,
                 &entities,
                 &teams,
-                &[center],
+                [center],
                 attacker,
                 1,
                 center,
@@ -69,7 +69,7 @@ fn cone_geometry_has_expected_single_target_and_dense_coverage() {
                     &map,
                     &entities,
                     &teams,
-                    &[center, left, right],
+                    [center, left, right],
                     attacker,
                     1,
                     center,
@@ -106,7 +106,7 @@ fn bullets_stop_at_first_enemy_and_pass_friendly_infantry() {
         &map,
         &entities,
         &TeamRelations::from_player_teams([(1, 1), (2, 2), (3, 3)]),
-        &[rear, friend, front],
+        [rear, friend, front],
         attacker,
         1,
         rear,
@@ -116,6 +116,62 @@ fn bullets_stop_at_first_enemy_and_pass_friendly_infantry() {
     .unwrap();
     assert_eq!(hit.0, front);
     assert!((hit.1 - (45.0 - entities.get(front).unwrap().radius()) / 200.0).abs() < 0.001);
+}
+
+#[test]
+fn later_shots_pass_a_dead_blocker_and_round_against_the_new_victim() {
+    let map = open_map(16);
+    let mut entities = EntityStore::new();
+    let attacker = entities
+        .spawn_unit(1, EntityKind::MachineGunner, 100.0, 100.0)
+        .unwrap();
+    let front = entities
+        .spawn_unit(2, EntityKind::Rifleman, 145.0, 100.0)
+        .unwrap();
+    entities.get_mut(front).unwrap().hp = 1;
+    let rear = entities
+        .spawn_unit(2, EntityKind::Tank, 190.0, 100.0)
+        .unwrap();
+    let hp = entities.get(rear).unwrap().hp;
+    let fog = visible_fog(&map, &entities);
+    let spatial = SpatialIndex::build(&entities, map.width, map.height);
+    let mut events = HashMap::from([(1, vec![]), (2, vec![])]);
+    fire(
+        &map,
+        &mut entities,
+        &TeamRelations::from_player_teams([(1, 1), (2, 2)]),
+        &spatial,
+        &LineOfSight::new(&map),
+        &fog,
+        &SmokeCloudStore::new(),
+        &mut rand::rngs::mock::StepRng::new(1 << 63, 0),
+        &mut events,
+        &mut vec![],
+        attacker,
+        rear,
+        rules::weapon_profile(rules::WeaponKind::MachineGunnerMg).unwrap(),
+        210.0,
+        1,
+    );
+    let hits: Vec<_> = events[&1]
+        .iter()
+        .filter_map(|event| match event {
+            Event::Attack { to, .. } => Some(*to),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(hits, [front, rear, rear]);
+    assert_eq!(entities.get(front).unwrap().hp, 0);
+    // Two hits total five before tank armor. The one-point floor applies once.
+    assert_eq!(entities.get(rear).unwrap().hp, hp - 1);
+    assert!(entities
+        .get(attacker)
+        .unwrap()
+        .combat
+        .as_ref()
+        .unwrap()
+        .mg_cycle
+        .is_none());
 }
 
 #[test]
@@ -352,7 +408,7 @@ fn fire(
         profile.cooldown,
     );
     let mut elapsed = 0;
-    for _ in 0..rules::MG_CYCLE_BULLETS {
+    for index in 0..rules::MG_CYCLE_BULLETS {
         let before = events[&1].len();
         assert!(super::super::shot::try_fire(
             map,
@@ -380,7 +436,11 @@ fn fire(
         assert!(events[&1].len() <= before + 1);
         let source = entities.get_mut(attacker).unwrap();
         let gap = source.weapon_cooldown(profile.id);
-        assert!((expected / 3..=expected.div_ceil(3)).contains(&gap));
+        let count = rules::MG_CYCLE_BULLETS as u32;
+        assert_eq!(
+            gap,
+            expected / count + u32::from((index as u32) < expected % count)
+        );
         elapsed += gap;
         for _ in 0..gap {
             source.tick_weapon_cooldowns();

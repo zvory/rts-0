@@ -37,7 +37,7 @@ fn first_hit(
     map: &Map,
     entities: &EntityStore,
     teams: &TeamRelations,
-    candidates: &[u32],
+    candidates: impl IntoIterator<Item = u32>,
     attacker: u32,
     owner: u32,
     intended: u32,
@@ -45,15 +45,15 @@ fn first_hit(
     end: (f32, f32),
 ) -> Option<(u32, f32)> {
     candidates
-        .iter()
+        .into_iter()
         .filter_map(|id| {
-            let entity = entities.get(*id)?;
-            if *id == attacker || entity.hp == 0 || entity.is_node() || !entity.is_targetable() {
+            let entity = entities.get(id)?;
+            if id == attacker || entity.hp == 0 || entity.is_node() || !entity.is_targetable() {
                 return None;
             }
             let hard = entity.kind == EntityKind::Tank
                 || (entity.is_building() && blocks_line_of_sight(entity.kind));
-            if *id != intended && !teams.is_enemy_owner(owner, entity.owner) && !hard {
+            if id != intended && !teams.is_enemy_owner(owner, entity.owner) && !hard {
                 return None;
             }
             let hit = if entity.is_building() {
@@ -61,7 +61,7 @@ fn first_hit(
             } else {
                 segment_intersects_unit_body(start, end, unit_body_for_entity(entity)?)
             }?;
-            Some((*id, hit))
+            Some((id, hit))
         })
         .min_by(|a, b| a.1.total_cmp(&b.1).then(a.0.cmp(&b.0)))
 }
@@ -158,9 +158,7 @@ pub(super) fn fire(
     }
     // Buildings are indexed by center; pad enough for their attackable footprint.
     let padding = super::projection::max_building_combat_extent_px().max(64.0);
-    let candidates: Vec<_> = spatial
-        .ids_in_circle_bbox(start.0, start.1, range + padding)
-        .collect();
+    let candidates = spatial.ids_in_circle_bbox(start.0, start.1, range + padding);
     let mut cycle = source
         .combat
         .as_ref()
@@ -192,15 +190,7 @@ pub(super) fn fire(
         ),
     );
     let hit = first_hit(
-        map,
-        entities,
-        teams,
-        &candidates,
-        attacker,
-        owner,
-        intended,
-        start,
-        end,
+        map, entities, teams, candidates, attacker, owner, intended, start, end,
     );
     let (victim, end) = if let Some((id, t)) = hit {
         (
