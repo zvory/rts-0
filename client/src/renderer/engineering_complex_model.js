@@ -1,3 +1,5 @@
+import { createIndustrialModel } from "./industrial_model.js";
+
 // Engineering Complex geometry from industrial-buildings-v1/references.
 // Coordinates are [east, south, height]. Boxes give centre and dimensions,
 // rods give endpoints and radius, glass meshes give vertices and triangle indices.
@@ -11,9 +13,9 @@ const parts = [
   ["dome", "m", [[0, 2.145, 9.138], [-1.437, 3.462, 7.7], [1.437, 3.462, 7.7]], [0, 1, 2]],
   ["dome", "m", [[2.445, 3.656, 5.65], [1.437, 3.462, 7.7], [0, 4.35, 5.65]], [0, 1, 2]],
   ["dome", "m", [[-1.437, 3.462, 7.7], [0, 4.35, 5.65], [1.437, 3.462, 7.7]], [0, 1, 2]],
-  ["sky", "m", [[-2.445, 3.656, 5.65], [-3.762, 2.025, 5.65], [-3.762, 2.025, 6.917]], [0, 1, 0, 0, 2, 1]],
+  ["sky", "m", [[-2.445, 3.656, 5.65], [-3.762, 2.025, 5.65], [-3.762, 2.025, 6.917]], [0, 2, 1]],
   ["sky", "m", [[-3.956, -0.3, 7.805], [-4.65, -0.3, 5.65], [-3.762, 2.025, 6.917]], [0, 1, 2]],
-  ["dome", "m", [[-4.65, -0.3, 5.65], [-3.762, 2.025, 6.917], [-3.762, 2.025, 5.65]], [0, 1, 0, 0, 2, 1]],
+  ["dome", "m", [[-4.65, -0.3, 5.65], [-3.762, 2.025, 6.917], [-3.762, 2.025, 5.65]], [0, 2, 1]],
   ["sky", "m", [[2.445, 3.656, 5.65], [3.762, 2.025, 6.917], [1.437, 3.462, 7.7]], [0, 1, 2]],
   ["dome", "m", [[0, 2.145, 9.138], [1.437, 3.462, 7.7], [2.325, 1.137, 8.967]], [0, 1, 2]],
   ["dome", "m", [[3.956, -0.3, 7.805], [2.325, 1.137, 8.967], [3.762, 2.025, 6.917]], [0, 1, 2]],
@@ -23,8 +25,8 @@ const parts = [
   ["dome", "m", [[0, -2.745, 9.138], [-2.325, -1.737, 8.967], [0, -0.3, 9.75]], [0, 1, 2]],
   ["sky", "m", [[-2.325, 1.137, 8.967], [0, -0.3, 9.75], [-2.325, -1.737, 8.967]], [0, 1, 2]],
   ["dome", "m", [[-3.956, -0.3, 7.805], [-3.762, -2.625, 6.917], [-4.65, -0.3, 5.65]], [0, 1, 2]],
-  ["dome", "m", [[-2.445, -4.256, 5.65], [-3.762, -2.625, 5.65], [-3.762, -2.625, 6.917]], [0, 1, 2, 0, 0, 1]],
-  ["dome", "m", [[-4.65, -0.3, 5.65], [-3.762, -2.625, 5.65], [-3.762, -2.625, 6.917]], [0, 1, 0, 0, 2, 1]],
+  ["dome", "m", [[-2.445, -4.256, 5.65], [-3.762, -2.625, 5.65], [-3.762, -2.625, 6.917]], [0, 1, 2]],
+  ["dome", "m", [[-4.65, -0.3, 5.65], [-3.762, -2.625, 5.65], [-3.762, -2.625, 6.917]], [0, 2, 1]],
   ["sky", "m", [[2.445, -4.256, 5.65], [1.437, -4.062, 7.7], [3.762, -2.625, 6.917]], [0, 1, 2]],
   ["dome", "m", [[3.956, -0.3, 7.805], [3.762, -2.625, 6.917], [2.325, -1.737, 8.967]], [0, 1, 2]],
   ["sky", "m", [[0, -2.745, 9.138], [2.325, -1.737, 8.967], [1.437, -4.062, 7.7]], [0, 1, 2]],
@@ -33,9 +35,9 @@ const parts = [
   ["dome", "m", [[0, -2.745, 9.138], [1.437, -4.062, 7.7], [-1.437, -4.062, 7.7]], [0, 1, 2]],
   ["dome", "m", [[-2.445, -4.256, 5.65], [-1.437, -4.062, 7.7], [0, -4.95, 5.65]], [0, 1, 2]],
   ["dome", "m", [[1.437, -4.062, 7.7], [0, -4.95, 5.65], [-1.437, -4.062, 7.7]], [0, 1, 2]],
-  ["dome", "m", [[2.445, -4.256, 5.65], [3.762, -2.625, 5.65], [3.762, -2.625, 6.917]], [0, 1, 0, 0, 2, 1]],
+  ["dome", "m", [[2.445, -4.256, 5.65], [3.762, -2.625, 5.65], [3.762, -2.625, 6.917]], [0, 2, 1]],
   ["sky", "m", [[3.956, -0.3, 7.805], [4.65, -0.3, 5.65], [3.762, -2.625, 6.917]], [0, 1, 2]],
-  ["dome", "m", [[4.65, -0.3, 5.65], [3.762, -2.625, 6.917], [3.762, -2.625, 5.65]], [0, 1, 0, 0, 2, 1]],
+  ["dome", "m", [[4.65, -0.3, 5.65], [3.762, -2.625, 6.917], [3.762, -2.625, 5.65]], [0, 2, 1]],
   ["sky", "m", [[0, -2.745, 9.138], [0, -0.3, 9.75], [2.325, -1.737, 8.967]], [0, 1, 2]],
   ["dome", "m", [[3.956, -0.3, 7.805], [2.325, -1.737, 8.967], [2.325, 1.137, 8.967]], [0, 1, 2]],
   ["dome", "m", [[0, 2.145, 9.138], [2.325, 1.137, 8.967], [0, -0.3, 9.75]], [0, 1, 2]],
@@ -45,8 +47,8 @@ const parts = [
   ["sky", "m", [[-3.956, -0.3, 7.805], [-2.325, -1.737, 8.967], [-3.762, -2.625, 6.917]], [0, 1, 2]],
   ["sky", "m", [[-1.437, -4.062, 7.7], [-3.762, -2.625, 6.917], [-2.325, -1.737, 8.967]], [0, 1, 2]],
   ["sky", "m", [[3.956, -0.3, 7.805], [3.762, 2.025, 6.917], [4.65, -0.3, 5.65]], [0, 1, 2]],
-  ["dome", "m", [[2.445, 3.656, 5.65], [3.762, 2.025, 5.65], [3.762, 2.025, 6.917]], [0, 1, 2, 0, 0, 1]],
-  ["dome", "m", [[4.65, -0.3, 5.65], [3.762, 2.025, 5.65], [3.762, 2.025, 6.917]], [0, 1, 0, 0, 2, 1]],
+  ["dome", "m", [[2.445, 3.656, 5.65], [3.762, 2.025, 5.65], [3.762, 2.025, 6.917]], [0, 1, 2]],
+  ["dome", "m", [[4.65, -0.3, 5.65], [3.762, 2.025, 5.65], [3.762, 2.025, 6.917]], [0, 2, 1]],
   ["trim", "r", [-3.762, 2.025, 6.917], [-2.445, 3.656, 5.65], 0.069],
   ["trim", "r", [-1.437, 3.462, 7.7], [-3.762, 2.025, 6.917], 0.069],
   ["trim", "r", [-2.445, 3.656, 5.65], [-1.437, 3.462, 7.7], 0.069],
@@ -189,161 +191,12 @@ const parts = [
 ];
 
 export function build(T) {
-  const pi = Math.PI,
-    V = T.Vector3,
-    root = new T.Group();
-  let seed = 942;
-  function rand() {
-    seed = (seed * 16807) % 2147483647;
-    return seed / 2147483647;
-  }
-  function texture(fn, n = 512) {
-    const c = new OffscreenCanvas(n, n);
-    c.width = c.height = n;
-    fn(c.getContext("2d"), n);
-    const tex = new T.CanvasTexture(c);
-    tex.colorSpace = T.SRGBColorSpace;
-    tex.anisotropy = 4;
-    return tex;
-  }
-  const mats = {};
-  function finish(name, color, spacing = 0) {
-    const map = texture((g, n) => {
-      g.fillStyle = name === "blue" ? "#ffffff" : "#e4e4e4";
-      g.fillRect(0, 0, n, n);
-      for (let k = 0; k < 35000; k++) {
-        const x = rand() * n,
-          y = rand() * n;
-        g.fillStyle = rand() < 0.5 ? "#180e0620" : "#ffffff34";
-        g.fillRect(x, y, name === "wood" ? rand() * 50 : rand() * 4, rand() * 3);
-      }
-      for (let k = 0; k < 240; k++) {
-        g.fillStyle = rand() < 0.6 ? "#4c2b1320" : "#ffffff21";
-        g.fillRect(rand() * n, rand() * n, rand() * 5, rand() * 80);
-      }
-      g.globalAlpha = name === "blue" ? 0.16 : name === "roof" ? 0.77 : 0.49;
-      // Soot, oxidized joints and rain-carried dirt beneath chipped edges.
-      for (let i = 0; i < 55; i++) {
-        const x = rand() * n,
-          y = rand() * n,
-          r = 12 + rand() * 110;
-        const haze = g.createRadialGradient(x, y, 0, x, y, r);
-        haze.addColorStop(0, i % 3 === 0 ? "#fffbe778" : "#26261e60");
-        haze.addColorStop(1, "#42362400");
-        g.fillStyle = haze;
-        g.fillRect(x - r, y - r, r * 2, r * 2);
-      }
-      for (let i = 0; i < 52; i++) {
-        const x = spacing ? Math.floor((rand() * n) / spacing) * spacing : rand() * n;
-        const y = rand() * n;
-        for (let k = 0; k < 35; k++) {
-          const u = x + (rand() - 0.5) * 28,
-            v = y + rand() * 24;
-          g.fillStyle = k % 5 === 0 ? "#fff7d487" : k % 2 ? "#5029104d" : "#18161245";
-          g.fillRect(u, v, rand() * 8, rand() * 8);
-          if (k % 8 === 0) {
-            g.fillStyle = "#49240b32";
-            g.fillRect(u, v, 2 + rand() * 5, rand() * 100);
-          }
-        }
-      }
-      g.globalAlpha = 1;
-      if (spacing)
-        for (let j = 0; j < n; j += spacing) {
-          const vert = name !== "wood" && name !== "door";
-          g.save();
-          if (vert) g.transform(0, 1, 1, 0, 0, 0);
-          g.fillStyle = "#171615aa";
-          g.fillRect(0, j, n, 5);
-          g.fillStyle = "#fff";
-          g.fillRect(0, j + 5, n, 3);
-          for (let x of [16, 492]) {
-            g.fillStyle = "#52483e";
-            g.fillRect(x, j + 12, 6, 6);
-          }
-          g.restore();
-        }
-      const gr = g.createLinearGradient(0, 0, 0, n);
-      gr.addColorStop(0, "#38271544");
-      gr.addColorStop(0.08, "#0000");
-      gr.addColorStop(0.8, "#0000");
-      gr.addColorStop(1, "#301e1288");
-      g.fillStyle = gr;
-      g.fillRect(0, 0, n, n);
-    });
-    mats[name] = new T.MeshStandardMaterial({
-      color,
-      map,
-      roughness: 0.72,
-      bumpMap: map,
-      bumpScale: 0.016,
-    });
-  }
-  finish("roof", 0x81827b, 64);
-  finish("wall", 0xbcb59e, 32);
-  finish("steel", 0x9c9e99);
-  finish("dark", 0x414344);
-  finish("blue", 0x2885c9);
-  finish("wood", 0xaf9071, 128);
-  finish("door", 0x363737);
-  finish("glass", 0x87a6aa);
-  finish("gold", 0xc0a364);
-  finish("trim", 0xd2cfbd);
-  mats.lamp = new T.MeshBasicMaterial({ color: 0xd8ceac });
-  const unit = new T.BoxGeometry();
-  let layer = root;
-  function mesh(geo, m, x, y, z, p = layer) {
-    const o = new T.Mesh(geo, mats[m] || m);
-    o.position.set(x, y, z);
-    p.add(o);
-    o.castShadow = o.receiveShadow = true;
-    return o;
-  }
-  function box(x, y, z, w, h, d, m, p) {
-    const o = mesh(unit, m, x, y, z, p);
-    o.scale.set(w, h, d);
-    return o;
-  }
-  function rod(a, b, r, m, p, rTop = r) {
-    const v = new V(...b).sub(new V(...a)),
-      mid = new V(...a).addScaledVector(v, 0.5);
-    const o = mesh(new T.CylinderGeometry(rTop, r, v.length(), r > 0.25 ? 24 : 8), m, ...mid.toArray(), p);
-    o.quaternion.setFromUnitVectors(new V(0, 1, 0), v.normalize());
-    return o;
-  }
-  function post(x, z, y, h, r, m, p, rt) {
-    return rod([x, y, z], [x, y + h, z], r, m, p, rt);
-  }
-  function combine(parent) {
-    const batches = new Map();
-    for (const o of parent.children.slice()) {
-      if (!o.isMesh || o.material.transparent) continue;
-      const mat = o.material;
-      if (!batches.has(mat)) batches.set(mat, { position: [], normal: [], uv: [] });
-      const batch = batches.get(mat);
-      o.updateMatrix();
-      const g = (o.geometry.index ? o.geometry.toNonIndexed() : o.geometry).applyMatrix4(o.matrix);
-      for (const name in batch) batch[name].push(...g.attributes[name].array);
-      parent.remove(o);
-    }
-    for (const [material, attrs] of batches) {
-      const geometry = new T.BufferGeometry();
-      for (const k in attrs) geometry.setAttribute(k, new T.Float32BufferAttribute(attrs[k], k === "uv" ? 2 : 3));
-      mesh(geometry, material, 0, 0, 0, parent);
-    }
-  }
+  const pi = Math.PI, V = T.Vector3;
+  const { root, mats, texture, primitives, mesh, box, rod, post, combine, group, rotors, fan, litBay, update } =
+    createIndustrialModel(T, 0x81827b);
 
-  finish("brick", 0xa67155);
-  finish("olive", 0x787963);
-  for (const m of Object.values(mats)) m.side = T.DoubleSide;
-
-  function group() {
-    const g = new T.Group();
-    root.add(g);
-    return g;
-  }
   const panes = [],
-    ball = group(),
+    ball = new T.Group(),
     lights = group();
   function enclosure() {
     // Hollow brick shell. The only roof surface is the apron outside the skylight.
@@ -378,12 +231,11 @@ export function build(T) {
       box(4.59 * Math.sin(a), 5.48, 4.59 * Math.cos(a) - 0.3, 0.63, 0.33, 0.24, "steel").rotation.y = a;
     }
   }
-  function laboratory() {
-    enclosure();
+  function furnishLab() {
     const lab = group();
     lab.position.set(0, -5.35, -1.29);
     lab.add(ball);
-    layer = lab;
+    const { box, post } = primitives(lab);
 
     const floor = texture((g) => {
       g.fillStyle = "#545953";
@@ -436,18 +288,22 @@ export function build(T) {
     post(0, -0.3, 7.02, 0.16, 0.82, "dark");
     ball.position.set(0, 7.98, -0.3);
     // Independent seed keeps the mirror facets stable across texture changes.
-    seed = 736202149;
+    let seed = 736202149;
     const globe = new T.IcosahedronGeometry(0.87, 1);
     const tint = [];
     for (let j = 0; j < globe.attributes.position.count; j += 3) {
-      const v = 0.28 + rand() * 0.72;
+      seed = (seed * 16807) % 2147483647;
+      const v = 0.28 + (seed / 2147483647) * 0.72;
       for (let k = 0; k < 3; k++) tint.push(v * 0.85, v * 0.96, v);
     }
     globe.setAttribute("color", new T.Float32BufferAttribute(tint, 3));
     const mirror = new T.MeshBasicMaterial({ color: 0xb4c3c7, vertexColors: true });
     mesh(globe, mirror, 0, 0, 0, ball);
     combine(lab);
-    layer = root;
+  }
+  function laboratory() {
+    enclosure();
+    furnishLab();
     // Independent floor projectors sweep up past the benches to the glass.
     const beams = [];
     for (let j = 0; j < 4; j++) {
@@ -492,7 +348,6 @@ export function build(T) {
     };
   }
   const animateLab = laboratory();
-  const rotors = [];
   const xyz = ([x, z, y]) => [x, y, z];
   for (const [m, type, a, b, c] of parts) {
     if (type === "b") {
@@ -517,22 +372,6 @@ export function build(T) {
       mesh(g, material, 0, 0, 0, root);
     }
   }
-  function fan(x, y, z, r) {
-    const rotor = group();
-    rotor.position.set(x, y, z);
-    rotors.push(rotor);
-    post(x, z, y - 0.1, 0.08, r, "door");
-    for (let i = 0; i < 5; i++) {
-      const angle = (i * 2 * pi) / 5;
-      box(Math.cos(angle) * r * 0.45, 0, Math.sin(angle) * r * 0.45, r * 0.8, 0.04, r * 0.31, "trim", rotor).rotation.y = -angle;
-    }
-    post(x, z, y, 0.085, r * 0.2, "gold");
-    for (let j = -2; j <= 2; j++) box(x + j * r * 0.32, y + 0.09, z, 0.032, 0.036, r * 2 * Math.sqrt(1 - (j * 0.32) ** 2), "dark");
-  }
-  function litBay(x, y, z) {
-    box(x, y, z, 1.55, 0.16, 0.45, "dark");
-    box(x, y - 0.095, z, 1.42, 0.067, 0.4, "lamp");
-  }
   for (const s of [-1, 1]) {
     fan(s * 5, 6.744, 2.5, 0.511);
     box(s * 6.19, 5.415, 0, 0.163, 0.16, 10.55, "steel");
@@ -547,8 +386,8 @@ export function build(T) {
       box(s * a, 1.68, 5.33, 1.42, 0.13, 0.26, "trim");
     }
     for (let j = 0; j < 6; j++) box(s * (0.31 + j * 1.08), 5.445, 5.2, 0.09, 0.2, 0.24, "dark");
-    for (let j = 0; j < 3; j++) box(0, 0.415 - j * 0.073, 5.7 + j * 0.27, 3.08, 0.064, 0.1, "trim");
   }
+  for (let j = 0; j < 3; j++) box(0, 0.415 - j * 0.073, 5.7 + j * 0.27, 3.08, 0.064, 0.1, "trim");
   box(0, 3.56, 5.62, 3.07, 0.117, 1.12, "roof");
   box(0, 3.39, 6.13, 3.07, 0.28, 0.125, "blue");
   litBay(0, 3.1, 5.54);
@@ -559,8 +398,7 @@ export function build(T) {
     root,
     update(time, color, entity) {
       animateLab(time, entity);
-      mats.blue.color.setHex(color);
-      for (const rotor of rotors) rotor.rotation.y = time * 3.6;
+      update(time, color);
     },
   };
 }
