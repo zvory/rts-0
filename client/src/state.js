@@ -273,10 +273,8 @@ export class GameState extends VisualEffectBackedState {
   // --- snapshots ----------------------------------------------------------
 
   /**
-   * Ingest a new snapshot. The current snapshot becomes the previous one and
-   * the new message becomes current, each stamped with the receive time so
-   * entitiesInterpolated() can position entities between them. Resources,
-   * events and the id->entity index are refreshed from the latest snapshot.
+   * Rotate the snapshot pair and refresh resources, events and the entity index.
+   * Interpolation samples exclude pauses. Receive timestamps track wall time.
    * @param {object} msg a §2.4 snapshot payload.
    */
   applySnapshot(msg, visualNow = this.visualNow(), { controlPolicy = null, eventTimes } = {}) {
@@ -606,6 +604,11 @@ export class GameState extends VisualEffectBackedState {
     const patch = this.predictionProgressById.get(entity?.id);
     if (!patch || !progressPatchMatches(entity, patch, this.playerId, { isBuilding })) return entity;
     return composeProgressPatch(entity, patch);
+  }
+
+  // Keep the current sample as the starting point for any subsequent playback.
+  finishInterpolation() {
+    this.prevSampleMs = null;
   }
 
   setRenderClock(renderClock) {

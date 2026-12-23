@@ -53,6 +53,22 @@ export function checkPausedWorld(Match) {
       assert.equal(position(), 60, "a paused step shows the replacement snapshot");
       pause(false);
       assert.equal(match.computeAlpha(), 1, "resume never rewinds a step");
+
+      wall += 40;
+      if (live) {
+        match.applyRoomTimeState({ speed: 2 });
+        pause(true);
+        match.applyRoomTimeState({ speed: 3 });
+        assert.equal(renderClock.rate, 0, "a speed update cannot override live pause");
+        pause(false);
+        assert.equal(renderClock.rate, 3, "resume uses the latest room speed");
+      } else {
+        state.applySnapshot({ tick: 4, entities: units(80) });
+        match.applyRoomTimeState({ paused: false, speed: 1, ended: true });
+        assert.equal(position(), 80, "ending after the final snapshot settles its pose");
+        state.applySnapshot({ tick: 5, entities: units(100) });
+        assert.equal(position(), 100, "a final snapshot arriving after end also settles");
+      }
     }
   } finally {
     globalThis.performance = saved;
