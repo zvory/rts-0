@@ -1,3 +1,5 @@
+import { strideAngle, strideTicks, stepProgress } from "./infantry_watch.js";
+
 // Extra rigid parts use the same baked joint palette as the GLB. Keep the
 // ember and breath out of selection, shadow geometry and ordinary batches.
 export function equipGestures(T, human) {
@@ -29,7 +31,7 @@ export function equipGestures(T, human) {
   return { paper, mist, bolt };
 }
 
-export function addGestures(T, human, actions, { paper, mist, bolt }) {
+export function addGestures(T, human, actions, { paper, mist, bolt }, kit) {
   const node = name => human.getObjectByName(name);
   const head = node("Helmet"), coat = node("Coat"), hand = node("hand_r");
   const arm = node("arm_r"), sleeve = node("sleeve_r");
@@ -66,6 +68,61 @@ export function addGestures(T, human, actions, { paper, mist, bolt }) {
   }
   const idle = actions.get("idle");
   const upper = coat.parent.children.filter(o => /^(Coat|Helmet|Rifle|MG42|arm_[lr]|sleeve_[lr]|hand_[lr])$/.test(o.name));
+  if (kit) upper.push(kit.tube);
+  const duration = strideTicks / 30;
+  for (const sign of [-1, 1]) {
+    actions.set(sign > 0 ? "stepRight" : "stepLeft", { duration, steps: strideTicks * 2, once: true, sample(t) {
+      idle.sample(0);
+      const u = t / duration;
+      for (const side of ["l", "r"]) {
+        const first = (side === "r") === (sign > 0);
+        const phase = T.MathUtils.clamp(2 * u - (first ? 0 : 1), 0, 1);
+        const lift = Math.sin(Math.PI * phase) ** 2;
+        // Cancel body yaw on the support foot. Swing the other boot
+        // to its next ground position before transferring weight.
+        const offset = sign * strideAngle * (stepProgress(u) - stepProgress(phase));
+        const foot = node("shoe_" + side), shin = node("boot_" + side);
+        foot.position.applyAxisAngle(up, offset);
+        foot.quaternion.premultiply(new T.Quaternion().setFromAxisAngle(up, offset));
+        foot.position.y += .105 * lift;
+        shin.position.applyAxisAngle(up, offset * .55);
+        shin.position.add(V(0, .045, .125).multiplyScalar(lift));
+        link(node("leg_" + side), shin.position);
+        link(shin, foot.position);
+        for (const part of upper) {
+          part.position.add(V(side === "r" ? .036 : -.036, -.025, 0).multiplyScalar(lift));
+        }
+      }
+    } });
+  }
+
+  // The launcher carrier holds his rifle in the right hand.
+  const side = kit ? "l" : "r";
+  const sign = kit ? 1 : -1;
+  const shoulder = node("arm_" + side), forearm = node("sleeve_" + side), fingers = node("hand_" + side);
+  function takeDrag(mouth, out, hold, draw) {
+    const a = shoulder.position, b = forearm.position, c = fingers.position;
+    const upperLength = a.distanceTo(b), lowerLength = b.distanceTo(c);
+    const rest = a.clone().add(V(sign * .17, -.26, .39));
+    const target = rest.lerp(mouth.clone().addScaledVector(out, .075), draw);
+    const pole = b.clone().sub(a).normalize().lerp(V(sign * .65, -1, .34), hold);
+    c.lerp(target, hold);
+    const axis = c.clone().sub(a);
+    const distance = axis.length();
+    axis.normalize();
+    // Intersect the upper arm and forearm spheres in the elbow plane.
+    const along = (upperLength ** 2 - lowerLength ** 2 + distance ** 2) / (2 * distance);
+    const bend = Math.sqrt(Math.max(0, upperLength ** 2 - along ** 2));
+    pole.addScaledVector(axis, -pole.dot(axis)).normalize();
+    b.copy(a).addScaledVector(axis, along).addScaledVector(pole, bend);
+    link(shoulder, b);
+    link(forearm, c);
+    fingers.quaternion.slerp(new T.Quaternion().setFromUnitVectors(up, out), hold);
+    paper.position.copy(c);
+    paper.quaternion.setFromUnitVectors(up, out);
+    paper.scale.setScalar(hold);
+  }
+
   for (const name of ["scan", "smoke"]) {
     actions.set(name, { duration: 7, steps: 210, once: true, sample(t) {
       idle.sample(t % idle.duration);
@@ -79,24 +136,13 @@ export function addGestures(T, human, actions, { paper, mist, bolt }) {
       }
       head.rotateY(look * (smoking ? .31 : .87));
       head.rotateX(.15 * look);
-      for (const side of ["l", "r"]) {
-        const shoe = node("shoe_" + side), shin = node("boot_" + side);
-        const lift = Math.max(0, Math.sin(t * 8) * (side === "r" ? 1 : -1));
-        shoe.position.y += .072 * lift * (1 - ease(t, 1.2, 1.6) + ease(t, 5.4, 5.8)) * Math.min(1, (7-t)*4);
-        link(shin, shoe.position);
-      }
       if (!smoking) return;
       const draw = ease(t, 1.25, 2.14) - ease(t, 3.38, 4.18);
       head.rotateX(.18 * draw - .27 * (ease(t, 3.4, 3.95) - ease(t, 4.4, 5.4)));
-      const mouth = V(0, 0, .115).applyQuaternion(head.quaternion).add(head.position);
-      const out = V(-.35, -.22, .91).normalize().applyQuaternion(head.quaternion);
-      const fingers = mouth.clone().addScaledVector(out, .074);
-      const rest = V(-.46, 1.11, .39);
+      const mouth = V(0, 0, .14).multiply(head.scale).applyQuaternion(head.quaternion).add(head.position);
+      const out = V(sign * .47, -.17, .87).normalize().applyQuaternion(head.quaternion);
       const hold = ease(t, .45, 1.2) - ease(t, 5.25, 6.2);
-      reach(rest.lerp(fingers, draw), V(-.43 + .15 * draw, .92 + .25 * draw, .16 + .17 * draw), hold);
-      paper.position.copy(hand.position).addScaledVector(out, .045);
-      paper.quaternion.setFromUnitVectors(up, out);
-      paper.scale.setScalar(hold);
+      takeDrag(mouth, out, hold, draw);
       mist.forEach((p, i) => {
         const age = (t - 3.68 - i * .095) / 1.72;
         p.position.copy(mouth).addScaledVector(out, .11 + .65 * age);

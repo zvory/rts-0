@@ -20,7 +20,7 @@ import { applyWorldYDepth } from "./world_y_depth.js";
 import { rigContainerScale } from "./rigs/animation.js";
 import { hexToInt } from "./shared.js";
 import { infantryGroundAnchor } from "./rigs/infantry_ground_alignment.js";
-const stanceIndex = { cycle: 2, scan: 0, smoke: 0, idle: 0, run: 1, shoot: 2, setup: 3, trench: 4, windup: 5, launch: 6 };
+const stanceIndex = { stepRight: 0, stepLeft: 0, cycle: 2, scan: 0, smoke: 0, idle: 0, run: 1, shoot: 2, setup: 3, trench: 4, windup: 5, launch: 6 };
 
 export async function createRifleman3dExperiment(panzerfaust = false) {
   const models = panzerfaust
@@ -126,7 +126,10 @@ export async function createRifleman3dExperiment(panzerfaust = false) {
       // The trench rim sits at y + 0.001. Only the above-soil geometry draws over it.
       if (entrenched) instance.container.zIndex += 0.002;
       // Register the stance to the selection oval, retaining the jog's vertical bounce.
-      const base = entrenched ? trenchBase : moving ? groundBase + 0.057
+      // The lowest projected toe changes as a foot lifts. Keep the ground
+      // registration fixed through the turn or the planted boot slides.
+      const base = watch ? (instance.watch.base ??= infantrySoleBase(shoeMatrices, camera, sole))
+        : entrenched ? trenchBase : moving ? groundBase + 0.057
         : anchor.base ?? infantrySoleBase(shoeMatrices, camera, sole);
       instance.modelAnchor = base;
       const scale = INFANTRY_MODEL_WORLD_PX_PER_METER * instance.container.scale.x;

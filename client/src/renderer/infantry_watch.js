@@ -1,6 +1,13 @@
 import { KIND, STATE } from "../protocol.js";
 import { unitAnimationSeed } from "./rigs/unit_animation_timing.js";
 
+export const strideTicks = 14;
+export const strideAngle = Math.PI / 6;
+
+export function stepProgress(u) {
+  return u * u * (3 - 2 * u);
+}
+
 const minute = 1800;
 const infantry = new Set([KIND.RIFLEMAN, KIND.PANZERFAUST, KIND.MACHINE_GUNNER]);
 
@@ -44,13 +51,26 @@ export function watchPose(instance, unit, frame, idle, facing) {
   const w = instance.watch;
   w.last = tick;
   if (tick < w.start) return null;
-  const t = (tick - w.start) / 30;
-  if (t >= 7) {
-    Object.assign(w, schedule(unit, tick, w.sequence + 1), { yaw: null });
+  w.steps ??= Math.round(outward(unit, frame.units, facing, w.side) / strideAngle);
+  const age = tick - w.start;
+  const turning = Math.abs(w.steps) * strideTicks;
+  const returning = turning + 210;
+  if (age >= returning + turning) {
+    Object.assign(w, schedule(unit, tick, w.sequence + 1), { steps: null, base: null });
     return null;
   }
-  w.yaw ??= outward(unit, frame.units, facing, w.side);
-  const smooth = v => v * v * (3 - 2 * v);
-  const turn = smooth(Math.min(1, t / 1.6, (7 - t) / 1.6));
-  return { clip: w.smoke ? "smoke" : "scan", t, yaw: turn * w.yaw };
+  const yaw = w.steps * strideAngle;
+  if (age >= turning && age < returning) {
+    return { clip: w.smoke ? "smoke" : "scan", t: (age - turning) / 30, yaw };
+  }
+  const back = age >= returning;
+  const travel = back ? age - returning : age;
+  const sign = Math.sign(w.steps) * (back ? -1 : 1);
+  const phase = travel % strideTicks;
+  const steps = Math.floor(travel / strideTicks) + stepProgress(phase / strideTicks);
+  return {
+    clip: sign > 0 ? "stepRight" : "stepLeft",
+    t: phase / 30,
+    yaw: (back ? yaw : 0) + sign * steps * strideAngle,
+  };
 }

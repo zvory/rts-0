@@ -156,7 +156,10 @@ Standing infantry in the default 3D view wait 1,800 observed idle ticks before
 becoming eligible for a seven-second watch or smoking gesture. Each eligible
 wait is exponentially distributed with a mean of 1,800 ticks. Movement,
 targets, weapon handling and trench occupancy interrupt the gesture. Turns
-favor looking away from nearby visible infantry of the same owner. Only the
+favor looking away from nearby visible infantry of the same owner. Each
+30° increment takes 14 ticks with alternating planted boots. The seven-second
+gesture starts after the outward steps and ends before the return steps.
+The free hand reaches the mouth with a two-link elbow solve. Only the
 rendered pose changes. Rifle shots drive a 950 ms cycle including recoil,
 bolt lift, pull, push and lock. Machine guns and launcher shots skip the bolt.
 The standing 3D Machine Gunner steps back one foot at a time during setup.

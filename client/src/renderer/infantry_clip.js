@@ -59,7 +59,7 @@ export function bakeClips(T, human, clips, shoes, muzzle, kit, gunner, gestures)
       kit.pose(1 - T.MathUtils.smoothstep(release, 0.65, 1), true, true, "shoot", 0);
     } });
   }
-  if (gestures) addGestures(T, human, actions, gestures);
+  if (gestures) addGestures(T, human, actions, gestures, kit);
   function pickable(node) {
     if (node.material.isMeshBasicMaterial || node.material.transparent) return false;
     for (let p = node; p; p = p.parent) if (p.userData.excludeFromPicking) return false;

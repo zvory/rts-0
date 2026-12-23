@@ -1,4 +1,4 @@
-import { watchPose } from "../../client/src/renderer/infantry_watch.js";
+import { watchPose, stepProgress, strideAngle, strideTicks } from "../../client/src/renderer/infantry_watch.js";
 import { equipGestures } from "../../client/src/renderer/infantry_gestures.js";
 import { bakeClips } from "../../client/src/renderer/infantry_clip.js";
 import assert from "node:assert/strict";
@@ -43,8 +43,39 @@ for (const name of ["rifleman", "machine-gunner", "panzerfaust"]) {
     kit, name === "machine-gunner", props);
   assert.ok(baked.texture.image.height <= 8192);
   const { actions } = baked;
-  actions.get("smoke").sample(2.6);
-  assert.ok(props.paper.position.distanceTo(scene.getObjectByName("Helmet").position) < .26);
+  const idle = actions.get("idle");
+  const side = kit ? "l" : "r";
+  const arm = scene.getObjectByName("arm_" + side), sleeve = scene.getObjectByName("sleeve_" + side);
+  for (let frame = 0; frame <= 210; frame++) {
+    const t = frame / 30;
+    idle.sample(t % idle.duration);
+    const upper = arm.scale.y, lower = sleeve.scale.y;
+    actions.get("smoke").sample(t);
+    assert.ok(Math.abs(arm.scale.y - upper) < 1e-5 && Math.abs(sleeve.scale.y - lower) < 1e-5);
+    if (t >= 2.14 && t <= 3.38) {
+      const head = scene.getObjectByName("Helmet");
+      const lips = new T.Vector3(0, 0, .14).multiply(head.scale).applyQuaternion(head.quaternion).add(head.position);
+      const filter = new T.Vector3(0, -.075, 0).applyQuaternion(props.paper.quaternion).add(props.paper.position);
+      assert.ok(filter.distanceTo(lips) < 1e-5);
+    }
+  }
+  for (const sign of [1, -1]) {
+    const step = actions.get(sign > 0 ? "stepRight" : "stepLeft");
+    const up = new T.Vector3(0, 1, 0);
+    const planted = sign > 0 ? [0, 1] : [1, 0];
+    for (const half of [0, 1]) {
+      const foot = attachments[planted[half]];
+      idle.sample(0);
+      const start = foot.position.clone().applyAxisAngle(up, -half * sign * strideAngle);
+      for (let i = 0; i <= strideTicks; i++) {
+        const u = (half + i / strideTicks) / 2;
+        step.sample(u * step.duration);
+        const position = foot.position.clone().applyAxisAngle(up, -sign * strideAngle * stepProgress(u));
+        assert.ok(position.distanceTo(start) < 1e-5, name + " planted boot");
+        if (i === strideTicks / 2) assert.ok(attachments[planted[1 - half]].position.y > start.y + .08);
+      }
+    }
+  }
   actions.get("smoke").sample(4.6);
   assert.ok(props.mist.some(p => p.scale.x > .08));
   if (name === "machine-gunner") assert.ok(!actions.has("cycle"));
