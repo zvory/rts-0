@@ -14,7 +14,7 @@ function createCanvas(width, height) {
   assert.deepEqual([width, height], [832, 1088]);
   return { getContext: () => ({
     drawImage(image, x, y, w, h, dx, dy, size, height) {
-      assert.equal(image, png);
+      assert.equal(image.data, png.data);
       assert.deepEqual([w,h], [156,156]);
       assert.equal(size, height);
       assert(!samples.has(dx + "," + dy));
@@ -34,7 +34,7 @@ const pixi = {
     destroy() { this.destroyed = true; }
   },
 };
-const load = async () => ({ width: png.width, height: png.height, source: {resource: png}, destroy(full) { assert.equal(full, true); released++; } });
+const load = async () => ({ ...png, close() { released++; } });
 const models = new ResourceModels(pixi, renderer, load, createCanvas);
 await ready;
 assert.equal(samples.size, 218);
@@ -120,4 +120,9 @@ late.destroy();
 await ready;
 assert.equal(released, 2);
 assert(!late.sheet);
+const invalid = new ResourceModels(pixi, renderer, async () => ({ ...await load(), width: 1 }), createCanvas);
+await assert.rejects(ready, /Invalid resource model sheet dimensions/);
+assert.equal(released, 3);
+assert(!invalid.sheet);
+invalid.destroy();
 console.log("Resource models: atlas coverage, cadence, idle poses, fog, depletion, team paint and teardown passed");
