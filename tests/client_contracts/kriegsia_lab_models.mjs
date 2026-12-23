@@ -45,6 +45,39 @@ for (const kind of Object.keys(modelScale).filter(kind => kind !== KIND.TANK)) {
   }
 }
 
+{
+  const { build } = await import("../../client/src/renderer/kj_tank.js");
+  const tank = build(T, KIND.TANK);
+  const turret = tank.muzzle.parent.parent;
+  const hull = turret.parent;
+  const chassis = hull.parent;
+  for (const aim of [0, Math.PI / 4, Math.PI / 2, Math.PI]) {
+    const axis = new T.Vector3(Math.sin(aim), 0, Math.cos(aim));
+    tank.update({ aim });
+    const rest = turret.position.clone();
+    tank.update({ aim, shotAge: 0.0325, turretKick: 1 });
+    assert(chassis.position.distanceTo(axis.clone().multiplyScalar(-4.5 * 0.75)) < 1e-9,
+      "chassis covers three quarters of its kick halfway through the 65 ms impulse");
+    const pitch = [0, 0.08, 0.28, 0.48, 0.65].map(shotAge => {
+      const turretKick = 1 - shotAge / 0.65;
+      tank.update({ aim, shotAge, turretKick });
+      const rollback = shotAge === 0 ? 0 : 4.5 * turretKick;
+      assert(chassis.position.distanceTo(axis.clone().multiplyScalar(-rollback)) < 1e-9);
+      assert.equal(chassis.position.y, 0);
+      assert(Math.abs(tank.muzzle.parent.position.z * chassis.scale.x + 8 * turretKick) < 1e-9);
+      assert.equal(chassis.quaternion.w, 1, "tracks stay grounded");
+      if (shotAge === 0) {
+        assert.deepEqual(turret.position, rest);
+        assert.equal(tank.muzzle.parent.position.z * chassis.scale.x, -8);
+      }
+      return axis.clone().applyQuaternion(hull.quaternion).y;
+    });
+    assert.equal(pitch[0], 0);
+    assert(pitch[1] > -pitch[2] && -pitch[2] > pitch[3] && pitch[3] > 0);
+    assert.equal(pitch[4], 0);
+  }
+}
+
 for (const [kind, weapon] of [
   [KIND.TANK, WEAPON_KIND.TANK_CANNON],
   [KIND.ANTI_TANK_GUN, WEAPON_KIND.ANTI_TANK_GUN],
@@ -74,9 +107,12 @@ for (const [kind, weapon] of [
   const rest = pose(-100);
   const first = pose(0);
   if (kind === KIND.TANK) {
-    assert.ok(Math.abs(rest.z - first.z - 3) < 1e-5);
-    assert.ok(pose(180).y > rest.y + 6);
-    assert.ok(pose(900).z < rest.z);
+    assert.ok(Math.abs(rest.z - first.z - 8) < 1e-5, "barrel retracts before the chassis moves");
+    const peak = pose(80);
+    assert.ok(peak.z < first.z - 4, "chassis follows the barrel back");
+    assert.ok(peak.y > rest.y + 3, "suspension lifts the muzzle");
+    assert.ok(pose(280).y < rest.y, "suspension rebounds through neutral");
+    assert.ok(pose(650).distanceTo(rest) < 1e-6, "tank settles at the cannon cycle boundary");
   } else if (kind === KIND.ANTI_TANK_GUN) {
     assert.ok(pose(90).y > rest.y + 3);
     assert.ok(pose(300).z < rest.z - 4.5);

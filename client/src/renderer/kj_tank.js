@@ -1,13 +1,6 @@
 import { tankBelt } from "./tank_tracks.js";
+import { tankRockAngle } from "./tank_recoil.js";
 
-// A shot supplies the initial velocity. Gravity pulls the nose back down
-// immediately, then a fifth of the impact speed survives the first landing.
-function hullSlope(age) {
-  const flight = 0.36;
-  const t = age < flight ? age : age - flight;
-  const duration = age < flight ? flight : flight * 0.2;
-  return t < duration ? (4 * 0.14 * t * (duration - t)) / (flight * flight) : 0;
-}
 // Tank candidate, authored in metres. Each rigid part batches its painted
 // and unpainted triangles separately so livery changes need no geometry rebuild.
 export function build(T, kind) {
@@ -227,7 +220,7 @@ export function build(T, kind) {
       const side = d < half ? 1 : -1;
       const u = d % half;
       // Straight shoes have identical rotations. Only the two end shoes
-      // can contribute to a linear support or recoil pivot extremum.
+      // can contribute to a linear picking extremum.
       const gap = 2 * half / count;
       tracks.boundary[i] = u <= gap || u >= straight - gap;
       if (boundaryOnly && !tracks.boundary[i]) continue;
@@ -241,23 +234,6 @@ export function build(T, kind) {
     }
     tracks.instanceMatrix.needsUpdate = true;
     for (const { part, r } of wheels) part.rotation.x = distance / r;
-  }
-  // Project all shoes onto world up. The lowest corner on either track
-  // becomes the pivot, including when firing broadside or diagonally.
-  function pivotDistance(x, z, slope) {
-    let distance = 0;
-    const m = tracks.instanceMatrix.array;
-    for (let i = 0; i < count * 16; i += 16) {
-      if (!tracks.boundary[i/16]) continue;
-      const up = m[i + 5] + slope * z * m[i + 6];
-      const forward = m[i + 9] + slope * z * m[i + 10];
-      for (const [width, y, height, depth] of pads) {
-        const extent = Math.abs(x) * (1.426 + width / 2) - z * m[i + 14];
-        const bottom = m[i + 13] + up * y - (Math.abs(up) * height + Math.abs(forward) * depth) / 2;
-        distance = Math.max(distance, extent - bottom / slope);
-      }
-    }
-    return distance * scale;
   }
   moveTracks(0);
   const flash = make(gun, 0, 0.39, 4.79);
@@ -292,10 +268,15 @@ export function build(T, kind) {
     paints.color.setHex(color);
     turret.rotation.y = aim;
     const age = shotAge >= 0 ? shotAge : Infinity;
-    const kick = (3 / scale) * turretKick;
+    // The barrel slides through the mantlet. Keep the turret on its ring.
+    gun.position.z = -(8 / scale) * turretKick;
     const x = Math.sin(aim),
       z = Math.cos(aim);
-    turret.position.set(-x * kick, 1.56, 0.25 - z * kick);
+    // Let the barrel lead by two ticks, then recover on the same clock.
+    // Chassis translation is in world pixels, outside its model scale.
+    const impulse = Math.min(1, age / 0.065);
+    const rollback = 4.5 * impulse * (2 - impulse) * turretKick;
+    chassis.position.set(-x * rollback, 0, -z * rollback);
     flash.visible = fire > 0.84;
     flash.scale.setScalar(0.55 + Math.max(0, fire - 0.84) * 4);
     const dt = Math.max(0, time - (wheelsState.lastTime ?? 0));
@@ -303,14 +284,10 @@ export function build(T, kind) {
     wheelsState.travel ??= 0;
     if (moving) wheelsState.travel += dt * 4.8;
     moveTracks(wheelsState.travel, gpuTracks);
-    const slope = hullSlope(age);
-    const pitch = Math.atan(slope);
-    chassis.quaternion.setFromAxisAngle(axis.set(-z, 0, x), pitch);
-    const pivot = slope > 1e-8 ? pivotDistance(x, z, slope) : 0;
-    const shift = pivot * (Math.cos(pitch) - 1);
-    chassis.position.set(x * shift, pivot * Math.sin(pitch), z * shift);
+    // Rotate only the sprung body, leaving both belts and wheels grounded.
     hull.position.y = moving ? 0.016 * Math.sin(time * 25) : 0;
-    hull.rotation.x = moving ? 0.009 * Math.cos(time * 17) : 0;
+    hull.quaternion.setFromAxisAngle(axis.set(-z, 0, x), tankRockAngle(age));
+    if (moving) hull.rotateX(0.009 * Math.cos(time * 17));
   }
   return { root, update, muzzle: flash };
 }

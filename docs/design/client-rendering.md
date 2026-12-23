@@ -162,8 +162,14 @@ Each Tank retains its own tread travel, and each Scout or Command Car retains
 its own wheel state. Tanks, both cars, AT guns, mortars and artillery merge
 rigid meshes by material. A vertex joint index selects a transform from the
 unit's row in a per-kind texture. Color, directional depth and terrain shadow shaders reconstruct
-all 54 Tank shoe transforms from the same phase. Picking and recoil use curved
-shoes and straight-run endpoints.
+all 54 Tank shoe transforms from the same phase. Picking uses curved shoes and straight-run
+endpoints. Cannon fire pushes the entire 3D Tank back along the ground,
+opposite the aim direction. The chassis eases into a 4.5 px kick over
+65 ms and returns with the gun. The hull
+rocks along the shot axis with a damped rebound, while the barrel slides
+back 8 world pixels through the mantlet. The turret stays on its ring.
+The flat sprite has a combined turret and gun layer, so that layer travels
+4.5 world pixels. Both versions settle within 650 ms.
 Other procedural models still use a flat parent-first list of visible parts.
 
 At load time each infantry rig samples its authored tracks at roughly 480 Hz,
