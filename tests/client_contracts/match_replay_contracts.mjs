@@ -1,7 +1,5 @@
 import { checkPausedWorld } from "./pause_world_contracts.mjs";
 import { assertReplayDisplayPreferences } from "./replay_display_preferences_contracts.mjs";
-// tests/client_contracts/match_replay_contracts.mjs
-// Domain contract assertions imported by ../client_contracts.mjs.
 import { assert, assertApprox } from "./assertions.mjs";
 import { assertMatchStopClearsSwordAudio } from "./match_audio_lifecycle_contracts.mjs";
 import { testVersionGuardAppLifecycle } from "./version_guard_contracts.mjs";
