@@ -25,7 +25,7 @@ export function infantryPoseFrame(instance,entity,context){
   if(Number.isFinite(windup))pose=8+Math.min(3,Math.floor(clamp(windup)*4));
   else if(firing&&context.recoilWeaponKind===WEAPON_KIND.PANZERFAUST_LOADED_SHOT)pose=unitFiringPhase(entity, context.recoilPhase)<.2?12:unitFiringPhase(entity, context.recoilPhase)<.65?13:14;
   else if(moving&&!context.occupiedTrench)pose=2+unitLoopFrame(entity, now, 90, 6);
-  else if(firing&&context.recoilWeaponKind===WEAPON_KIND.RIFLEMAN_RIFLE)pose=unitFiringPhase(entity, context.recoilPhase)*420>=350?15:1;
+  else if(firing&&context.recoilWeaponKind===WEAPON_KIND.RIFLEMAN_RIFLE)pose=15;
   else if(trench||entity.targetId!=null)pose=1;
  }
  return direction*16+pose;

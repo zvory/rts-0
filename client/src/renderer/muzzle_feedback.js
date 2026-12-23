@@ -2,7 +2,7 @@ import {experimentalInfantryMuzzle} from "./rigs/infantry_pose_animation.js";
 import {supportRecoilOffset} from './rigs/directional_support_recoil.js';
 import {panzerfaustCardinalFrame} from "./rigs/panzerfaust_cardinal_animation.js";
 import {EXPERIMENTAL_RIFLEMAN_TRENCH} from "../config.js";
-import { STATS } from "../config.js";
+import { STATS, TICK_HZ } from "../config.js";
 import { KIND, WEAPON_KIND } from "../protocol.js";
 import { gfxNoFill, gfxCircle, gfxStrokeLine, gfxFill, gfxStroke } from "./native_graphics.js";
 import { clamp01, rendererVisualNow } from "./shared.js";
@@ -21,9 +21,9 @@ export function _drawMuzzleFlashes(state, colorByOwner) {
   this._compactImpacts?.resetLights();
   if (!state || typeof state.liveMuzzleFlashes !== "function") return;
   const now = rendererVisualNow(this);
-  const shotTimes = this._experimentalShotTimes ??= new Map();
-  for (const [key, timing] of shotTimes) {
-    if (now > timing.expiresAt) shotTimes.delete(key);
+  const rifles = this._rifleFlights ??= new Map();
+  for (const [key, flight] of rifles) {
+    if (now >= flight.end || now < flight.start) rifles.delete(key);
   }
   const flashes = state.liveMuzzleFlashes(now);
   this._discipleProjectiles?.update(flashes, now, g, colorByOwner, flash => {
@@ -33,35 +33,20 @@ export function _drawMuzzleFlashes(state, colorByOwner) {
       ? this._liveRigPools?.liveShotRevealRigs : this._liveRigPools?.liveUnitRigs;
     return bowLaunchOrigin(this, pool?.get?.(attacker.id));
   });
-  if (!flashes.length) return;
 
   for (const f of flashes) {
     if (isDiscipleProjectile(f.weaponKind)) continue;
     const attacker = state.entityById(f.from);
     if (!attacker) continue;
     const target = state.entityById(f.to);
-    const targetPos = f.shotOrigin ? f.targetPos : (target || f.targetPos);
+    const targetPos = f.shotOrigin ? (f.targetPos || target) : (target || f.targetPos);
 
     const renderedPool = attacker.shotReveal || attacker.aboveFogReveal ? this._liveRigPools?.liveShotRevealRigs : this._liveRigPools?.liveUnitRigs;
     const renderedInstance = renderedPool?.get?.(attacker.id);
     const experimental = isDirectionalInfantryStrip(renderedInstance?.strip) || renderedInstance?.strip?.directional?.setupFrames > 0
       ? {strip:renderedInstance.strip} : this._experimentalRiflemanFrameStrip?.(attacker);
     const tank = this._experimentalTankFrameStrip?.(attacker);
-    // The setting can be on while the atlas is still loading (or failed to load).
-    // Keep normal-art feedback on its original clock during that fallback.
-    let createdAt = f.createdAt;
-    if (f.experimentalDelayMs) {
-      const key = `${f.from}:${f.createdAt}`;
-      let timing = shotTimes.get(key);
-      if (!timing) {
-        timing = { createdAt: f.createdAt - (experimental ? 0 : f.experimentalDelayMs),
-          expiresAt: f.createdAt + 240 };
-        shotTimes.set(key, timing);
-      }
-      // Loading the atlas midway through a shot must not play that shot twice.
-      createdAt = timing.createdAt;
-    }
-    const age = now - createdAt;
+    const age = now - f.createdAt;
     if (age < 0 || age > 240) continue;
     const t = clamp01(age / 240);
     const fade = 1 - t;
@@ -127,17 +112,26 @@ export function _drawMuzzleFlashes(state, colorByOwner) {
       continue;
     }
 
-    if (targetPos && f.shotOrigin) {
+    if (feedbackKind === KIND.RIFLEMAN) {
+      const end = f.targetPos || target;
+      if (end && !rifles.has(f.from)) {
+        // Freeze the animated muzzle at launch. Match direct_shot.rs using world centers.
+        const [x, y] = f.shotOrigin || [attacker.x, attacker.y];
+        const range = Math.hypot(end.x - x, end.y - y);
+        const ticks = Math.max(1, Math.ceil(range * TICK_HZ / 2700));
+        const duration = ticks * 1000 / TICK_HZ;
+        if (age < duration) rifles.set(f.from, {
+          x: mx, y: my, dx: end.x - mx, dy: end.y - my,
+          start: f.createdAt, end: f.createdAt + duration,
+        });
+      }
+    } else if (targetPos && f.shotOrigin) {
       const useMuzzle = modelMuzzle || experimental || tank || renderedInstance?.rawRifleman3d;
       const sx = useMuzzle ? mx : f.shotOrigin[0], sy = useMuzzle ? my : f.shotOrigin[1];
       const dx = targetPos.x - sx, dy = targetPos.y - sy;
       const distance = Math.hypot(dx, dy);
       const head = Math.min(distance, age * 2.7);
-      const tail = Math.max(12, head - 7.5);
-      if (distance > 0 && head > tail && age * 2.7 < distance + 7.5) {
-        gfxStrokeLine(g, sx + dx * tail / distance, sy + dy * tail / distance,
-          sx + dx * head / distance, sy + dy * head / distance, 1.1, 0xffd84a, 0.98);
-      }
+      if (age * 2.7 < distance + 7.5) drawBullet(g, sx, sy, dx, dy, distance, head, 12);
     } else if (targetPos) {
       gfxStrokeLine(g, mx, my, targetPos.x, targetPos.y,
         style.tracerWidth, style.tracerColor, style.tracerAlpha * fade);
@@ -160,6 +154,18 @@ export function _drawMuzzleFlashes(state, colorByOwner) {
       gfxCircle(g, mx, my, r * 0.55);
       gfxNoFill(g);
     }
+  }
+  for (const {x, y, dx, dy, start, end} of rifles.values()) {
+    const distance = Math.hypot(dx, dy);
+    drawBullet(g, x, y, dx, dy, distance, distance * (now - start) / (end - start), 0);
+  }
+}
+
+function drawBullet(g, x, y, dx, dy, distance, head, offset) {
+  const tail = Math.max(offset, head - 7.5);
+  if (distance > 0 && head > tail) {
+    gfxStrokeLine(g, x + dx * tail / distance, y + dy * tail / distance,
+      x + dx * head / distance, y + dy * head / distance, 1.1, 0xffd84a, 0.98);
   }
 }
 

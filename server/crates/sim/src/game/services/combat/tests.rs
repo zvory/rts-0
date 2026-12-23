@@ -248,7 +248,7 @@ fn run_combat_tick_and_impacts(
 
     let mut rng = PortableRng::seed_from_u64(rng_seed);
     let mut panzerfaust_shots = crate::game::panzerfaust_shot::PanzerfaustShotStore::default();
-    let mut disciple_shots = crate::game::disciple_shot::DiscipleShotStore::default();
+    let mut direct_shots = crate::game::direct_shot::DirectShotStore::default();
     let mut firing_reveals = Vec::new();
     let methamphetamines_researched = |owner| {
         players
@@ -266,21 +266,28 @@ fn run_combat_tick_and_impacts(
         &fog,
         smokes,
         &mut panzerfaust_shots,
-        &mut disciple_shots,
+        &mut direct_shots,
         &mut rng,
         &mut events,
         &mut firing_reveals,
         tick,
     );
-    if resolve_impacts {
-        super::shot::resolve_orbs(
+    // These fixtures discard the store after a single firing cycle. Include rifle
+    // impacts in the outcome and let orb tests opt into their longer flight.
+    if !resolve_impacts {
+        direct_shots
+            .shots
+            .retain(|shot| matches!(shot.flight, crate::game::direct_shot::Flight::Rifle));
+    }
+    while let Some(due) = direct_shots.shots.iter().map(|shot| shot.impact_tick).min() {
+        super::shot::resolve_impacts_due(
             map,
             entities,
             &teams,
             &fog,
             &mut events,
-            &mut disciple_shots,
-            tick + config::TICK_HZ,
+            &mut direct_shots,
+            due,
         );
     }
     events
@@ -395,7 +402,7 @@ fn idle_army_units_auto_acquire_targets() {
 }
 
 #[test]
-fn combat_pairwise_precedence_alternates_by_tick() {
+fn lethal_rifle_shots_trade_regardless_of_tick_parity() {
     fn resolve_lethal_exchange(tick: u32) -> (u32, u32) {
         let (mut entities, lower_id, higher_id) = rifleman_with_enemy();
         for id in [lower_id, higher_id] {
@@ -418,8 +425,8 @@ fn combat_pairwise_precedence_alternates_by_tick() {
         )
     }
 
-    assert_eq!(resolve_lethal_exchange(10), (5, 0));
-    assert_eq!(resolve_lethal_exchange(11), (0, 5));
+    assert_eq!(resolve_lethal_exchange(10), (0, 0));
+    assert_eq!(resolve_lethal_exchange(11), (0, 0));
 }
 
 #[test]
@@ -1307,7 +1314,7 @@ fn attack_move_resumes_original_destination_after_target_is_gone() {
         &fog,
         &smokes,
         &mut panzerfaust_shots,
-        &mut crate::game::disciple_shot::DiscipleShotStore::default(),
+        &mut crate::game::direct_shot::DirectShotStore::default(),
         &mut rng,
         &mut events,
         &mut firing_reveals,
@@ -2243,7 +2250,7 @@ fn direct_shot_does_not_damage_allied_entity_behind_enemy() {
 fn allied_damage_does_not_update_last_damage_signal() {
     let mut entities = EntityStore::new();
     let attacker = entities
-        .spawn_unit(1, EntityKind::Rifleman, 100.0, 100.0)
+        .spawn_unit(1, EntityKind::Worker, 100.0, 100.0)
         .expect("attacker should spawn");
     let ally = entities
         .spawn_unit(2, EntityKind::Rifleman, 120.0, 100.0)
@@ -2930,7 +2937,7 @@ fn apply_damage(
     extra_miss_chance: f32,
     tick: u32,
 ) -> Option<super::damage::ShotOutcome> {
-    let mut shots = crate::game::disciple_shot::DiscipleShotStore::default();
+    let mut shots = crate::game::direct_shot::DirectShotStore::default();
     let outcome = super::damage::apply_damage(
         map,
         entities,
@@ -2952,7 +2959,7 @@ fn apply_damage(
         extra_miss_chance,
         tick,
     );
-    super::shot::resolve_orbs(
+    super::shot::resolve_impacts_due(
         map,
         entities,
         teams,

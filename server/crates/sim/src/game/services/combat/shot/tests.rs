@@ -35,6 +35,7 @@ fn direct_and_ray_weapons_share_reveal_attribution_alert_and_reload_effects() {
         let mut events = HashMap::from([(1, vec![]), (2, vec![]), (3, vec![]), (4, vec![])]);
         let mut reveals = vec![];
         let weapon = weapon_profile(weapon).unwrap();
+        let mut shots = crate::game::direct_shot::DirectShotStore::default();
         assert!(try_fire(
             &map,
             &mut entities,
@@ -44,7 +45,7 @@ fn direct_and_ray_weapons_share_reveal_attribution_alert_and_reload_effects() {
             &LineOfSight::new(&map),
             &fog,
             &smokes,
-            &mut crate::game::disciple_shot::DiscipleShotStore::default(),
+            &mut shots,
             &mut rng,
             &mut events,
             &mut reveals,
@@ -56,6 +57,19 @@ fn direct_and_ray_weapons_share_reveal_attribution_alert_and_reload_effects() {
             weapon.cooldown,
             10,
         ));
+        if weapon.id == WeaponKind::RiflemanRifle {
+            assert_eq!(entities.get(target).unwrap().hp, hp);
+            assert_eq!(shots.shots[0].impact_tick, 11);
+            resolve_impacts_due(
+                &map,
+                &mut entities,
+                &teams,
+                &fog,
+                &mut events,
+                &mut shots,
+                11,
+            );
+        }
         let victim = entities.get(target).unwrap();
         assert!(victim.hp < hp, "{kind:?}");
         assert_eq!(victim.last_damage_owner(), Some(1), "{kind:?}");
@@ -94,7 +108,7 @@ fn direct_and_ray_weapons_share_reveal_attribution_alert_and_reload_effects() {
             &LineOfSight::new(&map),
             &fog,
             &smokes,
-            &mut crate::game::disciple_shot::DiscipleShotStore::default(),
+            &mut crate::game::direct_shot::DirectShotStore::default(),
             &mut rng,
             &mut events,
             &mut reveals,
@@ -151,7 +165,7 @@ fn magic_orbs_land_after_release_and_distance_based_flight_for_both_ranks() {
                 let mut rng = PortableRng::seed_from_u64(1);
                 let mut events = HashMap::from([(1, vec![]), (2, vec![])]);
                 let mut reveals = vec![];
-                let mut shots = crate::game::disciple_shot::DiscipleShotStore::default();
+                let mut shots = crate::game::direct_shot::DirectShotStore::default();
                 assert!(try_fire(
                     &map,
                     &mut entities,
@@ -200,7 +214,7 @@ fn magic_orbs_land_after_release_and_distance_based_flight_for_both_ranks() {
                     .get_mut(attacker)
                     .unwrap()
                     .apply_damage(u32::MAX, None);
-                resolve_orbs(
+                resolve_impacts_due(
                     &map,
                     &mut entities,
                     &teams,
@@ -210,7 +224,7 @@ fn magic_orbs_land_after_release_and_distance_based_flight_for_both_ranks() {
                     due - 1,
                 );
                 assert_eq!(entities.get(target).unwrap().hp, hp);
-                resolve_orbs(
+                resolve_impacts_due(
                     &map,
                     &mut entities,
                     &teams,
@@ -239,7 +253,7 @@ fn magic_orbs_land_after_release_and_distance_based_flight_for_both_ranks() {
                         .count(),
                     1
                 );
-                resolve_orbs(
+                resolve_impacts_due(
                     &map,
                     &mut entities,
                     &teams,
@@ -271,9 +285,10 @@ fn magic_orbs_discard_dead_and_missing_victims() {
         .unwrap();
     entities.get_mut(dead).unwrap().apply_damage(u32::MAX, None);
     let missing = 9999;
-    let mut shots = crate::game::disciple_shot::DiscipleShotStore::default();
+    let mut shots = crate::game::direct_shot::DirectShotStore::default();
     for target in [dead, missing] {
         shots.schedule(
+            crate::game::direct_shot::Flight::Orb,
             1,
             attacker,
             target,
@@ -287,7 +302,7 @@ fn magic_orbs_discard_dead_and_missing_victims() {
     let teams = TeamRelations::from_player_teams([(1, 1), (2, 2)]);
     let fog = Fog::new(16, 16);
     let mut events = HashMap::from([(1, vec![]), (2, vec![])]);
-    resolve_orbs(
+    resolve_impacts_due(
         &map,
         &mut entities,
         &teams,

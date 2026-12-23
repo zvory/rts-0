@@ -97,7 +97,15 @@ pub(super) fn select(
             _ => false,
         }
     });
-    let reload_scan_order = reload_scan_order || auto_pursuit;
+    // A lethal rifle hit now lands during reload, after the post-fire scan.
+    // Replace the fallen target while its ID is still available this tick.
+    let rifle_target_fell = weapon == crate::rules::combat::WeaponKind::RiflemanRifle
+        && entities
+            .get(id)
+            .and_then(|unit| unit.target_id())
+            .and_then(|target| entities.get(target))
+            .is_some_and(|target| target.hp == 0);
+    let reload_scan_order = reload_scan_order || auto_pursuit || rifle_target_fell;
     if tank_periodic_reacquisition_due(entities, id, mode, tick) {
         return acquire(
             map,

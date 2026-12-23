@@ -916,6 +916,11 @@ The flying round shares the loaded model’s warhead profile. The worker project
 its faceted 3D mesh and deployed fins along the existing flight path, retaining
 the launch origin, trail and end-of-flight fade.
 
+Rifle shots start at the animated muzzle on the attack event. The 3D rifle clip
+starts at its first MuzzleFire frame (0.35 s). A single 7.5 px yellow streak
+travels to the fixed event endpoint using the launch range rounded up to whole
+ticks at 2,700 px/s. It continues independently of the shooter's movement or death.
+
 ### Cannon muzzle flares
 
 Tank main guns and deployed anti-tank guns draw a directional flare at the animated

@@ -25,8 +25,8 @@ mod resource_memory;
 pub(super) use resource_memory::validate as validate_resource_memory;
 mod entities;
 
-pub(super) fn validate_disciple_shots(
-    store: &crate::game::disciple_shot::DiscipleShotStore,
+pub(super) fn validate_direct_shots(
+    store: &crate::game::direct_shot::DirectShotStore,
     players: &BTreeSet<u32>,
     next_id: u32,
     map: &Map,

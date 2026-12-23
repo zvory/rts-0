@@ -548,7 +548,7 @@ function nearPoint(call, point, epsilon = 0.001) {
 
 {
   const rifle = muzzleFeedbackStyle(KIND.RIFLEMAN, WEAPON_KIND.RIFLEMAN_RIFLE);
-  assertApprox(rifle.tracerWidth, 0.45, 0.0001, "rifleman tracer width is 30% of the old infantry line");
+  assertApprox(rifle.tracerWidth, 0, 0.0001, "rifles have no full-length tracer");
 
   const mg = muzzleFeedbackStyle(KIND.MACHINE_GUNNER, WEAPON_KIND.MACHINE_GUNNER_MG);
   assertApprox(mg.tracerWidth, 0.75, 0.0001, "machine gunner tracer width is 50% of the old infantry line");

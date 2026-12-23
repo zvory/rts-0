@@ -400,7 +400,7 @@ fn fire(
         los,
         fog,
         smokes,
-        &mut crate::game::disciple_shot::DiscipleShotStore::default(),
+        &mut crate::game::direct_shot::DirectShotStore::default(),
         rng,
         events,
         reveals,

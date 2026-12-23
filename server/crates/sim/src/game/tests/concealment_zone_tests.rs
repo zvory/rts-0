@@ -323,10 +323,13 @@ fn scout_car_waits_for_hidden_rifle_fire_and_the_reveal_reaction_delay() {
 
     game.tick();
 
-    assert!(
-        game.state.entities.get(scout).expect("scout car").hp < scout_hp_before,
-        "the riflemen should be able to fire at the visible scout car"
-    );
+    assert_eq!(game.state.entities.get(scout).unwrap().hp, scout_hp_before);
+    assert!(game
+        .state
+        .direct_shots
+        .shots
+        .iter()
+        .any(|shot| shot.target == scout));
     assert_eq!(
         game.state
             .entities
@@ -382,6 +385,10 @@ fn scout_car_waits_for_hidden_rifle_fire_and_the_reveal_reaction_delay() {
         );
     }
 
+    assert!(
+        game.state.entities.get(scout).expect("scout car").hp < scout_hp_before,
+        "the riflemen should be able to fire at the visible scout car"
+    );
     for _ in 0..=2 {
         game.tick();
         if game

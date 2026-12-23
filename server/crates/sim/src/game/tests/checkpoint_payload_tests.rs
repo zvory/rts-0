@@ -653,7 +653,8 @@ fn checkpoint_payload_round_trips_magic_orb_in_flight() {
     let start = (source.pos_x(), source.pos_y());
     let victim = baseline.state.entities.get(target).unwrap();
     let end = (victim.pos_x(), victim.pos_y());
-    baseline.state.disciple_shots.schedule(
+    baseline.state.direct_shots.schedule(
+        crate::game::direct_shot::Flight::Orb,
         1,
         attacker,
         target,
@@ -666,7 +667,7 @@ fn checkpoint_payload_round_trips_magic_orb_in_flight() {
     let mut restored =
         restore_checkpoint_and_assert_equivalent(&baseline, "magic orb in-flight round trip");
     tick_pair_for(&mut baseline, &mut restored, 30, "magic orb continuation");
-    assert!(baseline.state.disciple_shots.shots.is_empty());
+    assert!(baseline.state.direct_shots.shots.is_empty());
 }
 
 #[test]
@@ -676,9 +677,17 @@ fn checkpoint_payload_rejects_invalid_magic_orb_state() {
     let start = (source.pos_x(), source.pos_y());
     let victim = game.state.entities.get(target).unwrap();
     let end = (victim.pos_x(), victim.pos_y());
-    game.state
-        .disciple_shots
-        .schedule(1, attacker, target, start, end, 28, 0.5, game.state.tick);
+    game.state.direct_shots.schedule(
+        crate::game::direct_shot::Flight::Orb,
+        1,
+        attacker,
+        target,
+        start,
+        end,
+        28,
+        0.5,
+        game.state.tick,
+    );
     let text = checkpoint_payload_text_for(&game, "magic orb validation");
     let missing_shots = mutate_payload(&text, |payload| {
         payload.as_object_mut().unwrap().remove("discipleShots");
