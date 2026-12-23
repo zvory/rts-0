@@ -980,7 +980,10 @@ frame has finished, drain both posted frames and dispatch serially until the que
 empties. This keeps new input replaceable while the worker is behind. Map Editor and fixed capture post only one frame at a time.
 Durable decal messages have an independent retained lifetime. Only a current-generation `presented` acknowledgment publishes that frame's stored
 `SelectionSceneV1`. Fixed capture cancels ordinary pending work, waits for its exact frame, and
-reads decoded RGBA from that same worker render task. Readback uses WebGL drawing-buffer
+reads decoded RGBA from that same worker render task. Lab Interact encodes those pixels as a
+PNG for each fixed frame. A missing or stale readback fails the capture. Sampling the browser
+compositor separately can produce a blank frame even after a successful presentation.
+Readback uses WebGL drawing-buffer
 dimensions for allocation, row stride and response metadata; Pixi screen sizes can retain
 fractional rounding error at non-integer display scales and are not pixel dimensions. Resize waits for all posted
 frames and precedes the next dispatch; reset and idempotent destroy discard every pending frame, selection,

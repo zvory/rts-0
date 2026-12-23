@@ -104,6 +104,10 @@ async function queueAndLifecycleContracts() {
   const nextCapture = adapter.render(frame7);
   worker.present(frame7);
   assert((await nextCapture.settled).status === PRESENTATION_OUTCOME.PRESENTED);
+  adapter.enterFixedCapture();
+  await assertRejects(adapter.readPresentedPixels(frame7.frameId),
+    "fixed capture cannot substitute a later WebGL read when the exact frame is missing");
+  adapter.exitFixedCapture();
   const controller = new AbortController();
   const abandonedPixels = adapter.readPresentedPixels(frame7.frameId, { signal: controller.signal });
   const captureRequest = worker.messages.at(-1).payload;

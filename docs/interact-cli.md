@@ -476,8 +476,9 @@ whole-map view is more useful than the normal watcher camera.
 scene, issue a normal `order` if movement or direct fire is wanted, and then request 1–1,800 frames
 at an integer 10–60 FPS (one minute at 30 FPS). The command temporarily suspends the ordinary rAF loop, advances room
 time only through the existing 30 Hz `time step` operation, advances the client render clock to
-exact fractional milliseconds, and streams each PNG directly into FFmpeg instead of retaining the
-full sequence. It keeps at most six representative PNGs plus an H.264 MP4, contact sheet, and
+exact fractional milliseconds, and streams each PNG directly into FFmpeg. The Lab bridge
+encodes the render worker's RGBA for the acknowledged frame, bypassing browser screenshots.
+If the matching pixels are unavailable, the capture fails and removes partial output. It keeps at most six representative PNGs plus an H.264 MP4, contact sheet, and
 manifest under `target/interact/lab/<session-id>/fixed/`.
 
 Frame `i` uses `startTick + floor(i * 30 / outputFps)`. Thus 60 FPS intentionally renders each
