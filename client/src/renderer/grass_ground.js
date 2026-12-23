@@ -8,7 +8,7 @@ function hash(x,y) {
 }
 function smooth(value) { return value*value*(3-2*value); }
 function mix(a,b,t) { return a+(b-a)*t; }
-function noise(x,y,periodX,periodY) {
+export function noise(x,y,periodX,periodY) {
   const ix=Math.floor(x), iy=Math.floor(y), fx=smooth(x-ix), fy=smooth(y-iy);
   const sample=(dx,dy)=>hash(((ix+dx)%periodX+periodX)%periodX,((iy+dy)%periodY+periodY)%periodY);
   return mix(mix(sample(0,0),sample(1,0),fx),mix(sample(0,1),sample(1,1),fx),fy);

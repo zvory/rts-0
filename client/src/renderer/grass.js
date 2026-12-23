@@ -138,6 +138,10 @@ export class GrassLayer {
         this.matting.field.width * this.matting.field.scale,
         this.matting.field.height * this.matting.field.scale]), type: "vec2<f32>" };
     }
+    if (technique === DEFAULT_GRASS_TECHNIQUE) {
+      this.blast = new Float32Array(4);
+      uniforms.uBlast = { value: this.blast, type: "vec4<f32>" };
+    }
     this.uniforms = new pixi.UniformGroup(uniforms);
     this.shader = pixi.Shader.from({
       gl: { vertex: VERTEX, fragment: this.material?.fragment || grassFragment(technique >= 9, !!this.lightingTexture, technique === 12, technique), name: "grass-terrain" },
@@ -147,7 +151,22 @@ export class GrassLayer {
     if (childIndex < 0) layer.addChild(this.mesh);
     else layer.addChildAt(this.mesh, childIndex);
   }
-  update(nowMs) { if (this.uniforms) this.uniforms.uniforms.uTime = nowMs / 1000; }
+  update(nowMs) {
+    if (this.uniforms) this.uniforms.uniforms.uTime = nowMs / 1000;
+  }
+  // Presentation updates the clock after feedback has selected this frame's flash.
+  resetBlast() {
+    if (this.blast) this.blast[3] = 0;
+  }
+  // Keep the strongest active flash. Cost is bounded even in a large firefight.
+  bendAt(x, y, radius, fade) {
+    const blast = this.blast;
+    if (!blast || radius * fade <= blast[2] * blast[3]) return;
+    blast[0] = x;
+    blast[1] = y;
+    blast[2] = radius;
+    blast[3] = fade;
+  }
   destroy() {
     this.mesh?.parent?.removeChild(this.mesh);
     this.mesh?.destroy();

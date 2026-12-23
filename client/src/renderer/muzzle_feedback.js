@@ -21,6 +21,7 @@ import { infantryGroundAnchor, isDirectionalInfantryStrip } from './rigs/infantr
 export function _drawMuzzleFlashes(state, colorByOwner) {
   const g = this._feedbackGfx;
   this._compactImpacts?.resetLights();
+  this._grassLayer?.resetBlast();
   if (!state || typeof state.liveMuzzleFlashes !== "function") return;
   const now = rendererVisualNow(this);
   const shells = this._cannonFlights ??= new Map();
@@ -121,6 +122,7 @@ export function _drawMuzzleFlashes(state, colorByOwner) {
     }
     const mx = origin.x;
     const my = origin.y;
+    this._grassLayer?.bendAt(mx, my, baseR * 4, fade);
 
     if (style.cannonFlare) {
       // A close target can be behind the muzzle, even when the gun faces it.

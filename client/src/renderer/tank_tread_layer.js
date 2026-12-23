@@ -514,8 +514,8 @@ function stampTankTreads(ctx, segment, downsample) {
     const t = step / steps;
     const pose = interpolatedPose(segment, turn, t);
     const churn = Math.min(1, Math.abs(turn) * 9);
-    ctx.fillStyle = rgba(0x4a3520,
-      ((0.004 + churn * 0.018) / steps) * TREAD_OPACITY_SCALE);
+    ctx.fillStyle = rgba(0x544828,
+      ((0.19 + churn * 0.035) / steps) * TREAD_OPACITY_SCALE);
     stampContactBed(ctx, pose, downsample, -11.8);
     stampContactBed(ctx, pose, downsample, 11.8);
     ctx.fillStyle = rgba(0x241a10,
