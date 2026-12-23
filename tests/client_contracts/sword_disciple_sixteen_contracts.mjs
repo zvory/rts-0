@@ -28,7 +28,11 @@ try {
  const renderer=await Renderer.create(parent);
  try {
   renderer._map={tileSize:32};
-  renderer._visualFrameStripTextureFor=(_key,strip)=>PIXI.Texture.from(strip.image);
+  renderer._kjExperiment={
+   supports:kind=>kind===KIND.WARRIOR,
+   render:()=>assert.fail('explicit Lab review must use the selected warrior page'),
+   destroy(){},
+  };
   const actor={id:1,kind:KIND.WARRIOR,owner:1,hp:58,x:100,y:200,facing:-Math.PI/2,weaponFacing:Math.PI/2};
   const state={playerId:1,selection:new Set(),resources:{}};
   let moving=false,samples=0;
@@ -50,8 +54,8 @@ const {frameStripShadowOverrides}=await import('../../client/src/renderer/frame_
 const shadowPages=STRIPS.map((strip,page)=>({strip:{...strip,shadowVolumesByFrame:Array.from({length:80},(_,frame)=>[{id:`page-${page}-frame-${frame}`,center:[0,0,1],size:[1,1,1]}])}}));
 for(const state of[STATE.IDLE,STATE.ATTACK,STATE.MOVE])for(const moving of[true,false]){
  const actor={id:77,kind:KIND.WARRIOR,state,facing:-Math.PI/2,weaponFacing:Math.PI/2};
- const renderer={_rigRenderContextFor:()=>({now:0}),_frameStripMovementVisual:()=>({moving}),_infantryFrameStrip:(entity,context={})=>selectFrameStripPage({directionalPages:shadowPages},entity,context)};
- const result=frameStripShadowOverrides(renderer,[actor],new Map(),{},new Map()).get(actor.id);
+ const renderer={_kjExperiment:{supports:()=>true},_rigRenderContextFor:()=>({now:0}),_frameStripMovementVisual:()=>({moving}),_infantryFrameStrip:(entity,context={})=>selectFrameStripPage({directionalPages:shadowPages},entity,context)};
+ const result=frameStripShadowOverrides(renderer,[actor],new Map([[actor.kind,{directionalPages:shadowPages}]]),{},new Map()).get(actor.id);
  assert.equal(result.volumes[0].id,moving?'page-0-frame-9':'page-1-frame-0','shadow page and pose follow the same current movement');
  assert.equal(result.facing,moving?-Math.PI/2:Math.PI/2,'model shadow keeps the body selected bearing');
 }

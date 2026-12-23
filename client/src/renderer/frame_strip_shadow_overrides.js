@@ -12,12 +12,12 @@ import { liveRigKeyForEntity } from './rigs/live_routing.js';
 export function frameStripShadowOverrides(renderer, entities, overrides, state, colorByOwner) {
   const result = new Map();
   for (const entity of entities) {
-    if (infantryModelFor(renderer, entity) ||
-        renderer._kjExperiment?.supports(entity.kind, entity)) {
+    const override = overrides.get(entity.kind) || overrides.get(liveRigKeyForEntity(entity));
+    if (!override && (infantryModelFor(renderer, entity) ||
+        renderer._kjExperiment?.supports(entity.kind, entity))) {
       result.set(entity.id, { volumes: [], model: true });
       continue;
     }
-    const override = overrides.get(entity.kind) || overrides.get(liveRigKeyForEntity(entity));
     const vehicleStrip = renderer._vehicleFrameStrip?.(entity);
     const liveEntry = liveFrameStripEntryFor(renderer, liveFrameStripKeyForEntity(entity));
     if (!override && !liveEntry && !vehicleStrip && !renderer._infantryFrameStrip?.(entity)) continue;

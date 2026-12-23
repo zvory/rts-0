@@ -111,7 +111,7 @@ export function _drawUnit(e, colorByOwner, state, pools = {}) {
     throw new Error(`missing live rig route for unit kind ${e.kind}`);
   }
 
-  if (!visualOverride && this._kjExperiment?.supports(e.kind, e)) {
+  if (!visualOverride && !pools.visualFrameStrip && this._kjExperiment?.supports(e.kind, e)) {
     const route = frameStripDrawPlanFor(routePlan).unitRoute;
     const renderContext = pools.renderContext || this._rigRenderContextFor(e, colorByOwner, state);
     applyRigAlpha(renderContext, pools.alpha);
@@ -130,7 +130,9 @@ export function _drawUnit(e, colorByOwner, state, pools = {}) {
     familyMovement=pools.renderContext?null:this._frameStripMovementVisual?.(e,state);
     if(familyMovement){stripContext.frameStripMoving=familyMovement.moving;stripContext.frameStripMovementActivity=familyMovement.activity;}
   }
-  const visualFrameStrip = !visualOverride ? selectFrameStripPage(pools.visualFrameStrip,e,stripContext||{})
+  // Only a fully loaded, explicitly selected Lab page can replace a model.
+  const reviewPage = !visualOverride && selectFrameStripPage(pools.visualFrameStrip, e, stripContext || {});
+  const visualFrameStrip = !visualOverride ? reviewPage
     || (infantryModelFor(this, e) && this._infantryFrameStrip?.(e, stripContext))
     || selectLiveFrameStrip(this,e,stripContext||{}) || null : null;
   const frameStrip = visualFrameStrip?.strip || (visualOverride ? null : liveFrameStripFor(this._liveFrameStripsByKind, frameStripKey));
@@ -178,6 +180,7 @@ export function _drawUnit(e, colorByOwner, state, pools = {}) {
       });
     }
     renderFrameStripUnit(this, e, frameStrip, frameStripTexture, {
+      visualReview: Boolean(reviewPage),
       poolName: drawPlan.unitRoute.poolName,
       layerName: drawPlan.unitRoute.layerName,
       alpha: pools.alpha,

@@ -383,6 +383,11 @@ const TEST_WORKER_OVERRIDES = Object.freeze([
     for (const name of NOOP_RENDERER_OVERLAYS) renderer[name] = () => {};
     renderer._drawGroundDecals = () => 0;
     renderer._drawTrenches = () => 0;
+    renderer._rifleman3dExperiment = {
+      groups: { reset() {} },
+      render() { throw new Error("explicit Lab review must use the selected strip"); },
+      destroy() {},
+    };
     const profile = getVisualProfile("rifleman-recoil-strip-1");
     const override = profile.frameStripOverrides[0];
     renderer._visualFrameStripTextures.set(
