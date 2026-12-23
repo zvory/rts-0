@@ -6,6 +6,8 @@ import { DEFAULT_MAP_SUN } from "../../client/src/config.js";
 import assert from "node:assert/strict";
 import * as T from "../../client/assets/experiments/rifleman-live-3d/three/three.module.js";
 import { build as buildRocketTruck } from "../../client/src/renderer/kj_rocket_launcher.js";
+import { build as buildWorker } from "../../client/src/renderer/kj_worker.js";
+import { build as buildPlane } from "../../client/src/renderer/kj_scout_plane.js";
 import { build as buildTank } from "../../client/src/renderer/kj_tank.js";
 import { build as buildCommandCar } from "../../client/src/renderer/kj_command_car.js";
 import { ModelBatches, MODEL_BATCH_CAPACITY } from "../../client/src/renderer/model_batches.js";
@@ -163,6 +165,48 @@ import { ModelBatches, MODEL_BATCH_CAPACITY } from "../../client/src/renderer/mo
   }
   overflow.destroy();
   models.destroy();
+}
+// The page can combine colors and poses, but flash masks still need one
+// ordered caster per part, and picking must see the same transformed geometry.
+for (const [kind, build] of [["worker", buildWorker], ["scout_plane", buildPlane]]) {
+  const camera = new T.OrthographicCamera(-80, 80, 80, -80, 0.01, 500);
+  const model = build(T, kind);
+  const reference = build(T, kind);
+  for (const rig of [model, reference]) rig.root.traverse(node => {
+    if (!node.isMesh) return;
+    node.castShadow = node.receiveShadow = true;
+    if (rig === reference) delete node.userData.batchPart;
+  });
+  function capture(model) {
+    const page = new VehicleBatches(T, new T.Scene(), camera, 320);
+    page.capacity = 4;
+    const casters = new Set(), bounds = [], rows = [];
+    const shadow = { layer: { addModelPart(source) { casters.add(source); } } };
+    for (let i = 0; i < page.capacity; i++) {
+      model.update({ time: i * 0.3, moving: i % 2, fire: i % 3, color: i % 2 ? 0xff0000 : 0x00ff00 });
+      const instance = { model };
+      page.push(model.root, kind, instance, false, shadow);
+      bounds.push(instance.modelBounds);
+    }
+    for (const batch of page.batches.values()) {
+      assert.ok(batch.count <= batch.instanceMatrix.count);
+      const matrix = new T.Matrix4(), color = new T.Color();
+      for (let i = 0; i < batch.count; i++) {
+        batch.getMatrixAt(i, matrix);
+        batch.getColorAt(i, color);
+        rows.push([batch.directSlots[i], ...matrix.elements, ...color.toArray()]);
+      }
+    }
+    const result = { draws: page.batches.size, rows: rows.sort(), bounds,
+      parts: [...casters].map(source => source.attributes.position.array) };
+    page.destroy();
+    return result;
+  }
+  const expected = capture(reference), actual = capture(model);
+  assert.ok(actual.draws < expected.draws / 2, kind + " repeated shapes share draws");
+  assert.deepEqual(actual.rows, expected.rows);
+  assert.deepEqual(actual.bounds, expected.bounds);
+  assert.deepEqual(actual.parts, expected.parts);
 }
 const lighting = createModelLighting(T, new T.Scene());
 const classic = { azimuthDegrees: 315, elevationDegrees: 35 };

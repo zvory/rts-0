@@ -1,3 +1,4 @@
+import { buildingOutsideView } from "./upright_building_sprite.js";
 import { updateModelPerspective } from "./model_perspective.js";
 import { VEHICLE_MODEL_SPAN } from "./model_lighting.js";
 import { DirectModels } from "./direct_models.js";
@@ -66,6 +67,13 @@ export class ModelGroups {
     if (!group.targets.length) {
       this.start(group);
       direct.groups.push(group);
+    }
+    // Keep the page dimensions, tile addresses and painter order identical.
+    // A building has no unit pick outline. Its pose and ground cast are
+    // updated independently, even when the complete color tile is offscreen.
+    if (instance.building && !group.selfShadow && !shadow && buildingOutsideView(renderer, instance)) {
+      group.begin(instance, entrenched, pose, null);
+      return;
     }
     group.push(root, kind, instance, entrenched, shadow, pose, articulated);
   }

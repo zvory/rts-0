@@ -208,7 +208,9 @@ back 8 world pixels through the mantlet. The turret stays on its ring.
 The flat sprite has a combined turret and gun layer, so that layer travels
 4.5 world pixels. Both versions settle within 650 ms.
 Rocket Trucks instance repeated boxes and cylinders of the same dimensions
-and material together. Each visible copy keeps its own pose, color and
+and material together. Scout Planes do the same for matching boxes, cylinders
+and spheres. Workers share draws by geometry because their flat paints differ
+only in color. Each visible copy keeps its own pose, color and
 destination tile. Identical parts also share a sunlight draw because every
 covered pixel receives the same value. Each part records its own instance
 rows in that draw. The impact flash pass reads those rows in the original
@@ -279,9 +281,16 @@ fragments to their assigned frame to prevent neighboring poses from bleeding
 together. Pixi places the completed sprites in world-Y order alongside
 trench rims, effects and other sprites.
 
-3D buildings share the unit layer. Production bars and queue counts draw above
-that layer and below fog. Each shared building rig resets its activity pose on
-every draw. Training targets, the Engineering Complex display, depot crane
+3D buildings share the unit layer. When a building’s entire color tile lies
+outside the camera crop, reserve its original page slot and skip geometry
+submission unless self-shading or a shadow submission requires it. Test
+the full upright quad every frame, including zoom and tilt. Keep updating
+poses, ground shadows, selection footprints and overlays. Offscreen upright
+building atlas parts also retain their place in the rig without rebuilding
+their meshes until they re-enter the crop.
+
+Production bars and queue counts draw above the unit layer and below fog.
+Each shared building rig resets its activity pose on every draw. Training targets, the Engineering Complex display, depot crane
 and welding arcs use the visible front item's progress (between zero and one,
 excluding waiting items). Their motion follows the renderer visual clock.
 

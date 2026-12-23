@@ -262,6 +262,7 @@ export function createKjExperiment() {
     shared.set(kind, rig);
     const instance = {
       kjKind: kind,
+      building: !!constructionKind || Object.hasOwn(buildingBuilders, kind),
       model: rig.model,
       container,
       modelSize: span,
