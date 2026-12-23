@@ -10,6 +10,31 @@ import { build as buildTank } from "../../client/src/renderer/kj_tank.js";
 import { build as buildCommandCar } from "../../client/src/renderer/kj_command_car.js";
 import { ModelAtlas, atlasSide } from "../../client/src/renderer/model_atlas.js";
 
+{
+  const tank = buildTank(T, "tank");
+  const turret = tank.muzzle.parent.parent;
+  const hull = turret.parent;
+  const chassis = hull.parent;
+  for (const aim of [0, Math.PI / 4, Math.PI / 2, Math.PI]) {
+    const axis = new T.Vector3(Math.sin(aim), 0, Math.cos(aim));
+    tank.update({ aim });
+    const rest = turret.position.clone();
+    const pitch = [0, 0.08, 0.28, 0.48, 0.65].map(shotAge => {
+      tank.update({ aim, shotAge, turretKick: shotAge === 0 ? 1 : 0 });
+      assert.equal(chassis.position.length(), 0);
+      assert.equal(chassis.quaternion.w, 1, "tracks stay grounded");
+      if (shotAge === 0) {
+        const travel = rest.clone().sub(turret.position).dot(axis) * chassis.scale.x;
+        assert(Math.abs(travel - 4.5) < 1e-8);
+      }
+      return axis.clone().applyQuaternion(hull.quaternion).y;
+    });
+    assert.equal(pitch[0], 0);
+    assert(pitch[1] > -pitch[2] && -pitch[2] > pitch[3] && pitch[3] > 0);
+    assert.equal(pitch[4], 0);
+  }
+}
+
 assert.equal(atlasSide(320, 4096), 12);
 assert.equal(atlasSide(192, 8192), 15);
 assert.equal(atlasSide(640, 16384), 7);
