@@ -209,8 +209,12 @@ The flat sprite has a combined turret and gun layer, so that layer travels
 4.5 world pixels. Both versions settle within 650 ms.
 Rocket Trucks instance repeated boxes and cylinders of the same dimensions
 and material together. Each visible copy keeps its own pose, color and
-destination tile. Terrain shadow batches retain each part's identity and
-order because overlapping impact flashes can write different mask strengths.
+destination tile. Identical parts also share a sunlight draw because every
+covered pixel receives the same value. Each part records its own instance
+rows in that draw. The impact flash pass reads those rows in the original
+part order so overlapping silhouettes write the same strengths as before.
+Parts with the same ground coordinates can reuse the two strongest light
+projections within one frame. Each new flash pass recomputes them.
 Other procedural models still use a flat parent-first list of visible parts.
 
 At load time each infantry rig samples its authored tracks at roughly 480 Hz,
