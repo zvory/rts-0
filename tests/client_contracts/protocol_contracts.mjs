@@ -816,6 +816,26 @@ assert(
   assertThrows(() => decodeCompactEvent([EVENT_CODE[EVENT.ATTACK], 10, 0, null, [300, 105], WEAPON_KIND_CODE[WEAPON_KIND.MACHINE_GUNNER_MG], [Infinity, 100]], 0), "nonfinite MG ray origin rejected");
 }
 
+// AT guns share the mortar dust animation at the position and aim of the shot.
+{
+  const { VisualEffectBuffers } = await import("../../client/src/state_visual_effects.js");
+  const buffers = new VisualEffectBuffers();
+  const gun = { x: 100, y: 200, facing: 0, weaponFacing: 0.5 };
+  const shot = { e: EVENT.ATTACK, from: 7, to: 8, weaponKind: WEAPON_KIND.ANTI_TANK_GUN };
+  buffers.applySnapshotEvents([shot], 1000, id => id === shot.from ? gun : null);
+  gun.x = 150;
+  gun.weaponFacing = 0;
+  const [dust] = buffers.liveMortarLaunches(1100);
+  assert(dust?.x === 100 && dust.y === 200 && dust.facing === 0.5, "AT dust stays behind the original shot");
+  assert(buffers.muzzleFlashes.length === 1 && !buffers.mortarShells.length && !buffers.mortarTargets.length,
+    "AT dust preserves direct fire without mortar flight effects");
+  assert(!buffers.liveMortarLaunches(1361).length, "AT dust fades with mortar dust");
+  buffers.applySnapshotEvents([shot], 1400, () => null);
+  assert(!buffers.mortarLaunches.length, "no AT dust without a known shooter position");
+  buffers.applySnapshotEvents([{ ...shot, reveal: gun }], 1500, () => null);
+  assert(buffers.mortarLaunches[0]?.facing === 0, "AT shot reveal supplies the firing direction");
+}
+
 // Enemy mortar warnings draw only the landing circle for the shell's flight time.
 {
   const { decodeCompactEvent } = await import("../../client/src/protocol_snapshot_events.js");
