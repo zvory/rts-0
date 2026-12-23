@@ -135,6 +135,7 @@ function buttonSlots(card) {
     { commandId: "unit.stop", slotIndex: 4, hotkey: "S" },
     { commandId: "worker.buildMenu", slotIndex: 6, hotkey: "Z" },
     { commandId: "worker.advancedBuildMenu", slotIndex: 7, hotkey: "X" },
+    { commandId: "worker.repair", slotIndex: 9, hotkey: "R" },
   ]);
 
   const buildCard = buildCommandCardDescriptors({
@@ -246,6 +247,7 @@ function buttonSlots(card) {
     { commandId: "unit.stop", slotIndex: 4, hotkey: "S" },
     { commandId: "worker.buildMenu", slotIndex: 6, hotkey: "Z" },
     { commandId: "worker.advancedBuildMenu", slotIndex: 7, hotkey: "X" },
+    { commandId: "worker.repair", slotIndex: 9, hotkey: "R" },
   ], "lab operator command card treats the controlled selected owner as commandable");
 
   const viewerPolicy = createLabControlPolicy({ metadata: { role: LAB_ROLE.READ_ONLY } });
@@ -1163,7 +1165,12 @@ assert.deepEqual(COMMAND_CARD_SLOT_ORDER.map(gridHotkeyForSlot),
 for (const context of buildCommandCardContextCatalog()) {
   for (const slot of context.card.slots.filter(Boolean)) {
     if (slot.slotIndex === 9) {
-      assert.equal(slot.intent.type, "openShopBuyMenu");
+      if (slot.commandId === "worker.repair") {
+        assert.deepEqual(slot.intent, { type: "beginCommandTarget", target: "repair" });
+        assert.equal(slot.hotkey, "R");
+      } else {
+        assert.equal(slot.intent.type, "openShopBuyMenu");
+      }
       continue;
     }
     if (slot.slotIndex === 10) {
