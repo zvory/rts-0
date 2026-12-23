@@ -35,10 +35,11 @@ export class ModelBatches {
     if (!this.selfShadow || this.capacity === 1) return;
     if (!this.shadowGrid) {
       const span = this.camera.right - this.camera.left;
-      const mid = (SHADOW_SIDE - 1) / 2;
+      const side = Math.sqrt(this.capacity);
+      const mid = (side - 1) / 2;
       this.shadowGrid = Array.from({ length: this.capacity }, (_, i) => [
-        (i % SHADOW_SIDE - mid) * span,
-        (Math.floor(i / SHADOW_SIDE) - mid) * span / this.groundScale,
+        (i % side - mid) * span,
+        (Math.floor(i / side) - mid) * span / this.groundScale,
       ]);
     }
     this.offsets = this.shadowGrid;

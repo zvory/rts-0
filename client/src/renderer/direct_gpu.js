@@ -1,9 +1,7 @@
 import { sync } from "./resident_stream.js";
-import { ModelPixels } from "./model_pixels.js";
 
-// Model coordinates use the original orthographic camera. Unproject the
-// billboard displacement onto the tilted map, retaining homogeneous W so
-// interpolation across each triangle survives the final perspective divide.
+// Remove light-camera separation and project each pose into its own Pixi
+// texture frame. The upright sprite applies camera tilt and zoom afterwards.
 const project = `
   #include <project_vertex>
   vec4 localView = mvPosition - viewMatrix * vec4(modelDepth.x, 0., modelDepth.y, 0.);
@@ -12,26 +10,12 @@ const project = `
   float modelZ = (localView.z - viewMatrix[3].z) * projectionMatrix[0][0] * .5;
   float lensW = max(.01, 1. - modelZ * modelLens.z);
   clip.xy = (clip.xy + vec2(2., -2.) * modelLens.xy * modelZ) / lensW;
-  // Depth must be affine in screen space. Divide its displacement from
-  // the model origin by the same W as XY, so a sloped face stays planar
-  // across triangles. Keep even extreme zooms inside this body's layer.
   float originZ = projectionMatrix[2][2] * viewMatrix[3].z + projectionMatrix[3].z;
   clip.z = clamp(originZ + (clip.z - originZ) / lensW, -1., 1.);
-  vec2 offsetPx = vec2(clip.x, -clip.y) * screenBox.z;
-  offsetPx.y += screenBox.w;
-  // Apply perspective at the ground anchor, keeping model offsets upright.
-  if (directTilt.z > 0.) {
-    float w = 1. - screenBox.y * directTilt.z;
-    vec2 center = screenBox.xy * vec2(1., directTilt.w);
-    gl_Position = vec4((center + offsetPx) * directSheet.xy, (modelDepth.z + clip.z * directStep) * w, w);
-  } else {
-    float divisor = 1. + offsetPx.y * directTilt.x;
-    vec2 plane = screenBox.xy + offsetPx * vec2(1., directTilt.y);
-    vec2 ndc = plane * directSheet.xy + directSheet.zw * divisor;
-    gl_Position = vec4(ndc, (modelDepth.z + clip.z * directStep) * divisor, divisor);
-  }
-  // Keep perspective interpolation without changing layer depth.
-  gl_Position *= lensW;
+  tileBounds = screenBox;
+  vec2 tileUV = clip.xy * vec2(.5, -.5) + .5;
+  vec2 pixel = mix(screenBox.xy, screenBox.zw, tileUV);
+  gl_Position = vec4(pixel * directSheet - 1., clip.z * .99, 1.) * lensW;
 `;
 
 // Batches own their geometry and materials. Extend the color shader once,
@@ -48,12 +32,17 @@ function install(batch, T, uniforms) {
       attribute vec4 screenBox;
       attribute vec3 modelDepth;
       attribute vec3 modelLens;
-      uniform vec4 directSheet;
-      uniform vec4 directTilt;
-      uniform float directStep;
+      uniform vec2 directSheet;
+      flat out highp vec4 tileBounds;
     ` + shader.vertexShader.replace("#include <project_vertex>", project);
-    shader.fragmentShader = "uniform vec3 directTint;\n" + shader.fragmentShader.replace(
-      "#include <dithering_fragment>", "#include <dithering_fragment>\n gl_FragColor.rgb *= directTint;");
+    // Clip protruding weapons and off-axis poses at the tile edge. Adjacent
+    // frames share a depth buffer and must never receive another pose's pixels.
+    shader.fragmentShader = "flat in highp vec4 tileBounds;\n" + shader.fragmentShader.replace(
+      "#include <clipping_planes_fragment>", `
+        #include <clipping_planes_fragment>
+        if (any(lessThan(gl_FragCoord.xy, tileBounds.xy)) ||
+            any(greaterThanEqual(gl_FragCoord.xy, tileBounds.zw))) discard;
+      `);
   };
   if (batch.streamOwner) {
     const display = batch.streamOwner.display;
@@ -76,8 +65,7 @@ function install(batch, T, uniforms) {
   };
 }
 
-function update(group, uniforms, world, cx, cy) {
-  const zoom = world?.scale.x;
+function update(group, uniforms, views) {
   group.prepareBatches();
   for (const batch of group.scene.children) {
     if (!batch.visible || !batch.directSlots) continue;
@@ -86,20 +74,12 @@ function update(group, uniforms, world, cx, cy) {
     for (let i = 0; i < batch.count / batch.directCopies; ++i) {
       const slot = batch.directSlots[i];
       const body = group.targets[slot];
-      if (world) {
-        const { container } = body;
-        const size = body.modelSize * container.scale.x * zoom;
-        box.setXYZW(i, container.x * zoom + world.x - cx, container.y * zoom + world.y - cy,
-          size / 2, (.5 - body.modelAnchor) * size);
-      } else {
-        // A filtered or translucent body fills its own Pixi texture. The
-        // sprite applies its transform and opacity once after composition.
-        box.setXYZW(i, 0, 0, 1, 0);
-      }
+      const { x, y, width, height } = views[slot].frame;
+      box.setXYZW(i, x, y, x + width, y + height);
       const p = body.perspective;
       lens.setXYZ(i, p?.x ?? 0, p?.y ?? 0, p?.scale ?? 0);
       const offset = group.offsets?.[slot];
-      depth.setXYZ(i, offset?.[0] ?? 0, offset?.[1] ?? 0, world ? body.directDepth : 0);
+      depth.setXYZ(i, offset?.[0] ?? 0, offset?.[1] ?? 0, 0);
     }
     const count = batch.count / batch.directCopies;
     sync(box, count);
@@ -128,22 +108,14 @@ export class DirectGpu {
     // texture is allocated. Preserve normal tone mapping on that target.
     this.target = new T.WebGLRenderTarget(1, 1, { colorSpace: T.SRGBColorSpace });
     this.target.isXRRenderTarget = true;
-    this.pixels = new ModelPixels(T);
     const set = gpu.state.setMaterial;
     gpu.state.setMaterial = (material, cw) =>
-      set(material, this.flippedTarget && gpu.getRenderTarget() === this.flippedTarget ? !cw : cw);
-    this.uniforms = {
-      directTint: { value: new T.Vector3() },
-      directStep: { value: 0 },
-      directTilt: { value: new T.Vector4() },
-      directSheet: { value: new T.Vector4() },
-    };
+      set(material, gpu.getRenderTarget() === this.target ? !cw : cw);
+    this.uniforms = { directSheet: { value: new T.Vector2() } };
   }
 
-  draw(groups, count, isolated = false) {
-    if (!count) return;
-    const { world, app, _mapTiltDegrees: degrees } = this.owner;
-    const pixi = app.renderer;
+  draw(group, views) {
+    const pixi = this.owner.app.renderer;
     const { gl, renderTarget: system } = pixi;
     const { renderTarget, renderSurface, viewport } = system;
     if (!renderTarget.isRoot) system.ensureDepthStencil();
@@ -151,28 +123,9 @@ export class DirectGpu {
     const { width, height, x = 0, y = 0 } = viewport;
     try {
       gl.bindVertexArray(null);
-      if (!this.gpu) this.init(gl, groups[0].T);
+      if (!this.gpu) this.init(gl, group.T);
       const { gpu, target, uniforms } = this;
-      const screen = !isolated && this.owner._worldProjection?.degrees;
-      // Shadow cameras and the fullscreen copy retain their normal winding.
-      this.flippedTarget = isolated ? target : degrees && !screen ? this.pixels.target : null;
-      const tilt = degrees * Math.PI / 180;
-      const crop = !isolated && !screen && degrees && this.owner._mapTiltPresentation.sheet.crop;
-      const cx = crop ? pixi.screen.width - crop.x : pixi.screen.width / 2;
-      const cy = crop ? pixi.screen.height - crop.y : pixi.screen.height / 2;
-      const sx = 2 * pixi.resolution / width, sy = 2 * pixi.resolution / height;
-      const sign = this.flippedTarget ? 1 : -1;
-      const tint = isolated ? 0xffffff : world.tint;
-      uniforms.directTint.value.set((tint >> 16 & 255) / 255, (tint >> 8 & 255) / 255, (tint & 255) / 255);
-      if (isolated) {
-        uniforms.directTilt.value.set(0, 1, 0, 0);
-        uniforms.directSheet.value.set(1, 1, 0, 0);
-      } else {
-        uniforms.directTilt.value.set(Math.tan(tilt) / (3 * pixi.screen.height), 1 / Math.cos(tilt),
-          screen ? Math.sin(tilt) / (3 * pixi.screen.height) : 0, Math.cos(tilt));
-        uniforms.directSheet.value.set(sx, sign * sy, cx * sx - 1, sign * (cy * sy - 1));
-      }
-      uniforms.directStep.value = .99 / count;
+      uniforms.directSheet.value.set(2 / width, 2 / height);
       gpu.resetState();
       target.viewport.set(x, y, width, height);
       gpu.setRenderTargetFramebuffer(target, fb);
@@ -181,21 +134,14 @@ export class DirectGpu {
       gl.depthMask(true);
       gl.clearDepth(1);
       gl.clear(gl.DEPTH_BUFFER_BIT);
-      if (!isolated) this.pixels.begin(gpu, width, height, pixi.resolution);
-      for (const group of groups) {
-        if (!group.targets.length) continue;
-        update(group, uniforms, isolated ? null : world, cx, cy);
-        gpu.shadowMap.enabled = !!group.selfShadow;
-        gpu.render(group.scene, group.camera);
-      }
-      if (!isolated) {
-        gpu.setRenderTarget(target);
-        gpu.render(this.pixels.quad, this.pixels.camera);
-      }
-      this.active = true;
+      update(group, uniforms, views);
+      gpu.shadowMap.enabled = !!group.selfShadow;
+      gpu.render(group.scene, group.camera);
     } finally {
       // Reset both state caches while preserving the in-progress Pixi pass.
       this.gpu?.resetState();
+      gl.depthMask(true);
+      gl.disable(gl.DEPTH_TEST);
       gl.useProgram(null);
       pixi.resetState();
       system.renderTarget = renderTarget;
@@ -205,29 +151,7 @@ export class DirectGpu {
     }
   }
 
-  marker(z) {
-    if (!this.active) return;
-    const gl = this.owner.app.renderer.gl;
-    gl.depthRange(z, z);
-    gl.enable(gl.DEPTH_TEST);
-    gl.depthFunc(gl.LEQUAL);
-    gl.depthMask(false);
-  }
-
-  finish() {
-    if (!this.active) return;
-    this.active = false;
-    const { gl, renderTarget } = this.owner.app.renderer;
-    if (renderTarget.renderTarget && !renderTarget.renderTarget.isRoot)
-      gl.invalidateFramebuffer(gl.FRAMEBUFFER, [gl.DEPTH_ATTACHMENT]);
-    gl.depthRange(0, 1);
-    gl.disable(gl.DEPTH_TEST);
-    gl.depthMask(true);
-  }
-
   destroy() {
-    this.finish();
-    this.pixels?.destroy();
     this.target?.dispose();
     this.gpu?.dispose();
   }
