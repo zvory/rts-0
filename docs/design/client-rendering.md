@@ -188,10 +188,11 @@ appears only on open ground. Setup timing still comes from the simulation.
 Both model renderers light bodies from the effective map sun. The light compensates
 for the model camera's ground foreshortening so shadows align with world projections.
 With detailed shadows enabled, live 3D units project solid mesh parts into
-the terrain shadow mask at every sun angle. In the shadow geometry experiment,
-the Tiger uses a 692-triangle caster for terrain and flash masks. The wheel and
+the terrain shadow mask at every sun angle. The Tiger uses a dedicated
+692-triangle caster for terrain and flash masks. The wheel and
 shoe assemblies use two rounded belts. Hull, turret and barrel casters attach
-to their original joints, retaining suspension and recoil. Body shading,
+to their original joints, retaining suspension and recoil. Small details such as
+the pintle gun, grille slats and wheel hubs are omitted from the mask. Body shading,
 self-shadowing and picking retain full geometry. Mask compilation welds
 coincident positions within each source mesh and joint. The Pixi terrain pass
 batches casters by rig and projects onto the same terrain as sprite shadows.
