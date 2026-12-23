@@ -137,6 +137,16 @@ export class VisualEffectBuffers {
         const daoShooter = daoShot && typeof entityById === "function" ? entityById(ev.from) : null;
         const daoTarget = daoShot && !targetPos && typeof entityById === "function" ? entityById(ev.to) : null;
         if (ev.from !== ev.to && ev.weaponKind !== WEAPON_KIND.WARRIOR_SWORD) {
+          if (ev.weaponKind === WEAPON_KIND.ANTI_TANK_GUN) {
+            const gun = entityById?.(ev.from) ?? ev.reveal;
+            const facing = gun?.weaponFacing ?? gun?.facing;
+            if (Number.isFinite(gun?.x) && Number.isFinite(gun.y) && Number.isFinite(facing)) {
+              // Share the mortar dust animation without creating a shell or target marker.
+              this.mortarLaunches.push({
+                x: gun.x, y: gun.y, facing, seed: (ev.from + now) >>> 0, createdAt: now,
+              });
+            }
+          }
           this.muzzleFlashes.push({
             from: ev.from,
             to: ev.to,

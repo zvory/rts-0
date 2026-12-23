@@ -2841,6 +2841,8 @@ presentation, ownership, capture, backend, parity-gate, and benchmark contracts 
   Direct-shot `miss` events draw a tiny `Miss!` Pixi text toast above and to the right of the
   receiving unit on the feedback layer. The client anchors it only to the current projected entity,
   so hidden or no-longer-visible targets do not gain inferred positions.
+  Anti-Tank Gun shots kick up the same brief dust cloud as mortars behind the firing
+  position, oriented by the gun's aim at the time of the shot.
   Mortar launch events draw launch dust/recoil for recipients that can see the mortar, a black
   shell arcing from the mortar to the impact point, and a dark red dotted arc above units with a ground-level crosshair
   that lasts until the reported shell delay elapses or the impact event arrives. The shell
