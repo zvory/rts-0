@@ -1,13 +1,48 @@
 import { KIND } from "../protocol.js";
-import { loadWorkerSafeTexture } from "./raster_primitives.js";
+import { modelPixels } from "./model_pixels.js";
+import { createWorkerSafeCanvas, loadWorkerSafeTexture } from "./raster_primitives.js";
 
 // scripts/art/bake-resources.mjs stores adjacent body and owner-paint cells.
-const CELL = 156;
+const SOURCE_CELL = 156;
+const SPAN = 64;
+const CELL = modelPixels(SPAN);
+export const MIN_DEPOSIT_SCALE = 0.55;
+const MIN_CELL = modelPixels(SPAN * MIN_DEPOSIT_SCALE);
 const COLUMNS = 13;
 const MINE = 72;
 const REST = MINE + 6;
 const STEEL = REST + 1;
 const OIL = STEEL + 1;
+
+// Keep extractor body and paint adjacent. The remaining slots hold one
+// steel/oil pair for each rounded size, sampled directly from the original.
+const DEPOSITS = 2 * STEEL;
+const FRAME_COUNT = DEPOSITS + 2 * (CELL - MIN_CELL + 1);
+
+function prepareSheet(pixi, source, createCanvas) {
+  try {
+    if (source.width !== SOURCE_CELL * COLUMNS || source.height !== SOURCE_CELL * COLUMNS)
+      throw new Error("Invalid resource model sheet dimensions.");
+    const canvas = createCanvas(COLUMNS * CELL, Math.ceil(FRAME_COUNT / COLUMNS) * CELL);
+    const ctx = canvas.getContext("2d");
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+    const frames = [];
+    for (let i = 0; i < FRAME_COUNT; i++) {
+      const index = i < DEPOSITS ? i : 2 * (i % 2 ? OIL : STEEL);
+      const size = i < DEPOSITS ? CELL : CELL - Math.floor((i - DEPOSITS) / 2);
+      const x = i % COLUMNS * CELL, y = Math.floor(i / COLUMNS) * CELL;
+      ctx.drawImage(source.source.resource, index % COLUMNS * SOURCE_CELL,
+        Math.floor(index / COLUMNS) * SOURCE_CELL, SOURCE_CELL, SOURCE_CELL, x, y, size, size);
+      frames.push(new pixi.Rectangle(x, y, size, size));
+    }
+    const sheet = pixi.Texture.from(canvas);
+    sheet.source.scaleMode = "nearest";
+    return { sheet, frames };
+  } finally {
+    source.destroy(true);
+  }
+}
 
 export function extractorPose(entity, now, constructing) {
   const pump = entity.kind === KIND.PUMP_JACK;
@@ -17,7 +52,7 @@ export function extractorPose(entity, now, constructing) {
 }
 
 export class ResourceModels {
-  constructor(pixi, renderer, load = loadWorkerSafeTexture) {
+  constructor(pixi, renderer, load = loadWorkerSafeTexture, createCanvas = createWorkerSafeCanvas) {
     this.pixi = pixi;
     this.frames = [];
     const ready = load(pixi, "/assets/rigs/resource-machinery/models.png").then(sheet => {
@@ -25,9 +60,10 @@ export class ResourceModels {
         sheet.destroy(true);
         return null;
       }
-      sheet.source.scaleMode = "linear";
-      this.sheet = sheet;
-      return sheet;
+      const prepared = prepareSheet(pixi, sheet, createCanvas);
+      this.rectangles = prepared.frames;
+      this.sheet = prepared.sheet;
+      return this.sheet;
     });
     renderer._trackVisualAsset("resource-models", ready, { required: false });
   }
@@ -35,13 +71,14 @@ export class ResourceModels {
   frame(index) {
     return this.frames[index] ??= new this.pixi.Texture({
       source: this.sheet.source,
-      frame: new this.pixi.Rectangle(index % COLUMNS * CELL, Math.floor(index / COLUMNS) * CELL, CELL, CELL),
+      frame: this.rectangles[index],
     });
   }
 
   deposit(g, kind, scale) {
-    const half = 32 * scale;
-    const texture = this.frame(2 * (kind === KIND.OIL ? OIL : STEEL));
+    const half = SPAN * scale / 2;
+    const size = modelPixels(2 * half);
+    const texture = this.frame(DEPOSITS + 2 * (CELL - size) + (kind === KIND.OIL ? 1 : 0));
     g.context.texture(texture, 0xffffff, -half, -half, 2 * half, 2 * half);
   }
 
@@ -52,8 +89,8 @@ export class ResourceModels {
     g.position.set(e.x, e.y);
     g.alpha = constructing ? 0.45 : 1;
     if (!g.rtsStaticRedraw) return;
-    g.context.texture(this.frame(2 * pose), 0xffffff, -32, -32, 64, 64);
-    g.context.texture(this.frame(2 * pose + 1), tint, -32, -32, 64, 64);
+    g.context.texture(this.frame(2 * pose), 0xffffff, -SPAN / 2, -SPAN / 2, SPAN, SPAN);
+    g.context.texture(this.frame(2 * pose + 1), tint, -SPAN / 2, -SPAN / 2, SPAN, SPAN);
     g.rtsStaticRenderKey = key;
   }
 
@@ -61,6 +98,7 @@ export class ResourceModels {
     this.destroyed = true;
     for (const frame of this.frames) frame?.destroy();
     this.frames.length = 0;
+    this.rectangles = null;
     this.sheet?.destroy(true);
     this.sheet = null;
   }
