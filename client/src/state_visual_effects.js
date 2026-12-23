@@ -20,7 +20,7 @@ function hullContact(shot, target, tileSize) {
   const building = tileSize && isBuilding(target?.kind);
   const body = building
     ? { length: stats?.footW * tileSize, width: stats?.footH * tileSize }
-    : (shot.model && modelHull[target?.kind]) || stats?.body;
+    : modelHull[target?.kind] || stats?.body;
   if (!body) return null;
   const a = building ? 0 : target.facing || 0, c = Math.cos(a), s = Math.sin(a);
   const dx = shot.fromX - target.x, dy = shot.fromY - target.y;
@@ -148,7 +148,7 @@ export class VisualEffectBuffers {
     }
   }
 
-  applySnapshotEvents(events, snapshotTime, entityById, experimentalGraphicsEnabled = false, eventTimes, entities = [], tileSize) {
+  applySnapshotEvents(events, snapshotTime, entityById, eventTimes, entities = [], tileSize) {
     for (const shot of this.panzerfaustShots) {
       const target = shot.targetId != null && entityById?.(shot.targetId);
       if (target && !target.shotReveal && !target.aboveFogReveal) shot.contact = hullContact(shot, target);
@@ -173,7 +173,7 @@ export class VisualEffectBuffers {
             const range = Math.hypot(end.x - source.x, end.y - source.y);
             const durationMs = Math.max(1, Math.ceil(range * TICK_HZ / 2100)) * 1000 / TICK_HZ;
             const contact = !missed && target && !target.shotReveal && !target.aboveFogReveal
-              ? hullContact({ fromX: source.x, fromY: source.y, model: experimentalGraphicsEnabled }, target, tileSize)
+              ? hullContact({ fromX: source.x, fromY: source.y }, target, tileSize)
               : null;
             cannon = { x: source.x, y: source.y, toX: contact?.x ?? end.x, toY: contact?.y ?? end.y, durationMs };
             if (contact) this.addDirectImpact(target, now + durationMs, contact,
@@ -200,7 +200,7 @@ export class VisualEffectBuffers {
             targetPos: targetPos || (daoTarget ? { x: daoTarget.x, y: daoTarget.y } : null),
             cannon,
             missed,
-            bulletContact: experimentalGraphicsEnabled && !missed
+            bulletContact: !missed
               ? bulletContact(ev, targetPos, entityById) : undefined,
             daoOwner: daoShooter?.owner ?? null,
             daoOrigin: daoShooter ? { x: daoShooter.x, y: daoShooter.y } : null,
@@ -243,7 +243,7 @@ export class VisualEffectBuffers {
       } else if (ev && ev.e === EVENT.PANZERFAUST_LAUNCH) {
         const target = entities.find(e => STATS[e.kind]?.body && !e.shotReveal && !e.aboveFogReveal
           && Math.hypot(e.x - ev.toX, e.y - ev.toY) <= 2);
-        this.addPanzerfaustShot(ev, now, target, experimentalGraphicsEnabled);
+        this.addPanzerfaustShot(ev, now, target);
       } else if (ev && ev.e === EVENT.PANZERFAUST_IMPACT) {
         this.addPanzerfaustImpact(ev, now, entityById);
       }
@@ -396,7 +396,7 @@ export class VisualEffectBuffers {
     });
   }
 
-  addPanzerfaustShot(ev, now = performance.now(), target, model = false) {
+  addPanzerfaustShot(ev, now = performance.now(), target) {
     if (
       !Number.isFinite(ev.fromX) ||
       !Number.isFinite(ev.fromY) ||
@@ -410,9 +410,9 @@ export class VisualEffectBuffers {
     if (typeof ev.from === "number") {
       this.weaponRecoilById.set(ev.from, recoilRecord(now, WEAPON_KIND.PANZERFAUST_LOADED_SHOT));
     }
-    const contact = hullContact({ ...ev, model }, target);
+    const contact = hullContact(ev, target);
     this.panzerfaustShots.push({
-      targetId: target?.id, model, contact, launchContact: contact,
+      targetId: target?.id, contact, launchContact: contact,
       from: typeof ev.from === "number" ? ev.from : undefined,
       fromX: ev.fromX,
       fromY: ev.fromY,
@@ -643,7 +643,7 @@ export class VisualEffectBackedState {
 
   applySnapshotVisualEvents(events, now, eventTimes) {
     this.visualEffects.applySnapshotEvents(events, now, (id) => this.entityById(id),
-      this.experimentalGraphicsEnabled === true, eventTimes, this._cur?.entities, this.map?.tileSize);
+      eventTimes, this._cur?.entities, this.map?.tileSize);
   }
 
   get smokeCanisters() { return this.visualEffects.smokeCanisters; }

@@ -221,7 +221,7 @@ for (const sun of [classic, low, { azimuthDegrees: 180, elevationDegrees: 89 }, 
   assert.ok(Math.abs(-x / y + Math.sin(azimuth) * length) < 1e-9);
   assert.ok(Math.abs(-z / y * Math.sin(MODEL_CAMERA_ELEVATION) - Math.cos(azimuth) * length) < 1e-9);
   assert.equal(selfShadow, sun !== low);
-  const renderer = { _map: { sun }, _experimentalGraphicsEnabled: true, _kjExperiment: { supports: kind => !["rifleman", "machine_gunner", "panzerfaust"].includes(kind) },
+  const renderer = { _map: { sun }, _kjExperiment: { supports: kind => !["rifleman", "machine_gunner", "panzerfaust"].includes(kind) },
     _rifleman3dExperiment: {}, _panzerfaust3dExperiment: {} };
   const entities = ["rifleman", "machine_gunner", "panzerfaust", "tank", "rocket_launcher", "scout_car", "worker", "scout_plane"].map(kind => ({ kind, id: kind }));
   const overrides = frameStripShadowOverrides(renderer, entities, new Map());

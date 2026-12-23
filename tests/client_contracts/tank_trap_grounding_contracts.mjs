@@ -7,7 +7,7 @@ import { installFakePixi } from './pixi_fakes.mjs';
 import fs from 'node:fs';
 import {PNG} from 'pngjs';
 import {KIND} from '../../client/src/protocol.js';
-import {createBuildingPngRigAtlases, tankTrapAtlasVariant, experimentalTankTrapReady} from '../../client/src/renderer/rigs/building_png.js';
+import {createBuildingPngRigAtlases, tankTrapAtlasVariant, tankTrapReady} from '../../client/src/renderer/rigs/building_png.js';
 import {TANK_TRAP_SHADOW_PARTS, TANK_TRAP_ANGLES, TANK_TRAP_SCALES} from '../../client/src/renderer/rigs/tank_trap_shadow_geometry.js';
 import {drawTankTrapContactPatches, tankTrapContactPatches} from '../../client/src/renderer/tank_trap_contact_patches.js';
 const root=new URL('../../client/assets/rigs/tank-trap-grounded-v2/',import.meta.url);
@@ -38,9 +38,8 @@ for(let variant=0;variant<4;variant++){
   assert(Math.abs(feet[i].y-200-(x*Math.sin(a)+y*Math.cos(a))*scale)<1e-9);
  });
 }
-assert.equal(experimentalTankTrapReady({_experimentalGraphicsEnabled:false,_buildingPngRigAtlasTextures:new Map([[KIND.TANK_TRAP,{}]])}),false);
-assert.equal(experimentalTankTrapReady({_experimentalGraphicsEnabled:true,_buildingPngRigAtlasTextures:new Map()}),false);
-assert.equal(experimentalTankTrapReady({_experimentalGraphicsEnabled:true,_buildingPngRigAtlasTextures:new Map([[KIND.TANK_TRAP,{}]])}),true);
+assert.equal(tankTrapReady({_buildingPngRigAtlasTextures:new Map()}),false);
+assert.equal(tankTrapReady({_buildingPngRigAtlasTextures:new Map([[KIND.TANK_TRAP,{}]])}),true);
 let polygons=0,creases=0;const g={position:{set(){}},poly(){polygons++;return this;},fill(){return this;},moveTo(){return this;},lineTo(){return this;},stroke(){creases++;return this;}};
 const renderer={visualNow(){throw Error('approved grounding must never blink');},_staticSlot(){g.rtsStaticRedraw=true;return g;}};
 drawTankTrapContactPatches(renderer,{id:21,x:528,y:432});assert.equal(polygons,12);assert.equal(creases,3);

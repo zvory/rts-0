@@ -26,9 +26,9 @@ console.log('Combined Panzerfaust: all sixteen exact source selections, windup a
 
 // Normal experimental presentation must use the exact reviewed family, including
 // after ammunition consumption, and wait for all atlas pages to be ready.
-const {_experimentalRiflemanFrameStrip:route}=await import('../client/src/renderer/experimental_graphics.js');
+const {_infantryFrameStrip:route}=await import('../client/src/renderer/directional_strips.js');
 let ready=false;
-const renderer={_experimentalGraphicsEnabled:true,_visualFrameStripTextureFor(key,strip){return strip.image===strips[1].image&&!ready?null:{page:strip.imageVersion};}};
+const renderer={_visualFrameStripTextureFor(key,strip){return strip.image===strips[1].image&&!ready?null:{page:strip.imageVersion};}};
 const south={kind:'panzerfaust',panzerfaustLoaded:true,state:'idle',facing:Math.PI/2};
 assert.equal(route.call(renderer,south),null,'an incomplete family must not become live');
 ready=true;
@@ -40,9 +40,7 @@ for(let h=0;h<16;h++){
  assert.equal(actual.strip.worldScale,expected.strip.worldScale*(.7*1.1),'normal route applies the approved infantry enlargement');
  assert.equal(route.call(renderer,{...e,panzerfaustLoaded:false},context).strip,actual.strip,'spent loadout keeps the same family');
 }
-renderer._experimentalGraphicsEnabled=false;
-assert.equal(route.call(renderer,south),null,'default graphics remain unchanged');
-console.log('Approved Panzerfaust normal routing: identical Lab pages, all-page readiness, spent loadout and opt-out passed');
+console.log('Approved Panzerfaust normal routing: identical Lab pages, all-page readiness, spent loadout passed');
 
 // A visible shot can outlive its body instance (for example after viewport culling).
 // Its fallback muzzle must use this family's heading and loaded/spent layout.
@@ -54,7 +52,7 @@ for(const strip of strips)for(let d=0;d<4;d++)for(const loaded of [true,false]){
  const context={now:350,recoilProgress:1,recoilPhase:.1,recoilWeaponKind:'rifleman_rifle'};
  const g=new RecordingGraphics();
  _drawMuzzleFlashes.call({visualNow:()=>350,_feedbackGfx:g,
-  _experimentalRiflemanFrameStrip:()=>({strip}),_unitRenderContexts:new Map([[1,context]])},
+  _infantryFrameStrip:()=>({strip}),_unitRenderContexts:new Map([[1,context]])},
   {entityById:()=>attacker,liveMuzzleFlashes:()=>[{from:1,createdAt:350,weaponKind:'rifleman_rifle'}]});
  const frame=(loaded?d*15:60+d*9)+7,point=strip.poseGeometry.muzzleByFrame[frame];
  const [flash]=g.calls.filter(call=>call[0]==='drawCircle');
@@ -133,7 +131,7 @@ for(const asset of intermediateApproval.assets){
 }
 // Every page must be ready before the sixteen-view family becomes live.
 for(const missing of strips){
- const incomplete={_experimentalGraphicsEnabled:true,_visualFrameStripTextureFor(key,strip){return strip.image===missing.image?null:{};}};
+ const incomplete={_visualFrameStripTextureFor(key,strip){return strip.image===missing.image?null:{};}};
  assert.equal(route.call(incomplete,south),null);
 }
 console.log('Sixteen-direction Panzerfaust: 192 source cells, unclipped layers, four-page readiness and reviewed hashes passed');
@@ -143,7 +141,7 @@ const { INFANTRY_MODEL_WORLD_PX_PER_METER } = await import('../client/src/render
 const { renderFrameStripUnit } = await import('../client/src/renderer/rigs/frame_strip_runtime.js');
 assert.equal(INFANTRY_MODEL_WORLD_PX_PER_METER, 21.5 / 1.15);
 const labRenderer = {
-  _experimentalGraphicsEnabled: true,
+
   _panzerfaust3dExperiment: {render: () => 'launcher'},
   _rifleman3dExperiment: {render: () => 'rifle'},
 };
@@ -160,5 +158,3 @@ assert.equal(draw('panzerfaust', false, trench), 'launcher');
 assert.equal(draw('rifleman', true, trench), 'launcher');
 assert.equal(draw('machine_gunner', false, trench), 'rifle');
 assert.equal(draw('machine_gunner', false, {...trench, silhouetteShadow:true}), null);
-labRenderer._experimentalGraphicsEnabled = false;
-assert.equal(draw('panzerfaust', true), null);

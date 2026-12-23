@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 import {PNG} from 'pngjs';
 import {runCli} from '../interact/cli.ts';
 
-process.env.RTS_INTERACT_EXPERIMENTAL_GRAPHICS='1';
 const sixteen=process.argv.includes('--sixteen');
 const headings=sixteen?Array.from({length:16},(_,i)=>i):[0,2,4,8,12];
 const out=sixteen?'target/mortar-sixteen-review':'target/mortar-approved-review';fs.mkdirSync(out,{recursive:true});

@@ -103,14 +103,11 @@ console.log('Approved Bow production: all sixteen default pages, no-profile shad
 // A live fallback must not replace the shadow family selected by experimental rendering.
 const rifleman={id:72,kind:'rifleman',x:400,y:300,state:'idle',facing:0};
 const experimentalShadowStrip={...STRIPS[0],shadowVolumesByFrame:Array.from({length:40},()=>[{center:[123,0,10],size:[2,2,2]}])};
-const experimentalRenderer={...production,_experimentalRiflemanFrameStrip:()=>({strip:experimentalShadowStrip})};
+const experimentalRenderer={...production,_infantryFrameStrip:()=>({strip:experimentalShadowStrip})};
 assert.equal(frameStripShadowOverrides(experimentalRenderer,[rifleman],new Map()).get(72).volumes[0].center[0],123,
  'experimental body/shadow family precedes the default live fallback');
-for(const enabled of [false,true]){
- production._experimentalGraphicsEnabled=enabled;
  assert.equal(selectLiveFrameStrip(production,{kind:'bow_novice',facing:Math.PI,state:'idle'},{}).strip,STRIPS[3],
-  'approved Bow default is independent of the graphics preference');
-}
+  'approved Bow default uses the authored heading');
 
 const page3key=liveFrameStripTextureKey('bow_novice',STRIPS[3],3);
 textures.delete(page3key);
@@ -126,12 +123,9 @@ try {
  for(const [index,strip]of STRIPS.entries())renderer._liveFrameStripTextures.set(liveFrameStripTextureKey('bow_novice',strip,index),PIXI.Texture.from('bow-page-'+index));
  const entity={id:7301,kind:'bow_novice',owner:1,x:400,y:300,hp:48,maxHp:48,state:'idle',facing:Math.PI,weaponFacing:Math.PI};
  const state={playerId:1,selection:new Set(),resources:{}};
- for(const enabled of [false,true]){
-  renderer._experimentalGraphicsEnabled=enabled;
   renderer._drawUnit(entity,new Map([[1,'#0072b2']]),state);
   assert.equal(renderer._liveRigPools.liveUnitRigs.get(entity.id).strip,STRIPS[3],
-   'normal body rendering selects page three in both graphics settings with no Lab override');
- }
+   'normal body rendering selects page three with no Lab override');
  renderer._liveFrameStripTextures.delete(liveFrameStripTextureKey('bow_novice',STRIPS[3],3));
  assert.throws(()=>renderer._drawUnit(entity,new Map(),state),/missing live PNG frame-strip texture/,
   'a missing selected page fails rather than drawing page zero with incompatible metadata');

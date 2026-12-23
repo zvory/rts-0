@@ -13,7 +13,7 @@ import {renderFrameStripUnit} from '../../client/src/renderer/rigs/frame_strip_r
 import {STRIP as mortarPrototype} from '../../client/src/renderer/rigs/mortar_prototype_metadata.js';
 import {createInspectionPngPixiFactory,FakeContainer} from '../helpers/rig_inspection_pixi.mjs';
 import { uprightWorldPoint } from '../../client/src/renderer/upright_unit_sprite.js';
-import { _experimentalRiflemanFrameStrip } from '../../client/src/renderer/experimental_graphics.js';
+import { _infantryFrameStrip } from '../../client/src/renderer/directional_strips.js';
 
 const restorePixi = installFakePixi();
 try {
@@ -99,13 +99,9 @@ try {
     world: { scale: { x: 1 }, x: 400, y: 300 },
   };
   _hpBar.call(tiltedRenderer, towerBar, tower);
-  assert(towerBar.y === flatTop,
-    "ordinary graphics keep the tower bar on the same tilted plane as its sprite");
-  tiltedRenderer._experimentalGraphicsEnabled = true;
-  _hpBar.call(tiltedRenderer, towerBar, tower);
   const uprightTop = uprightWorldPoint(tiltedRenderer, tower, { x: tower.x, y: flatTop });
   assert(towerBar.y === uprightTop.y && towerBar.y !== flatTop,
-    "experimental graphics prewarp the tower bar with its upright sprite");
+    "the renderer prewarps the tower bar with its upright sprite");
   // A static Lab override has no infantry/setup animation flags, but its bar
   // must still clear the authored tube rather than use the legacy body radius.
   const mortar={id:77,kind:KIND.MORTAR_TEAM,x:100,y:120,hp:75,maxHp:75,facing:Math.PI/2,weaponFacing:Math.PI/3};
@@ -131,11 +127,11 @@ try {
     ...mortarHarness,
     _liveRigPools: { liveUnitRigs: new Map() },
     _unitRenderContexts: new Map([[gunner.id, trenchContext]]),
-    _experimentalGraphicsEnabled: true,
+
     _visualFrameStripTextureFor: () => ({}),
-    _experimentalRiflemanFrameStrip,
+    _infantryFrameStrip,
   };
-  const { strip, texture } = _experimentalRiflemanFrameStrip.call(infantryHarness, gunner, trenchContext);
+  const { strip, texture } = _infantryFrameStrip.call(infantryHarness, gunner, trenchContext);
   const gunnerBar = makeBar();
   _hpBar.call(infantryHarness, gunnerBar, gunner);
   const fallbackY = gunnerBar.y;

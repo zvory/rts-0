@@ -9,7 +9,7 @@ import { gfxNoFill, gfxEllipse, gfxPoly, gfxRect, gfxReset, gfxFill, gfxStroke }
 import {
   carriedItemMask,
   COLORS,
-  EXPERIMENTAL_RIFLEMAN_TRENCH,
+  INFANTRY_TRENCH,
   STATS,
   entityBodyRadius,
   unitSelectionPadding,
@@ -291,7 +291,7 @@ export function _ringRadius(e) {
   }
   const r = (entityBodyRadius(e) || 9) + unitSelectionPadding(e);
   const strip = renderedBoundedFrameStrip(this, e)?.strip
-    || this._experimentalRiflemanFrameStrip?.(e)?.strip;
+    || this._infantryFrameStrip?.(e)?.strip;
   return { rx: r, ry: r * INFANTRY_SELECTION_OVAL_FLATTENING, cy: strip?.poseSequence || strip?.riflemanEightAnimation || strip?.mgHumanAnimation || strip?.directional?.setupFrames > 0 ? 0 : r * 0.36 };
 }
 
@@ -331,16 +331,16 @@ export function _hpBar(g, e, status = null, ownerColor = null, showHp = true, ow
     if (Number.isFinite(visualTop)) topY = e.y + visualTop - 8;
   }
   const barW = halfW * 2;
-  const experimental = renderedBoundedFrameStrip(this, e)
-    || this._experimentalTankFrameStrip?.(e) || this._experimentalRiflemanFrameStrip?.(e);
+  const directional = renderedBoundedFrameStrip(this, e)
+    || this._vehicleFrameStrip?.(e) || this._infantryFrameStrip?.(e);
   let bodyAnchor = e;
-  if (experimental) {
+  if (directional) {
     const context = this._unitRenderContexts?.get?.(e.id) || {};
     const scale = rigContainerScale(context);
     const pool = e.shotReveal || e.aboveFogReveal
       ? this._liveRigPools?.liveShotRevealRigs : this._liveRigPools?.liveUnitRigs;
     const instance = pool?.get?.(e.id);
-    const strip = experimental.strip;
+    const strip = directional.strip;
     const directionalInfantry = isDirectionalInfantryStrip(strip);
     const renderedTop = Number.isFinite(instance?.visualTopY);
     if (directionalInfantry) bodyAnchor = instance?.groundAnchor || infantryGroundAnchor(e, context, strip);
@@ -353,7 +353,7 @@ export function _hpBar(g, e, status = null, ownerColor = null, showHp = true, ow
         const offset = frameStripSpriteOffset(strip, frame, context, e);
         const worldScale = frameStripWorldScale(strip, e, context, frame);
         const sink = context.occupiedTrench && strip.trenchOccupant
-          ? EXPERIMENTAL_RIFLEMAN_TRENCH.sinkPx * (strip.infantryVisualScale ?? 1) : 0;
+          ? INFANTRY_TRENCH.sinkPx * (strip.infantryVisualScale ?? 1) : 0;
         topY = bodyAnchor.y + ((bounds.y - strip.anchorY * strip.frameHeight) * worldScale + offset.y + sink) * scale - 8;
       }
     } else if (!renderedTop && strip.poseGeometry) {
@@ -362,7 +362,7 @@ export function _hpBar(g, e, status = null, ownerColor = null, showHp = true, ow
       const step = Math.PI * 2 / count;
       const direction = ((Math.round((facing - strip.directional.firstFacing) / step) % count) + count) % count;
       topY = e.y + ((strip.poseGeometry.topByDirection?.[direction] ?? Math.min(...strip.poseGeometry.frameBounds.map((b,i)=>b.y + strip.anchorY*strip.frameHeight - strip.frameOrigins[i][1]))) - strip.anchorY * strip.frameHeight) * strip.worldScale * scale
-        + (this._unitRenderContexts?.get?.(e.id)?.occupiedTrench ? EXPERIMENTAL_RIFLEMAN_TRENCH.sinkPx * (strip.infantryVisualScale ?? 1) * scale : 0) - 8;
+        + (this._unitRenderContexts?.get?.(e.id)?.occupiedTrench ? INFANTRY_TRENCH.sinkPx * (strip.infantryVisualScale ?? 1) * scale : 0) - 8;
     } else if (!renderedTop) topY = e.y - 48 * scale;
   }
   const barH = 4;
@@ -390,7 +390,7 @@ export function _hpBar(g, e, status = null, ownerColor = null, showHp = true, ow
     }
     if (!g.rtsBatch && dividerCount > 0) g.rtsTicks.fill({ color: 0x000000, alpha: 0.95 });
   }
-  const barOrigin = experimental || ((e.kind === KIND.OBSERVATION_POST || militaryRaster || depotLookout) && this._experimentalGraphicsEnabled)
+  const barOrigin = directional || e.kind === KIND.OBSERVATION_POST || militaryRaster || depotLookout
     ? uprightWorldPoint(this, bodyAnchor, { x: barX, y: topY }) : { x: barX, y: topY };
   g.position.set(barOrigin.x, barOrigin.y);
   let color = Number.isFinite(ownerColor)

@@ -5,7 +5,7 @@ import {PNG}from 'pngjs';
 import {SCOUT_SIXTEEN_STRIP as strip}from '../../client/src/renderer/rigs/scout_sixteen_metadata.js';
 import {SCOUT_SHADOW_MODEL}from '../../client/src/renderer/rigs/scout_shadow_metadata.js';
 import {tankEightDirection,tankEightTurretOffset,tankEightMuzzle}from '../../client/src/renderer/rigs/tank_eight_animation.js';
-import {experimentalTankShadowVolumes}from '../../client/src/renderer/tank_shadow_pose.js';
+import {vehicleShadowVolumes}from '../../client/src/renderer/tank_shadow_pose.js';
 import {frameStripFrameIndex,renderFrameStripUnit}from '../../client/src/renderer/rigs/frame_strip_runtime.js';
 import {composeTeamPaintRgba}from '../../client/src/renderer/rigs/team_paint.js';
 import {modelTriangles}from '../../scripts/art/unit-pose-guide/geometry.mjs';
@@ -40,10 +40,10 @@ for(let b=0;b<16;b++)for(let w=0;w<16;w++){
  const expected=[-1.2*Math.cos(ba)*strip.worldPerMetre,(-1.2*Math.sin(ba)*Math.sin(55*Math.PI/180)-1.01*Math.cos(55*Math.PI/180))*strip.worldPerMetre];
  assert.ok(Math.hypot(...actual.map((v,i)=>v-expected[i]))<1e-10,`mount drift body=${b} weapon=${w}`);
  const muzzle=tankEightMuzzle(strip,entity,'scout_car_mg');assert.ok(Number.isFinite(muzzle.x)&&Number.isFinite(muzzle.y));
- const volumes=experimentalTankShadowVolumes(entity);
+ const volumes=vehicleShadowVolumes(entity);
  assert.equal(volumes.length,3);
  assert.ok(volumes.every(v=>Math.abs(v.facing-ba)<1e-10));
- assert.deepEqual(volumes,experimentalTankShadowVolumes({...entity,facing:ba+.04,weaponFacing:wa+1.1}),'body-only shadows snap with body art and ignore the gun');
+ assert.deepEqual(volumes,vehicleShadowVolumes({...entity,facing:ba+.04,weaponFacing:wa+1.1}),'body-only shadows snap with body art and ignore the gun');
 }
 const gunSprite=instance.tankTurret.sprite;instance.destroy();assert.equal(gunSprite.destroyed,true);
 for(let d=0;d<16;d++){

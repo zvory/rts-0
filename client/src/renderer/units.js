@@ -114,7 +114,7 @@ export function _drawUnit(e, colorByOwner, state, pools = {}) {
     throw new Error(`missing live rig route for unit kind ${e.kind}`);
   }
 
-  if (!visualOverride && this._experimentalGraphicsEnabled && this._kjExperiment?.supports(e.kind, e)) {
+  if (!visualOverride && this._kjExperiment?.supports(e.kind, e)) {
     const route = frameStripDrawPlanFor(routePlan).unitRoute;
     const renderContext = pools.renderContext || this._rigRenderContextFor(e, colorByOwner, state);
     applyRigAlpha(renderContext, pools.alpha);
@@ -126,19 +126,19 @@ export function _drawUnit(e, colorByOwner, state, pools = {}) {
   }
 
   const frameStripKey = liveFrameStripKeyForEntity(e);
-  let experimentalContext=this._experimentalGraphicsEnabled && !visualOverride ? pools.renderContext || this._rigRenderContextFor?.(e,colorByOwner,state) : null;
+  let stripContext=!visualOverride ? pools.renderContext || this._rigRenderContextFor?.(e,colorByOwner,state) : null;
   let familyMovement=null;
-  if(this._liveFrameStripsByKind?.get(frameStripKey)?.directionalStrips || pools.visualFrameStrip?.directionalPages || this._experimentalGraphicsEnabled && (e.kind===KIND.WARRIOR||e.kind==='panzerfaust'||e.kind==='mortar_team'||e.kind==='anti_tank_gun')){
-    experimentalContext=experimentalContext||pools.renderContext||this._rigRenderContextFor?.(e,colorByOwner,state)||{};
+  if(this._liveFrameStripsByKind?.get(frameStripKey)?.directionalStrips || pools.visualFrameStrip?.directionalPages || (e.kind===KIND.WARRIOR||e.kind==='panzerfaust'||e.kind==='mortar_team'||e.kind==='anti_tank_gun')){
+    stripContext=stripContext||pools.renderContext||this._rigRenderContextFor?.(e,colorByOwner,state)||{};
     familyMovement=pools.renderContext?null:this._frameStripMovementVisual?.(e,state);
-    if(familyMovement){experimentalContext.frameStripMoving=familyMovement.moving;experimentalContext.frameStripMovementActivity=familyMovement.activity;}
+    if(familyMovement){stripContext.frameStripMoving=familyMovement.moving;stripContext.frameStripMovementActivity=familyMovement.activity;}
   }
-  const visualFrameStrip = !visualOverride ? selectFrameStripPage(pools.visualFrameStrip,e,experimentalContext||{})
-    || this._experimentalAntiTankFrameStrip?.(e,experimentalContext)
-    || this._experimentalMortarFrameStrip?.(e,experimentalContext)
-    || this._experimentalTankFrameStrip?.(e)
-    || this._experimentalRiflemanFrameStrip?.(e,experimentalContext)
-    || selectLiveFrameStrip(this,e,experimentalContext||{}) || null : null;
+  const visualFrameStrip = !visualOverride ? selectFrameStripPage(pools.visualFrameStrip,e,stripContext||{})
+    || this._antiTankFrameStrip?.(e,stripContext)
+    || this._mortarFrameStrip?.(e,stripContext)
+    || this._vehicleFrameStrip?.(e)
+    || this._infantryFrameStrip?.(e,stripContext)
+    || selectLiveFrameStrip(this,e,stripContext||{}) || null : null;
   const frameStrip = visualFrameStrip?.strip || (visualOverride ? null : liveFrameStripFor(this._liveFrameStripsByKind, frameStripKey));
   const frameStripTexture = visualFrameStrip
     ? visualFrameStrip.texture
@@ -147,7 +147,7 @@ export function _drawUnit(e, colorByOwner, state, pools = {}) {
     throw new Error(`missing live PNG frame-strip texture for unit kind ${e.kind}`);
   }
   if (frameStrip) {
-    const renderContext = experimentalContext || pools.renderContext || this._rigRenderContextFor?.(e, colorByOwner, state) || {};
+    const renderContext = stripContext || pools.renderContext || this._rigRenderContextFor?.(e, colorByOwner, state) || {};
     applyRigAlpha(renderContext, pools.alpha);
     const frameStripMovement = familyMovement || (pools.renderContext ? null : this._frameStripMovementVisual?.(e, state));
     if (frameStripMovement) {

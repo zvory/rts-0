@@ -100,26 +100,7 @@ function renderGamePanel(root, game, preferredColor) {
   }
   if (game?.unitRanges) renderUnitRangeControl(root, game.unitRanges);
   if (game?.healthBars) renderHealthBarControl(root, game.healthBars);
-  if (game?.experimentalGraphics) renderExperimentalGraphicsControl(root, game.experimentalGraphics);
   if (preferredColor) return renderPreferredColorControl(root, preferredColor);
-}
-
-function renderExperimentalGraphicsControl(root, control) {
-  const button = document.createElement("button");
-  button.type = "button";
-  button.id = "experimental-graphics-toggle";
-  button.className = "settings-toggle";
-  button.setAttribute("role", "switch");
-  const sync = () => {
-    const state = control.state?.() || {};
-    button.setAttribute("aria-checked", String(state.enabled === true));
-    button.textContent = `Use experimental graphics: ${state.enabled === true ? "on" : "off"}`;
-    button.disabled = state.available === false;
-  };
-  button.addEventListener("click", () => { control.onToggle?.(); sync(); });
-  root.appendChild(button);
-  sync();
-  control.onMount?.(sync);
 }
 
 function renderProjectedUnitShadowControl(root, projectedUnitShadows) {

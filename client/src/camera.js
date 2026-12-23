@@ -111,7 +111,7 @@ export class Camera {
     this._listeners = new Set();
   }
 
-  /** Change the experimental ground projection, preserving the ground focus. */
+  /** Change the ground projection, preserving the ground focus. */
   setMapTilt(degrees) {
     const before = this._rawView();
     const focus = this.snapshot();

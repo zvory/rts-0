@@ -80,7 +80,7 @@ export class JadeSilkPortal {
     root.visible = true;
     root.position.set(entity.x - width * .55, entity.y - width * .55);
     root.scale.set(width * 1.1 / 384);
-    const upright = renderer._experimentalGraphicsEnabled && renderer._mapTiltDegrees;
+    const upright = renderer._mapTiltDegrees;
     const key = upright ? `${renderer._mapTiltDegrees}|${renderer.world.x}|${renderer.world.y}|${renderer.world.scale.x}|${renderer.app.renderer.screen.width}|${renderer.app.renderer.screen.height}|${entity.x}|${entity.y}|${width}` : "flat";
     if (root.uprightKey !== key && (upright || root.uprightKey)) {
       const points = APERTURE.map((value, index) => {

@@ -5,7 +5,7 @@ import { RecordingGraphics } from "./pixi_fakes.mjs";
 import { assertApprox } from "./assertions.mjs";
 import { _drawMuzzleFlashes } from "../../client/src/renderer/muzzle_feedback.js";
 import assert from "node:assert/strict";
-import { applyMatchExperimentalGraphics } from "../../client/src/match_settings_toggles.js";
+import { matchMapTilt } from "../../client/src/match_settings_toggles.js";
 import { VisualEffectBackedState, VisualEffectBuffers } from "../../client/src/state_visual_effects.js";
 import { EVENT } from "../../client/src/protocol.js";
 import { prepareEntitySnapshots, preparedPresentationEntityRecord } from "../../client/src/presentation/entity_snapshot.js";
@@ -13,16 +13,15 @@ import { uprightBodyCorners, uprightWorldPoint, updateUprightUnitSprite } from "
 import { tiltScreen } from "../../client/src/camera_tilt.js";
 import fs from "node:fs";
 import { PNG } from "pngjs";
-import { readExperimentalGraphicsEnabled, writeExperimentalGraphicsEnabled } from "../../client/src/experimental_graphics_settings.js";
 import { frameStripFrameIndex, frameStripVisualFacing, renderFrameStripUnit } from "../../client/src/renderer/rigs/frame_strip_runtime.js";
 import { RIFLEMAN_EXPERIMENTAL_FRAME_STRIP as strip } from "../../client/src/renderer/rigs/rifleman_experimental_png_strip.js";
-import { experimentalRiflemanMuzzle } from "../../client/src/renderer/rigs/rifleman_experimental_png_strip.js";
+import { riflemanPoseMuzzle } from "../../client/src/renderer/rigs/rifleman_experimental_png_strip.js";
 import { composeTeamPaintRgba } from "../../client/src/renderer/rigs/team_paint.js";
 import { Renderer } from "../../client/src/renderer/index.js";
 import { Camera } from "../../client/src/camera.js";
 import { selectionProxyForEntity, projectSelectionProxy } from "../../client/src/input/selection_projection.js";
 import { buildSettingsTabs } from "../../client/src/settings_panels.js";
-import { memoryStorage, withFakeSettingsDocument, findFakeById } from "./fakes.mjs";
+import { withFakeSettingsDocument, findFakeById } from "./fakes.mjs";
 import { createInspectionPngPixiFactory, FakeContainer } from "../helpers/rig_inspection_pixi.mjs";
 
 {
@@ -31,20 +30,20 @@ import { createInspectionPngPixiFactory, FakeContainer } from "../helpers/rig_in
     entityById: id => id === attacker.id ? attacker : null,
     liveMuzzleFlashes: () => [{ from: attacker.id, weaponKind: "rifleman_rifle", createdAt: 1000 }],
   };
-  for (const experimental of [false, true]) {
+  for (const directional of [false, true]) {
     const graphics = new RecordingGraphics();
     _drawMuzzleFlashes.call({
       visualNow: () => 1000,
       _feedbackGfx: graphics,
-      _experimentalRiflemanFrameStrip: () => experimental ? {} : null,
+      _infantryFrameStrip: () => directional ? {} : null,
       _unitRenderContexts: new Map([[attacker.id, { visualScale: 0.5 }]]),
     }, state);
     const flashes = graphics.calls.filter(call => call[0] === "drawCircle");
-    assert(flashes.length === (experimental ? 2 : 0),
-      "experimental art needs rendered muzzle flashes; normal Rifleman art supplies its own");
+    assert(flashes.length === (directional ? 2 : 0),
+      "directional poses need drawn flashes while the fallback has baked flashes");
     for (const flash of flashes) {
-      assertApprox(flash[1], experimentalRiflemanMuzzle(attacker, 0.5).x, 0.001, "experimental flash follows the scaled muzzle x");
-      assertApprox(flash[2], experimentalRiflemanMuzzle(attacker, 0.5).y, 0.001, "experimental flash follows the scaled muzzle height");
+      assertApprox(flash[1], riflemanPoseMuzzle(attacker, 0.5).x, 0.001, "directional flash follows the scaled muzzle x");
+      assertApprox(flash[2], riflemanPoseMuzzle(attacker, 0.5).y, 0.001, "directional flash follows the scaled muzzle height");
     }
   }
 }
@@ -60,7 +59,7 @@ for (const ready of [false, true]) {
     entityById: id => id === 1 ? attacker : null,
     liveMuzzleFlashes: now => effects.liveMuzzleFlashes(now),
   };
-  const renderer = { _experimentalRiflemanFrameStrip: () => ready ? {} : null };
+  const renderer = { _infantryFrameStrip: () => ready ? {} : null };
   let lastX = 100;
   for (const now of [1016, 1033, 1050, 1067, 1350]) {
     const graphics = renderer._feedbackGfx = new RecordingGraphics();
@@ -77,76 +76,22 @@ for (const ready of [false, true]) {
   }
 }
 
-const storage = memoryStorage();
-storage.removeItem = key => storage.data.delete(key);
-assert.equal(readExperimentalGraphicsEnabled(storage), true, "first startup enables the new graphics rollout");
-assert.equal(storage.getItem("rts.experimentalGraphics.v2"), "1");
-writeExperimentalGraphicsEnabled(true, storage);
-assert.equal(readExperimentalGraphicsEnabled(storage), true);
-writeExperimentalGraphicsEnabled(false, storage);
-assert.equal(readExperimentalGraphicsEnabled(storage), false);
-assert.equal(readExperimentalGraphicsEnabled({ getItem() { throw Error("unavailable"); } }), true);
-assert.equal(readExperimentalGraphicsEnabled(null), true, "missing storage uses the enabled default");
-assert.equal(readExperimentalGraphicsEnabled({ getItem() { return null; }, setItem() { throw Error("unavailable"); } }), true);
-for (const previous of [null, "0", "1"]) {
-  const migrated = memoryStorage();
-  if (previous !== null) migrated.setItem("rts.experimentalGraphics.v1", previous);
-  assert.equal(readExperimentalGraphicsEnabled(migrated), true, "each legacy preference receives the one-time flip");
-  writeExperimentalGraphicsEnabled(false, migrated);
-  assert.equal(migrated.getItem("rts.experimentalGraphics.v2"), "0");
-  assert.equal(readExperimentalGraphicsEnabled(migrated), false, "opting out after rollout survives subsequent startups");
-  assert.equal(readExperimentalGraphicsEnabled(migrated), false, "later reads never repeat the flip");
-}
-{
-  const locationDescriptor = Object.getOwnPropertyDescriptor(globalThis, "location");
-  const storageDescriptor = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
-  const previewStorage = memoryStorage();
-  try {
-    Object.defineProperty(globalThis, "localStorage", { configurable: true, value: previewStorage });
-    Object.defineProperty(globalThis, "location", { configurable: true, value: { search: "?rtsExperimentalGraphics=0" } });
-    assert.equal(readExperimentalGraphicsEnabled(), false, "preview can explicitly disable the enabled default");
-    assert.equal(previewStorage.getItem("rts.experimentalGraphics.v2"), null, "preview does not consume the rollout");
-    writeExperimentalGraphicsEnabled(false);
-    globalThis.location.search = "?rtsExperimentalGraphics=1";
-    assert.equal(readExperimentalGraphicsEnabled(), true, "preview can opt in without overwriting a saved opt out");
-    globalThis.location.search = "";
-    assert.equal(readExperimentalGraphicsEnabled(), false, "leaving preview restores saved opt out");
-  } finally {
-    if (locationDescriptor) Object.defineProperty(globalThis, "location", locationDescriptor); else delete globalThis.location;
-    if (storageDescriptor) Object.defineProperty(globalThis, "localStorage", storageDescriptor); else delete globalThis.localStorage;
-  }
-}
-assert.doesNotThrow(() => writeExperimentalGraphicsEnabled(true, { setItem() { throw Error("unavailable"); } }));
 withFakeSettingsDocument(() => {
-  let enabled = false;
-  const [tab] = buildSettingsTabs({ game: { experimentalGraphics: {
-    state: () => ({ enabled }), onToggle: () => { enabled = !enabled; },
-  } } }).filter(tab => tab.id === "game");
+  const [tab] = buildSettingsTabs({ game: {} }).filter(tab => tab.id === "game");
   const root = document.createElement("div"); tab.render(root, {});
   const checkbox = findFakeById(root, "experimental-graphics-toggle");
-  assert.equal(checkbox.type, "button"); assert.equal(checkbox.getAttribute("role"), "switch");
-  assert.equal(checkbox.getAttribute("aria-checked"), "false");
-  checkbox.listeners.click(); assert.equal(enabled, true); assert.equal(checkbox.getAttribute("aria-checked"), "true");
+  assert.ok(!checkbox);
 });
 
-// Disabled means no experimental image load; a late load cannot switch an opted-out match.
 let loads = 0, available = null;
 const rendererState = {
   _visualFrameStripTextureFor() { loads++; return available; },
-  _experimentalRiflemanFrameStrip: Renderer.prototype._experimentalRiflemanFrameStrip,
-  _experimentalTankFrameStrip: Renderer.prototype._experimentalTankFrameStrip,
+  _infantryFrameStrip: Renderer.prototype._infantryFrameStrip,
 };
-assert.equal(rendererState._experimentalRiflemanFrameStrip(), null);
-assert.equal(loads, 0);
-Renderer.prototype.setExperimentalGraphicsEnabled.call(rendererState, true);
-assert.equal(loads, 2); assert.equal(rendererState._experimentalRiflemanFrameStrip(), null);
-Renderer.prototype.setExperimentalGraphicsEnabled.call(rendererState, false);
+assert.equal(rendererState._infantryFrameStrip(), null);
+assert.equal(loads, 1);
 available = { source: {} };
-assert.equal(rendererState._experimentalRiflemanFrameStrip(), null);
-Renderer.prototype.setExperimentalGraphicsEnabled.call(rendererState, true);
-assert.equal(rendererState._experimentalRiflemanFrameStrip().texture, available);
-Renderer.prototype.setExperimentalGraphicsEnabled.call(rendererState, false);
-assert.equal(rendererState._experimentalRiflemanFrameStrip(), null);
+assert.equal(rendererState._infantryFrameStrip().texture, available);
 
 const entity = { id: 1, kind: "rifleman", state: "move", x: 100, y: 200, facing: 0, hp: 45, maxHp: 45 };
 {
@@ -231,13 +176,13 @@ for (const instance of renderHarness._liveRigPools.units.values()) instance.dest
 const oldProxy = selectionProxyForEntity(entity);
 entity.weaponFacing = 0;
 const eastMuzzle=strip.poseGeometry.muzzleByDirection[12];
-assert.deepEqual(experimentalRiflemanMuzzle(entity, 0.5), { x: entity.x + eastMuzzle.x * .45 * .5, y: entity.y + eastMuzzle.y * .45 * .5 },
+assert.deepEqual(riflemanPoseMuzzle(entity, 0.5), { x: entity.x + eastMuzzle.x * .45 * .5, y: entity.y + eastMuzzle.y * .45 * .5 },
   "presentation muzzle offsets follow the body's scale");
-const newProxy = selectionProxyForEntity(entity, 32, null, true);
+const newProxy = selectionProxyForEntity(entity, 32);
 assert.deepEqual(newProxy.footprint, oldProxy.footprint, "marquee and collision presentation stay grounded");
 assert.equal(newProxy.directClickFootprint.kind, "polygon");
 assert.ok(newProxy.directClickFootprint.points.some(point => point.y < newProxy.uprightAnchor.y - 35), "upright torso is clickable");
-assert.equal(selectionProxyForEntity({ ...entity, visionOnly: true }, 32, null, true), null);
+assert.equal(selectionProxyForEntity({ ...entity, visionOnly: true }, 32), null);
 
 const read = name => PNG.sync.read(fs.readFileSync(new URL(`../../client/assets/rigs/rifleman-experimental-v3/${name}-atlas.png`, import.meta.url)));
 const [neutral, base, paint] = ["neutral", "fixed", "paint"].map(read);
@@ -267,10 +212,8 @@ for (let y = 0; y < neutral.height; y++) for (let x = 0; x < neutral.width; x++)
 for (const [frame, count] of counts.entries()) {
   assert.ok(count.visible > 300 && count.colored > 40 && count.fixed > 40, `complete fixed/paint split in frame ${frame}`);
 }
-console.log("experimental_graphics_contracts: one-time default-on persistence, live routing, 16-direction run/fire, hit areas and material masks passed");
+console.log("directional_strips_contracts: fixed camera tilt, live routing, 16-direction run/fire, hit areas and material masks passed");
 
-// Presentation delay is scoped to opt-in Rifleman shots; other weapons and simulation
-// event times retain their existing behavior with either setting.
 {
  const effects=new VisualEffectBuffers();
  effects.applySnapshotEvents([
@@ -283,27 +226,15 @@ console.log("experimental_graphics_contracts: one-time default-on persistence, l
 }
 {
  const state=new VisualEffectBackedState();state.entityById=()=>null;
- const match={state};applyMatchExperimentalGraphics(match,true);
  state.applySnapshotVisualEvents([{e:EVENT.ATTACK,from:1,to:2,weaponKind:"rifleman_rifle"}],1000);
  assert.equal(state.muzzleFlashes[0].createdAt,1000);
- applyMatchExperimentalGraphics(match,false);
- assert.equal(state.muzzleFlashes[0].createdAt,1000,"graphics changes preserve shot timing");
  state.applySnapshotVisualEvents([{e:EVENT.ATTACK,from:1,to:2,weaponKind:"rifleman_rifle"}],2000);
  assert.equal(state.muzzleFlashes[1].createdAt,2000);
 }
 await import("../../scripts/check-rifleman-sixteen.mjs");
 {
-  const angles = [], flags = [];
-  const match = { state: {}, camera: { setMapTilt: a => angles.push(a) },
-    renderer: { setExperimentalGraphicsEnabled: enabled => flags.push(enabled) } };
-  applyMatchExperimentalGraphics(match, true);
-  applyMatchExperimentalGraphics(match, false);
-  assert.deepEqual(angles, [35, 0], "experimental graphics uses 55 degrees above ground (35 from vertical)");
-  assert.deepEqual(flags, [true, false], "graphics preference still updates the worker");
-  assert.equal(match.state.experimentalGraphicsEnabled, false);
-  match.visualProfile = {mapTiltDegrees:35};
-  applyMatchExperimentalGraphics(match,false);
-  assert.equal(angles.at(-1),35,'an explicit Lab camera keeps 55-degree elevation with experimental graphics disabled');
+  assert.equal(matchMapTilt({}), 35);
+  assert.equal(matchMapTilt({visualProfile:{mapTiltDegrees:25}}), 25);
 }
 for (const mapTilt of [35, 45]) for (const y of [100, 400, 700]) for (const x of [150, 600, 1050]) {
   const view = { viewW: 1200, viewH: 800, mapTilt }, anchor = { x, y };
@@ -324,7 +255,7 @@ for (const mapTilt of [35, 45]) for (const y of [4700, 5000, 5300]) {
   camera.setBounds(10000, 10000, 1200, 800); camera.focusAt({ x: 5000, y: 5000 });
   const soldier = { id: 100, kind: "rifleman", owner: 1, x: 5150, y };
   const projection = camera.projectionSnapshot();
-  const body = projectSelectionProxy(selectionProxyForEntity(soldier, 32, null, true), projection);
+  const body = projectSelectionProxy(selectionProxyForEntity(soldier, 32), projection);
   const ground = infantryGroundAnchor(soldier);
   const foot = projection.project({ ...ground, heightPx: 0 });
   const headY = Math.min(...body.screenClickPolygon.map(p => p.y));
@@ -389,8 +320,8 @@ for (const mapTilt of [35, 45]) for (const y of [4700, 5000, 5300]) {
     assert.ok(occupied.sprite.mask, "lower body is occluded");
     mask ??= occupied.sprite.mask;
     assert.equal(occupied.sprite.mask, mask, "reuse mask geometry across frames");
-    const standingMuzzle = experimentalRiflemanMuzzle(subject, .85);
-    assertApprox(experimentalRiflemanMuzzle(subject, .85, true).y - standingMuzzle.y, 15 * .85, 1e-8,
+    const standingMuzzle = riflemanPoseMuzzle(subject, .85);
+    assertApprox(riflemanPoseMuzzle(subject, .85, true).y - standingMuzzle.y, 15 * .85, 1e-8,
       "muzzle follows the lowered body");
     const exited = render({});
     assert.equal(exited.sprite.mask, null, "leaving removes lower-body clipping");
@@ -398,8 +329,8 @@ for (const mapTilt of [35, 45]) for (const y of [4700, 5000, 5300]) {
     assert.equal(exited.sprite.y, 0, "leaving restores body height");
     assert.equal(exited.visualTopY, top);
   }
-  const occupiedProxy = selectionProxyForEntity({ ...subject, occupiedTrenchId: 1 }, 32, null, true);
-  const standingProxy = selectionProxyForEntity(subject, 32, null, true);
+  const occupiedProxy = selectionProxyForEntity({ ...subject, occupiedTrenchId: 1 }, 32);
+  const standingProxy = selectionProxyForEntity(subject, 32);
   assert.deepEqual(occupiedProxy.footprint, standingProxy.footprint, "occupation keeps ground marquee footprint");
   assert.ok(Math.min(...occupiedProxy.directClickFootprint.points.map(p => p.y)) >
     Math.min(...standingProxy.directClickFootprint.points.map(p => p.y)), "click bounds descend with the exposed body");

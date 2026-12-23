@@ -232,7 +232,7 @@ const start = {
     shotOrigin: [0, 50], toPos: [135, 50] };
   function contact(target, events = [shot]) {
     const effects = new VisualEffectBuffers();
-    effects.applySnapshotEvents(events, 0, id => id === 1 ? gun : target, true);
+    effects.applySnapshotEvents(events, 0, id => id === 1 ? gun : target);
     return effects.muzzleFlashes[0].bulletContact;
   }
   const front = contact(tank);
@@ -256,10 +256,11 @@ const start = {
   const flight = draw(30);
   const tracer = flight.findIndex(([op, , color]) => op === "lineStyle" && color === 0xffd84a);
   assert(tracer >= 2 && flight[tracer][1] === 1.1
-    && flight[tracer - 1][1] - flight[tracer - 2][1] === 7.5,
+    && Math.abs(Math.hypot(flight[tracer - 1][1] - flight[tracer - 2][1],
+      flight[tracer - 1][2] - flight[tracer - 2][2]) - 7.5) < 1e-6,
     "the larger impact sparks preserve the original bullet width and length");
   function sparks(...args) {
-    return draw(...args).filter(([op, x]) => op === "lineTo" && Math.abs(x - 135) < 9).length;
+    return draw(...args).filter(([op, x]) => op === "lineTo" && Math.abs(x - front.x) < 9).length;
   }
   assert(sparks(30) === 0 && sparks(65) === 3 && sparks(150) === 0,
     "vehicle sparks appear at the ray endpoint only briefly after arrival");

@@ -4,7 +4,7 @@ import crypto from 'node:crypto';
 import {PNG}from 'pngjs';
 import {STRIP}from '../../client/src/renderer/rigs/rocket_truck_loaded_thick_preview_metadata.js';
 import {getVisualProfile}from '../../client/src/visual_profiles.js';
-import {_experimentalTankFrameStrip}from '../../client/src/renderer/experimental_graphics.js';
+import {_vehicleFrameStrip}from '../../client/src/renderer/directional_strips.js';
 import {frameStripFrameIndex}from '../../client/src/renderer/rigs/frame_strip_runtime.js';
 import {composeTeamPaintRgba}from '../../client/src/renderer/rigs/team_paint.js';
 import '../../scripts/art/check-rocket-preview-depth.mjs';
@@ -14,7 +14,7 @@ for(const[file,hash]of Object.entries(approval.reviewedHashes))assert.equal(cryp
 const profile=getVisualProfile('rocket-truck-loaded-thick-preview');
 assert.equal(profile.mapTiltDegrees,35);assert.equal(profile.frameStripOverrides[0].strip,STRIP);
 assert.equal(STRIP.suppressRocketRack,true);assert.equal(STRIP.frameCount,8);
-assert.notEqual(_experimentalTankFrameStrip.call({_visualFrameStripTextureFor:()=>({source:{}})},{kind:'rocket_launcher'}).strip,STRIP,'normal matches use ammunition-aware gameplay art, not the static Lab atlas');
+assert.notEqual(_vehicleFrameStrip.call({_visualFrameStripTextureFor:()=>({source:{}})},{kind:'rocket_launcher'}).strip,STRIP,'normal matches use ammunition-aware gameplay art, not the static Lab atlas');
 for(let i=0;i<8;i++)assert.equal(frameStripFrameIndex(STRIP,{kind:'rocket_launcher',facing:-Math.PI/2+i*Math.PI/4,state:'idle'}),i);
 const fixed=PNG.sync.read(fs.readFileSync(root+'/loaded-preview/fixed.png')),paint=PNG.sync.read(fs.readFileSync(root+'/loaded-preview/paint.png'));
 assert.ok(fixed.width<=2048&&fixed.height<=2048);assert.equal(fixed.width,paint.width);assert.equal(fixed.height,paint.height);

@@ -81,16 +81,15 @@ assert.equal(observationPostOccluders(renderer, [post]).length, 0,
 postInstance.container.parent = renderer.layers.units;
 
 // Prove the same source pixel is queried after overscanned perspective + upright prewarping.
-for (const experimental of [false, true]) {
-  renderer._mapTiltDegrees = 35;
-  renderer._experimentalGraphicsEnabled = experimental;
+for (const tilt of [0, 35]) {
+  renderer._mapTiltDegrees = tilt;
   renderer.app = { renderer: { screen: { width: 1000, height: 700 } } };
   renderer.world = { x: 900, y: 300, scale: point(2.3, 2.3) };
   occluders = observationPostOccluders(renderer, [post]);
   const roofWorld = { x: post.x + (500 - 512) * 64 / 230,
     y: post.y + (100 - 470) * 64 / 230 };
   let roofScreen;
-  if (experimental) {
+  if (tilt) {
     const anchor = projectRendererWorldPoint(renderer, post);
     roofScreen = { x: anchor.x + (roofWorld.x - post.x) * 2.3,
       y: anchor.y + (roofWorld.y - post.y) * 2.3 };
@@ -101,7 +100,7 @@ for (const experimental of [false, true]) {
   unitInstance.sprite.x = (roofScreen.x - ground.x) / 2.3;
   unitInstance.sprite.y = (roofScreen.y - ground.y) / 2.3;
   assert.equal(observationPostsOccludeUnit(renderer, entity, occluders), true,
-    `tilted ${experimental ? "upright" : "ordinary"} post projection matches the alpha source`);
+    `${tilt} degree post projection matches the alpha source`);
   const back = projectRendererWorldPoint(renderer, projectRendererWorldPoint(renderer, entity), true);
   assert.ok(Math.abs(back.x - entity.x) < 1e-9 && Math.abs(back.y - entity.y) < 1e-9);
 }

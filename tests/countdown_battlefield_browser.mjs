@@ -111,7 +111,6 @@ async function openClient(name, { holdAsset = false, deviceScaleFactor = 1, view
     else void request.continue().catch(() => {});
   });
   const url = new URL(baseUrl);
-  url.searchParams.set("rtsExperimentalGraphics", "1");
   url.searchParams.set("rtsNoAutoPointerLock", "1");
   url.searchParams.set("rtsDebug", "1");
   await page.goto(url.href, { waitUntil: "domcontentloaded", timeout });

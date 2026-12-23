@@ -110,15 +110,6 @@ async function handleMessage(candidate) {
       renderer?.setProjectedUnitShadowsEnabled?.(
         message.payload.projectedUnitShadowsEnabled,
       );
-      if (message.payload.experimentalGraphicsEnabled != null) {
-        const enabled = message.payload.experimentalGraphicsEnabled;
-        if (!enabled) await renderer?.ensureGraphicsModeAssets?.(false);
-        renderer?.setExperimentalGraphicsEnabled?.(enabled, { deferUnitSprites: surface === "match" });
-        if (enabled && renderer) {
-          await ensureUnitModels(renderer, surface, new URL(self.location.href).searchParams);
-          await renderer.ensureGraphicsModeAssets(true);
-        }
-      }
       break;
     case RENDER_WORKER_MESSAGE.DESTROY:
       destroy(message.generation);
@@ -157,15 +148,13 @@ async function initialize(message) {
     gpuShadowTiming: message.payload.configuration?.gpuShadowTiming === true,
     gpuCompletePresentations: message.payload.configuration?.gpuCompletePresentations === true,
     castShadowsEnabled: message.payload.configuration?.castShadowsEnabled !== false,
-    deferUnitSprites: surface === "match" && message.payload.configuration?.experimentalGraphicsEnabled === true,
-    experimentalGraphicsEnabled: message.payload.configuration?.experimentalGraphicsEnabled === true,
+    deferUnitSprites: surface === "match",
   });
   if (renderer.app?.renderer?.type !== pixi.RendererType.WEBGL) {
     throw new Error("Pixi worker initialized a non-WebGL backend.");
   }
   await renderer.waitForDoodadAssets();
   if (surface === "mapEditor") {
-    renderer.setExperimentalGraphicsEnabled(true);
     adapter = new MapEditorWorkerRenderer(renderer);
   } else {
     installPixiBatchBufferStreaming(renderer.app.renderer, pixi.VERSION);
@@ -176,8 +165,7 @@ async function initialize(message) {
       staticMap: () => presentation.staticMap,
     }, { renderer });
     await ensureUnitModels(renderer, surface, new URL(self.location.href).searchParams);
-    await renderer.ensureGraphicsModeAssets(message.payload.configuration?.experimentalGraphicsEnabled === true);
-    await waitForRendererAssets();
+    await renderer.ensureGraphicsAssets();
   }
   const gl = renderer.app.renderer.gl;
   respond(RENDER_WORKER_RESPONSE.READY, generation, {
@@ -192,22 +180,6 @@ async function initialize(message) {
     height: renderer.app.renderer.height,
     assets: surface === "match" ? renderer.captureReadiness({}) : renderer.doodadReadiness(),
   });
-}
-
-async function waitForRendererAssets() {
-  const deadline = performance.now() + 15_000;
-  while (true) {
-    const readiness = renderer.startupAssetReadiness();
-    if (readiness.failedAssets.length > 0) {
-      const first = readiness.failedAssets[0];
-      throw new Error(`Pixi worker asset ${first.id} failed: ${first.message || "unknown error"}`);
-    }
-    if (readiness.ready) return;
-    if (performance.now() >= deadline) {
-      throw new Error(`Pixi worker assets did not become ready: ${readiness.pendingAssets.map((asset) => asset.id).join(", ")}`);
-    }
-    await new Promise((resolve) => setTimeout(resolve, 16));
-  }
 }
 
 async function presentFrame(message) {

@@ -18,7 +18,7 @@ export {
   infantryTrenchScaleRatio,
   unitSelectionPadding,
   directionalInfantryGroundOffset,
-  EXPERIMENTAL_RIFLEMAN_TRENCH,
+  INFANTRY_TRENCH,
   DEFAULT_MAP_SUN,
   MORTAR_IMPACT_DURATION_MS,
   ESCAPE_TRAIL_DURATION_MS,

@@ -1,6 +1,6 @@
 import {PNG} from 'pngjs';
 import {CAMERA} from '../../../client/src/config.js';
-export const DEFAULT_ELEVATION_ABOVE_GROUND=90-CAMERA.experimentalMapTilt;
+export const DEFAULT_ELEVATION_ABOVE_GROUND=90-CAMERA.mapTilt;
 export const HEADINGS=Object.freeze(['south','ssw','sw','wsw','west','wnw','nw','nnw','north','nne','ne','ene','east','ese','se','sse']);
 const dot=(a,b)=>a.reduce((n,v,i)=>n+v*b[i],0),sub=(a,b)=>a.map((v,i)=>v-b[i]);
 const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];

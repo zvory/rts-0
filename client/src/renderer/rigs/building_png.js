@@ -436,9 +436,8 @@ export function tankTrapAtlasVariant(atlas, id) {
   return variants[variant];
 }
 
-export function experimentalTankTrapReady(renderer) {
-  return renderer?._experimentalGraphicsEnabled === true
-    && !!renderer?._buildingPngRigAtlasTextures?.get?.(KIND.TANK_TRAP);
+export function tankTrapReady(renderer) {
+  return !!renderer?._buildingPngRigAtlasTextures?.get?.(KIND.TANK_TRAP);
 }
 
 const DEPOT_LOOKOUT_ATLASES = new WeakMap();

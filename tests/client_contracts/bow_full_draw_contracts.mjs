@@ -19,7 +19,7 @@ assert.notEqual(createLiveFrameStrips().get('bow_novice'),STRIP,'Lab hold never 
 assert(isDirectionalInfantryStrip(STRIP));
 assert(!isDirectionalInfantryStrip({...STRIP,bowDiscipleGroundAlignment:false}),'grounding requires explicit Lab family opt-in');
 const entity={id:1,kind:'bow_novice',x:400,y:300,state:'idle'};
-const ring=_ringRadius.call({_map:{},_experimentalRiflemanFrameStrip:()=>null},entity);
+const ring=_ringRadius.call({_map:{},_infantryFrameStrip:()=>null},entity);
 assert.equal(directionalInfantryGroundOffset(entity),0,'generic normal-match bow/shadow callers remain at their original anchor');
 assert.equal(infantryGroundAnchor(entity).y,entity.y,'normal bow anchor remains unchanged without explicit strip context');
 assert(Math.abs(infantryGroundAnchor(entity,{},STRIP).y-(entity.y+ring.cy+ring.ry))<1e-9,'opted-in Lab bow body anchor meets existing oval bottom');

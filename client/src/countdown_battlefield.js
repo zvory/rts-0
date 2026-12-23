@@ -15,7 +15,7 @@ import { CAMERA, STATS } from './config.js';
 import { isUnit, isResource } from './protocol.js';
 
 export function battlefieldPreferences(options) {
-  return JSON.stringify([options.experimentalGraphicsEnabled === true,
+  return JSON.stringify([
     options.projectedUnitShadowsEnabled !== false, options.unitRangesEnabled !== false,
     !!options.healthBarsAlwaysEnabled]);
 }
@@ -38,7 +38,6 @@ export async function prepareCountdownBattlefield(preparation, { start, snapshot
   const renderClock = new RenderClock(0, { rate: 0 });
   const state = new GameState(start, { renderClock });
   Object.assign(state, {
-    experimentalGraphicsEnabled: options.experimentalGraphicsEnabled === true,
     showProjectedUnitShadowsEnabled: options.projectedUnitShadowsEnabled !== false,
     showUnitRangesEnabled: options.unitRangesEnabled !== false,
     showHealthBarsAlwaysEnabled: !!options.healthBarsAlwaysEnabled,
@@ -48,7 +47,7 @@ export async function prepareCountdownBattlefield(preparation, { start, snapshot
     minZoom: autoSpectatorCameraMinZoom({}, start), maxZoom: options.cameraMaxZoom,
     maxVisibleWorldPx: !start.spectator ? CAMERA.maxVisibleTilesPerAxis * state.map.tileSize : undefined,
   });
-  camera.setMapTilt(state.experimentalGraphicsEnabled ? CAMERA.experimentalMapTilt : 0);
+  camera.setMapTilt(CAMERA.mapTilt);
   camera.setMapBounds(state.map.width * state.map.tileSize, state.map.height * state.map.tileSize);
   const viewportSize = { width: surface.clientWidth, height: surface.clientHeight };
   camera.resize(viewportSize.width, viewportSize.height);
@@ -74,7 +73,6 @@ export async function prepareCountdownBattlefield(preparation, { start, snapshot
   const renderer = preparation.renderer;
   renderer.resize(viewportSize.width, viewportSize.height);
   renderer.setProjectedUnitShadowsEnabled(state.showProjectedUnitShadowsEnabled);
-  renderer.setExperimentalGraphicsEnabled(state.experimentalGraphicsEnabled);
   const entities = state.entitiesInterpolated(1);
   const iconRequests = entities.filter(entity => isUnit(entity.kind)).map(entity => ({
     kind: entity.kind, daoMaster: entity.daoMaster, color: state.players.find(player => player.id === entity.owner)?.color || '#ffffff',

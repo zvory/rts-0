@@ -49,7 +49,7 @@ export function observationPostOccluders(renderer, entities) {
     const record = instance?.parts?.get?.("sprite.base");
     if (!record || !instance.atlas || instance.container?.visible === false || instance.container?.alpha === 0
       || instance.container?.parent !== renderer.layers?.units) continue;
-    const upright = renderer._experimentalGraphicsEnabled && renderer._mapTiltDegrees;
+    const upright = renderer._mapTiltDegrees;
     const bounds = rectangle(sourceCorners(MASK_BOUNDS).map(point => projectSpritePoint(renderer,
       instance.container, record.display, record.sprite.frame, point, upright)));
     occluders.push({ entity, instance, record, bounds });
@@ -119,7 +119,7 @@ function projectSpritePoint(renderer, container, sprite, frame, point, upright) 
 function postSourcePoint(renderer, post, point) {
   const { container } = post.instance;
   const { display: sprite, sprite: part } = post.record;
-  const upright = renderer._experimentalGraphicsEnabled && renderer._mapTiltDegrees;
+  const upright = renderer._mapTiltDegrees;
   let world;
   if (upright) {
     const anchor = projectWorld(renderer, container);

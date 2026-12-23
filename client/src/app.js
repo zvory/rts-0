@@ -35,11 +35,9 @@ import { MatchHistory, requestReplayRoom } from "./match_history.js";
 import {
   applyMatchHealthBars,
   applyMatchProjectedUnitShadows,
-  applyMatchExperimentalGraphics,
   applyMatchUnitRanges,
 } from "./match_settings_toggles.js";
 import { readPredictionEnabled, writePredictionEnabled } from "./prediction_settings.js";
-import { readExperimentalGraphicsEnabled, writeExperimentalGraphicsEnabled } from "./experimental_graphics_settings.js";
 import { readUnitRangesEnabled, writeUnitRangesEnabled } from "./unit_range_settings.js";
 import {
   readAlwaysShowHealthBarsEnabled,
@@ -299,7 +297,6 @@ export class App {
     this.unitRangesEnabled = readUnitRangesEnabled();
     this.healthBarsAlwaysEnabled = readAlwaysShowHealthBarsEnabled();
     this.projectedUnitShadowsEnabled = readProjectedUnitShadowsEnabled();
-    this.experimentalGraphicsEnabled = readExperimentalGraphicsEnabled();
     this.exclusiveFullscreenEnabled = exclusiveFullscreenSupported() &&
       readExclusiveFullscreenEnabled();
     this.observerAnalysisOverlayPreferences = createObserverAnalysisOverlayPreferences();
@@ -774,9 +771,7 @@ export class App {
     if (this.labLaunch || this.labCatalogLaunch || this.labHandoffLaunch) return null;
     if (this.rendererPreparationSlot.current) return this.rendererPreparationSlot.current;
     return this.rendererPreparationSlot.warm(
-      () => prepareRenderer(dom.viewport, this.rendererBackendBundle, {
-        experimentalGraphicsEnabled: this.experimentalGraphicsEnabled,
-      }),
+      () => prepareRenderer(dom.viewport, this.rendererBackendBundle),
       { compatibilityKey: this.rendererBackendBundle?.id || "pixi" },
     );
   }
@@ -881,8 +876,6 @@ export class App {
         unitRangesEnabled: this.unitRangesEnabled,
         healthBarsAlwaysEnabled: this.healthBarsAlwaysEnabled,
         projectedUnitShadowsEnabled: this.projectedUnitShadowsEnabled,
-        experimentalGraphicsEnabled: this.experimentalGraphicsEnabled,
-        onExperimentalGraphicsEnabledChange: (enabled) => this.setExperimentalGraphicsEnabled(enabled),
         exclusiveFullscreenEnabled: this.exclusiveFullscreenEnabled,
         autoSpectatorEnabled: interactAutoSpectatorEnabled(),
         onPredictionEnabledChange: (enabled) => this.setPredictionEnabled(enabled),
@@ -1271,14 +1264,6 @@ export class App {
     this.projectedUnitShadowsEnabled = !!enabled;
     writeProjectedUnitShadowsEnabled(this.projectedUnitShadowsEnabled);
     applyMatchProjectedUnitShadows(this.match, this.projectedUnitShadowsEnabled);
-    refreshAppCountdown(this, dom);
-    this.refreshSettingsAfterPreferenceChange();
-  }
-
-  setExperimentalGraphicsEnabled(enabled) {
-    this.experimentalGraphicsEnabled = !!enabled;
-    writeExperimentalGraphicsEnabled(this.experimentalGraphicsEnabled);
-    applyMatchExperimentalGraphics(this.match, this.experimentalGraphicsEnabled);
     refreshAppCountdown(this, dom);
     this.refreshSettingsAfterPreferenceChange();
   }

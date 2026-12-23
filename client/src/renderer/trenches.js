@@ -187,8 +187,7 @@ export function _drawOccupiedTrenches(entities, state) {
   for (const entity of entities || []) {
     const trenchId = occupiedTrenchId(entity);
     if (trenchId == null) continue;
-    const lowerShadow = this._experimentalGraphicsEnabled
-      && infantryTrenchPoseTuning(entity.kind, infantryTrenchHeading(entity))?.lowerShadow === true;
+    const lowerShadow = infantryTrenchPoseTuning(entity.kind, infantryTrenchHeading(entity))?.lowerShadow === true;
     if (sprites?.drawOccupant(trenchId, entity, lowerShadow)) {
       drawn += 1;
       continue;
