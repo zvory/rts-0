@@ -1,3 +1,4 @@
+import { roadField } from "../../client/src/renderer/road.js";
 import { assert } from "./assertions.mjs";
 import { TERRAIN } from "../../client/src/protocol.js";
 import { drawTerrainTile } from "../../client/src/renderer/terrain.js";
@@ -70,3 +71,16 @@ assert(
   JSON.stringify(markedRoad.calls.at(-1)) === JSON.stringify(["rect", 0, 3, 8, 1]),
   "road markings remain legible above neighboring terrain transition pixels",
 );
+
+const field = roadField({
+  width: 5, height: 1, tileSize: 32,
+  terrain: [TERRAIN.WATER, TERRAIN.ROAD_BARE, TERRAIN.ROAD_VERTICAL, TERRAIN.ROAD_BARE, TERRAIN.GRASS],
+});
+assert(field.positions.length === 12 && field.positions[0] === 32 && field.positions[2] === 160,
+  "road verge includes adjacent turf and excludes water");
+assert(field.cells[4] === 255 && field.cells[8] === 255 && field.cells[16] === 0,
+  "the filtered road mask is continuous across paint and ends at grass");
+assert(field.cells[5] === 0 && field.cells[9] === 2 && field.cells[13] === 0,
+  "only the marked tile carries paint orientation");
+assert(!roadField({ width: 1, height: 1, tileSize: 32, terrain: [TERRAIN.GRASS] }).positions.length,
+  "roadless maps need no road mesh");

@@ -1,3 +1,4 @@
+import { destroyRoadLayer } from "./road.js";
 import { feedbackMesh } from "./feedback_mesh.js";
 import { installWorldProjection } from "./world_projection.js";
 import { resetUnitModels, destroyUnitModels } from "./unit_model_loader.js";
@@ -1330,6 +1331,7 @@ export class Renderer {
     this._doodads?.destroy();
     this._doodads = null;
     destroyShorelineLayer(this);
+    destroyRoadLayer(this);
     destroySandLayer(this);
     destroyGrassLayer(this, { releaseLighting: true });
     this._waterLayer?.destroy();

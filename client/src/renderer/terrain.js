@@ -1,3 +1,4 @@
+import { rebuildRoadLayer, destroyRoadLayer } from "./road.js";
 import { buildCliffGroundMap } from "./cliff_ground.js";
 import { cliffLoamField } from "./cliff_loam_field.js";
 import { addCliffLoam, destroyCliffLoam } from "./cliff_loam.js";
@@ -8,7 +9,7 @@ import { reconcileGrassLayer, destroyGrassLayer } from "./grass.js";
 import { terrainLightingPixels } from "./terrain_lighting.js";
 import { WaterLayer } from "./water.js";
 import { COLORS } from "../config.js";
-import { TERRAIN } from "../protocol.js";
+import { TERRAIN, isRoadTerrain } from "../protocol.js";
 import { hash2 } from "./shared.js";
 import { createWorkerSafeCanvas } from "./raster_primitives.js";
 import {
@@ -143,7 +144,16 @@ function drawElevationRelief(ctx, map, tilePixels, sun) {
 
 function paintTerrainSurface(ctx, map, tilePixels, { bakeLongShadows = true, captureLighting = false } = {}) {
   for (let ty = 0; ty < map.height; ty++) {
-    for (let tx = 0; tx < map.width; tx++) drawTerrainTile(ctx, map, tx, ty, tilePixels);
+    for (let tx = 0; tx < map.width; tx++) {
+      // The road mesh supplies paint and shoulders. Keep plain soil underneath
+      // chipped corners instead of baking the palette preview's grass dither.
+      if (isRoadTerrain((map.cliffGroundMap || map).terrain[ty * map.width + tx])) {
+        ctx.fillStyle = "#685d47";
+        ctx.fillRect(tx * tilePixels, ty * tilePixels, tilePixels, tilePixels);
+      } else {
+        drawTerrainTile(ctx, map, tx, ty, tilePixels);
+      }
+    }
   }
   if (!hasElevationRelief(map) || !map.sun) return null;
   const before = captureLighting ? ctx.getImageData(0, 0, map.width * tilePixels, map.height * tilePixels) : null;
@@ -508,6 +518,7 @@ export function buildStaticMap(map, {
 
   destroyShorelineLayer(this);
   destroyGrassLayer(this);
+  destroyRoadLayer(this);
   destroySandLayer(this);
   this._waterLayer?.destroy();
   this._waterLayer = null;
@@ -528,6 +539,7 @@ export function buildStaticMap(map, {
   rebuildWaterLayer(this, this._map);
   reconcileGrassLayer(this);
   rebuildSandLayer(this);
+  rebuildRoadLayer(this);
   reconcileShorelineLayer(this);
   if (loamField) addCliffLoam(this, this._map, loamField);
   rebuildCliffs(this, this._map);
