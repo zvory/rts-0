@@ -39,3 +39,13 @@ function positiveDimension(value) {
   const number = Math.trunc(Number(value));
   return Number.isFinite(number) && number > 0 ? number : 1;
 }
+
+export function rasterTexture(pixi, width, height, pixels, scaleMode) {
+  const canvas = createWorkerSafeCanvas(width, height), ctx = canvas.getContext("2d");
+  const data = ctx.createImageData(width, height);
+  data.data.set(pixels);
+  ctx.putImageData(data, 0, 0);
+  const texture = pixi.Texture.from(canvas);
+  texture.source.scaleMode = scaleMode;
+  return texture;
+}

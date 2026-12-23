@@ -2,7 +2,7 @@
 // https://dev.epicgames.com/documentation/fortnite/create-moving-uvs-in-unreal-editor-for-fortnite
 // Original material/art; broad fronts selected in local visual review.
 import { GRASS_LIGHTING_GLSL } from "./grass_lighting.js";
-import { createWorkerSafeCanvas } from "./raster_primitives.js";
+import { rasterTexture } from "./raster_primitives.js";
 import { TERRAIN } from "../protocol.js";
 const VERTEX=`#version 300 es
 precision highp float;
@@ -110,8 +110,6 @@ export class SandLayer {
     const positions = sandPositions(map);
     if (!positions.length) return;
     this.mask = rasterTexture(pixi, map.width, map.height, maskPixels(map), "nearest");
-    this.lighting = rasterTexture(pixi, lighting?.width || 1, lighting?.height || 1,
-      lighting?.pixels || new Uint8ClampedArray([128,128,128,255]), "linear");
     this.geometry = new pixi.Geometry({ attributes: { aPosition: {
       buffer: new Float32Array(positions), format: "float32x2",
     } } });
@@ -123,7 +121,7 @@ export class SandLayer {
     });
     this.shader = pixi.Shader.from({
       gl: { vertex: VERTEX, fragment: FRAGMENT, name: "sandy-soil" },
-      resources: { sandUniforms: this.uniforms, uMask: this.mask.source, uLighting: this.lighting.source },
+      resources: { sandUniforms: this.uniforms, uMask: this.mask.source, uLighting: lighting.texture.source },
     });
     this.mesh = new pixi.Mesh({ geometry: this.geometry, shader: this.shader });
     layer.addChild(this.mesh);
@@ -135,7 +133,6 @@ export class SandLayer {
     this.geometry?.destroy(true);
     this.shader?.destroy();
     this.mask?.destroy(true);
-    this.lighting?.destroy(true);
   }
 }
 
@@ -160,22 +157,4 @@ function maskPixels(map) {
     pixels.set([v,v,v,255], i * 4);
   }
   return pixels;
-}
-function rasterTexture(pixi, width, height, pixels, scaleMode) {
-  const canvas = createWorkerSafeCanvas(width, height), ctx = canvas.getContext("2d");
-  const data = ctx.createImageData(width, height);
-  data.data.set(pixels);
-  ctx.putImageData(data, 0, 0);
-  const texture = pixi.Texture.from(canvas);
-  texture.source.scaleMode = scaleMode;
-  return texture;
-}
-export function destroySandLayer(renderer) {
-  renderer._sandLayer?.destroy();
-  renderer._sandLayer = null;
-}
-export function rebuildSandLayer(renderer) {
-  destroySandLayer(renderer);
-  if (renderer._map) renderer._sandLayer = new SandLayer(PIXI, renderer.layers.terrain,
-    renderer._map.cliffGroundMap || renderer._map, renderer.world.tint, renderer._grassLightingField);
 }
