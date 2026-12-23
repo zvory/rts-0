@@ -93,7 +93,8 @@ export class TreeCardShadows {
     instance.shadow.anchor.set(-entry.minX / entry.width, -entry.minY / entry.height);
     instance.shadow.width = entry.width * instance.variation;
     instance.shadow.height = entry.height * instance.variation;
-    instance.shadow.position.set(instance.record.x, instance.record.y);
+    const root = instance.forestRoot ?? instance.record;
+    instance.shadow.position.set(root.x, root.y);
   }
 
   finishSync() {

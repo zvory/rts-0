@@ -271,6 +271,12 @@ fragments to their assigned frame to prevent neighboring poses from bleeding
 together. Pixi places the completed sprites in world-Y order alongside
 trench rims, effects and other sprites.
 
+3D buildings share the unit layer. Production bars and queue counts draw above
+that layer and below fog. Each shared building rig resets its activity pose on
+every draw. Training targets, the Engineering Complex display, depot crane
+and welding arcs use the visible front item's progress (between zero and one,
+excluding waiting items). Their motion follows the renderer visual clock.
+
 Out-of-layer models, fading bodies and item glow use pooled single-body
 textures so their sprites can be consumed immediately. All paths share the
 same pixel density, projection and layer ordering. Unused pages retire after
@@ -741,6 +747,20 @@ layers use 64-pixel cutouts with a seven-color foliage ramp per species. The vis
 and its sun projection share one atlas and the same geometry. Switching between flat and
 tilted views refreshes the shadow cache even when the sun is unchanged. Panning a tilted
 camera reprojects crowns while their roots and shadows stay on the map.
+
+For tilted forests, `forest_fit.js` reconstructs brush spans from the live concealment tiles
+and checks generated records against the brush, including species and original coordinates.
+A high ID alone cannot move a hand-placed tree. Independent concealment overlays can make the
+original spans ambiguous. Unmatched records retain their authored roots and full perspective.
+The fitter samples the actual leaf cutouts on an eight-world-pixel grid at the standard
+35° tilt, using standing infantry torso height as the reference. In stable ID order it
+moves visual roots by at most 48 pixels on each axis to cover gaps and reduce overhang.
+World-Y sorting, shadows, culling and the canopy index use the same fitted roots.
+The renderer reuses the layout until a map, doodad or view-mode change. Fitted trees use
+one fifth of the off-axis perspective depth to limit drift during pans. Coverage remains
+approximate at edges and for different unit heights. The server still uses the original tiles.
+Flat views restore the baked placements.
+
 `tree_canopies.js` composites these planes on the model pixel grid and reuses the page
 while the camera, viewport and doodads are stationary. Dense or highly stretched views fit
 the projected trees into a maximum 2048×2048 page by reducing per-tree sample density.
@@ -1072,6 +1092,19 @@ Rifle shots start at the animated muzzle on the attack event. The 3D rifle clip
 starts at its first MuzzleFire frame (0.35 s). A single 7.5 px yellow streak
 travels to the fixed event endpoint using the launch range rounded up to whole
 ticks at 2,700 px/s. It continues independently of the shooter's movement or death.
+
+### Bullet impacts
+
+Rifle and machine-gun hits on visible vehicle bodies draw three small sparks
+at the tracer endpoint. Moving MG rounds use the same streak size as rifles.
+For modeled Tanks and Scout Cars, the client extends the hit point back toward
+the shooter to the near face of the oriented model hull, then raises it 6 px.
+It computes this once per attack and stores `bulletContact` on the flash.
+The original event point still controls rifle flight time. Sparks scatter back toward the shooter and fade over
+92 ms on the visual clock. Moving streaks start the effect at arrival, while
+instant tracers spark on the attack event. Muzzle feedback carries the adjacent
+matching Miss event as `missed`. Misses, reveal-only targets and infantry
+receive no bullet impact effect.
 
 ### Cannon muzzle flares
 

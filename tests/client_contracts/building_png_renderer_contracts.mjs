@@ -1,4 +1,7 @@
 import { loadPngRigAtlasTexture } from "../../client/src/renderer/rigs/png_routing.js";
+import { build as trainingCentre } from "../../client/src/renderer/training_centre_model.js";
+import { build as depot } from "../../client/src/renderer/resource_depot_model.js";
+import { factory, steelworks } from "../../client/src/renderer/works_model.js";
 import * as THREE from "../../client/assets/experiments/rifleman-live-3d/three/three.module.js";
 import { build as engineeringComplex } from "../../client/src/renderer/engineering_complex_model.js";
 import { RESOURCE_DEPOT_VISUAL_SCALE } from "../../client/src/renderer/rigs/resource_depot_visual_scale.js";
@@ -500,8 +503,8 @@ try {
   );
   assert(
     renderer.world.children.indexOf(renderer.layers.buildingOverlays) >
-      renderer.world.children.indexOf(renderer.layers.buildings),
-    "the queue-label layer renders above the building-body layer",
+      renderer.world.children.indexOf(renderer.layers.units),
+    "production bars and queue labels render above 3D buildings",
   );
 
   const steelMine = {
@@ -622,10 +625,28 @@ try {
   const gradient = { addColorStop() {} };
   globalThis.OffscreenCanvas = class {
     getContext() {
-      return { fillRect() {}, save() {}, restore() {}, transform() {},
+      return { beginPath() {}, moveTo() {}, lineTo() {}, fill() {}, fillText() {}, fillRect() {}, save() {}, restore() {}, transform() {},
         createLinearGradient: () => gradient, createRadialGradient: () => gradient };
     }
   };
+  for (const build of [trainingCentre, depot, factory, steelworks]) {
+    const model = build(THREE);
+    function snapshot(entity) {
+      model.update(0.5, 0x207bc1, entity);
+      model.root.updateMatrixWorld();
+      const parts = [];
+      model.root.traverseVisible(part => {
+        if (part.isMesh) parts.push(part.matrixWorld.toArray());
+      });
+      return parts;
+    }
+    const rest = snapshot({});
+    strictAssert.notDeepEqual(snapshot({ prodProgress: 0.5 }), rest, build.name);
+    // The same scratch model can draw an idle neighbour immediately afterwards.
+    strictAssert.deepEqual(snapshot({ prodProgress: 0.5, prodWaiting: true }), rest);
+    strictAssert.deepEqual(snapshot({ prodProgress: 1 }), rest);
+    strictAssert.deepEqual(snapshot({}), rest);
+  }
   const rig = engineeringComplex(THREE);
   function pose(time, entity) {
     rig.update(time, 0x207bc1, entity);
