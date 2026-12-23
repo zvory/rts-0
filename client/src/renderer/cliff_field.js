@@ -1,6 +1,6 @@
 import { hash2 } from "./shared.js";
 
-// Eight-world-pixel geometry shared by the cliff shader and static shadow cache.
+// Eight-world-pixel geometry shared by the cliff model and static shadow cache.
 export const CLIFF_FIELD_STEP = 8;
 const FIELD_STEP = CLIFF_FIELD_STEP;
 const clamp = (x,a=0,b=1) => Math.max(a,Math.min(b,x));
@@ -41,12 +41,19 @@ export function buildCliffLandform(map) {
   const heights=new Float32Array(w*h),depths=new Float32Array(w*h),plateaus=new Float32Array(w*h);
   for(let y=0;y<h;y++) for(let x=0;x<w;x++) {
     const wx=x*FIELD_STEP,wy=y*FIELD_STEP;
-    if(!rock(Math.floor(wx/ts),Math.floor(wy/ts))) continue;
+    const tx=Math.floor(wx/ts),ty=Math.floor(wy/ts);
+    if(!rock(tx,ty)) continue;
     // Multiple scales move the geometry itself: broad coves and fine chipped projections.
     const warpX=(noise(wx/53,wy/53)-.5 )*25+(noise(wx/13+17,wy/13)-.5)*4;
     const warpY=(noise(wx/47+81,wy/47)-.5 )*25+(noise(wx/17,wy/17+23)-.5)*4;
     const erosion=.68+(noise(wx/37+7,wy/37+11)-.5 )*.16;
-    const d=sample(mask,wx+warpX,wy+warpY)-erosion;
+    let d=sample(mask,wx+warpX,wy+warpY)-erosion;
+    // Erosion can leave an isolated blocker with no samples under a column.
+    // Keep a small central outcrop in both the model and its shadow field.
+    if(!rock(tx-1,ty)&&!rock(tx+1,ty)&&!rock(tx,ty-1)&&!rock(tx,ty+1)) {
+      const radius=Math.hypot(wx%ts-ts/2,wy%ts-ts/2);
+      d=Math.max(d,.10-.01*radius);
+    }
     const peak=37+noise(wx/93+73,wy/93)*24+noise(wx/29,wy/29+39)*9;
     const rise=clamp(d/.10);
     const index=y*w+x;

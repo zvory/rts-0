@@ -1,7 +1,7 @@
 import { TREE_VARIANTS, TREE_VARIANT_BY_ID, TREE_SHADOW_MODELS, treeShadowAtlasPath,
   treeVariantLayout } from './tree_variants.js';
 import { TreeCardShadows } from './tree_card_shadows.js';
-import { updateUprightDoodadSprite } from "./upright_doodad_sprite.js";
+import { TreeCanopies } from "./tree_canopies.js";
 import { loadWorkerSafeTexture } from "./raster_primitives.js";
 import {
   DOODAD_MANIFEST,
@@ -49,6 +49,7 @@ export class DoodadLayer {
     this.destroyed = false;
     this.treeShadows = new TreeCardShadows({pixi, loadTexture, trackAsset,
       models: TREE_SHADOW_MODELS, atlasPath: treeShadowAtlasPath});
+    this.canopies = new TreeCanopies(pixi, this.treeShadows);
     for (const id of this.treeShadows.assetIds) this.assetIds.add(id);
     this.loadPromises.push(this.treeShadows.ready);
     this._loadTextures();
@@ -121,9 +122,11 @@ export class DoodadLayer {
 
   updateVisibility(camera = null, renderer = null) {
     if (this.destroyed) return 0;
-    if (renderer?._map && this.treeShadows.sync(renderer._map.sun)) {
+    const tilted = !!renderer?._mapTiltDegrees;
+    if (renderer?._map && this.treeShadows.sync(renderer._map.sun, tilted)) {
       for (const instance of this.instances.values()) this.treeShadows.apply(instance, this.understoryLayer);
       this.treeShadows.finishSync();
+      this.canopies.invalidate();
     }
     const projectedExtent = camera?.projectedExtent?.(
       { x: 0, y: 0, heightPx: 0 },
@@ -143,12 +146,15 @@ export class DoodadLayer {
           y: instance.record.y,
           heightPx: 0,
         }, cullMargin);
-      instance.display.visible = inView;
+      const modeled = tilted && instance.treeVariantKey;
+      if (modeled && instance.inView !== inView) this.canopies.invalidate();
+      instance.inView = inView;
+      instance.display.visible = inView && !modeled;
       if (instance.shadow) instance.shadow.visible = inView;
-      updateUprightDoodadSprite(this.pixi, renderer, instance, inView);
       if (!inView) continue;
       visible += 1;
     }
+    this.canopies.update(renderer, this.instances);
     return visible;
   }
 
@@ -167,7 +173,7 @@ export class DoodadLayer {
     for (const id of candidates) {
       const instance = this.instances.get(id);
       if (!instance || instance.record.y <= y
-        || (instance.display.visible === false && !instance.uprightMesh?.visible)) continue;
+        || (instance.display.visible === false && !instance.canopySprite?.visible)) continue;
       const bounds = canopyBounds(instance);
       if (
         x + radius >= bounds.left
@@ -215,6 +221,7 @@ export class DoodadLayer {
   }
 
   _rebuildCanopyIndex() {
+    this.canopies.invalidate();
     const variants = treeVariantLayout(this.records.values());
     for (const instance of this.instances.values()) {
       const key = variants.get(instance.record.id);
@@ -250,15 +257,13 @@ export class DoodadLayer {
     instance.display.anchor.set(0.5, instance.manifest.anchorY);
     instance.display.width = instance.manifest.widthPx * instance.variation;
     instance.display.height = instance.manifest.heightPx * instance.variation;
-    if (instance.uprightMesh) instance.uprightMesh.texture = texture;
     this.treeShadows.apply(instance, this.understoryLayer);
   }
 
   _remove(id) {
     const instance = this.instances.get(id);
     if (!instance) return;
-    instance.uprightMesh?.parent?.removeChild?.(instance.uprightMesh);
-    instance.uprightMesh?.destroy?.({ texture: false, textureSource: false });
+    this.canopies.remove(instance);
     instance.display.parent?.removeChild?.(instance.display);
     instance.display.destroy?.({ texture: false, textureSource: false });
     if (instance.shadow) {
@@ -282,6 +287,7 @@ export class DoodadLayer {
     if (this.destroyed) return;
     this.destroyed = true;
     for (const id of [...this.instances.keys()]) this._remove(id);
+    this.canopies.destroy();
     this.treeShadows.destroy();
     this.records.clear();
     this.canopyBuckets.clear();

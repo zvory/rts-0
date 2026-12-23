@@ -171,8 +171,8 @@ class RecordingCanvasContext {
     assert(diagnostics.totalStamped === STRESS_DECAL_COUNT, "decal diagnostics expose total stamped decals");
     assert(diagnostics.pendingDecals === 0, "decal diagnostics expose no retained pending decals after stamping");
     assert(diagnostics.textureUpdateCount === 1, "one stress batch produces one texture update");
-    assert(diagnostics.textureWidth === EXPECTED_DECAL_TEXTURE_SIZE, "126x126 map decal texture width is downsampled to 1008px");
-    assert(diagnostics.textureHeight === EXPECTED_DECAL_TEXTURE_SIZE, "126x126 map decal texture height is downsampled to 1008px");
+    assert(diagnostics.textureWidth === EXPECTED_DECAL_TEXTURE_SIZE, "126x126 map decal texture width is downsampled to 2016px");
+    assert(diagnostics.textureHeight === EXPECTED_DECAL_TEXTURE_SIZE, "126x126 map decal texture height is downsampled to 2016px");
     assert(diagnostics.downsample === GROUND_DECAL_TEXTURE_WORLD_SCALE, "decal diagnostics expose the texture downsample");
     assert(diagnostics.layerChildCount === 1,
       "stress renderer retains one permanent decal surface");

@@ -85,6 +85,7 @@ function buildPreparedRecord(prepared, derived, freezeNested) {
   record.y = derived.y;
   record.owner = derived.owner;
   record.relationship = derived.relationship;
+  record.teamId = derived.teamId;
   record.teamColor = derived.teamColor;
   record.factionId = derived.factionId;
   record.selected = derived.selected;

@@ -240,6 +240,7 @@ assert(
 assert(frame.layers.screenOverlay[0]?.type === "marquee", "screen marquee crosses through the screen overlay layer");
 assert(frame.layers.fogGatedWorld[0].selected === true, "visual selected state is resolved before the backend boundary");
 assert(frame.layers.fogGatedWorld[0].relationship === "own", "viewer relationship is resolved before the backend boundary");
+assert(frame.layers.fogGatedWorld[0].teamId === 1, "team identity reaches the worker with visible contacts");
 assert(frame.layers.fogGatedWorld[0].teamColor === "#123456", "team color is resolved before the backend boundary");
 assert(frame.layers.fogGatedWorld[0].factionId === "cultivators", "owner faction reaches the worker for faction-specific artwork");
 assert(frame.layers.fogGatedWorld[0].visualBounds.heightPx === 10, "presentation visual bounds use semantic mirrored size");

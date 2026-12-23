@@ -5,7 +5,7 @@ import { DoodadLayer } from "../../client/src/renderer/doodad_layer.js";
 import { _drawAboveFogHp } from "../../client/src/renderer/entities.js";
 import { Renderer } from "../../client/src/renderer/index.js";
 import {
-  concealmentTilesOccludeUnit,
+  unitOnConcealmentTile,
   _drawConcealmentUnitOutlines,
   _drawConcealmentTileUnitOutlines,
 } from "../../client/src/renderer/tree_unit_occlusion.js";
@@ -85,21 +85,23 @@ try {
     "in-front units remain unchanged and reveal-only units use their dedicated pass");
   assert.deepEqual(teamFillCalls, [[1, 0x0072b2], [2, 0xd55e00], [5, 0xcc79a7]],
     "forest silhouettes receive each visible unit's actual owner color");
-  assert.equal(concealmentTilesOccludeUnit(
+  assert.equal(unitOnConcealmentTile(
     { tileSize: 32, concealmentTiles: [{ x: 3, y: 2 }] },
     unit(20, 1, KIND.RIFLEMAN, 100, 70),
-    7,
   ), true, "a unit whose ground point is on concealment receives the readability outline");
-  assert.equal(concealmentTilesOccludeUnit(
+  assert.equal(unitOnConcealmentTile(
     { tileSize: 32, concealmentTiles: [{ x: 3, y: 3 }] },
     unit(21, 1, KIND.RIFLEMAN, 100, 92),
-    7,
-  ), true, "a foreground concealment tile overlapping the unit footprint receives the outline");
-  assert.equal(concealmentTilesOccludeUnit(
+  ), false, "the footprint crossing a foreground tile does not grant the silhouette");
+  assert.equal(unitOnConcealmentTile(
     { tileSize: 32, concealmentTiles: [] },
     unit(22, 1, KIND.RIFLEMAN, 100, 70),
-    7,
   ), false, "decorative canopy overlap without authored concealment does not receive an outline");
+  const keyedMap = { tileSize: 32, _concealmentTileKeys: new Set(["3,3"]) };
+  for (const [x, y, expected] of [[96, 96, true], [95.99, 96, false], [100, 95.99, false],
+    [127.99, 127.99, true], [128, 115, false], [115, 128, false]]) {
+    assert.equal(unitOnConcealmentTile(keyedMap, { x, y }), expected, `centre at ${x},${y}`);
+  }
   for (const call of outlineCalls) {
     assert.equal(call.colors, colorByOwner);
     assert.equal(call.renderState, state);
@@ -189,6 +191,11 @@ try {
   assert.deepEqual(hpCalls, [["slot", 3, "aboveFogHpBars"], ["bar", 3]],
     "damaged concealment reveals keep their HP bar above fog");
 
+  doodads.replace([]);
+  outlineCalls.length = 0;
+  assert.equal(_drawConcealmentTileUnitOutlines.call(outlineRenderer, entities, state, colorByOwner,
+    { renderContexts }), 3, "concealment still produces the same silhouettes on bare ground");
+  assert.deepEqual(outlineCalls.map(call => call.entity.id), [1, 2, 5]);
   doodads.destroy();
 
   const parent = {

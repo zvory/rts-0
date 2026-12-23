@@ -24,7 +24,7 @@ export function _drawConcealmentTileUnitOutlines(entities, state, colorByOwner, 
   const posts = observationPostOccluders(this, entities);
   for (const entity of entities) {
     if (!isUnit(entity?.kind) || entity.visionOnly) continue;
-    if (!concealmentTilesOccludeUnit(this._map, entity, unitConcealmentOutlineRadius(entity))
+    if (!unitOnConcealmentTile(this._map, entity)
       && !observationPostsOccludeUnit(this, entity, posts)) continue;
     const renderContext = options.renderContexts?.get?.(entity.id);
     if (!renderContext) continue;
@@ -61,48 +61,16 @@ export function _drawConcealmentUnitOutlines(entities, state, colorByOwner, opti
   return count;
 }
 
-export function unitConcealmentOutlineRadius(entity) {
-  const width = Number(entity?.visualBounds?.widthPx);
-  return Math.max(7, Number.isFinite(width) ? width * 0.5 : 7);
-}
-
-/**
- * Match the readability outline to authored concealment rather than decorative canopy pixels.
- * The unit's ground point counts as occupying a tile; tiles immediately south of that point count
- * as foreground occluders when they overlap the unit's presentation footprint.
- */
-export function concealmentTilesOccludeUnit(map, entity, radiusPx = 0) {
-  const x = Number(entity?.x);
-  const y = Number(entity?.y);
-  const tileSize = Number(map?.tileSize);
-  const radius = Math.max(0, Number(radiusPx) || 0);
-  if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(tileSize) || tileSize <= 0) {
-    return false;
-  }
-
-  const concealmentTiles = map?.concealmentTiles;
-  if (!Array.isArray(concealmentTiles) || concealmentTiles.length === 0) return false;
-  const concealmentTileKeys = map?._concealmentTileKeys;
-  const hasConcealment = concealmentTileKeys instanceof Set
-    ? (tileX, tileY) => concealmentTileKeys.has(`${tileX},${tileY}`)
-    : (tileX, tileY) => concealmentTiles.some((tile) => tile?.x === tileX && tile?.y === tileY);
-  const unitTileX = Math.floor(x / tileSize);
-  const unitTileY = Math.floor(y / tileSize);
-  const minTileX = Math.floor((x - radius) / tileSize);
-  const maxTileX = Math.floor((x + radius) / tileSize);
-  const maxTileY = Math.floor((y + radius) / tileSize);
-
-  if (hasConcealment(unitTileX, unitTileY)) return true;
-  for (let tileY = unitTileY + 1; tileY <= maxTileY; tileY += 1) {
-    for (let tileX = minTileX; tileX <= maxTileX; tileX += 1) {
-      if (!hasConcealment(tileX, tileY)) continue;
-      const left = tileX * tileSize;
-      const right = left + tileSize;
-      const top = tileY * tileSize;
-      if (x + radius >= left && x - radius <= right && y + radius >= top) return true;
-    }
-  }
-  return false;
+// The rendered ground point selects the same tile as the simulation. Canopy pixels and
+// the surrounding unit footprint can both extend outside that tile.
+export function unitOnConcealmentTile(map, entity) {
+  const { x, y } = entity || {};
+  const size = map?.tileSize;
+  if (![x, y, size].every(Number.isFinite) || size <= 0) return false;
+  const tx = Math.floor(x / size);
+  const ty = Math.floor(y / size);
+  if (map._concealmentTileKeys instanceof Set) return map._concealmentTileKeys.has(`${tx},${ty}`);
+  return map.concealmentTiles?.some(tile => tile.x === tx && tile.y === ty) ?? false;
 }
 
 function drawActualUnitOutline(entity, state, colorByOwner, options) {

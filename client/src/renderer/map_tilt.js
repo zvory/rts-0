@@ -5,7 +5,7 @@ import { tiltScreen } from "../camera_tilt.js";
 
 // The camera uses a virtual 2w × 2h sheet. Its far edge is the widest,
 // and both side edges are straight, so two opposite corners bound the view.
-function visibleSheet(w, h, degrees, resolution) {
+export function visibleSheet(w, h, degrees, resolution) {
   const state = { viewW: w, viewH: h, mapTilt: degrees };
   const far = tiltScreen(state, { x: 0, y: 0 }, true);
   const near = tiltScreen(state, { x: w, y: h }, true);
