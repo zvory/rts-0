@@ -60,7 +60,7 @@ export class GroundDecalSync {
           players: this.state?.players,
           tileSize: this.state?.map?.tileSize,
         },
-        { animateInfantryDeath: liveInfantryDeathMatcher(events) },
+        { animateInfantryDeath: liveDeathMatcher(events) },
       );
     }
     this.targetRevision = Math.max(this.targetRevision, revision);
@@ -151,7 +151,7 @@ function isRevision(value) {
   return Number.isInteger(value) && value >= 0 && value <= 0xffffffff;
 }
 
-function liveInfantryDeathMatcher(events) {
+function liveDeathMatcher(events) {
   const deaths = new Map();
   for (const event of Array.isArray(events) ? events : []) {
     if (

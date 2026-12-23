@@ -318,6 +318,11 @@ export class GroundDecalLayer {
           && isAuthoredInfantryCorpseKind(decal.kind);
         // Durable repair/rebuild batches include historical deaths. Count those records as
         // consumed without resurrecting their transient presentation.
+        // Vehicle wrecks play over the permanent scorch, including when the
+        // original rig is still visible during snapshot interpolation.
+        if (decal?.decalClass === DECAL_CLASS_SCORCH && decal.deathEntityId != null) {
+          this.falls?.start(decal);
+        }
         let didStamp;
         if (decal?.decalClass === DECAL_CLASS_INFANTRY && decal.animateInfantryDeath === true
             && this.falls?.start(decal)) {

@@ -33,7 +33,7 @@ export class GroundDecalBuffer {
     if (revision < this.authoritativeRevision) return { accepted: false, queued: 0 };
 
     // Reliable responses can contain the entire durable history after a reconnect or perspective
-    // reset. They repair the permanent surface, but are not evidence that an infantry death just
+    // reset. They repair the permanent surface, but are not evidence that a unit death just
     // happened on this presentation timeline.
     const queued = this._queueMarks(decals, tankTrails, context, { animateInfantryDeath: false });
     this.authoritativeRevision = revision;
@@ -55,8 +55,7 @@ export class GroundDecalBuffer {
       return { accepted: false, complete: false, queued: 0 };
     }
 
-    // Inline snapshot deltas are the live event path, so newly learned infantry deaths may play
-    // their short-lived authored sprite.
+    // Inline snapshot deltas are the live event path, so only these marks may animate a visible death.
     const queued = this._queueMarks(decals, tankTrails, context, { animateInfantryDeath });
     const complete = afterRevision <= this.authoritativeRevision;
     if (complete) this.authoritativeRevision = revision;
