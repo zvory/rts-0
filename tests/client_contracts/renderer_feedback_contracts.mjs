@@ -1351,11 +1351,14 @@ function nearPoint(call, point, epsilon = 0.001) {
   assert(dots.length > 10 && dots.every((dot, i) => nearPoint(dot, sample((i + 1) / (dots.length + 1)).ground)),
     "every warning dot follows the ground beneath the shell");
   for (const facing of [0, Math.PI / 2, Math.PI, -Math.PI / 2, Math.PI / 4, undefined]) {
-    const dust = new RecordingGraphics();
+    const dust = new RecordingGraphics(), shadows = new RecordingGraphics();
     const launch = { x: 101, y: 53, toX: 101, toY: 253, facing, seed: 42 };
-    drawMortarDust({ _feedbackGfx: dust }, launch, 0.3);
+    drawMortarDust({ _feedbackGfx: dust, _groundFeedbackGfx: shadows }, launch, 0.3);
     const heading = facing ?? Math.PI / 2;
-    const pixels = dust.calls.filter(call => call[0] === "drawRect");
+    const isShadow = ([op, color]) => op === "beginFill" && color === 0x624c33;
+    assert(shadows.calls.some(isShadow) && !dust.calls.some(isShadow) && dust.calls.length > 0,
+      "launch shadows stay on the ground beneath airborne dust");
+    const pixels = [...dust.calls, ...shadows.calls].filter(call => call[0] === "drawRect");
     assert(pixels.length > 10 && pixels.every(([, x, y, w, h]) =>
       onGrid(x - launch.x) && onGrid(y - launch.y) && onGrid(w) && h === texel &&
       (x + w / 2 - launch.x) * Math.cos(heading) + (y + h / 2 - launch.y) * Math.sin(heading) < 0),
