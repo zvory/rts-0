@@ -69,6 +69,29 @@ for (const kind of [KIND.ANTI_TANK_GUN, KIND.ARTILLERY, KIND.MORTAR_TEAM]) {
   effects.applySnapshotEvents([attack], 400, id => id === gun.id ? gun : packed);
   assert.equal(effects.vehicleHits.sample(packed, 500) & 127, 64 + 28, kind + " packed rear");
 }
+// Server MG rays stop at collision clearance, sometimes short of the armor.
+for (const [kind, radius] of [
+  [KIND.SCOUT_CAR, 11.8], [KIND.COMMAND_CAR, 10.2], [KIND.ROCKET_LAUNCHER, 14.4],
+  [KIND.ANTI_TANK_GUN, 13], [KIND.MORTAR_TEAM, 15.6], [KIND.ARTILLERY, 11.925],
+]) {
+  const target = { ...victim, kind, state: STATE.MOVE };
+  const shot = { ...attack, weaponKind: WEAPON_KIND.MACHINE_GUNNER_MG,
+    shotOrigin: [140, 240], toPos: [140, 100 + radius] };
+  const effects = new VisualEffectBuffers();
+  effects.applySnapshotEvents([shot], 0, () => target);
+  const contact = effects.muzzleFlashes[0].bulletContact;
+  assert.equal(contact.y, 100 + VEHICLE_HULLS[kind].width / 2 - 6, kind + " visible flank");
+  assert.equal(effects.vehicleHits.sample(target, contact.durationMs) & 127, 6);
+  effects.applySnapshotEvents([shot], 100, () => ({ ...target, y: 50 }));
+  assert.equal(effects.muzzleFlashes[1].bulletContact, undefined, "target moved away");
+}
+{
+  const target = { ...victim, kind: KIND.ANTI_TANK_GUN };
+  const effects = new VisualEffectBuffers();
+  effects.applySnapshotEvents([{ ...attack, weaponKind: WEAPON_KIND.MACHINE_GUNNER_MG,
+    shotOrigin: [0, 112.5], toPos: [140 - Math.sqrt(13 ** 2 - 12.5 ** 2), 112.5] }], 0, () => target);
+  assert.equal(effects.muzzleFlashes[0].bulletContact, undefined, "ray grazes padding only");
+}
 const bullets = new VisualEffectBuffers();
 bullets.applySnapshotEvents([{ ...attack, weaponKind: WEAPON_KIND.SCOUT_CAR_MG,
   shotOrigin: [275, 100], toPos: [165, 100] }], 0, lookup);

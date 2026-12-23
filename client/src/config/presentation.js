@@ -4,8 +4,7 @@
 import { KIND, TERRAIN } from "../protocol.js";
 import { entityBodyRadius } from "./rules_mirror.js";
 
-// Ground vehicles only. Contact bounds enclose the simulation body so
-// scattered bullet endpoints can be extended to the visible silhouette.
+// Visual contact bounds for ground vehicles, independent of collision clearance.
 export const VEHICLE_HULLS = Object.freeze({
   [KIND.TANK]: { length: 65, width: 38 },
   [KIND.SCOUT_CAR]: { length: 44, width: 23 },

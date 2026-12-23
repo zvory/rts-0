@@ -1,5 +1,5 @@
 import { CONTACT_LIFT, hullFacing, VehicleHits } from "./state_vehicle_hits.js";
-import { VEHICLE_HULLS as modelHull, TICK_HZ, STATS, ESCAPE_TRAIL_DURATION_MS, ARTILLERY_OUTER_RADIUS_TILES, MORTAR_OUTER_RADIUS_TILES, MORTAR_IMPACT_DURATION_MS } from "./config.js";
+import { VEHICLE_HULLS as modelHull, MORTAR_BODY, TICK_HZ, STATS, ESCAPE_TRAIL_DURATION_MS, ARTILLERY_OUTER_RADIUS_TILES, MORTAR_OUTER_RADIUS_TILES, MORTAR_IMPACT_DURATION_MS } from "./config.js";
 import { EVENT, KIND, STATE, WEAPON_KIND, daoForKind, isBuilding, isUnit } from "./protocol.js";
 import { sampleWeaponRecoilCycle } from "./weapon_recoil_cycle.js";
 
@@ -29,8 +29,23 @@ function hullContact(shot, target, tileSize) {
   return { x: target.x + dx / distance, y: target.y + dy / distance - CONTACT_LIFT, normal };
 }
 
-// MG endpoints lie on the smaller simulation body. Walk back along the
-// actual scattered ray to the first model face, once when the event arrives.
+// MG rays stop at the simulation body, including collision clearance.
+// A deployed gun may also face across its travel footprint.
+function withinHitBounds(target, x, y) {
+  const body = target.kind === KIND.MORTAR_TEAM ? MORTAR_BODY : STATS[target.kind].body;
+  const pad = body.clearance + .01; // Allow for world-coordinate rounding.
+  if (target.kind === KIND.MORTAR_TEAM || target.kind === KIND.ANTI_TANK_GUN) {
+    return Math.hypot(x, y) <= body.width / 2 + pad;
+  }
+  const c = Math.cos(target.facing || 0), s = Math.sin(target.facing || 0);
+  const along = Math.abs(x * c + y * s), across = Math.abs(y * c - x * s);
+  if (target.kind === KIND.TANK || target.kind === KIND.ARTILLERY) {
+    return along <= body.length / 2 + pad && across <= body.width / 2 + pad;
+  }
+  // Cars and trucks have rounded ends.
+  return Math.hypot(Math.max(0, along - (body.length - body.width) / 2), across) <= body.width / 2 + pad;
+}
+
 function recordBulletContact(ev, end, entityById, hits, createdAt) {
   if (!end || !ev.to || (ev.weaponKind !== WEAPON_KIND.MACHINE_GUNNER_MG
       && ev.weaponKind !== WEAPON_KIND.SCOUT_CAR_MG && ev.weaponKind !== WEAPON_KIND.TANK_COAX
@@ -47,11 +62,16 @@ function recordBulletContact(ev, end, entityById, hits, createdAt) {
   const u = x * c + y * s, v = y * c - x * s;
   const du = dx * c + dy * s, dv = dy * c - dx * s;
   const halfL = body.length / 2, halfW = body.width / 2;
-  // The snapshot may already have moved past the shot.
-  if (Math.abs(u) > halfL || Math.abs(v) > halfW) return;
+  // Extend a confirmed MG ray beyond its endpoint only while that point
+  // still lies on the vehicle. Never chase a target that has moved away.
+  const outside = Math.abs(u) > halfL || Math.abs(v) > halfW;
+  if (outside && (!ev.shotOrigin || ev.weaponKind === WEAPON_KIND.RIFLEMAN_RIFLE ||
+      !withinHitBounds(target, x, y))) return;
   const t = Math.min(du ? (Math.sign(du) * halfL - u) / du : Infinity,
                      dv ? (Math.sign(dv) * halfW - v) / dv : Infinity);
-  if (!(t >= 0 && t < 1)) return;
+  if (!(t < 1)) return;
+  // The line may graze the collision padding without crossing the model.
+  if (outside && (Math.abs(u + du * t) > halfL + 1e-6 || Math.abs(v + dv * t) > halfW + 1e-6)) return;
   // Rifles use simulation ticks between centers. MG tracers travel only
   // to the visible strike, even when drawn from an animated muzzle.
   const durationMs = ev.weaponKind === WEAPON_KIND.RIFLEMAN_RIFLE
