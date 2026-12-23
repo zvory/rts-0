@@ -207,17 +207,6 @@ pub(super) fn fire(
     let count = rules::MG_CYCLE_BULLETS as u32;
     let gap = cycle.ticks / count + u32::from(u32::from(cycle.fired) < cycle.ticks % count);
     let prior = cycle.victims.iter().filter(|&&id| id == victim).count();
-    if let Some(source) = entities.get_mut(attacker) {
-        if let Some(combat) = source.combat.as_mut() {
-            combat.mg_cycle = if let Some(slot) = cycle.victims.get_mut(ray) {
-                *slot = victim;
-                cycle.fired += 1;
-                Some(cycle)
-            } else {
-                None
-            };
-        }
-    }
     let outcome = if entities
         .get(victim)
         .is_some_and(|v| teams.is_enemy_owner(owner, v.owner) || victim == intended)
@@ -243,6 +232,20 @@ pub(super) fn fire(
     } else {
         None
     };
+    if let Some(source) = entities.get_mut(attacker) {
+        if let Some(combat) = source.combat.as_mut() {
+            combat.mg_cycle = if let Some(slot) = cycle.victims.get_mut(ray) {
+                // A friendly blocker stops the ray but earns no damage toward a later ordered hit.
+                if outcome.is_some() {
+                    *slot = victim;
+                }
+                cycle.fired += 1;
+                Some(cycle)
+            } else {
+                None
+            };
+        }
+    }
     let reveals_attacker = outcome.as_ref().is_some_and(|shot| shot.reveals_attacker);
     let source = entities.get(attacker);
     let reveal = reveals_attacker
