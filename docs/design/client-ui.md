@@ -2617,7 +2617,8 @@ presentation, ownership, capture, backend, parity-gate, and benchmark contracts 
   Panzerfausts switch between sampled poses. Only launcher windup and launcher recoil draw
   the tube forward. The other models turn with their body.
   Dao Masters, other factions without models and non-palette colors
-  keep the animated HUD rig path with its own poses, ranks and recoil.
+  keep the animated HUD rig path with its own poses, ranks and recoil. Preparation and
+  first sight load only the current rank’s frames, even for Adepts and Masters of the same color.
   `MinimapUnitIcons` shares loaded sheets and white flash masks across poses. Initial
   loading, capture readiness, cancellation and destruction cover both paths. The browser
   and native exporter supply their own image loaders. Pending loads never draw dots.

@@ -29,6 +29,7 @@ export class MinimapUnitIcons {
     // kind -> color -> part -> entry. Per-frame draws resolve entries without building string keys.
     this.entriesByKind = new Map();
     this.primedAnimations = new Set();
+    this.primedMasters = new Set();
     this.controller = new AbortController();
     // Portrait decoding is main-thread work (SVG parse, embedded sheet decode, rasterization).
     // Load one portrait per host task, parts a draw needs now before primed animation frames,
@@ -117,7 +118,7 @@ export class MinimapUnitIcons {
 
   async prepare(requests) {
     const entries = requests.flatMap(request =>
-      this._model(request, request.color) ?? this._parts(request.kind).map(part => this.request(request.kind, request.color, part)));
+      this._model(request, request.color) ?? this._parts(request).map(part => this.request(request.kind, request.color, part)));
     await Promise.all(entries.map(entry => entry.promise));
     const failed = entries.find(entry => entry.error);
     if (failed) throw failed.error;
@@ -169,8 +170,8 @@ export class MinimapUnitIcons {
     this.animation?.beginFrame(entities, state, now);
   }
 
-  _parts(kind) {
-    const parts = this.animation?.parts(kind);
+  _parts({ kind, daoMaster }) {
+    const parts = this.animation?.parts(kind, !!daoMaster);
     if (parts) return parts;
     if (kind === "tank") return ["hull", "turret"];
     if (kind === "anti_tank_gun") return ["packed-base", "packed-barrel", "deployed-base", "deployed-barrel"];
@@ -199,9 +200,11 @@ export class MinimapUnitIcons {
       // Live matches do not call prepare(). Load the bounded frame set on first sight,
       // so a later shot or setup transition does not start decoding a missing marker.
       const byPart = this._partEntries(entity.kind, color);
-      if (!this.primedAnimations.has(byPart)) {
-        this.primedAnimations.add(byPart);
-        for (const part of this._parts(entity.kind)) this.request(entity.kind, color, part, { urgent: false });
+      // Adepts and Masters can share a kind and color but use different frames.
+      const primed = entity.daoMaster ? this.primedMasters : this.primedAnimations;
+      if (!primed.has(byPart)) {
+        primed.add(byPart);
+        for (const part of this._parts(entity)) this.request(entity.kind, color, part, { urgent: false });
       }
       const size = unitPngSize(entity.kind, canvasSize);
       for (const layer of animated) this._drawLayer(context, entity, color,
@@ -259,6 +262,7 @@ export class MinimapUnitIcons {
     this.entries.clear();
     this.entriesByKind.clear();
     this.primedAnimations.clear();
+    this.primedMasters.clear();
   }
 }
 
