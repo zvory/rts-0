@@ -54,7 +54,8 @@ COPY docs/context ./docs/context
 COPY docs/design ./docs/design
 COPY docs/wiki ./docs/wiki
 
-RUN test -s ./client/vendor/sim-wasm/rts_sim_wasm.js \
+RUN test -s ./client/assets/snapshot-streams/fixed-roster-hellhole.rtsstream \
+    && test -s ./client/vendor/sim-wasm/rts_sim_wasm.js \
     && test -s ./client/vendor/sim-wasm/rts_sim_wasm_bg.wasm \
     && test -s ./client/assets/entrenchments/model-earthworks-v1.png \
     && test -s ./client/assets/rigs/anti-tank-gun-noshield-lowdetail/anti-tank-gun-noshield-lowdetail-white-v1-alpha.png \

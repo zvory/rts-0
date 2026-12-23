@@ -76,6 +76,7 @@ const dockerignoreEntries = new Set(
     .filter((line) => line && !line.startsWith("#")),
 );
 
+const stressTestRecording = "client/assets/snapshot-streams/fixed-roster-hellhole.rtsstream";
 const dockerBuildRoots = new Set([
   ".dockerignore",
   "Dockerfile",
@@ -115,7 +116,7 @@ for (const excludedPath of [
     throw new Error(`.dockerignore must exclude deploy-irrelevant path ${excludedPath}`);
   }
 }
-for (const buildInput of ["!docs/context", "!docs/design", "!scripts/build-sim-wasm.sh"]) {
+for (const buildInput of [`!${stressTestRecording}`, "!docs/context", "!docs/design", "!scripts/build-sim-wasm.sh"]) {
   if (!dockerignoreEntries.has(buildInput)) {
     throw new Error(`.dockerignore must retain Docker build input ${buildInput}`);
   }
@@ -227,6 +228,7 @@ for (const kind of Object.values(KIND)) {
 const paintSources = new Map([...liveStripPages, ...createLivePngRigAtlases().values()]
   .filter(asset => asset.teamPaint && !asset.teamPaint.baseImage).map(asset => [`./client${new URL(asset.image, "http://localhost").pathname}`, asset]));
 const checkedInRuntimeAssets = [
+  `./${stressTestRecording}`,
   ...Array.from(runtimeSpriteAssets).sort(),
 ];
 for (const asset of checkedInRuntimeAssets) {
