@@ -11,6 +11,11 @@ const project = `
   float modelZ = (localView.z - viewMatrix[3].z) * projectionMatrix[0][0] * .5;
   float lensW = max(.01, 1. - modelZ * modelLens.z);
   clip.xy = (clip.xy + vec2(2., -2.) * modelLens.xy * modelZ) / lensW;
+  // Depth must be affine in screen space. Divide its displacement from
+  // the model origin by the same W as XY, so a sloped face stays planar
+  // across triangles. Keep even extreme zooms inside this body's layer.
+  float originZ = projectionMatrix[2][2] * viewMatrix[3].z + projectionMatrix[3].z;
+  clip.z = clamp(originZ + (clip.z - originZ) / lensW, -1., 1.);
   vec2 offsetPx = vec2(clip.x, -clip.y) * screenBox.z;
   offsetPx.y += screenBox.w;
   // Apply perspective at the ground anchor, keeping model offsets upright.

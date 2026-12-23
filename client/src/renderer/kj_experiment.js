@@ -1,10 +1,10 @@
-import { modelMuzzle } from "./model_perspective.js";
 import { collapse, savePose } from "./articulated_fall.js";
 import { isDiscipleKind, KIND } from "../protocol.js";
 import { cultivatorItemTier, updateItemRadiance, destroyItemRadiance } from "./item_radiance.js";
 import { createModelLighting, MODEL_CAMERA_ELEVATION, VEHICLE_MODEL_SPAN as span } from "./model_lighting.js";
 import { outlineDirection, recordModelOutline } from "./model_outline.js";
 import { VehicleBatches } from "./vehicle_batches.js";
+import { modelMuzzle } from "./model_perspective.js";
 import { ModelGroups } from "./model_groups.js";
 import { modelScale } from "./lab_model_render.js";
 import * as THREE from "/assets/experiments/rifleman-live-3d/three/three.module.js";
