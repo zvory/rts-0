@@ -1,3 +1,4 @@
+import { damageTier } from "./vehicle_damage.js";
 import { groupDiscipleParts } from "./disciple_parts.js";
 import { stageBuilding } from "./building_construction.js";
 import { isConstructionScaffold } from "./entity_state.js";
@@ -154,6 +155,15 @@ export function createKjExperiment() {
         aim: facing - context.weaponVisualFacing,
         color: hexToInt(context.teamColor),
       };
+      if (kind === KIND.TANK || kind === KIND.SCOUT_CAR) {
+        const hits = entity.vehicleHits ?? 0;
+        const tier = damageTier(entity);
+        if (tier >= 2) {
+          params.wear = tier;
+          params.hitSide = (hits ? hits & (1 << 21) : entity.id % 2) ? 1 : -1;
+        }
+        instance.damageWord = (tier << 21) | (hits & 0x1fffff);
+      }
       instance.model.update(params);
       instance.container.position.set(entity.x, entity.y);
       instance.container.rotation = 0;
@@ -168,7 +178,8 @@ export function createKjExperiment() {
       // Six bits per direction, four for deployment, three flags, then rack count.
       const pose = heading | (aim << 6) | (setup << 12) |
         (context.frameStripMoving ? 1 << 16 : 0) | (context.busy ? 1 << 17 : 0) |
-        (motion.shotAge < 0.8 ? 1 << 18 : 0) | (motion.rocketRackCount << 19);
+        (motion.shotAge < 0.8 ? 1 << 18 : 0) | (motion.rocketRackCount << 19) |
+        ((params.wear ?? 0) << 24) | (params.hitSide < 0 ? 1 << 26 : 0);
       instance.container.alpha = context.shotRevealAlpha ?? options.alpha ?? 1;
       const itemRadianceTier = disciple ? cultivatorItemTier(entity) : 0;
       if (options.poolName === "liveUnitRigs") {

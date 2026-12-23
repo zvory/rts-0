@@ -319,6 +319,7 @@ export class GameState extends VisualEffectBackedState {
     this._curRecvTime = receivedAt;
     this._curById = new Map();
     for (const e of entities) this._curById.set(e.id, e);
+    this.visualEffects.vehicleHits.prune(this._curById, this._prevById);
     this.visualEffects.pruneRecoilForSnapshot(this._curById);
     this.resources = {
       steel: msg.steel ?? 0,
@@ -597,7 +598,10 @@ export class GameState extends VisualEffectBackedState {
   }
 
   _applyDisplayEntity(entity, now) {
-    return this._applyOptimisticEntity(this._applyPredictedProgress(entity));
+    const display = this._applyOptimisticEntity(this._applyPredictedProgress(entity));
+    if (display.kind !== KIND.TANK && display.kind !== KIND.SCOUT_CAR) return display;
+    const vehicleHits = this.visualEffects.vehicleHits.sample(display, now);
+    return vehicleHits ? { ...display, vehicleHits } : display;
   }
 
   _applyPredictedProgress(entity) {

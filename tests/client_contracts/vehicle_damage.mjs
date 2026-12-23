@@ -1,0 +1,97 @@
+import assert from "node:assert/strict";
+import { GameState } from "../../client/src/state.js";
+import * as T from "../../client/assets/experiments/rifleman-live-3d/three/three.module.js";
+import { EVENT, KIND, WEAPON_KIND } from "../../client/src/protocol.js";
+import { VisualEffectBuffers } from "../../client/src/state_visual_effects.js";
+import { VehicleHits } from "../../client/src/state_vehicle_hits.js";
+import { damageTier } from "../../client/src/renderer/vehicle_damage.js";
+import { VehicleExhaust } from "../../client/src/renderer/vehicle_exhaust.js";
+import { build as tank } from "../../client/src/renderer/kj_tank.js";
+import { build as scout } from "../../client/src/renderer/kj_scout_car.js";
+
+const victim = { id: 2, kind: KIND.TANK, x: 140, y: 100, facing: 0, hp: 122, maxHp: 292 };
+const gun = { id: 1, kind: KIND.ANTI_TANK_GUN, x: 0, y: 100 };
+const attack = { e: EVENT.ATTACK, from: 1, to: 2, weaponKind: WEAPON_KIND.ANTI_TANK_GUN, toPos: [140, 100] };
+const lookup = id => id === 1 ? gun : victim;
+const effects = new VisualEffectBuffers();
+effects.applySnapshotEvents([attack], 0, lookup);
+const hits = effects.vehicleHits;
+assert.equal(hits.sample(victim, 65), 0, "no early scorch");
+const rear = hits.sample(victim, 67);
+assert.equal(rear & 127, 64 + 4, "explosive mark at rear center");
+assert.equal(hits.sample({ ...victim, facing: 1, x: 250 }, 100), rear, "contact stays on the same plate");
+const miss = new VisualEffectBuffers();
+miss.applySnapshotEvents([attack, { e: EVENT.MISS, to: 2 }], 0, lookup);
+assert.equal(miss.vehicleHits.sample(victim, 1000), 0);
+const rocket = new VisualEffectBuffers();
+rocket.addPanzerfaustShot({ fromX: 140, fromY: 250, toX: 140, toY: 100 }, 0, victim);
+rocket.addPanzerfaustImpact({ x: 140, y: 100 }, 500, lookup);
+assert.equal(rocket.vehicleHits.sample(victim, 500) & 127, 64 + 22, "near side hit");
+const bullets = new VisualEffectBuffers();
+bullets.applySnapshotEvents([{ ...attack, weaponKind: WEAPON_KIND.SCOUT_CAR_MG,
+  shotOrigin: [275, 100], toPos: [165, 100] }], 0, lookup);
+assert.equal(bullets.vehicleHits.sample(victim, 0), 0);
+assert.equal(bullets.vehicleHits.sample(victim, 60) & 127, 46, "front bullet dent");
+for (let n = 0; n < 80; n++) {
+  hits.add(victim, { x: 172, y: 76 + n % 36 }, 200 + n, false);
+  hits.sample(victim, 200 + n);
+}
+assert.equal((hits.sample(victim, 300) >> 14) & 127, rear & 127, "a burst retains the crater");
+hits.prune(new Map([[2, { ...victim, shotReveal: true }]]));
+assert.equal(hits.sample(victim, 300), 0, "lose history across fog");
+const blast = new VehicleHits();
+const current = new Map([[2, victim]]);
+const full = new Map([[2, { ...victim, hp: 292 }]]);
+const impact = { x: 140, y: 132, radiusTiles: 2, createdAt: 100 };
+blast.blast(impact, [victim], current, 32);
+assert.equal(blast.sample(victim, 200), 0, "nearby blast without damage");
+blast.blast(impact, [victim], full, 32);
+assert.equal(blast.sample(victim, 200) & 127, 64 + 22);
+blast.prune(full, current);
+assert.equal(blast.records.size, 0, "repair clears scars");
+assert.deepEqual([100, 80, 55, 25, 0].map(hp => damageTier({ ...victim, maxHp: 100, hp })), [0,1,2,3,0]);
+const smoke = new VehicleExhaust(null, null);
+let emitted = 0;
+smoke.puff = () => emitted++;
+smoke.update([victim], [], 125, (_, p) => p);
+assert.equal(emitted, 4);
+emitted = 0;
+smoke.update([{ ...victim, hp: 20 }], [], 140, (_, p) => p);
+assert.equal(emitted, 5);
+for (const [build, kind] of [[tank, KIND.TANK], [scout, KIND.SCOUT_CAR]]) {
+  const model = build(T, kind);
+  const pose = wear => {
+    model.update({ wear, hitSide: -1 });
+    const panels = [];
+    model.root.traverse(p => {
+      if (p.userData.hullPanel) panels.push([p.visible, ...p.position.toArray(), ...p.quaternion.toArray()]);
+    });
+    return panels;
+  };
+  const clean = pose(0);
+  assert.notDeepEqual(pose(2), clean, kind + " bends panels");
+  assert.ok(pose(3).some(([visible]) => !visible), kind + " sheds parts");
+  assert.deepEqual(pose(0), clean, kind + " next instance resets the scratch rig");
+}
+
+// Sample at presentation time even if no new snapshot arrived at impact.
+{
+  const game = new GameState({
+    playerId: 1, tick: 0,
+    map: { width: 8, height: 8, tileSize: 32, terrain: new Array(64).fill(0), resources: [] },
+    players: [{ id: 1, name: "A", color: "#ff0000" }, { id: 2, name: "B", color: "#0000ff" }],
+  });
+  let now = 500;
+  game.setRenderClock({ now: () => now });
+  const vehicle = { ...victim, owner: 1 };
+  game.applySnapshot({ tick: 1, entities: [vehicle, { ...gun, owner: 2 }], events: [attack] });
+  assert.equal(game.entitiesInterpolated(1)[0].vehicleHits, undefined);
+  now += 100;
+  const frame = game.entityVariants(1);
+  assert.equal(frame.interpolatedEntities[0].vehicleHits & 127, 68);
+  assert.equal(frame.authoritativeEntities[0].vehicleHits, undefined);
+  assert.equal(vehicle.vehicleHits, undefined);
+  game.applySnapshot({ tick: 2, entities: [], events: [] });
+  game.applySnapshot({ tick: 3, entities: [vehicle], events: [] });
+  assert.equal(game.entityById(2).vehicleHits, undefined);
+}

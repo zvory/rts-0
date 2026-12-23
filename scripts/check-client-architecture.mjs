@@ -94,6 +94,7 @@ const AREA_BY_FILE = new Map(Object.entries({
   "state_selection.js": "model",
   "state_queries.js": "model",
   "state_ground_decals.js": "model",
+  "state_vehicle_hits.js": "model",
   "state_visual_effects.js": "model",
   "weapon_recoil_cycle.js": "model",
   "apm_tracker.js": "model",
@@ -279,7 +280,7 @@ const LARGE_FILE_BASELINES = new Map(Object.entries({
   // Death decals add a narrow browser-local decal queue owned by GameState.
   // WASM display progress replaces the parallel JS calculator with sparse baseline-validated
   // progress patches composed at GameState's existing display-overlay seam.
-  "state.js": 31845, // Cosmic Energy authoritative resource mirror.
+  "state.js": 32107, // Prune visible hull hits and attach the sampled display value.
   // Lab MVP2 Phase 5 routes lab setup-tool cancellation through the input controller.
   // Shop delivery preview logic lives in a focused input collaborator.
   "input/index.js": 40954,

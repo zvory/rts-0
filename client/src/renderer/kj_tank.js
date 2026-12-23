@@ -1,3 +1,4 @@
+import { hullCoordinates } from "./vehicle_damage.js";
 import { machineGun } from "./kj_machine_gun.js";
 import { tankShadowMesh } from "./tank_shadow_mesh.js";
 import { tankBelt } from "./tank_tracks.js";
@@ -21,6 +22,7 @@ export function build(T, kind) {
     pi = Math.PI;
   const wheels = [];
   const skirts = [];
+  const radiators = [];
   const make = (parent, x = 0, y = 0, z = 0) => {
     const part = new T.Group();
     parent.add(part);
@@ -135,6 +137,7 @@ export function build(T, kind) {
     // Four skirt panels and separate front mudguards.
     for (let i = 0; i < 4; i++) {
       const panel = make(hull, s * 1.74, 1.14, (i - 1.5) * 1.24);
+      panel.userData.hullPanel = true;
       skirts.push({ panel, rest: panel.position.clone(), s, i });
       box(panel, team, 0, 0, 0, 0.09, 0.39, 1.21, 0, 0, -s * 0.37);
     }
@@ -143,9 +146,12 @@ export function build(T, kind) {
     lamp(s * 1.36, 1.32, 2.79, 0.124);
     // Paired radiator grilles flanking a central engine cover.
     for (const z of [-2.42, -1.63]) {
+      const grille = make(hull, s * 1.055, 1.5, z);
+      grille.userData.hullPanel = true;
+      radiators.push({ grille, s, z });
       box(hull, black, s * 1.055, 1.5, z, 0.96, 0.05, 0.71);
       for (let i = -2; i <= 2; i++)
-        box(hull, steel, s * 1.055, 1.535, z + i * 0.129, 0.87, 0.045, 0.066, -0.3);
+        box(grille, steel, 0, 0.035, i * 0.129, 0.87, 0.045, 0.066, -0.3);
     }
     cyl(hull, shade, s * 0.83, 1.51, 2.09, 0.355, 0.06);
     cyl(hull, team, s * 0.83, 1.55, 2.09, 0.31, 0.05);
@@ -210,6 +216,7 @@ export function build(T, kind) {
       geo.setAttribute("position", new T.Float32BufferAttribute(positions, 3));
       geo.setAttribute("color", new T.Float32BufferAttribute(colors, 3));
       geo.computeVertexNormals();
+      if (part !== shoe) hullCoordinates(T, geo, part, hull, 1.8, 3);
       part.add(new T.Mesh(geo, mat));
     }
   }
@@ -368,6 +375,22 @@ export function build(T, kind) {
     }
   }
   const inverseHull = new T.Quaternion();
+  // The shared rig is posed repeatedly. Adjacent rows with the same
+  // damage reuse the panel pose, including the common intact case.
+  let lastDamage = null;
+  function posePanels(wear, hitSide) {
+    for (const { panel, s, i } of skirts) {
+      const severity = s === hitSide ? wear : 0;
+      panel.visible = !(severity >= 2 && i === 1 || severity >= 3 && i === 3);
+      panel.rotation.x = severity >= 2 && i === 0 ? -.25 : 0;
+      panel.rotation.z = severity >= 3 && i === 2 ? s * .82 : 0;
+    }
+    for (const { grille, s, z } of radiators) {
+      const bend = s === hitSide && z < -2 ? Math.max(0, wear - 1) : 0;
+      grille.position.y = 1.5 + bend * .19;
+      grille.rotation.set(bend * .37, s * bend * .21, s * bend * .14);
+    }
+  }
   function update({
     time = 0,
     wheelTravel = 0,
@@ -386,8 +409,17 @@ export function build(T, kind) {
     wreckMs,
     wreckVariant = 0,
     quietWreck = false,
+    wear = 0, hitSide = 1,
   }) {
-    if (wrecked) resetWreck();
+    if (wrecked) {
+      resetWreck();
+      lastDamage = null;
+    }
+    const damage = wear < 2 ? 0 : hitSide * wear;
+    if (damage !== lastDamage) {
+      posePanels(wear, hitSide);
+      lastDamage = damage;
+    }
     wrecked = Number.isFinite(wreckMs);
     paints.color.setHex(color);
     turret.rotation.y = aim;
