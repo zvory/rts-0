@@ -2,6 +2,7 @@
 export function build(T, kind) {
   const root = new T.Group();
   const materials = new Map();
+  const shapes = new Map();
   const paint = new T.MeshStandardMaterial({ roughness: 0.68 });
   paint.userData.teamPaint = true;
   const black = 0x17191c,
@@ -33,7 +34,16 @@ export function build(T, kind) {
               metalness: [edge, steel].includes(c) ? 0.35 : 0,
             }),
       );
-    return add(p, new T.Mesh(g, materials.get(c)), x, y, z);
+    const part = add(p, new T.Mesh(g, materials.get(c)), x, y, z);
+    // Primitive geometry is unmodified. Extrusions include baked translations.
+    if (g.type === "BoxGeometry" || g.type === "CylinderGeometry" || g.type === "SphereGeometry") {
+      const key = JSON.stringify([part.material.id, g.type, g.parameters]);
+      let shape = shapes.get(key);
+      if (!shape) shapes.set(key, shape = { id: shapes.size, copies: 0 });
+      shape.copies++;
+      part.userData.batchPart = shape;
+    }
+    return part;
   }
   function box(p, c, x, y, z, w, h, d, r = 0) {
     if (!r) return mesh(p, c, new T.BoxGeometry(w, h, d), x, y, z);

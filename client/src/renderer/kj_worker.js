@@ -25,8 +25,14 @@ export function build(THREE, kind) {
   const sphere = new THREE.SphereGeometry(0.5, 10, 7);
   const cube = new THREE.BoxGeometry();
   const cylinder = new THREE.CylinderGeometry(0.5, 0.5, 1, 10);
+  // The paints differ only by color, which each instance supplies separately.
+  const shapes = new Map();
   function part(parent, geo, mat, x, y, z, w, h, d) {
     const mesh = new THREE.Mesh(geo, mat);
+    let shape = shapes.get(geo);
+    if (!shape) shapes.set(geo, shape = { id: shapes.size, copies: 0 });
+    shape.copies++;
+    mesh.userData.batchPart = shape;
     mesh.position.set(x, y, z);
     mesh.scale.set(w, h, d);
     parent.add(mesh);

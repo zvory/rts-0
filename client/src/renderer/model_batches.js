@@ -93,7 +93,7 @@ export class ModelBatches {
         }
         // Flash-mask writes depend on part order. Keep one shadow key per
         // source part and page even when the color pass combines them.
-        if (kind === "rocket_launcher") {
+        if (part || kind === "rocket_launcher") {
           item.shadowGeometry = {
             attributes: batch.geometry.attributes, index: batch.geometry.index,
             // Pages pose the same scratch rig, including its unique beveled panels.
