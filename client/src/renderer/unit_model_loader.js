@@ -23,3 +23,18 @@ export async function ensureUnitModels(renderer, surface, params, vehicles = loa
     console.warn("Using sprites for unavailable infantry models", error);
   }
 }
+
+export function resetUnitModels(renderer) {
+  renderer._directModels?.reset();
+  renderer._kjExperiment?.groups.reset();
+  renderer._rifleman3dExperiment?.groups.reset();
+  renderer._panzerfaust3dExperiment?.groups.reset();
+}
+
+export function destroyUnitModels(renderer) {
+  renderer._directModels?.reset();
+  renderer._kjExperiment?.destroy();
+  renderer._rifleman3dExperiment?.destroy();
+  renderer._panzerfaust3dExperiment?.destroy();
+  renderer._directModels?.destroy();
+}

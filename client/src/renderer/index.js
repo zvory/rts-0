@@ -1,3 +1,4 @@
+import { resetUnitModels, destroyUnitModels } from "./unit_model_loader.js";
 import { configureOverlayBatching } from "./frame_batching.js";
 import { HpBarBatch } from "./hp_bar_batch.js";
 import { destroyCliffLoam } from "./cliff_loam.js";
@@ -418,10 +419,7 @@ export class Renderer {
     if (this._destroyed) throw new Error("Cannot present a destroyed Pixi renderer.");
     updateTerrainMaterials(this, nowMs);
     this._sandLayer?.update(nowMs);
-    const present = () => {
-      try { presentBattlefield(this); }
-      finally { this._directModels?.gpu.finish(); }
-    };
+    const present = () => presentBattlefield(this);
     if (this._gpuShadowTimer) {
       this._gpuShadowTimer.measure("renderer.present.total", present);
       this._gpuShadowTimer.poll();
@@ -902,10 +900,7 @@ export class Renderer {
   }
 
   _beginRenderFrame() {
-    this._directModels?.reset();
-    this._kjExperiment?.groups.reset();
-    this._rifleman3dExperiment?.groups.reset();
-    this._panzerfaust3dExperiment?.groups.reset();
+    resetUnitModels(this);
     // Capture readiness is a property of the current rendered frame. A texture can
     // legitimately be unavailable while an atlas is loading, then render normally
     // once it resolves; do not keep that transient fallback pinned forever.
@@ -1287,11 +1282,7 @@ export class Renderer {
   destroy() {
     if (this._destroyed) return;
     this._destroyed = true;
-    this._directModels?.reset();
-    this._kjExperiment?.destroy();
-    this._rifleman3dExperiment?.destroy();
-    this._panzerfaust3dExperiment?.destroy();
-    this._directModels?.destroy();
+    destroyUnitModels(this);
     destroyCliffLoam(this, { releaseTexture: true });
     this._cliffs?.destroy();
     this._cliffs = null;
