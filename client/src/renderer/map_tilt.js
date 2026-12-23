@@ -1,3 +1,4 @@
+import { drawWorld } from "./world_projection.js";
 // Experimental full-battlefield plane; the HUD and marquee stay in screen space.
 // Overscan prevents missing terrain at the far corners after perspective projection.
 import { tiltScreen } from "../camera_tilt.js";
@@ -97,6 +98,7 @@ export class MapTiltPresentation {
 export function presentBattlefield(renderer) {
   try {
     if (renderer._mapTiltDegrees) {
+      if (renderer._worldProjection) return drawWorld(renderer);
       renderer._mapTiltPresentation ||= new MapTiltPresentation(renderer.app);
       renderer._mapTiltPresentation.present(renderer.world, renderer._mapTiltDegrees);
     } else {

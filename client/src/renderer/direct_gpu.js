@@ -7,10 +7,17 @@ const project = `
   vec4 clip = projectionMatrix * localView;
   vec2 offsetPx = vec2(clip.x, -clip.y) * screenBox.z;
   offsetPx.y += screenBox.w;
-  float divisor = 1. + offsetPx.y * directTilt.x;
-  vec2 plane = screenBox.xy + offsetPx * vec2(1., directTilt.y);
-  vec2 ndc = plane * directSheet.xy + directSheet.zw * divisor;
-  gl_Position = vec4(ndc, (modelDepth.z + clip.z * directStep) * divisor, divisor);
+  // Apply perspective at the ground anchor, keeping model offsets upright.
+  if (directTilt.z > 0.) {
+    float w = 1. - screenBox.y * directTilt.z;
+    vec2 center = screenBox.xy * vec2(1., directTilt.w);
+    gl_Position = vec4((center + offsetPx) * directSheet.xy, (modelDepth.z + clip.z * directStep) * w, w);
+  } else {
+    float divisor = 1. + offsetPx.y * directTilt.x;
+    vec2 plane = screenBox.xy + offsetPx * vec2(1., directTilt.y);
+    vec2 ndc = plane * directSheet.xy + directSheet.zw * divisor;
+    gl_Position = vec4(ndc, (modelDepth.z + clip.z * directStep) * divisor, divisor);
+  }
 `;
 
 // Batches own their geometry and materials. Extend the color shader once,
@@ -27,7 +34,7 @@ function install(batch, T, uniforms) {
       attribute vec4 screenBox;
       attribute vec3 modelDepth;
       uniform vec4 directSheet;
-      uniform vec2 directTilt;
+      uniform vec4 directTilt;
       uniform float directStep;
     ` + shader.vertexShader.replace("#include <project_vertex>", project);
     shader.fragmentShader = "uniform vec3 directTint;\n" + shader.fragmentShader.replace(
@@ -98,7 +105,7 @@ export class DirectGpu {
     this.uniforms = {
       directTint: { value: new T.Vector3() },
       directStep: { value: 0 },
-      directTilt: { value: new T.Vector2() },
+      directTilt: { value: new T.Vector4() },
       directSheet: { value: new T.Vector4() },
     };
   }
@@ -116,9 +123,10 @@ export class DirectGpu {
       gl.bindVertexArray(null);
       if (!this.gpu) this.init(gl, groups[0].T);
       const { gpu, target, uniforms } = this;
-      this.flipped = isolated || !!degrees;
+      const screen = !isolated && this.owner._worldProjection?.degrees;
+      this.flipped = isolated || (!!degrees && !screen);
       const tilt = degrees * Math.PI / 180;
-      const crop = !isolated && degrees && this.owner._mapTiltPresentation.sheet.crop;
+      const crop = !isolated && !screen && degrees && this.owner._mapTiltPresentation.sheet.crop;
       const cx = crop ? pixi.screen.width - crop.x : pixi.screen.width / 2;
       const cy = crop ? pixi.screen.height - crop.y : pixi.screen.height / 2;
       const sx = 2 * pixi.resolution / width, sy = 2 * pixi.resolution / height;
@@ -126,10 +134,11 @@ export class DirectGpu {
       const tint = isolated ? 0xffffff : world.tint;
       uniforms.directTint.value.set((tint >> 16 & 255) / 255, (tint >> 8 & 255) / 255, (tint & 255) / 255);
       if (isolated) {
-        uniforms.directTilt.value.set(0, 1);
+        uniforms.directTilt.value.set(0, 1, 0, 0);
         uniforms.directSheet.value.set(1, 1, 0, 0);
       } else {
-        uniforms.directTilt.value.set(Math.tan(tilt) / (3 * pixi.screen.height), 1 / Math.cos(tilt));
+        uniforms.directTilt.value.set(Math.tan(tilt) / (3 * pixi.screen.height), 1 / Math.cos(tilt),
+          screen ? Math.sin(tilt) / (3 * pixi.screen.height) : 0, Math.cos(tilt));
         uniforms.directSheet.value.set(sx, sign * sy, cx * sx - 1, sign * (cy * sy - 1));
       }
       uniforms.directStep.value = .99 / count;

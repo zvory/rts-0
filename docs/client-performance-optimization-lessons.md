@@ -882,6 +882,38 @@ The same 12-frame exact comparison against 703f77814 changed 7.85% of pixels,
 with a mean absolute RGB difference of 0.997/255. All 12 frames differ.
 Fine edges, particularly tracks and weapons, show the change in sampling.
 
+## Local experiment — project the world into the final framebuffer
+
+Keep Three's direct 3D units, and apply the same ground projection at the end of
+Pixi world vertex shaders. This skips writing and resampling the cropped battlefield
+sheet (4360 × 2682 here). Tree cards remain upright. HUD, filter inputs and shadow
+targets keep their own coordinate systems. This result does not require a port to Three.
+
+Pinned main `2ac9965c3`, Chrome 159 on M5 Pro, 1920 × 1080 at DPR 2, uncapped
+fixed-roster Hellhole with experimental graphics and full shadows. Four independent
+12-second runs per version, ordered ABC CBA CBA ABC. Sample nonblocking WebGL fences
+each worker frame, discard 12 initial frames, then average the four rates. P99 below
+is the mean of run-level worker start interval percentiles, not display timing.
+
+| Version | GPU completions/s by run | Mean | P99 ms |
+| --- | --- | ---: | ---: |
+| A main | 99.27, 74.70, 80.61, 79.55 | 83.53 | 62.2 |
+| B direct units with sheet | 88.94, 85.23, 89.47, 85.83 | 87.37 | 37.5 |
+| C direct units and projected world | 101.92, 97.94, 101.71, 96.28 | 99.46 | 33.6 |
+
+Main varied substantially. For a more controlled comparison of B and C we also
+switched the same renderer between them in 48-frame blocks for two 24-second
+runs (BCCB then CBBC). Exclude boundary blocks and the first 11 frames per block.
+C finished the measured frame intervals faster in 44 of 51 pairs, with median
+throughput gains of 7.4% and 6.9%. Fences can cross block boundaries, so compare
+elapsed times within pairs. The older 78.6/s baseline was main at `703f77814`.
+
+Exact pixel parity fails as expected. At 12 deterministic 4K frames with visual time
+1379 ms, mean absolute RGB error was 2.32/255 against A and 2.03/255 against B.
+33.45% of pixels changed versus A, 0.82% by more than 64 in any channel.
+Fine edges look sharper and can alias. Check moving foliage and viewport-edge
+filters separately before shipping. Shader hooks depend on Pixi 8.19.0 internals.
+
 ## Do not repeat these mistakes
 
 - Do not treat full SVG source parts or bindings as live PNG-route work.

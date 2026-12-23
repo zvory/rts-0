@@ -67,6 +67,15 @@ assert.deepEqual(direct.uniforms.directTint.value.toArray(), [1, 1, 1]);
 direct.finish();
 
 target.isRoot = true;
+owner._worldProjection = { degrees: 35 };
+direct.draw([group], 2);
+assert.deepEqual([...screenBox.array.slice(0, 4)], [-90, -34, 24, -12]);
+const angle = 35 * Math.PI / 180;
+assert.equal(direct.uniforms.directTilt.value.z, Math.sin(angle) / 480);
+assert.equal(direct.uniforms.directTilt.value.w, Math.cos(angle));
+assert.equal(direct.uniforms.directSheet.value.y, -2 / 160);
+direct.finish();
+owner._worldProjection.degrees = 0;
 owner._mapTiltDegrees = 0;
 direct.draw([group], 2);
 assert.deepEqual([...screenBox.array.slice(0, 4)], [-90, -34, 24, -12]);

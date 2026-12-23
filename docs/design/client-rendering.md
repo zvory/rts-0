@@ -237,7 +237,14 @@ records. Public projection, ground picking, visible-ground polygons and selectio
 share the worker's homography. With centered screen coordinates `(u,v)`, angle `a`, and
 focal distance `d=3*viewportHeight`, projection is
 `(u/(1-v*sin(a)/d), v*cos(a)/(1-v*sin(a)/d))`. Camera movement changes the sampled ground;
-there is no orbit or yaw. The worker draws an overscan ground sheet to a temporary texture,
+there is no orbit or yaw. In the local direct renderer the worker applies this projection
+to Pixi world vertices in the root framebuffer. The Pixi 8.19.0 WebGL2 shader adapter
+changes homogeneous W and scales clip Y after the normal vertex shader. Three projects
+model anchors with the same denominator, keeping offsets upright and retaining model depth.
+A render boundary resets projection before screen overlays. Intermediate filter and shadow
+textures stay orthographic. Presentation restores the world transform even on exceptions.
+
+Without the adapter the worker draws an overscan ground sheet to a temporary texture,
 then maps it through a perspective mesh. The virtual sheet spans twice the viewport on each axis.
 The worker inverse-projects the viewport corners and renders only the bounding rectangle
 with a small guard for mesh interpolation and filtering. Crop boundaries follow the original

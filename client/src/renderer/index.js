@@ -1,3 +1,4 @@
+import { installWorldProjection } from "./world_projection.js";
 import { resetUnitModels, destroyUnitModels } from "./unit_model_loader.js";
 import { configureOverlayBatching } from "./frame_batching.js";
 import { HpBarBatch } from "./hp_bar_batch.js";
@@ -221,6 +222,7 @@ export class Renderer {
     this.world = new PIXI.Container();
     this.world.sortableChildren = false;
     this.app.stage.addChild(this.world);
+    if (app.renderer.shader) this._worldProjection = installWorldProjection(app);
 
     // One persistent container per layer, in the documented draw order.
     /** @type {Record<string, PIXI.Container>} */
