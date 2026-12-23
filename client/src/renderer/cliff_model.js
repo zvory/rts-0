@@ -1,8 +1,11 @@
-import { CLIFF_FIELD_STEP as step } from "./cliff_field.js";
+import {
+  CLIFF_FIELD_STEP as step,
+  MESA_HEIGHT,
+  cliffNoise,
+} from "./cliff_field.js";
 import { hash2 } from "./shared.js";
-import { COLORS } from "../config.js";
 
-// Chipped sandstone column. Rings run from the flared foot to the soil cap.
+// Chipped sandstone column. Rings run from the flared foot to the overhanging caprock.
 // Each vertex is (east, south, height) in local model coordinates.
 const rings = [
   [
@@ -42,17 +45,33 @@ const rings = [
     [-10, 3, 38],
   ],
   [
-    [-7, -5, 43],
-    [3, -8, 44],
-    [8, -4, 44],
-    [7, 4, 45],
-    [2, 7, 44],
-    [-4, 7, 43],
-    [-8, 3, 44],
+    [-11, -8, 44],
+    [4, -12, 44],
+    [12, -5, 44],
+    [10, 7, 44],
+    [4, 10, 44],
+    [-6, 11, 44],
+    [-12, 4, 44],
   ],
 ];
 const slope = 1.22077459;
-const soil = [16, 8, 0].map((shift) => (COLORS.cliffTop >> shift) & 255);
+const caprock = [184, 128, 83];
+const rim = [219, 162, 103];
+// Unequal sediment beds run across facets and neighboring rock columns.
+const foot = [152, 89, 60];
+const sandstone = [178, 94, 61];
+const seam = [145, 71, 45];
+const ledge = [204, 123, 76];
+
+function bedColor(height) {
+  if (height < 10) return foot;
+  if (height < 14) return ledge;
+  if (height < 21) return seam;
+  if (height < 37) return sandstone;
+  if (height < 40) return ledge;
+  if (height < 48) return seam;
+  return sandstone;
+}
 
 export function bakeCliffModel(
   field,
@@ -88,8 +107,8 @@ export function bakeCliffModel(
       (nx * sun.directionX + ny * sun.directionY + nz * sun.slope) /
         (Math.hypot(nx, ny, nz) * lightLength),
     );
-    const brightness = tone * (0.61 + 0.69 * light);
-    const base = [137, 129, 111];
+    const brightness = tone * (0.71 + 0.46 * light);
+
     const x0 = Math.max(0, Math.ceil(Math.min(a[0], b[0], c[0]) / pixel - 0.5));
     const x1 = Math.min(
       w - 1,
@@ -112,12 +131,10 @@ export function bakeCliffModel(
         if (z <= depth[i]) continue;
         depth[i] = z;
         const grain = hash2(left + x * pixel, top + y * pixel);
-        const bed =
-          (z + 0.025 * (left + x * pixel) + grain) % 7 < 1.1 ? 0.81 : 1;
+        const layer = z + 2.4 * Math.sin((left + x * pixel) / 59) + grain * 0.8;
+        const base = bedColor(layer);
         const shade =
-          brightness *
-          (0.88 + grain * 0.24) *
-          (bed * Math.min(1, 0.68 + z * 0.024));
+          brightness * (0.91 + grain * 0.18) * Math.min(1, 0.63 + z * 0.026);
         for (let k = 0; k < 3; k++)
           pixels[4 * i + k] = Math.round((base[k] * shade) / 4) * 4;
         pixels[4 * i + 3] = 255;
@@ -154,8 +171,8 @@ export function bakeCliffModel(
         ];
       };
       const layers = rings.map((r) => r.map(project)),
-        center = project([0, 0, 46]);
-      const tone = 0.84 + seed * 0.32;
+        center = project([0, 0, 44]);
+      const tone = 0.9 + seed * 0.2;
       for (let i = 0; i < 7; i++) {
         const j = (i + 1) % 7;
         for (let k = 0; k < 4; k++) {
@@ -168,7 +185,7 @@ export function bakeCliffModel(
       }
     }
   }
-  // A continuous soil layer covers the crowns, leaving the broken stone
+  // A flat sandstone shelf covers the crowns, leaving the broken stone
   // exposed along the escarpment. Erode the silhouette inside ROCK cells.
   for (let i = 0; i < depth.length; i++) {
     const z = depth[i];
@@ -190,21 +207,13 @@ export function bakeCliffModel(
       pixels.fill(0, i * 4, i * 4 + 4);
       continue;
     }
-    const groundY = y + z * slope;
-    const crown = field.peakAt(x, groundY);
-    if (
-      edge > 0.012 &&
-      z > 28 &&
-      z > crown - 12 &&
-      field.depthAt(x, groundY) > 0.075
-    ) {
-      const shade = 0.86 + grain * 0.25 + (field.peakAt(x, y) - 52) * 0.024;
-      for (let k = 0; k < 3; k++)
-        pixels[i * 4 + k] = Math.round(soil[k] * shade);
-    } else if (edge <= 0.012 && z > 28 && z > crown - 12) {
-      for (let k = 0; k < 3; k++)
-        pixels[i * 4 + k] = Math.round((105 - k * 13) * (0.87 + grain * 0.28));
-    }
+    if (z < MESA_HEIGHT - 4) continue;
+    const inset = Math.min(edge, field.depthAt(x, y + MESA_HEIGHT * slope));
+    const base = inset < 0.08 + grain * 0.025 ? rim : caprock;
+    const wash =
+      cliffNoise(x / 86, y / 58) * 0.69 + cliffNoise(x / 28, y / 16) * 0.31;
+    const shade = 0.82 + Math.floor(wash * 7) * 0.045 + grain * 0.09;
+    for (let k = 0; k < 3; k++) pixels[i * 4 + k] = Math.round(base[k] * shade);
   }
   return new Uint8Array(pixels.buffer);
 }

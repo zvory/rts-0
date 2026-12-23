@@ -18,7 +18,7 @@ assert.deepEqual(zero.data,baseline.data,"zero-height cliffs exactly match exist
 assert(zero.data.every(value=>value===0));
 assert.equal(supportsUnifiedGpuShadowPass({...map,sun:null}),false);
 
-import { buildCliffLandform, CLIFF_FIELD_STEP } from "../../client/src/renderer/cliff_field.js";
+import { buildCliffLandform, CLIFF_FIELD_STEP, MESA_HEIGHT } from "../../client/src/renderer/cliff_field.js";
 
 const savedPixi=globalThis.PIXI;
 const live={texture:0,geometry:0,shader:0};
@@ -85,6 +85,9 @@ try {
  assert.notDeepEqual(inspectPixels(),firstLight);
  assert.equal(live.texture,count,"replacement releases old targets and retains only the new targets");
  const generated=buildCliffLandform(scene);
+ for (const x of [176,192,208]) {
+  assert.equal(generated.heightAt(x,192),MESA_HEIGHT,"mesa interior stays level across the summit");
+ }
  assert.deepEqual(generated.heightData,firstHeight,"same terrain produces deterministic shadow heights");
  for(let y=0;y<generated.h;y++)for(let x=0;x<generated.w;x++){
   const index=y*generated.w+x,height=generated.heightData[index];
