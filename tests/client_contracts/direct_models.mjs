@@ -26,6 +26,51 @@ class Batch {
   reset() { this.targets.length = 0; }
   destroy() { this.destroyed = true; }
 }
+// Offscreen color work can be omitted only if the next unit keeps its atlas slot.
+for (const tilt of [0, 35, 45]) {
+  const units = new Container();
+  const renderer = {
+    layers: { units }, app: { renderer: { screen: { width: 1200, height: 800 }, resolution: 1.5 } },
+    world: { x: 0, y: 0, scale: { x: 2 } }, _mapTiltDegrees: tilt,
+    _directModels: { groups: [] },
+  };
+  const submitted = [];
+  class BuildingBatch extends Batch {
+    begin(instance) { this.targets.push(instance); }
+    push(_, kind, instance) { submitted.push(this.targets.length); this.begin(instance); }
+  }
+  const family = new ModelGroups(BuildingBatch, T, new T.Scene(), null, 192);
+  const distant = { building: true, modelAnchor: .5, modelSize: 192, container: new Container(units) };
+  const centerX = tilt ? 600 : 300;
+  distant.container.y = tilt ? 400 : 200;
+  distant.container.x = centerX - 1200;
+  const edge = { ...distant, container: new Container(units) };
+  edge.container.x = centerX - 395; // Two CSS pixels of a zoomed 192px tile are still in view.
+  edge.container.y = distant.container.y;
+  family.push(renderer, {}, "barracks", distant);
+  family.push(renderer, {}, "factory", edge);
+  family.push(renderer, {}, "factory", distant, false, {});
+  family.push(renderer, {}, "tank", { ...distant, building: false });
+  assert.deepEqual(submitted, [1, 2, 3], "keep partial tiles, casters and units");
+  assert.equal(family.groups[0].targets[0], distant);
+  family.reset();
+  family.selfShadow = true;
+  family.push(renderer, {}, "barracks", distant);
+  assert.equal(submitted.length, 4, "self-shadow grid still includes distant geometry");
+  family.reset();
+  family.selfShadow = false;
+  renderer.world.x = 2400;
+  family.push(renderer, {}, "barracks", distant);
+  assert.equal(submitted.length, 5, "re-entry draws immediately");
+  if (tilt) {
+    family.reset();
+    distant.container.y = 5000;
+    family.push(renderer, {}, "barracks", distant);
+    assert.equal(submitted.length, 6, "keep fallback body when projection crosses the horizon");
+  }
+  family.destroy();
+}
+
 const previous = globalThis.PIXI;
 const events = [];
 const disposed = [];

@@ -430,7 +430,7 @@ for (let heading = 0; heading < 16; heading++) {
  try {
   globalThis.PIXI={PerspectiveMesh:class{setCorners(...corners){this.corners=corners;}}};
   for (const tilt of [35,45]) for (const rotation of [0,.35,-.4]) {
-   const renderer={_mapTiltDegrees:tilt,app:{renderer:{screen:{width:1200,height:800}}},
+   const renderer={_mapTiltDegrees:tilt,app:{renderer:{screen:{width:1200,height:800},resolution:2}},
     world:{x:-170,y:-90,scale:{x:1.7}}};
    const parent={children:[],addChildAt(child,index){this.children.splice(index,0,child);child.parent=this;}};
    const sprite={x:12,y:-7,rotation,scale:{x:.4,y:.3},pivot:{x:64,y:48},anchor:{x:0,y:0},
@@ -456,6 +456,13 @@ for (let heading = 0; heading < 16; heading++) {
    const mesh=record.uprightMesh;sprite.visible=true;
    updateUprightBuildingSprite(renderer,container,record,true);
    assert.equal(record.uprightMesh,mesh,"reuses GPU mesh across frames");
+   renderer.world.x-=2400;sprite.visible=true;
+   updateUprightBuildingSprite(renderer,container,record,true);
+   assert.equal(mesh.visible,false,"distant building mesh leaves the view");
+   assert.equal(sprite.visible,false,"distant part does not fall back to a flat sprite");
+   renderer.world.x+=2400;sprite.visible=true;
+   updateUprightBuildingSprite(renderer,container,record,true);
+   assert.equal(mesh.visible,true,"panning back restores the original mesh immediately");
    sprite.visible=false;updateUprightBuildingSprite(renderer,container,record,true);
    assert.equal(mesh.visible,false,"hidden animation part cannot leave a stale mesh");
    sprite.visible=true;updateUprightBuildingSprite(renderer,container,record,false);
