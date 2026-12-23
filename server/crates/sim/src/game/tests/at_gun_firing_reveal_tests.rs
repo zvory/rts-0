@@ -517,6 +517,36 @@ fn third_party_combat_does_not_make_hidden_shooter_actionable() {
     );
 }
 
+fn assert_counterfire_next_tick(game: &mut Game, counter: u32, enemy: u32, hp: u32) {
+    let events = game.tick();
+    assert!(
+        events.iter().any(|(_, bucket)| {
+            bucket.iter().any(|event|
+        matches!(event, Event::Attack { from, to, .. } if *from == counter && *to == enemy)
+    )
+        }),
+        "counterfire must launch on the expected reaction tick"
+    );
+    let due = game
+        .state
+        .direct_shots
+        .shots
+        .iter()
+        .find(|shot| shot.attacker == counter && shot.target == enemy)
+        .expect("counterfire in flight")
+        .impact_tick;
+    assert!(due > game.tick_count());
+    while game.tick_count() < due {
+        assert_eq!(game.state.entities.get(enemy).expect("enemy AT gun").hp, hp);
+        game.tick();
+    }
+    assert!(game
+        .state
+        .entities
+        .get(enemy)
+        .is_none_or(|entity| entity.hp < hp));
+}
+
 #[test]
 fn counterfire_against_firing_revealed_target_waits_half_second() {
     let (mut game, enemy_at, counter_at) = hidden_enemy_at_gun_with_counter_fixture();
@@ -568,11 +598,7 @@ fn counterfire_against_firing_revealed_target_waits_half_second() {
         );
     }
 
-    game.tick();
-    assert!(
-        game.state.entities.get(enemy_at).is_none_or(|entity| entity.hp < hp_after_reveal),
-        "counter AT gun should fire after the half-second response delay while reveal remains active"
-    );
+    assert_counterfire_next_tick(&mut game, counter_at, enemy_at, hp_after_reveal);
 }
 
 #[test]
