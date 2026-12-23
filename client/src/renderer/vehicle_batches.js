@@ -27,7 +27,7 @@ function paletteMaterial(source, texture, tracks) {
   return material;
 }
 
-function compile(group, stage, kind) {
+function compile(group, stage, projectedCasters) {
   const { T } = group;
   const joints = [];
   const groups = new Map();
@@ -85,7 +85,7 @@ function compile(group, stage, kind) {
     group.scene.add(mesh);
     for (const g of geometries) g.dispose();
   }
-  return { T, kind, joints, batches, texture, data, stride, count: 0 };
+  return { projectedCasters, joints, batches, texture, data, stride, count: 0 };
 }
 
 export class VehicleBatches extends ModelBatches {
@@ -96,7 +96,7 @@ export class VehicleBatches extends ModelBatches {
       return super.push(stage, kind, instance, entrenched, shadow, pose);
     const separation = this.begin(instance, entrenched, pose, shadow);
     let rig = this.rigs.get(kind);
-    if (!rig) this.rigs.set(kind, rig = compile(this, stage, kind));
+    if (!rig) this.rigs.set(kind, rig = compile(this, stage, instance.model.projectedCasters));
     const caster = shadow?.layer.addRig?.(rig, shadow);
     const offset = caster && (caster.count-1) * rig.stride;
     if (caster) shadow = null;
@@ -121,7 +121,6 @@ export class VehicleBatches extends ModelBatches {
       if (caster) {
         const j = offset + joint.index * 16;
         m.toArray(caster.palette, j);
-        if (belt) caster.palette[j+3] = belt.travel;
       }
       m.toArray(data, i);
       if (separation) {

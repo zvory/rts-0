@@ -1,4 +1,5 @@
 import { machineGun } from "./kj_machine_gun.js";
+import { tankShadowMesh } from "./tank_shadow_mesh.js";
 import { tankBelt } from "./tank_tracks.js";
 import { tankRockAngle } from "./tank_recoil.js";
 
@@ -31,10 +32,6 @@ export function build(T, kind) {
   const turret = make(hull, 0, 1.56, 0.25);
   turret.userData.excludeFromPicking = true;
   const gun = make(turret);
-  chassis.userData.shadowRole = "running";
-  hull.userData.shadowRole = "hull";
-  turret.userData.shadowRole = "turret";
-  gun.userData.shadowRole = "barrel";
   const batches = new Map();
   function add(part, c, geo, x, y, z, rx = 0, ry = 0, rz = 0) {
     if (!batches.has(part)) batches.set(part, new Map());
@@ -307,5 +304,6 @@ export function build(T, kind) {
     hull.quaternion.setFromAxisAngle(axis.set(-z, 0, x), tankRockAngle(age));
     if (moving) hull.rotateX(0.009 * Math.cos(time * 17));
   }
-  return { root, update, muzzle: flash, pintleMuzzle: mg.flash };
+  const projectedCasters = () => tankShadowMesh(T, chassis, hull, turret, gun);
+  return { root, update, projectedCasters, muzzle: flash, pintleMuzzle: mg.flash };
 }

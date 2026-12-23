@@ -1,6 +1,3 @@
-import { tankShadowMesh } from "./tank_shadow_mesh.js";
-import { tracksGLSL } from "./tank_tracks.js";
-
 export function rigVertex(mode) {
   const clip = mode === "clip";
   return `
@@ -27,9 +24,6 @@ export function rigProject(mode, flash = false) {
     pos.y -= aInfo.w;` : `
     mat4 vehiclePose = pose(${flash ? "int(aFlash.w)" : "gl_InstanceID"});
     if (vehiclePose[3].w == 0.) {gl_Position = vec4(2.,2.,2.,1.); return;}
-    if (aJoint.y >= 0.) {
-      ${tracksGLSL("aJoint.y")}
-    }
     vec3 pos = (vehiclePose * vec4(aCorner,1.)).xyz;`}
   vec2 world = aGround.xy + pos.xz * aGround.zw;
   vHeight = pos.y * aGround.z;
@@ -37,7 +31,7 @@ export function rigProject(mode, flash = false) {
 `;
 }
 
-// Compile once. Only the original shadow casters contribute to the mask.
+// A model can supply temporary mask geometry in its animated joints’ local spaces.
 function merge(rig) {
   const vertices = [], joints = [], indices = [];
   function append(source, joint, mask) {
@@ -61,17 +55,15 @@ function merge(rig) {
   }
   if (rig.parts) {
     for (const {node,part,mask} of rig.parts) if (node.castShadow) append(node.geometry,part,mask);
-  } else if (rig.kind === "tank" && rig.joints.some(j => j.node.userData.shadowRole === "running")) {
-    for (const {index, node} of rig.joints) {
-      for (const g of tankShadowMesh(rig.T, node.userData.shadowRole)) {
-        append(g,index,-1);
-        g.dispose();
-      }
-    }
   } else {
-    for (const {index,casters,belt} of rig.joints) {
-      for (const geom of casters) append(geom,index,-1);
-      if (belt) for (let i=0; i<belt.count; i++) append(belt.geometry,index,i);
+    const projected = rig.projectedCasters?.();
+    for (const {index, node, casters} of rig.joints) {
+      const sources = projected ? projected.get(node) : casters;
+      if (!sources) continue;
+      for (const geometry of sources) {
+        append(geometry, index, -1);
+        if (projected) geometry.dispose();
+      }
     }
   }
   return { vertices: new Float32Array(vertices), joints: new Float32Array(joints), indices: new Uint32Array(indices) };
