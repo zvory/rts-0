@@ -13,7 +13,6 @@ export function buildClientPerfWorkloads(env = process.env) {
     || (env.RTS_CLIENT_PERF_DETAILED_SHADOWS === "1" ? "full" : "terrain");
   const uncappedPresentationsEnabled = env.RTS_CLIENT_PERF_UNCAPPED === "1";
   const gpuCompletePresentationsEnabled = env.RTS_CLIENT_PERF_GPU_COMPLETE === "1";
-  const experimentalGraphicsQuery = env.RTS_CLIENT_PERF_EXPERIMENTAL_GRAPHICS === "1" ? "&rtsExperimentalGraphics=1" : "";
   if (gpuCompletePresentationsEnabled && !uncappedPresentationsEnabled) {
     throw new Error("RTS_CLIENT_PERF_GPU_COMPLETE requires RTS_CLIENT_PERF_UNCAPPED=1.");
   }
@@ -39,7 +38,7 @@ export function buildClientPerfWorkloads(env = process.env) {
       id: "fixed-roster-hellhole-stream",
       description: "Client-only playback of Player 1's 2v2 Hellhole projection at the authored 30 Hz cadence.",
       kind: "snapshotStream",
-      url: `/?snapshotStream=fixed-roster-hellhole${experimentalGraphicsQuery}`,
+      url: `/?snapshotStream=fixed-roster-hellhole`,
       setup: {
         snapshotStreamId: "fixed-roster-hellhole",
         snapshotStreamFrameCount: 900,

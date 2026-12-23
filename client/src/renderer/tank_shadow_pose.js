@@ -12,9 +12,9 @@ const parts = TANK_SHADOW_MODEL.parts.map(part => ({
 }));
 const [pivotForward, pivotRight] = TANK_SHADOW_MODEL.rotationPivot.map(n => n * ppu);
 
-// Three boxes replace the one legacy prism only for experimental Tank artwork.
+// Three boxes replace the one legacy prism only for directional Tank artwork.
 // Use the same discrete heading as the bitmap and rotate the turret about the hull's ring.
-export function experimentalTankShadowVolumes(entity) {
+export function vehicleShadowVolumes(entity) {
   if (entity?.kind === KIND.SCOUT_CAR) {
     const count = SCOUT_SIXTEEN_STRIP.directional.directionCount;
     const facing = -Math.PI / 2 + tankEightDirection(entity.facing, count) * Math.PI * 2 / count;

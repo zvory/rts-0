@@ -171,11 +171,9 @@ export function createCaptureMessage({ generation, frameId, captureId, readPixel
 
 export function createPresentationPreferencesMessage(generation, {
   projectedUnitShadowsEnabled = false,
-  experimentalGraphicsEnabled = false,
 } = {}) {
   return request(RENDER_WORKER_MESSAGE.PRESENTATION_PREFERENCES, generation, {
     projectedUnitShadowsEnabled: !!projectedUnitShadowsEnabled,
-    experimentalGraphicsEnabled: !!experimentalGraphicsEnabled,
   });
 }
 
@@ -211,10 +209,6 @@ export function validateRenderWorkerRequest(message, { requireCanvas = false } =
       if (payload?.configuration?.castShadowsEnabled != null
         && typeof payload.configuration.castShadowsEnabled !== "boolean") {
         throw new TypeError("initialize castShadowsEnabled must be boolean");
-      }
-      if (payload?.configuration?.experimentalGraphicsEnabled != null
-        && typeof payload.configuration.experimentalGraphicsEnabled !== "boolean") {
-        throw new TypeError("initialize experimentalGraphicsEnabled must be boolean");
       }
       if (requireCanvas && !payload?.canvas) throw new TypeError("initialize requires a transferred canvas");
       break;
@@ -271,9 +265,6 @@ export function validateRenderWorkerRequest(message, { requireCanvas = false } =
     case RENDER_WORKER_MESSAGE.PRESENTATION_PREFERENCES:
       if (typeof payload?.projectedUnitShadowsEnabled !== "boolean") {
         throw new TypeError("projectedUnitShadowsEnabled must be boolean");
-      }
-      if (payload?.experimentalGraphicsEnabled != null && typeof payload.experimentalGraphicsEnabled !== "boolean") {
-        throw new TypeError("experimentalGraphicsEnabled must be boolean");
       }
       break;
     default:

@@ -18,7 +18,7 @@ import {
   buildingPngRigAtlasFor,
   tankTrapAtlasVariant,
   resourceDepotLookoutAtlas,
-  experimentalTankTrapReady,
+  tankTrapReady,
   buildingPngRigKey,
   buildingPngRigDefinitionFor,
 } from "./rigs/building_png.js";
@@ -96,7 +96,7 @@ export function _drawBuilding(e, colorByOwner, state) {
   const bodyAlpha = underConstruction ? 0.45 : 1;
   const y0 = e.y - h / 2;
   const extractor = e.kind === KIND.STEEL_MINE || e.kind === KIND.PUMP_JACK;
-  if (extractor && !underConstruction && this._experimentalGraphicsEnabled && this._kjExperiment) {
+  if (extractor && !underConstruction && this._kjExperiment) {
     this._kjExperiment.renderBuilding(this, e, this._tintFor(e.owner, colorByOwner), rendererVisualNow(this) / 1000);
   } else if (extractor && this._resourceModels?.sheet) {
     this._resourceModels.extractor(this, e, this._tintFor(e.owner, colorByOwner), rendererVisualNow(this), underConstruction);
@@ -161,19 +161,19 @@ function drawBuildingBody(e, colorByOwner, state, ts, w, h, underConstruction, b
     ? null
     : buildingRigDefinitionFor(this._buildingRigDefinitions, e.kind);
   const pngKey = buildingPngRigKey(e.kind, e.factionId);
-  const useExperimentalTrap = e.kind === KIND.TANK_TRAP && experimentalTankTrapReady(this);
-  const pngDefinition = e.kind === KIND.TANK_TRAP && !useExperimentalTrap
+  const useTrapAtlas = e.kind === KIND.TANK_TRAP && tankTrapReady(this);
+  const pngDefinition = e.kind === KIND.TANK_TRAP && !useTrapAtlas
     ? null
     : buildingPngRigDefinitionFor(this._buildingPngRigDefinitions, pngKey);
-  const basePngAtlas = e.kind === KIND.TANK_TRAP && !useExperimentalTrap
+  const basePngAtlas = e.kind === KIND.TANK_TRAP && !useTrapAtlas
     ? null
     : buildingPngRigAtlasFor(this._buildingPngRigAtlasesByKind, pngKey);
   let pngAtlas = basePngAtlas;
-  if (basePngAtlas && useExperimentalTrap) pngAtlas = tankTrapAtlasVariant(basePngAtlas, e.id);
+  if (basePngAtlas && useTrapAtlas) pngAtlas = tankTrapAtlasVariant(basePngAtlas, e.id);
   if (basePngAtlas && pngKey === KIND.RESOURCE_DEPOT && e.observationPost === true) {
     pngAtlas = resourceDepotLookoutAtlas(basePngAtlas);
   }
-  const pngAtlasTexture = e.kind === KIND.TANK_TRAP && !useExperimentalTrap
+  const pngAtlasTexture = e.kind === KIND.TANK_TRAP && !useTrapAtlas
     ? null
     : this._buildingPngRigAtlasTextures?.get?.(pngKey) ?? null;
   const usePngRig = !!(pngDefinition && pngAtlas && pngAtlasTexture);
@@ -182,12 +182,12 @@ function drawBuildingBody(e, colorByOwner, state, ts, w, h, underConstruction, b
   const pngBodyParts = pngAtlas?.routes?.body;
   const pngShadowParts = pngAtlas?.routes?.shadow;
   const usePngSilhouetteShadow = usePngRig && pngShadowParts.length > 0;
-  if (useExperimentalTrap && usePngRig) drawTankTrapContactPatches(this, e, bodyAlpha);
+  if (useTrapAtlas && usePngRig) drawTankTrapContactPatches(this, e, bodyAlpha);
   const hasSoil = usePngRig && ([KIND.BARRACKS, KIND.TRAINING_CENTRE, KIND.FACTORY,
     KIND.STEELWORKS, KIND.ENGINEERING_COMPLEX].includes(e.kind)
     || (e.kind === KIND.RESOURCE_DEPOT && e.factionId !== "cultivators"));
   const directBuilding = hasSoil && e.factionId !== "cultivators"
-    && this._experimentalGraphicsEnabled && this._kjExperiment;
+    && this._kjExperiment;
   if (hasSoil && (!underConstruction || directBuilding)) drawBuildingSoil(this, e, 1);
   if (hasSoil && e.kind === KIND.RESOURCE_DEPOT && !underConstruction) {
     drawResourceDepotGrounding(this, e, bodyAlpha);

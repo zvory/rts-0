@@ -91,7 +91,7 @@ export function shorelineField(map) {
   }
  }
  const toLand=distanceTo(rounded,width,height,0), toWater=distanceTo(rounded,width,height,1);
- // Without experimental rock cliffs, blue is always zero: neither proximity field is used.
+ // Without rock cliffs, blue is always zero: neither proximity field is used.
  const hasCliffs=!!map.cliffGroundMap&&map.terrain.some(code=>code===TERRAIN.ROCK);
  const cliff=hasCliffs?new Uint8Array(mask.length):null,walkLand=hasCliffs?new Uint8Array(mask.length):null;
  if(hasCliffs) for(let y=0;y<height;y++)for(let x=0;x<width;x++) {

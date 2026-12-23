@@ -5,7 +5,7 @@ import { PNG } from 'pngjs';
 import { STRIP as selectedStrip } from '../../client/src/renderer/rigs/rifleman_sixteen_metadata.js';
 import { STRIP as strip } from '../../client/src/renderer/rigs/rifleman_c_eight_metadata.js';
 import { frameStripFrameIndex, renderFrameStripUnit } from '../../client/src/renderer/rigs/frame_strip_runtime.js';
-import { _experimentalRiflemanFrameStrip } from '../../client/src/renderer/experimental_graphics.js';
+import { _infantryFrameStrip } from '../../client/src/renderer/directional_strips.js';
 import { frameStripShadowOverrides } from '../../client/src/renderer/frame_strip_shadow_overrides.js';
 import { _drawMuzzleFlashes } from '../../client/src/renderer/muzzle_feedback.js';
 import { RecordingGraphics, installFakePixi } from './pixi_fakes.mjs';
@@ -15,13 +15,11 @@ import { composeTeamPaintRgba } from '../../client/src/renderer/rigs/team_paint.
 import { createInspectionPngPixiFactory, FakeContainer } from '../helpers/rig_inspection_pixi.mjs';
 await import('../rifleman_alpha_contracts.mjs');
 
-const renderer = { _experimentalGraphicsEnabled: true, _visualFrameStripTextureFor: () => ({}) };
-const routedStrip = _experimentalRiflemanFrameStrip.call(renderer).strip;
-assert.equal(routedStrip.image, selectedStrip.image, 'opt-in selects the approved artwork');
+const renderer = { _visualFrameStripTextureFor: () => ({}) };
+const routedStrip = _infantryFrameStrip.call(renderer).strip;
+assert.equal(routedStrip.image, selectedStrip.image, 'the renderer selects the approved artwork');
 assert.equal(routedStrip.worldScale, selectedStrip.worldScale * (0.7 * 1.1 * infantrySpriteTuning('rifleman').size), 'directional Rifleman uses the tuned sprite scale');
-assert.equal(_experimentalRiflemanFrameStrip.call(renderer).strip, routedStrip, 'calibrated metadata is cached');
-renderer._experimentalGraphicsEnabled = false;
-assert.equal(_experimentalRiflemanFrameStrip.call(renderer), null, 'opt-out restores the normal route');
+assert.equal(_infantryFrameStrip.call(renderer).strip, routedStrip, 'calibrated metadata is cached');
 assert.equal(strip.groundContactShadow, false);
 // Shadows run before the body refreshes _unitRenderContexts. Launcher recovery
 // must use current recoil when entering and leaving the spent-launcher route.
@@ -29,9 +27,9 @@ const launcher = { id: 2, kind: 'panzerfaust', panzerfaustLoaded: false };
 for (const recovering of [true, false]) {
   const recovery = { recoilWeaponKind: 'panzerfaust_loaded_shot', recoilProgress: 1 };
   const shadowRenderer = {
-    _experimentalGraphicsEnabled: true,
+
     _visualFrameStripTextureFor: () => ({}),
-    _experimentalRiflemanFrameStrip,
+    _infantryFrameStrip,
     _unitRenderContexts: new Map([[launcher.id, recovering ? {} : recovery]]),
     _rigRenderContextFor: () => ({ now: 300, ...(recovering ? recovery : {}) }),
     _frameStripMovementVisual: () => ({ moving: false }),
@@ -96,7 +94,7 @@ for (const occupiedTrench of [false, true]) for (let d = 0; d < 8; d++) {
   assert(Math.abs(instance.visualTopY - expected) < 1e-8, 'HP envelope follows the rendered sprite');
   assert.equal(Boolean(instance.sprite.mask), occupiedTrench);
   const shadows = frameStripShadowOverrides({
-    _experimentalRiflemanFrameStrip: () => ({ strip }),
+    _infantryFrameStrip: () => ({ strip }),
     _rigRenderContextFor: () => ({ now: 300, occupiedTrench }),
     _frameStripMovementVisual: () => ({ moving: false }),
   }, [subject], new Map(), {}, {});
@@ -121,7 +119,7 @@ for (const frame of [97, 113, 137, 153]) {
   const attacker = { ...subject, shotReveal: false };
   _drawMuzzleFlashes.call({
     visualNow: () => 350, _feedbackGfx: g,
-    _experimentalRiflemanFrameStrip: () => ({ strip }),
+    _infantryFrameStrip: () => ({ strip }),
     _liveRigPools: { liveUnitRigs: new Map([[attacker.id, { _frameIndex: frame }]]) },
   }, { entityById: () => attacker, liveMuzzleFlashes: () => [{ from: attacker.id, createdAt: 350, weaponKind: 'rifleman_rifle' }] });
   const [flash] = g.calls.filter(call => call[0] === 'drawCircle');
@@ -142,8 +140,7 @@ for (const frame of [97, 113, 137, 153]) {
     const state = { playerId: 1, selection: new Set(), resources: {} };
     renderer._drawUnit(subject, new Map(), state);
     assert(renderer._liveRigPools.liveUnitRigShadows.has(subject.id));
-    renderer._experimentalGraphicsEnabled = true;
-    renderer._experimentalRiflemanFrameStrip = () => ({ strip, texture });
+    renderer._infantryFrameStrip = () => ({ strip, texture });
     renderer._drawUnit(subject, new Map(), state);
     assert.equal(renderer._liveRigPools.liveUnitRigShadows.has(subject.id), false, 'no legacy foot oval remains');
     renderer.destroy();

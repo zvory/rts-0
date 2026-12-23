@@ -74,7 +74,7 @@ function renderPngUnitRigRoute(renderer, entity, definition, atlas, atlasTexture
     diagnosticRecorder: renderer,
   });
   if (route.poolName === "buildingRigs") {
-    const upright = renderer._experimentalGraphicsEnabled && renderer._mapTiltDegrees;
+    const upright = renderer._mapTiltDegrees;
     for (const record of instance.parts.values()) {
       updateUprightBuildingSprite(renderer, instance.container, record, upright);
     }

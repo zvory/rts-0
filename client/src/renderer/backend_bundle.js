@@ -7,13 +7,10 @@ export function createPixiBackendBundle() {
     id: "pixi",
     unitIconMarkupForKind: liveUnitIconMarkupFor,
     createCamera(options = {}) {
-      return new Camera(0, 0, {
-        ...options, mapTilt: new URLSearchParams(globalThis.location?.search || "").get("rtsMapTilt"),
-      });
+      return new Camera(0, 0, options);
     },
-    async createRenderer(canvasParent, sources, options = {}) {
+    async createRenderer(canvasParent, sources) {
       return PixiWorkerPresentationAdapter.create(canvasParent, sources, {
-        experimentalGraphicsEnabled: options.experimentalGraphicsEnabled === true,
         gpuShadowTiming: globalThis.__rtsGpuShadowTiming === true,
         gpuCompletePresentations: globalThis.__rtsGpuCompletePresentations === true,
         castShadowsEnabled: globalThis.__rtsCastShadowsEnabled !== false,

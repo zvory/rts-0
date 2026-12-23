@@ -116,12 +116,12 @@ try {
   assert.equal(renderer._grassTechnique,9,"map construction initializes grass before any match frame");
   const editorGrass=renderer._grassLayer;
   assert.equal(editorGrass.geometry.options.attributes.aPosition.buffer.length,24);
-  updateStaticTerrainTiles.call(renderer,[{x:1,y:0,code:1}]);
+  updateStaticTerrainTiles.call(renderer,[{x:1,y:0,code:3}]);
   assert.equal(editorGrass.mesh.destroyed,true,"editor repaint frees the prior grass geometry");
   assert.equal(renderer._grassLayer.geometry.options.attributes.aPosition.buffer.length,12,
     "painted non-grass tiles lose the animated material immediately");
   const replaced=renderer._grassLayer;
-  buildStaticMap.call(renderer,{ width:2,height:1,tileSize:32,terrain:[1,1] });
+  buildStaticMap.call(renderer,{ width:2,height:1,tileSize:32,terrain:[3,3] });
   assert.equal(replaced.mesh.destroyed,true,"map replacement frees the selected material");
   assert.equal(renderer._grassLayer.mesh,undefined,"a non-grass map allocates no mesh");
   renderer._grassLightingField = { pixels: new Uint8Array(4) };

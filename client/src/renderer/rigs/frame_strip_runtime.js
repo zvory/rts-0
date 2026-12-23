@@ -13,7 +13,7 @@ import { teamPaintTextureFor } from "./team_paint.js";
 import { supportWeaponTeamColor } from "./support_weapon_team_color.js";
 import { updateItemRadiance, destroyItemRadiance } from "../item_radiance.js";
 import { goldenAttackTrailFrame } from "./golden_attack_strip.js";
-import { EXPERIMENTAL_RIFLEMAN_TRENCH, infantryTrenchScaleRatio } from "../../config.js";
+import { INFANTRY_TRENCH, infantryTrenchScaleRatio } from "../../config.js";
 import { KIND, SETUP, STATE } from "../../protocol.js";
 import { hexToInt, lightenColor } from "../shared.js";
 import { rigContainerScale } from "./animation.js";
@@ -21,7 +21,6 @@ import { applyWorldYDepth } from "../world_y_depth.js";
 import { infantryFrameAlignmentY, infantryGroundShadowAlignmentY, infantryGroundAnchor, infantryTrenchFrameTuning, isDirectionalInfantryStrip } from './infantry_ground_alignment.js';
 
 export function infantryModelFor(renderer, entity) {
-  if (!renderer._experimentalGraphicsEnabled) return null;
   if (entity.kind === KIND.PANZERFAUST || (entity.kind === KIND.RIFLEMAN && entity.panzerfaustLoaded))
     return renderer._panzerfaust3dExperiment;
   if (entity.kind === KIND.RIFLEMAN || entity.kind === KIND.MACHINE_GUNNER)
@@ -460,7 +459,7 @@ class FrameStripUnitInstance {
     setPoint(this.sprite.scale, worldScale, worldScale);
     const spriteOffset = frameStripSpriteOffset(this.strip, frameIndex, renderContext, entity);
     if (this.strip.trenchOccupant && renderContext.occupiedTrench) {
-      spriteOffset.y += EXPERIMENTAL_RIFLEMAN_TRENCH.sinkPx * (this.strip.infantryVisualScale ?? 1);
+      spriteOffset.y += INFANTRY_TRENCH.sinkPx * (this.strip.infantryVisualScale ?? 1);
     }
     if (this.strip.riflemanEightAnimation || this.strip.mgHumanAnimation || this.strip.panzerfaustCardinalAnimation || this.strip.directional?.setupFrames > 0) {
       const top = this.strip.poseGeometry.frameBounds[frameIndex].y;
@@ -586,7 +585,7 @@ function updateTrenchMask(instance, context) {
   const occupied = context.occupiedTrench;
   if (occupied && !instance.silhouetteShadow && !instance.trenchMask) {
     const mask = instance._pixiFactory.createGraphics();
-    mask.rect(-100, -150, 200, 150 + EXPERIMENTAL_RIFLEMAN_TRENCH.clipY).fill({ color: 0xffffff });
+    mask.rect(-100, -150, 200, 150 + INFANTRY_TRENCH.clipY).fill({ color: 0xffffff });
     instance.container.addChild(mask);
     instance.trenchMask = mask;
   }

@@ -6,7 +6,7 @@ import {STRIP as CARDINAL} from '../../client/src/renderer/rigs/anti_tank_cardin
 import {STRIP as APPROVED_CARDINAL} from '../../client/src/renderer/rigs/anti_tank_approved_cardinals.js';
 import {AT_GUN_VISUAL_SCALE, scaleAntiTankStrip} from '../../client/src/renderer/rigs/anti_tank_visual_scale.js';
 import {frameStripWorldScale, frameStripSpriteOffset} from '../../client/src/renderer/rigs/frame_strip_runtime.js';
-import {experimentalInfantryMuzzle} from '../../client/src/renderer/rigs/infantry_pose_animation.js';
+import {infantryMuzzle} from '../../client/src/renderer/rigs/infantry_pose_animation.js';
 import {supportRecoilOffset} from '../../client/src/renderer/rigs/directional_support_recoil.js';
 import {getVisualProfile} from '../../client/src/visual_profiles.js';
 const factor=0.75;
@@ -18,7 +18,7 @@ for(const source of [PAIR,MODEL_STRIP,CARDINAL]){
  for(const key of ['image','teamPaint','frameOrigins','frameDirections','directional'])assert.equal(scaled[key],source[key]);
  assert.equal(scaled.poseGeometry.frameBounds,source.poseGeometry.frameBounds,'HP texture bounds remain in texels');
  for(let frame=0;frame<source.frameCount;frame++){
-  const entity={x:100,y:200},a=experimentalInfantryMuzzle(source,entity,frame),b=experimentalInfantryMuzzle(scaled,entity,frame);
+  const entity={x:100,y:200},a=infantryMuzzle(source,entity,frame),b=infantryMuzzle(scaled,entity,frame);
   near(b.x-entity.x,(a.x-entity.x)*factor);
   assert(Math.abs((b.y-entity.y)-(a.y-entity.y)*factor)<1e-12);
   const context={recoilProgress:1,recoilWeaponKind:'anti_tank_gun'};

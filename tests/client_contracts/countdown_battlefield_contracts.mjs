@@ -70,12 +70,12 @@ const start = {
 };
 const snapshot = { tick: 0, entities: [], visibleTiles: Array(16).fill(1), exploredTiles: Array(16).fill(1) };
 const surface = { clientWidth: 640, clientHeight: 480, ownerDocument: { createElement() { throw Error('empty starting roster needs no minimap raster'); } } };
-const options = { experimentalGraphicsEnabled: true };
+const options = { };
 const frames = [];
 let fenced = false, mounted = null;
 const renderer = {
   resize(w, h) { assert.equal(w, 640); assert.equal(h, 480); },
-  setProjectedUnitShadowsEnabled() {}, setExperimentalGraphicsEnabled() {},
+  setProjectedUnitShadowsEnabled() {},
   render(frame) {
     frames.push(frame);
     return { settled: Promise.resolve({ status: 'presented', frameId: frame.frameId, generation: frame.generation }) };
@@ -94,7 +94,7 @@ assert.equal(preparation.source, world); assert.equal(preparation.battlefield, w
 assert.equal(world.presentationAssembler.staticMap.revision, frames.at(-1).staticMapRevision);
 assert(battlefieldMatches(world, { ...start, t: 'start' }, options), 'nested untagged start and normal start share identity');
 assert(!battlefieldMatches(world, { ...start, matchRunId: 'other' }, options));
-assert(!battlefieldMatches(world, start, { experimentalGraphicsEnabled: false }));
+assert(!battlefieldMatches(world, start, { projectedUnitShadowsEnabled: false }));
 const viewport = { clientWidth: 640, clientHeight: 480 };
 assert.equal(claimCountdownBattlefield(preparation, start, options, viewport), world);
 assert.equal(mounted, viewport);

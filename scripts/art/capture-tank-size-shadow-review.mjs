@@ -2,7 +2,6 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { PNG } from 'pngjs';
 import { runCli } from '../interact/cli.ts';
-process.env.RTS_INTERACT_EXPERIMENTAL_GRAPHICS='1';
 const label=process.argv[2]==='before'?'before':'after';
 const dest=path.resolve('output/tank-size-shadow-'+label);fs.mkdirSync(dest,{recursive:true});
 const call=async(name,input)=>{const r=await runCli(['lab',name,JSON.stringify(input)]);if(!r.ok)throw Error(name+': '+JSON.stringify(r.error));return r.result;};

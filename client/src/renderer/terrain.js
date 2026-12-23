@@ -486,10 +486,8 @@ export function buildStaticMap(map, {
     sun: map.sun ? { ...map.sun } : null,
   };
   destroyCliffLoam(this);
-  const loamField = this._experimentalGraphicsEnabled ? cliffLoamField(this._map) : null;
-  if (this._experimentalGraphicsEnabled) {
-    this._map.cliffGroundMap = buildCliffGroundMap(this._map, loamField?.painted);
-  }
+  const loamField = cliffLoamField(this._map);
+  this._map.cliffGroundMap = buildCliffGroundMap(this._map, loamField?.painted);
   const ts = map.tileSize;
   const textureTileSize = Math.max(1, Math.round(ts / TERRAIN_TEXTURE_DOWNSAMPLE));
   const reusable = this._terrainCanvas
@@ -505,7 +503,6 @@ export function buildStaticMap(map, {
   this._terrainCanvas = canvas;
   this._terrainContext = ctx;
   this._terrainTextureTileSize = textureTileSize;
-  this._terrainBakeLongShadows = bakeLongShadows;
   this._grassLightingField = paintTerrainSurface(ctx, this._map, textureTileSize, { bakeLongShadows, captureLighting: true });
   this.world.tint = worldSunTint(this._map.sun);
 
@@ -533,7 +530,7 @@ export function buildStaticMap(map, {
   rebuildSandLayer(this);
   reconcileShorelineLayer(this);
   if (loamField) addCliffLoam(this, this._map, loamField);
-  rebuildCliffs(this,this._experimentalGraphicsEnabled ? this._map : null);
+  rebuildCliffs(this, this._map);
   if (!preserveMapLayers) {
     this._initGroundDecalsForMap?.(map);
     this._initTrenchesForMap?.(map);
@@ -549,25 +546,19 @@ export function previewStaticTerrain(map) {
   return buildStaticMap.call(this, map, { preserveMapLayers: true });
 }
 
-/** Patch changed terrain tiles plus adjacent edge tiles into the existing canvas/texture. */
+/** Apply editor changes and rebuild the connected terrain layers. */
 export function updateStaticTerrainTiles(changes) {
   const map = this._map;
   const ctx = this._terrainContext;
   const textureTileSize = this._terrainTextureTileSize;
   if (!map || !ctx || !textureTileSize || !this._terrainSprite || !Array.isArray(changes)) return 0;
   const dirty = new Set();
-  let waterChanged = false;
-  let grassChanged = false;
-  let sandChanged = false;
   for (const change of changes) {
     const x = Math.trunc(Number(change?.x));
     const y = Math.trunc(Number(change?.y));
     const code = Number(change?.code);
     if (x < 0 || y < 0 || x >= map.width || y >= map.height || !Number.isInteger(code)) continue;
     const index = y * map.width + x;
-    sandChanged ||= (map.terrain[index] === TERRAIN.DIRT_C) !== (code === TERRAIN.DIRT_C);
-    grassChanged ||= (map.terrain[index] === TERRAIN.GRASS) !== (code === TERRAIN.GRASS);
-    waterChanged ||= (map.terrain[index] === TERRAIN.WATER) !== (code === TERRAIN.WATER);
     map.terrain[index] = code;
     dirty.add(`${x},${y}`);
     dirty.add(`${x - 1},${y}`);
@@ -577,34 +568,9 @@ export function updateStaticTerrainTiles(changes) {
   }
   // A changed boundary can change a whole continuous component and its underlay.
   // Rebuild from the authoritative cells rather than leaving stale cliff art/casters.
-  if (dirty.size && this._experimentalGraphicsEnabled) {
-    previewStaticTerrain.call(this,map);
-    this._projectedUnitShadows?.setMap(this._map);
-    return dirty.size;
-  }
-  const hasRelief = hasElevationRelief(map);
-  if (hasRelief && dirty.size) {
-    // This path is editor-only in practice; repainting avoids stacking the alpha-free relief pass.
-    this._grassLightingField = paintTerrainSurface(ctx, map, textureTileSize, {
-      bakeLongShadows: this._terrainBakeLongShadows, captureLighting: true,
-    });
-  } else {
-    for (const key of dirty) {
-      const [x, y] = key.split(",").map(Number);
-      drawTerrainTile(ctx, map, x, y, textureTileSize);
-    }
-  }
   if (dirty.size) {
-    destroyShorelineLayer(this);
-    this._terrainSprite.texture.source.update();
-    if (waterChanged) rebuildWaterLayer(this, map);
-    if (grassChanged || hasRelief) {
-      const technique = this._grassTechnique;
-      destroyGrassLayer(this);
-      reconcileGrassLayer(this, technique);
-    }
-    if (sandChanged || hasRelief) rebuildSandLayer(this);
-    reconcileShorelineLayer(this);
+    previewStaticTerrain.call(this, map);
+    this._projectedUnitShadows?.setMap(this._map);
   }
   return dirty.size;
 }

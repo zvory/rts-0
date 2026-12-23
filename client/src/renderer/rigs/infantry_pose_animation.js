@@ -30,7 +30,7 @@ export function infantryPoseFrame(instance,entity,context){
  }
  return direction*16+pose;
 }
-export function experimentalInfantryMuzzle(strip,entity,frame,scale=1,occupiedTrench=false,sinkPx=0,context={occupiedTrench}){
+export function infantryMuzzle(strip,entity,frame,scale=1,occupiedTrench=false,sinkPx=0,context={occupiedTrench}){
  const point=strip.poseGeometry.muzzleByFrame[frame]??{x:0,y:0};
  const ground=infantryGroundAnchor(entity,context);
  const translation = infantryTrenchFrameTuning(strip, frame, context);

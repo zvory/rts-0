@@ -2,7 +2,6 @@ import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import {runCli} from '../interact/cli.ts';
 
-process.env.RTS_INTERACT_EXPERIMENTAL_GRAPHICS='1';
 const dest='output/mortar-prototype';
 fs.mkdirSync(dest,{recursive:true});
 const call=async(name,input)=>{

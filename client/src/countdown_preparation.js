@@ -103,7 +103,6 @@ export function claimCountdownBattlefield(preparation, payload, options, viewpor
 
 function countdownOptions(app) {
   return {
-    experimentalGraphicsEnabled: app.experimentalGraphicsEnabled,
     projectedUnitShadowsEnabled: app.projectedUnitShadowsEnabled,
     healthBarsAlwaysEnabled: app.healthBarsAlwaysEnabled,
     unitRangesEnabled: app.unitRangesEnabled,

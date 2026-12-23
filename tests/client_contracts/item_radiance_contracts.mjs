@@ -191,7 +191,7 @@ try {
   const falls = unitFallsFor({
     _liveRigPools: { liveUnitRigs: new Map([[12, live]]) },
     _seen: { liveUnitRigs: new Set() },
-    _experimentalGraphicsEnabled: true,
+
     visualNow: () => 1100,
   });
   assert(falls.start({ deathEntityId: 12, kind: unit.kind, owner: 1 }));

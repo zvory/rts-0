@@ -14,9 +14,10 @@ function edge(kind, inside, outside, extras = {}) {
   assert.equal(pickSelectionProxy(s, { x: 100 + outside, y: 100 }), null, `${kind} outside reviewed radius`);
 }
 edge(KIND.WORKER, 13.4, 13.6);
-for (const kind of [KIND.RIFLEMAN, KIND.PANZERFAUST]) edge(kind, 14.8, 14.9);
-edge(KIND.MACHINE_GUNNER, 16.4, 16.6);
-for (const kind of [KIND.WARRIOR, KIND.WIND_ADEPT, KIND.MAGIC_ADEPT]) edge(kind, 19.4, 19.6);
+edge(KIND.RIFLEMAN, 17.7, 17.8);
+for (const kind of [KIND.PANZERFAUST, KIND.MACHINE_GUNNER]) edge(kind, 15.3, 15.5);
+edge(KIND.WARRIOR, 13.9, 14.1);
+for (const kind of [KIND.WIND_ADEPT, KIND.MAGIC_ADEPT]) edge(kind, 19.4, 19.6);
 edge(KIND.WAR_ADEPT, 22.7, 22.8);
 edge(KIND.WAR_ADEPT, 32.7, 32.8, { daoMaster: true });
 for (const kind of [KIND.WIND_ADEPT, KIND.MAGIC_ADEPT]) edge(kind, 31.1, 31.3, { daoMaster: true });
@@ -28,7 +29,7 @@ assert.equal(pickSelectionProxy(zoomedOut, { x: 18.9, y: 10 })?.id, 1);
 assert.equal(pickSelectionProxy(zoomedOut, { x: 19.1, y: 10 }), null);
 const noviceProxy = scene([unit(KIND.WARRIOR)]).proxies[0];
 assert.equal(noviceProxy.footprint.radiusPx, 17, "Novice collision/marquee footprint is 17 px");
-assert.equal(noviceProxy.directClickFootprint.radiusPx, 19.5, "Novice direct click area remains 19.5 px");
+assert.equal(noviceProxy.directClickFootprint.points[1].x, 111, "Novice direct hit extends 11 px from the upright center");
 const smallNovice = scene([unit(KIND.WARRIOR)], 0.1);
 assert.equal(pickSelectionProxy(smallNovice, { x: 14.4, y: 10 })?.id, 1);
 assert.equal(pickSelectionProxy(smallNovice, { x: 14.6, y: 10 }), null);
@@ -81,21 +82,21 @@ const clump = scene([
   unit(KIND.RIFLEMAN, { id: 1, owner: 1 }),
   unit(KIND.WAR_ADEPT, { id: 2, x: 130 }),
 ]);
-assert.equal(pickSelectionProxy(clump, { x: 112, y: 100 }, {
+assert.equal(pickSelectionProxy(clump, { x: 115, y: 100 }, {
   preference: p => p.owner === 1 ? 1 : 0,
 })?.id, 2);
 // Boundary distance wins between halos, rather than distance to unit centers.
 const halos = scene([
   unit(KIND.RIFLEMAN, { id: 1 }),
-  unit(KIND.WAR_ADEPT, { id: 2, x: 132 }),
+  unit(KIND.WAR_ADEPT, { id: 2, x: 136 }),
 ]);
-assert.equal(pickSelectionProxy(halos, { x: 112.5, y: 100 })?.id, 2);
-assert.equal(pickSelectionProxy(halos, { x: 112.5, y: 100 }, { eligible: p => p.id === 1 })?.id, 1);
+assert.equal(pickSelectionProxy(halos, { x: 116.5, y: 100 })?.id, 2);
+assert.equal(pickSelectionProxy(halos, { x: 116.5, y: 100 }, { eligible: p => p.id === 1 })?.id, 1);
 const ties = scene([unit(KIND.RIFLEMAN, { id: 2 }), unit(KIND.RIFLEMAN, { id: 1 })]);
-assert.equal(pickSelectionProxy(ties, { x: 112, y: 100 })?.id, 1);
+assert.equal(pickSelectionProxy(ties, { x: 115, y: 100 })?.id, 1);
 // Direct building hits cannot be stolen by a nearby unit's halo.
 const building = scene([unit(KIND.RIFLEMAN), unit(KIND.DEPOT, { id: 2, x: 140 })]);
-assert.equal(pickSelectionProxy(building, { x: 112, y: 100 })?.id, 2);
+assert.equal(pickSelectionProxy(building, { x: 115, y: 100 })?.id, 2);
 // Click geometry never changes marquee bodies or admits reveal-only entities.
 assert.deepEqual(selectionProxiesInScreenRect(scene([unit(KIND.RIFLEMAN)]), {
   x0: 112, y0: 99, x1: 113, y1: 101,
@@ -106,6 +107,6 @@ assert.equal(scene([unit(KIND.RIFLEMAN, { visionOnly: true })]).proxies.length, 
 const clippedProjection = { version: 1, viewport: { widthCssPx: 400, heightCssPx: 400 },
   project: p => ({ x: p.x, y: p.y, depth: 1, clip: p.x > 112 ? "outsideDepth" : "inside" }),
 };
-const clipped = buildSelectionScene({ entities: [unit(KIND.RIFLEMAN)], projection: clippedProjection });
+const clipped = buildSelectionScene({ entities: [unit(KIND.WORKER)], projection: clippedProjection });
 assert.equal(pickSelectionProxy(clipped, { x: 100, y: 100 }), null);
 console.log("unit_click_geometry_contracts: ok");

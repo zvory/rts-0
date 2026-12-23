@@ -6,7 +6,7 @@ const STEP = 8;
 // Leave space for the full projected crown beyond a map boundary.
 const PAD = 36;
 const MAX_SHIFT = 6; // 48 world pixels on each axis
-const TILT_SLOPE = Math.tan((CAMERA.experimentalMapTilt * Math.PI) / 180);
+const TILT_SLOPE = Math.tan((CAMERA.mapTilt * Math.PI) / 180);
 const ROTATION = (35 * Math.PI) / 180;
 const COS = Math.cos(ROTATION),
   SIN = Math.sin(ROTATION);

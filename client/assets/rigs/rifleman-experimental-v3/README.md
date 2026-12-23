@@ -1,9 +1,7 @@
 # Experimental Rifleman, version 3
 
-Available only through Settings → Game → Use experimental graphics. The persisted
-preference stays off by default. The atlas explicitly opts into the upright
-billboard treatment when the experimental setting tilts the battlefield. Disabling it restores the regular Rifleman;
-health-bar visibility, portraits, minimap icons and simulation rules stay separate.
+This historical atlas documents the sixteen-pose sprite family. Matches use the Rifleman model
+with directional sprite fallbacks. See `client/src/renderer/directional_strips.js` for live routing.
 
 Sixteen headings use sixteen poses each (256 total), with 128×128 cells in a
 2048×2048 atlas. The order starts at screen south (pi/2), then advances by pi/8:
@@ -22,7 +20,7 @@ experimental presentation only; damage and server combat timing are unchanged.
 node scripts/build-rifleman-sixteen.mjs
 node scripts/build-rifleman-sixteen.mjs --check
 node scripts/check-rifleman-sixteen.mjs
-node tests/client_contracts/experimental_graphics_contracts.mjs
+node tests/client_contracts/directional_strips_contracts.mjs
 ```
 
 Selected built-in image_gen inputs live in `sources/`. `prompts.json` records exact
