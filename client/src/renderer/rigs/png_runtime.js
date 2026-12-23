@@ -1,6 +1,6 @@
 import { updateUprightBuildingSprite } from "../upright_building_sprite.js";
 import { teamPaintTextureFor } from "./team_paint.js";
-import { supportWeaponTeamColor } from "./support_weapon_team_color.js";
+import { unitTeamColor } from "./unit_team_color.js";
 import { hexToInt, lightenColor } from "../shared.js";
 import { createRigAnimationStage, rigContainerScale, sampleRigAnimationInto } from "./animation.js";
 import { flushRigDiagnosticCounts } from "./diagnostics.js";
@@ -24,7 +24,7 @@ export function renderPngUnitRig(renderer, entity, colorByOwner, state, definiti
   let atlasTexture = options.atlasTexture;
   if (!definition || !atlas || !atlasTexture) return null;
   const context = options.renderContext ?? renderer._rigRenderContextFor?.(entity, colorByOwner, state) ?? {};
-  if (atlas.teamPaint) atlasTexture = teamPaintTextureFor(atlasTexture, supportWeaponTeamColor(context.teamColor, entity.kind));
+  if (atlas.teamPaint) atlasTexture = teamPaintTextureFor(atlasTexture, unitTeamColor(context.teamColor, entity.kind));
   if (typeof options.alpha === "number") context.shotRevealAlpha = options.alpha;
   const rendered = options.collectResults === false ? null : [];
   if (options.route) {

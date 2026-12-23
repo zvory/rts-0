@@ -134,6 +134,11 @@ on the inside wheel. The command car's aerials flex and settle independently.
 These poses only affect presentation. A seek or large position jump resets
 motion history, and repeated draws at one timestamp do not advance it.
 
+Mortars and Command Cars blend the owner's paint 40% toward white. AT guns
+use 65% of each owner color channel. Scout Cars retain the original team color.
+Models, command portraits and sprite fallbacks apply this adjustment once to
+team paint, leaving metal, tires and other fixed finishes unchanged.
+
 Infantry team paint is darkest on the Machine Gunner, intermediate on the Rifleman
 and lightest on the Panzerfaust. The Panzerfaust model reshapes the helmet rim and
 adjusts the shared Rifleman rig after clip sampling. Idle narrows the stance. Idle

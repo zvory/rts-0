@@ -7,7 +7,7 @@ import { createLivePngRigAtlases } from "./png_routing.js";
 import { resolvePngSpriteTransform } from "./png_transform.js";
 import { RASTER_RIG_DEFINITIONS } from "./raster_rig_definitions.js";
 import { createRigRenderContext, sampleRigAnimation } from "./animation.js";
-import { supportWeaponTeamColor } from "./support_weapon_team_color.js";
+import { unitTeamColor } from "./unit_team_color.js";
 
 const LIVE_FRAME_STRIPS = createLiveFrameStrips();
 const LIVE_PNG_ATLASES = createLivePngRigAtlases();
@@ -748,7 +748,7 @@ function normalizeTeamColor(value, kind = null) {
   const color = String(value || "").trim();
   const normalized = /^#[0-9a-fA-F]{6}$/.test(color) ? color.toLowerCase() : "#0072b2";
   return kind == null ? normalized
-    : `#${supportWeaponTeamColor(normalized, kind).toString(16).padStart(6, "0")}`;
+    : `#${unitTeamColor(normalized, kind).toString(16).padStart(6, "0")}`;
 }
 
 function tintRigIconMarkup(markup, teamColor) {
