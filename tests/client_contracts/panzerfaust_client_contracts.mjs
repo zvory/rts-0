@@ -3,7 +3,7 @@
 
 import { assert } from "./assertions.mjs";
 import { GameState } from "../../client/src/state.js";
-import { EVENT, KIND, STATE } from "../../client/src/protocol.js";
+import { EVENT, KIND, STATE, WEAPON_KIND } from "../../client/src/protocol.js";
 import {
   createLiveRigDefinitions,
   liveRigKeyForEntity,
@@ -130,4 +130,29 @@ const start = {
   assert(!state.panzerfaustShots.length, "moving hit consumes its projectile");
   state.applySnapshot({ tick: 17, entities: [], events: [{ e: EVENT.PANZERFAUST_IMPACT, x: 10, y: 20 }] });
   assert(state.panzerfaustImpacts.at(-1).normal == null, "impact alone reveals no direction");
+}
+
+{
+  const state = new GameState(start);
+  const tank = { id: 1, kind: KIND.TANK, owner: 1, x: 100, y: 200 };
+  const car = { id: 2, kind: KIND.SCOUT_CAR, owner: 2, x: 300, y: 200, facing: Math.PI / 2 };
+  const building = { id: 3, kind: KIND.BARRACKS, owner: 2, x: 100, y: 400 };
+  const gun = { id: 4, kind: KIND.ANTI_TANK_GUN, owner: 1, x: 100, y: 300 };
+  const infantry = { id: 5, kind: KIND.RIFLEMAN, owner: 2, x: 200, y: 100 };
+  const shot = { e: EVENT.ATTACK, from: 1, to: 2, weaponKind: WEAPON_KIND.TANK_CANNON };
+  state.applySnapshot({
+    tick: 10, entities: [tank, car, building, gun, infantry],
+    events: [
+      shot, { e: EVENT.MISS, to: 2 }, shot,
+      { ...shot, from: 4, to: 3, weaponKind: WEAPON_KIND.ANTI_TANK_GUN },
+      { ...shot, to: 5 },
+      { ...shot, weaponKind: WEAPON_KIND.TANK_COAX },
+    ],
+  });
+  const hits = state.livePanzerfaustImpacts(performance.now());
+  assert(hits.length === 2, "Only landed AP hits share the Panzerfaust cue");
+  assert(hits[0].x < car.x && hits[0].normal === Math.PI && hits[0].backAngle === Math.PI,
+    "Tank AP strikes the near side of the rotated scout car");
+  assert(hits[1].y === building.y - 32 - 6 && hits[1].normal === -Math.PI / 2,
+    "AT gun AP strikes the near building wall");
 }
