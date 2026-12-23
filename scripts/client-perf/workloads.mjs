@@ -69,10 +69,10 @@ export function buildClientPerfWorkloads(env = process.env) {
           mapWidth: 126,
           mapHeight: 126,
           projectedEntityCount: 484,
-          // 480 initial entities plus up to four planes. Deaths precede next-tick respawns.
-          minimumProjectedEntityCount: 470,
+          // 480 initial entities plus up to four planes. Two 900-tick legs dip to 469 before respawns.
+          minimumProjectedEntityCount: 469,
         },
-        waitForMinEntities: 470,
+        waitForMinEntities: 469,
         resetPerfAfterSetup: true,
       },
     },

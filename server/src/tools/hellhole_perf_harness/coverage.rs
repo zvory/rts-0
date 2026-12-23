@@ -87,9 +87,12 @@ impl Effects {
             Event::MortarLaunch { rocket: true, .. } => self.rocket_launches += 1,
             Event::MortarLaunch { rocket: false, .. } => self.mortar_launches += 1,
             Event::MortarImpact { rocket: true, .. } => self.rocket_impacts += 1,
-            // Tank HE also emits MortarImpact. A mortar smoke launch has no shell impact.
+            // The firing team always gets the anonymous impact. The event union may
+            // also contain a copy with the attacker revealed to a damaged enemy.
+            // Tank HE uses the same event with a different radius.
             Event::MortarImpact {
                 rocket: false,
+                from: None,
                 radius_tiles,
                 ..
             } if *radius_tiles == MORTAR_OUTER_RADIUS_TILES => self.mortar_impacts += 1,
@@ -144,6 +147,22 @@ mod tests {
         }
         assert_eq!(effects.rocket_impacts, 1);
         assert_eq!(effects.mortar_impacts, 0);
+    }
+
+    #[test]
+    fn mortar_reveal_does_not_double_count_the_firing_teams_impact() {
+        let mut effects = Effects::default();
+        for from in [None, Some(42)] {
+            effects.record_event(&Event::MortarImpact {
+                from,
+                x: 32.0,
+                y: 64.0,
+                radius_tiles: MORTAR_OUTER_RADIUS_TILES,
+                reveal: None,
+                rocket: false,
+            });
+        }
+        assert_eq!(effects.mortar_impacts, 1);
     }
 
     #[test]

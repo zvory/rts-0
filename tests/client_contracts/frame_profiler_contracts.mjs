@@ -62,8 +62,8 @@ export function runFrameProfilerContracts() {
     const integrated = workloads.find((workload) => workload.id === "fixed-roster-hellhole-integrated");
     assert(
       integrated?.kind === "labScenario"
-        && integrated?.setup?.waitForMinEntities === 470
-        && integrated?.setup?.liveLabScenario?.minimumProjectedEntityCount === 470
+        && integrated?.setup?.waitForMinEntities === 469
+        && integrated?.setup?.liveLabScenario?.minimumProjectedEntityCount === 469
         && integrated?.setup?.liveLabScenario?.projectedEntityCount === 484,
       "integrated Hellhole retains the canonical Lab range through deterministic death/respawn churn",
     );

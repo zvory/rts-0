@@ -6,7 +6,7 @@ import {
   initializeWorkloadSetup,
   validateSnapshotStreamSample,
 } from "../../scripts/client-perf/workload_setup.mjs";
-import { MORTAR_OUTER_RADIUS_TILES, ROCKET_BARRAGE_ROCKETS, SCOUT_CAR_SMOKE_CHARGES } from "../../client/src/config.js";
+import { MORTAR_OUTER_RADIUS_TILES, ROCKET_BARRAGE_ROCKETS } from "../../client/src/config.js";
 import { ABILITY, COMPACT_SNAPSHOT_VERSION, EVENT, KIND, S, STATE, isUnit } from "../../client/src/protocol.js";
 import { stressTestLaunchConfig } from "../../client/src/stress_test_launch.js";
 import { GameState } from "../../client/src/state.js";
@@ -60,7 +60,18 @@ function snapshotFrame(tick) {
 }
 
 // Keep only coverage flags while the normal transport decodes all 900 frames.
-function hellholeCoverage({ entities, events, smokes, groundDecalDelta }, tileSize) {
+function hellholeCoverage({ entities, events, smokes, groundDecalDelta }, tileSize, mortarCharges) {
+  // A spent charge persists after warmup. Require a new use by a launching mortar.
+  let mortarSmoke = false;
+  for (const unit of entities) {
+    if (unit.kind !== KIND.MORTAR_TEAM) continue;
+    const uses = unit.abilities?.find((a) => a.ability === ABILITY.SMOKE)?.remainingUses;
+    if (uses == null) continue;
+    if (uses < mortarCharges.get(unit.id)) {
+      mortarSmoke ||= events.some((event) => event.e === EVENT.MORTAR_LAUNCH && event.from === unit.id);
+    }
+    mortarCharges.set(unit.id, uses);
+  }
   const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
   return {
     attacks: events.some(({ e }) => e === EVENT.ATTACK),
@@ -79,8 +90,7 @@ function hellholeCoverage({ entities, events, smokes, groundDecalDelta }, tileSi
     // Tank HE reuses mortarImpact, and mortar smoke reuses mortarLaunch.
     mortarImpact: events.some(({ e, rocket, radiusTiles }) =>
       e === EVENT.MORTAR_IMPACT && !rocket && radiusTiles === MORTAR_OUTER_RADIUS_TILES),
-    mortarSmoke: entities.some((unit) => unit.kind === KIND.MORTAR_TEAM &&
-      unit.abilities?.some((a) => a.ability === ABILITY.SMOKE && a.remainingUses < SCOUT_CAR_SMOKE_CHARGES)),
+    mortarSmoke,
     scoutSmoke: events.some(({ e }) => e === EVENT.SMOKE_LAUNCH),
     overlappingSmoke: smokes.some((a, i) => smokes.some((b, j) =>
       j < i && distance(a, b) < (a.radiusTiles + b.radiusTiles) * tileSize)),
@@ -188,13 +198,14 @@ const PLAYER_STREAM_SAMPLE = Object.freeze({
   });
   const checkedState = new GameState(checkedArtifact.header.start);
   const coverage = [];
+  const mortarCharges = new Map();
   let observationPost = false;
   let initialSnapshot;
   checkedNet.on(S.SNAPSHOT, (snapshot) => {
     initialSnapshot ??= snapshot;
     observationPost ||= snapshot.entities.some((entity) => entity.observationPost);
     checkedState.applySnapshot(snapshot);
-    coverage.push({ tick: snapshot.tick, features: hellholeCoverage(snapshot, checkedState.tileSize) });
+    coverage.push({ tick: snapshot.tick, features: hellholeCoverage(snapshot, checkedState.tileSize, mortarCharges) });
   });
   for (const frame of checkedArtifact.frames) checkedNet._onMessage({ data: frame });
   assert(
@@ -326,7 +337,7 @@ const PLAYER_STREAM_SAMPLE = Object.freeze({
     mapWidth: 126,
     mapHeight: 126,
     projectedEntityCount: 484,
-    minimumProjectedEntityCount: 470,
+    minimumProjectedEntityCount: 469,
   };
   globalThis.WebSocket = { OPEN: 1 };
   globalThis.window = {
