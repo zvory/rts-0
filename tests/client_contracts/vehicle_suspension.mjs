@@ -1,3 +1,4 @@
+import { mergeGeometries } from "../../client/assets/experiments/rifleman-live-3d/three/utils/BufferGeometryUtils.js";
 import assert from "node:assert/strict";
 import * as T from "../../client/assets/experiments/rifleman-live-3d/three/three.module.js";
 import { KIND } from "../../client/src/protocol.js";
@@ -62,7 +63,7 @@ for (const kind of [KIND.SCOUT_CAR, KIND.COMMAND_CAR, KIND.ROCKET_LAUNCHER, KIND
 // even though each builder uses a different wheelbase and internal scale.
 for (const kind of [KIND.SCOUT_CAR, KIND.COMMAND_CAR, KIND.ROCKET_LAUNCHER]) {
   const { build } = await import("../../client/src/renderer/kj_" + kind + ".js");
-  const model = build(T, kind);
+  const model = build(T, kind, mergeGeometries);
   for (const radius of [-100, 100]) {
     model.update({ curvature: 1 / radius, wheelTravel: -7, ridePitch: 0.06, rideRoll: -0.09 });
     model.root.updateMatrixWorld(true);

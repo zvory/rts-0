@@ -183,14 +183,18 @@ assert.equal(launch(18, 0).fire, 0);
 assert.equal(launch(17, 10).fire, 1);
 assert.equal(launch(18, 900).fire, 0);
 const { build: buildRocketTruck } = await import("../../client/src/renderer/kj_rocket_launcher.js");
-const truck = buildRocketTruck(T);
+const truck = buildRocketTruck(T, KIND.ROCKET_LAUNCHER, mergeGeometries);
 const rounds = [];
 truck.root.traverse(part => {
-  if (part.isGroup && part.children.length === 6 && part.children.every(child => child.isMesh)) {
+  if (part.name === "round") {
+    assert.equal(part.children.length, 1);
+    assert.ok(part.children[0].isMesh);
     rounds.push(part);
   }
 });
 assert.equal(rounds.length, 18);
+assert.equal(new Set(rounds.map(round => round.children[0].geometry)).size, 1,
+  "all loaded rounds share a rigid shape");
 const launchOrder = rounds.toSorted((a, b) => b.position.z - a.position.z || a.position.x - b.position.x);
 for (let spent = 0; spent <= rounds.length; spent++) {
   truck.update({ rocketRackCount: rounds.length - spent });
@@ -200,6 +204,15 @@ for (let spent = 0; spent <= rounds.length; spent++) {
 }
 truck.update({ rocketRackCount: 18 });
 assert.ok(rounds.every(round => round.visible), "Rocket Truck reload restores every round");
+// Preserve the loaded silhouette's extents from before rigid consolidation,
+// including the tires on the road, cab mirrors, raised rack and bumper.
+truck.root.updateMatrixWorld(true);
+const truckBounds = new T.Box3();
+truck.root.traverseVisible(part => {
+  if (part.isMesh) truckBounds.expandByObject(part, true);
+});
+assert.ok(truckBounds.min.distanceTo(new T.Vector3(-11.3, 0, -29.04631)) < 0.001);
+assert.ok(truckBounds.max.distanceTo(new T.Vector3(11.3, 23.07096, 24.35)) < 0.001);
 
 const { ensureUnitModels } = await import("../../client/src/renderer/unit_model_loader.js");
 const { readExperimentalGraphicsEnabled } = await import("../../client/src/experimental_graphics_settings.js");

@@ -207,9 +207,15 @@ rocks along the shot axis with a damped rebound, while the barrel slides
 back 8 world pixels through the mantlet. The turret stays on its ring.
 The flat sprite has a combined turret and gun layer, so that layer travels
 4.5 world pixels. Both versions settle within 650 ms.
-Rocket Trucks instance repeated boxes and cylinders of the same dimensions
-and material together. Scout Planes do the same for matching boxes, cylinders
-and spheres. Workers share draws by geometry because their flat paints differ
+Rocket Trucks merge rigid geometry by finish within each moving assembly.
+Vertex colors preserve trim and glass while team paint stays separate. Wheels
+of the same side share their meshes. The 18 individually visible rounds
+instance one shared shape. The simplified model intentionally replaces tread
+blocks and bolts with smooth tires and reduces the grille, hood vents,
+rack hardware and rocket markings. Cab, rack, steering, launch order and
+wreck motion retain their original dimensions and pivots. World pixel scale
+is unchanged. Scout Planes instance matching boxes, cylinders and spheres
+of the same material. Workers share draws by geometry because their flat paints differ
 only in color. Each visible copy keeps its own pose, color and
 destination tile. Identical parts also share a sunlight draw because every
 covered pixel receives the same value. Each part records its own instance
