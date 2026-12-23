@@ -1,3 +1,4 @@
+import { wreckMesh } from "./wreck_mesh.js";
 import { KIND } from "../protocol.js";
 
 const guns = new Set([KIND.MORTAR_TEAM, KIND.ANTI_TANK_GUN, KIND.ARTILLERY]);
@@ -12,12 +13,12 @@ export const wreckKinds = new Set([
 // Keep particles above opaque direct draws and isolated fading models alike.
 export function drawWreckEffect(instance, kind, slot, age) {
   const { container } = instance;
-  const g = (instance.plume ??= container.parent.addChild(new PIXI.Graphics()));
+  const g = (instance.plume ??= container.parent.addChild(wreckMesh(PIXI)));
   g.position.copyFrom(container.position);
   g.zIndex = container.zIndex + 1;
   g.scale.copyFrom(container.scale);
   g.alpha = container.alpha;
-  g.clear();
+
   const truck = kind === KIND.ROCKET_LAUNCHER;
   const blast = kind === KIND.TANK && slot === 0;
   const gun = guns.has(kind);
@@ -31,8 +32,7 @@ export function drawWreckEffect(instance, kind, slot, age) {
     const y = -size * (10 + u * (43 + seed(i + 9) * 28));
     const r = size * (4 + 10 * u) * (0.6 + seed(i + 4));
     const a = (gun ? 0.13 : 0.28) * Math.sin(Math.PI * u);
-    for (let k = 4; k > 0; k--)
-      g.circle(x, y, (r * k) / 4).fill({ color: i % 3 ? 0x25242a : 0x625c53, alpha: a * 0.43 });
+    for (let k = 4; k > 0; k--) g.disk(x, y, (r * k) / 4, i % 3 ? 0x25242a : 0x625c53, a * 0.43);
   }
   function burst(ms, ox, oy, power) {
     if (ms < 0 || ms > 690) return;
@@ -45,9 +45,15 @@ export function drawWreckEffect(instance, kind, slot, age) {
       const x = ox + Math.cos(angle) * d,
         y = oy + 0.66 * Math.sin(angle) * d - power * 90 * u * (1 - u);
       const s = power * (0.6 + 1.2 * f) * (1 - u);
-      g.moveTo(x, y)
-        .lineTo(x - s * 3 * Math.cos(angle), y - s * 2 * Math.sin(angle) + s * (1 - 2 * u))
-        .stroke({ width: s, color: i % 4 ? (u < 0.35 ? 0xffed9d : 0xff9026) : 0x30241c, alpha: 1 - u * u });
+      g.spark(
+        x,
+        y,
+        x - s * 3 * Math.cos(angle),
+        y - s * 2 * Math.sin(angle) + s * (1 - 2 * u),
+        s,
+        i % 4 ? (u < 0.35 ? 0xffed9d : 0xff9026) : 0x30241c,
+        1 - u * u,
+      );
     }
     for (let i = 0; i < 15; i++) {
       const u = (ms - seed(i) * 55) / (125 + seed(i + 1) * 135);
@@ -61,10 +67,11 @@ export function drawWreckEffect(instance, kind, slot, age) {
         [0.68, 0xffdd55, 0.85],
         [0.39, 0xfffee3, 1],
       ])
-        g.circle(x, y, r * scale).fill({ color, alpha: a * (1 - u) });
+        g.disk(x, y, r * scale, color, a * (1 - u));
     }
   }
   burst(age, 0, -7, size * (blast || truck ? 1 : 0.68));
   if (blast) burst(age - 265, -6, -5, 0.82);
   if (truck) for (let i = 0; i < 3; i++) burst(age - 170 - i * 103, -14 + i * 6, -15, 0.52);
+  g.finish();
 }

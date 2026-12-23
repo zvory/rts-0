@@ -52,6 +52,7 @@ await import("./client_contracts/world_projection.mjs");
 await import("./client_contracts/direct_models.mjs");
 await import("./client_contracts/gpu_models.mjs");
 await import("./client_contracts/unit_falls.mjs");
+await import("./client_contracts/wreck_mesh.mjs");
 await import("./client_contracts/mortar_approved_contracts.mjs");
 await import("./client_contracts/mortar_sixteen_contracts.mjs");
 await import('./client_contracts/anti_tank_grounding_contracts.mjs');
