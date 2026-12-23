@@ -102,8 +102,11 @@ export function stampCrater(layer, decal, dirty) {
       const key = x + "," + y;
       let chunk = layer.craters.get(key);
       if (!chunk) {
-        const canvas = layer.createCanvas(span, span);
+        const canvas = layer.createCanvas();
+        canvas.width = span;
+        canvas.height = span;
         const surface = canvas.getContext("2d");
+        if (!surface) continue;
         const texture = layer.pixi.Texture.from(canvas);
         texture.source.scaleMode = "nearest";
         const sprite = new layer.pixi.Sprite(texture);

@@ -144,6 +144,24 @@ class RecordingCanvasContext {
     craters.destroy();
     assert(craters.craters.size === 0, "teardown releases crater fields");
 
+    // A missing context on one side must not poison the cache or abort the other side.
+    let allocations = 0;
+    const recovering = new GroundDecalLayer({
+      layer: new PIXI.Container(),
+      createCanvas: () => ++allocations === 2
+        ? { getContext: () => null }
+        : new OffscreenCanvas(1, 1),
+    });
+    recovering.resetForMap(shore);
+    recovering.stampBatch([pair[0]]);
+    assert(recovering.craters.size === 1 && recovering.craters.has("256,0"),
+      "a failed west canvas leaves the east crater intact");
+    recovering.stampBatch([pair[1]]);
+    const recovered = recovering.craters.get("0,0")?.sprite.texture.resource;
+    assert(recovered?.width === 256 && recovered.height === 256,
+      "the next impact retries the missing chunk at full resolution");
+    recovering.destroy();
+
     const firstBatch = makeDecalBatch(20000, STRESS_DECAL_COUNT);
     const pendingBatches = [firstBatch];
     const state = makeRenderState(map, pendingBatches);
