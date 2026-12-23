@@ -237,7 +237,7 @@ records. Public projection, ground picking, visible-ground polygons and selectio
 share the worker's homography. With centered screen coordinates `(u,v)`, angle `a`, and
 focal distance `d=3*viewportHeight`, projection is
 `(u/(1-v*sin(a)/d), v*cos(a)/(1-v*sin(a)/d))`. Camera movement changes the sampled ground;
-there is no orbit or yaw. In the local direct renderer the worker applies this projection
+there is no orbit or yaw. In the direct renderer the worker applies this projection
 to Pixi world vertices in the root framebuffer. The Pixi 8.19.0 WebGL2 shader adapter
 changes homogeneous W and scales clip Y after the normal vertex shader. Three projects
 model anchors with the same denominator, keeping offsets upright and retaining model depth.

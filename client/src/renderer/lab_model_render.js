@@ -21,3 +21,7 @@ export const modelScale = Object.freeze({
   [KIND.TANK]: 1.02,
   [KIND.SCOUT_PLANE]: 1,
 });
+
+export function modelViewport(size, _kind, pixels) {
+  return size / (pixels === "1" ? 1 : pixels === "4" ? 4 : 2);
+}
