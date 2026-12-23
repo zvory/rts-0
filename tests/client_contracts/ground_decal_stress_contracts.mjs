@@ -6,9 +6,7 @@ import { KIND } from "../../client/src/protocol.js";
 import { GroundDecalBuffer } from "../../client/src/state_ground_decals.js";
 import {
   GROUND_DECAL_TEXTURE_WORLD_SCALE,
-  MAX_TRANSIENT_CORPSE_SPRITES,
 } from "../../client/src/renderer/decals.js";
-import { GROUND_DECAL_PNG_ATLAS } from "../../client/src/renderer/decals/atlas.generated.js";
 import { Renderer } from "../../client/src/renderer/index.js";
 
 const STRESS_DECAL_COUNT = 1200;
@@ -75,8 +73,6 @@ class RecordingCanvasContext {
   const restorePixi = installFakePixi();
   const priorDocument = globalThis.document;
   const priorImage = globalThis.Image;
-  const priorFetch = globalThis.fetch;
-  const priorCreateImageBitmap = globalThis.createImageBitmap;
   const canvasContexts = [];
   globalThis.Image = undefined;
   globalThis.document = {
@@ -103,13 +99,6 @@ class RecordingCanvasContext {
     }
     getContext() { return this.context; }
   };
-  globalThis.fetch = async () => ({ ok: true, blob: async () => ({}) });
-  globalThis.createImageBitmap = async () => ({
-    width: GROUND_DECAL_PNG_ATLAS.width,
-    height: GROUND_DECAL_PNG_ATLAS.height,
-    close() {},
-  });
-
   try {
     const renderer = await Renderer.create(fakeParent(), {
       renderClock: { now: () => 1_000 },
@@ -122,7 +111,6 @@ class RecordingCanvasContext {
       terrain: new Array(CURRENT_MAP_TILES * CURRENT_MAP_TILES).fill(0),
     };
     renderer.buildStaticMap(map);
-    await renderer._groundDecals.assetLoadPromise;
 
     const firstBatch = makeDecalBatch(20000, STRESS_DECAL_COUNT);
     const pendingBatches = [firstBatch];
@@ -136,9 +124,8 @@ class RecordingCanvasContext {
     assert(diagnostics.textureWidth === EXPECTED_DECAL_TEXTURE_SIZE, "126x126 map decal texture width is downsampled to 1008px");
     assert(diagnostics.textureHeight === EXPECTED_DECAL_TEXTURE_SIZE, "126x126 map decal texture height is downsampled to 1008px");
     assert(diagnostics.downsample === GROUND_DECAL_TEXTURE_WORLD_SCALE, "decal diagnostics expose the texture downsample");
-    assert(diagnostics.layerChildCount === 1 &&
-      renderer.layers.corpses.children.length === MAX_TRANSIENT_CORPSE_SPRITES,
-    "stress renderer caps transient corpses on their dedicated layer while retaining one permanent decal surface");
+    assert(diagnostics.layerChildCount === 1,
+      "stress renderer retains one permanent decal surface");
 
     const decalCtx = renderer._groundDecals.ctx;
     assert(canvasContexts.includes(decalCtx), "decal assertions use the decal surface rather than an unrelated terrain atlas");
@@ -149,18 +136,16 @@ class RecordingCanvasContext {
     diagnostics = renderer.groundDecalDiagnostics();
     assert(decalCtx.calls.length === callsAfterStamp, "normal render frames do not redraw old decal pixels");
     assert(diagnostics.textureUpdateCount === 1, "normal render frames do not update the decal texture without new deaths");
-    assert(diagnostics.layerChildCount === 1 &&
-      renderer.layers.corpses.children.length === MAX_TRANSIENT_CORPSE_SPRITES,
-      "normal render frames do not add historical corpse display objects");
+    assert(diagnostics.layerChildCount === 1,
+      "normal render frames do not add per-death display objects");
 
     pendingBatches.push(makeDecalBatch(40000, 9));
     renderer.render(state, { x: 0, y: 0, zoom: 1 }, null, 1);
     diagnostics = renderer.groundDecalDiagnostics();
     assert(diagnostics.totalStamped === STRESS_DECAL_COUNT + 9, "new deaths append to the existing decal texture");
     assert(diagnostics.textureUpdateCount === 2, "texture updates track new-death batches, not historical decal count");
-    assert(diagnostics.layerChildCount === 1 &&
-      renderer.layers.corpses.children.length === MAX_TRANSIENT_CORPSE_SPRITES,
-      "additional deaths evict the oldest transient corpses at the display-object cap");
+    assert(diagnostics.layerChildCount === 1,
+      "additional deaths reuse the permanent decal surface");
 
     const oldSprite = renderer._groundDecals.sprite;
     const replacementBatch = makeDecalBatch(50000, 49);
@@ -170,7 +155,8 @@ class RecordingCanvasContext {
     assert(oldSprite.visible !== false && replacementSprite.visible === false,
       "the old perspective remains visible while its replacement hydrates offscreen");
     assert(renderer._groundDecals.stampBatch(replacementBatch) === 0
-      && renderer._groundDecals._replacementQueue.length === 1,
+      && renderer.groundDecalDiagnostics().pendingDecals === 1
+      && !renderer._groundDecals.completePerspectiveTransition(),
       "perspective hydration processes only one bounded record batch per rendered frame");
     assert(oldSprite.parent === renderer.layers.decals && replacementSprite.visible === false,
       "a partial replacement does not disturb the visible perspective surface");
@@ -199,43 +185,20 @@ class RecordingCanvasContext {
     assert(hydratedSprite.parent == null && renderer._groundDecals.totalStamped === 0,
       "an empty replacement swaps to a clean surface instead of retaining stale marks forever");
 
-    const delayedAssetOldSprite = renderer._groundDecals.sprite;
-    assert(renderer._groundDecals.beginPerspectiveTransition(map),
-      "a perspective replacement can begin before its asset dependency settles");
-    const delayedAssetReplacement = renderer._groundDecals._replacement;
-    let settleDelayedAsset;
-    delayedAssetReplacement.assetStatus = "pending";
-    delayedAssetReplacement.assetLoadPromise = new Promise((resolve) => {
-      settleDelayedAsset = resolve;
-    });
-    assert(!renderer._groundDecals.completePerspectiveTransition(),
-      "an empty repair waits for the replacement asset dependency");
-    const decalArrivingDuringLoad = makeDecalBatch(80000, 1);
-    assert(renderer._groundDecals.stampBatch(decalArrivingDuringLoad) === 0,
-      "a durable row arriving during the empty repair waits on the same replacement surface");
-    delayedAssetReplacement.assetStatus = "ready";
-    settleDelayedAsset();
-    await Promise.resolve();
-    assert(renderer._groundDecals._replacement === delayedAssetReplacement
-      && delayedAssetOldSprite.parent === renderer.layers.decals,
-    "the stale empty completion cannot discard a durable row queued during asset loading");
-    assert(renderer._groundDecals.stampBatch(decalArrivingDuringLoad) === decalArrivingDuringLoad.length
-      && delayedAssetOldSprite.parent == null,
-    "the queued durable row hydrates before the replacement becomes visible");
+    const nextBatch = makeDecalBatch(80000, 1);
+    assert(renderer._groundDecals.stampBatch(nextBatch) === 1
+      && renderer._groundDecals.totalStamped === 1,
+    "new deaths stamp immediately after an empty perspective repair");
 
     renderer.destroy();
-    assert(renderer.layers.decals.children.length === 0 && renderer.layers.corpses.children.length === 0,
-      "renderer teardown removes permanent decals and transient corpse sprites");
+    assert(renderer.layers.decals.children.length === 0,
+      "renderer teardown removes permanent decals");
     renderer.destroy();
   } finally {
     if (priorDocument === undefined) delete globalThis.document;
     else globalThis.document = priorDocument;
     if (priorImage === undefined) delete globalThis.Image;
     else globalThis.Image = priorImage;
-    if (priorFetch === undefined) delete globalThis.fetch;
-    else globalThis.fetch = priorFetch;
-    if (priorCreateImageBitmap === undefined) delete globalThis.createImageBitmap;
-    else globalThis.createImageBitmap = priorCreateImageBitmap;
     restorePixi();
   }
 }

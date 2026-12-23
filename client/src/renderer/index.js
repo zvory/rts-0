@@ -25,7 +25,7 @@ import { gfxNoFill, gfxRect, gfxReset, gfxFill, gfxStroke } from "./native_graph
 // positioned/scaled from the Camera each frame, plus a screen-space overlay layer
 // for the drag selection box. Layers are drawn back-to-front in this order:
 //
-//   terrain → decals → trenches → corpses → visual-samples → doodad-understory → resources → ground-feedback → building-shadows → buildings
+//   terrain → decals → trenches → visual-samples → doodad-understory → resources → ground-feedback → building-shadows → buildings
 //   → building-overlays → unit-shadows → trench-occupant-shadows → trench-occupant-lips
 //   → selection-rings → world-Y-sorted units/tree-canopies
 //   → forest-unit-outlines → smokes → hp-bars → fog → concealment-unit-outlines → visual-sample-labels
@@ -240,7 +240,6 @@ export class Renderer {
     });
     this._groundDecals = new GroundDecalLayer({
       layer: this.layers.decals,
-      corpseLayer: this.layers.corpses,
       falls: unitFallsFor(this),
       pixi: PIXI,
       recordDiagnostic: (label, amount) => this._recordRenderDiagnostic(label, amount),
@@ -536,16 +535,6 @@ export class Renderer {
         status: asset.status,
         message: asset.message || null,
       }));
-    const decal = this.groundDecalDiagnostics();
-    if (decal.assetStatus !== "idle") {
-      assets.push({
-        id: "ground-decals",
-        kind: null,
-        source: "groundDecalAtlas",
-        status: decal.assetStatus === "ready" ? "ready" : decal.assetStatus,
-        message: this._groundDecals?.assetLoadError?.message || null,
-      });
-    }
     const renderErrors = this._lastRenderErrorFrame === this._renderFrameCount
       ? [...this._renderErrors.entries()].map(([label, value]) => ({
         label,
@@ -688,7 +677,6 @@ export class Renderer {
       }),
     );
     time("renderer.groundDecals", () => {
-      this._groundDecals?.updateInfantryCorpseFades?.(this.visualNow());
       let stagedGroundDecals = false;
       this._drawSafely(
         "groundDecals",

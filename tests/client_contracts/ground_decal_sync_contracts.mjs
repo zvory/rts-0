@@ -275,7 +275,6 @@ assert(
     const layer = new PIXI.Container();
     const decalLayer = new GroundDecalLayer({ layer });
     decalLayer.resetForMap(map);
-    decalLayer.assetStatus = "ready";
     decalLayer.stampBatch([{
       id: 1,
       decalClass: "infantry",
@@ -290,84 +289,36 @@ assert(
     assert(decalLayer.texture.sourceUpdateCount === 1 && decalLayer.texture.textureUpdateCount === 0,
       "ground decals upload dynamic canvas pixels through Pixi v8 TextureSource.update");
 
-    const corpseContainer = new PIXI.Container();
-    const corpseLayer = new GroundDecalLayer({
-      layer: new PIXI.Container(),
-      corpseLayer: corpseContainer,
-      createCanvas: () => ({
-        width: 0,
-        height: 0,
-        getContext: () => ({
-          clearRect() {},
-          drawImage() {},
-          save() {},
-          restore() {},
-          translate() {},
-          rotate() {},
-          scale() {},
-          beginPath() {},
-          ellipse() {},
-          fill() {},
-          getImageData: (_x, _y, width, height) => ({
-            data: new Uint8ClampedArray(width * height * 4), width, height,
-          }),
-          putImageData() {},
-        }),
-      }),
-    });
-    corpseLayer.resetForMap(map);
-    corpseLayer.atlas = {
-      infantry: Array.from({ length: 8 }, (_unused, index) => ({
-        id: `infantry-${index}`,
-        width: 8,
-        height: 8,
-        sourceX: index * 8,
-        sourceY: 0,
-        image: {},
-      })),
-    };
-    corpseLayer.assetStatus = "ready";
-    corpseLayer.updateInfantryCorpseFades(1000);
-    assert(corpseLayer.stampBatch([
-      { id: 50, decalClass: "infantry", kind: KIND.RIFLEMAN, x: 32, y: 32, color: "#4878c8", seed: 1 },
-      { id: 51, decalClass: "infantry", kind: KIND.MACHINE_GUNNER, x: 64, y: 32, color: "#d55e00", seed: 2 },
-      { id: 54, decalClass: "infantry", kind: KIND.RIFLEMAN, x: 80, y: 32, color: "#4878c8", seed: 5 },
-      { id: 52, decalClass: "infantry", kind: KIND.WORKER, x: 96, y: 32, color: "#4878c8", seed: 3 },
-    ]) === 4 && corpseLayer._corpseSprites.length === 3 && corpseLayer.layer.children.length === 1,
-    "authored rifle and machine-gunner deaths use transient sprites while unsupported infantry keep the raster fallback");
-    assert(
-      corpseLayer._corpseSprites.every(({ sprite }) => sprite.parent === corpseContainer) &&
-        corpseContainer.children.length === 3,
-      "authored infantry corpses mount on the dedicated layer above trench terrain",
-    );
-    assert(corpseLayer._corpseTextures.size === 2,
-      "authored deaths share immutable textures for the same asset variant and team color");
-    assert(corpseLayer.texture.sourceUpdateCount === 1,
-      "a mixed batch uploads the permanent surface only for its raster fallback decal");
-    assert(corpseLayer.stampBatch([
-      {
-        id: 53, decalClass: "infantry", kind: KIND.RIFLEMAN, x: 128, y: 32,
-        color: "#4878c8", seed: 4, animateInfantryDeath: false,
-      },
-    ]) === 1 && corpseLayer._corpseSprites.length === 3
-      && corpseLayer.texture.sourceUpdateCount === 1,
-    "historical authored infantry records are consumed without resurrecting corpse sprites");
     const animated = [];
-    corpseLayer.falls = { start: d => animated.push(d.deathEntityId), reset() {} };
-    const mark = { id: 55, decalClass: "infantry", kind: KIND.RIFLEMAN, x: 32, y: 32, deathEntityId: 929 };
-    assert(corpseLayer.stampBatch([
-      { ...mark, animateInfantryDeath: true },
-      { ...mark, id: 56, animateInfantryDeath: false },
-    ]) === 2 && animated.join() === "929" && corpseLayer._corpseSprites.length === 3,
-      "a visible 3D fall replaces its corpse sprite once and historical marks stay silent");
-    corpseLayer.updateInfantryCorpseFades(4000);
-    assert(corpseLayer._corpseSprites.every(({ sprite }) => sprite.alpha === 0.47),
-      "authored infantry deaths fade after their 1.8 second hold interval");
-    corpseLayer.updateInfantryCorpseFades(5200);
-    assert(corpseLayer._corpseSprites.length === 0 && corpseLayer.layer.children.length === 1 &&
-      corpseContainer.children.length === 0,
-      "authored infantry deaths destroy their sprites after fading");
-    corpseLayer.destroy();
+    const fills = [];
+    const deaths = new GroundDecalLayer({
+      layer: new PIXI.Container(),
+      falls: {
+        start(decal) {
+          animated.push(decal.deathEntityId);
+          return decal.deathEntityId === 929;
+        },
+        reset() {},
+      },
+    });
+    deaths.resetForMap(map);
+    deaths.ctx.fill = function () { fills.push(this.fillStyle); };
+    const mark = {
+      id: 55, decalClass: "infantry", kind: KIND.RIFLEMAN, x: 32, y: 32,
+      seed: 4, color: "#4878c8", animateInfantryDeath: true, deathEntityId: 929,
+    };
+    assert(deaths.stampBatch([
+      mark,
+      { ...mark, id: 56, x: 64, kind: KIND.MACHINE_GUNNER, deathEntityId: 930, color: "#d55e00" },
+      { ...mark, id: 57, x: 96, kind: KIND.PANZERFAUST, animateInfantryDeath: false },
+    ]) === 3 && animated.join() === "929,930",
+    "only live deaths attempt a fall, including when the last pose is missing");
+    assert(fills.filter(color => color.startsWith("rgba(72,120,200,")).length === 6 &&
+      fills.filter(color => color.startsWith("rgba(213,94,0,")).length === 3,
+    "animated, missing-pose and historical infantry each leave a team-colored stain");
+    assert(deaths.layer.children.length === 1 && deaths.texture.sourceUpdateCount === 1,
+      "the batch updates one permanent surface without adding body sprites");
+    deaths.destroy();
 
     const tank = { id: 40, kind: KIND.TANK, owner: 2, hp: 100, x: 40, y: 80, facing: 0 };
     assert(decalLayer.stampLiveTankTreads([tank]) === 0,
