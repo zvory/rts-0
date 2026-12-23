@@ -121,6 +121,7 @@ export function _drawMuzzleFlashes(state, colorByOwner) {
     }
     const mx = origin.x;
     const my = origin.y;
+    this._grassLayer?.bendAt(mx, my, baseR * 4, fade);
 
     if (style.cannonFlare) {
       // A close target can be behind the muzzle, even when the gun faces it.

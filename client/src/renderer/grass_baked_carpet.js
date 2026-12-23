@@ -1,10 +1,10 @@
 import { GRASS_LIGHTING_GLSL } from "./grass_lighting.js";
 import { createWorkerSafeCanvas } from "./raster_primitives.js";
-import { grassGroundPixels } from "./grass_ground.js";
+import { grassGroundPixels, noise } from "./grass_ground.js";
 
-const SIZE = 256;
+const SIZE = 512;
 const FRAMES = 8;
-const CLUMPS_PER_AXIS = 24;
+const CLUMPS_PER_AXIS = 69;
 const WIND_SIZE = 128;
 
 function fragment(terrainLighting) { return `#version 300 es
@@ -12,6 +12,7 @@ precision highp float;
 in vec2 vWorld;
 out vec4 finalColor;
 uniform float uTime;
+uniform vec4 uBlast;
 uniform vec3 uTint;
 uniform sampler2D uGrassPoses;
 uniform sampler2D uWind;
@@ -25,8 +26,15 @@ void main(){
  vec2 field=texture(uWind,p/650.+vec2(-uTime*.025,uTime*.008)).rg;
  // The atlas has fixed roots and eight bending poses. Blend current poses every frame.
  float phase=(dot(p,vec2(.022,.013))-uTime*1.7+field.r*3.)*(8./6.28318530718);
+ // Steer the wind toward the outward pose via the shortest arc of the cycle.
+ if(uBlast.w>0.){
+   vec2 d=(p-uBlast.xy)/uBlast.z;
+   float push=(1.-smoothstep(.04,1.,dot(d,d)))*uBlast.w;
+   float outward=2.*clamp(d.x*5.,-1.,1.);
+   phase+=(mod(outward-phase+4.,8.)-4.)*push;
+ }
  float index=floor(phase);
- vec3 color=mix(pose(p/256.,index),pose(p/256.,index+1.),fract(phase));
+ vec3 color=mix(pose(p/${SIZE}.,index),pose(p/${SIZE}.,index+1.),fract(phase));
  // Atmospheric scale/motion must not inherit the repeating blade-wind texture.
  color=grassAtmosphere(p,color,1.);
  ${terrainLighting ? "color*=texture(uTerrainLight,p/uMapWorldSize).rgb*(255./128.);" : ""}
@@ -42,16 +50,99 @@ function randomSource(seed) {
   };
 }
 
+// Sample the same periodic fields for the soil and the plants growing on it.
+function habitat(x, y) {
+  const moisture = noise(x / 64 + 17.5, y / 64, 8, 8) * .65
+    + noise(x / 16, y / 16 + 7, 32, 32) * .35;
+  const dry = noise(x / 64 + 3, y / 64 + 4, 8, 8);
+  return { moisture, dry };
+}
+
+function ground(image) {
+  const base = grassGroundPixels(9).pixels;
+  const pixels = image.data;
+  const random = randomSource(17);
+  for (let y = 0; y < SIZE; y++) for (let x = 0; x < SIZE; x++) {
+    const { moisture, dry } = habitat(x, y);
+    const i = 4 * (y * SIZE + x);
+    const j = 4 * ((y % 256) * 256 + x % 256);
+    const grain = random() - .5;
+    const soil = Math.min(1, Math.max(0, (.29 - moisture + grain * .065) * 8));
+    const straw = Math.max(0, dry - .5);
+    const shade = grain * (6 + 13 * soil) - moisture * 12;
+    pixels[i] = base[j] + shade + 24 * straw + soil * 26;
+    pixels[i+1] = base[j+1] + shade + 5 * straw - soil * 3;
+    pixels[i+2] = base[j+2] + shade + 8 * straw + soil * 10;
+    pixels[i+3] = 255;
+  }
+}
+
 function clumps() {
   const random = randomSource(731);
   const spacing = SIZE / CLUMPS_PER_AXIS;
   const result = [];
-  for (let y = 0; y < CLUMPS_PER_AXIS; y++) for (let x = 0; x < CLUMPS_PER_AXIS; x++) {
-    const r = random(), r2 = random();
-    result.push({ x: (x + .2 + r * .6) * spacing,
-      y: (y + .2 + r2 * .6) * spacing, r, height: 6 + r * 7 });
+  for (let row = 0; row < CLUMPS_PER_AXIS; row++) for (let col = 0; col < CLUMPS_PER_AXIS; col++) {
+    const x = (col + random()) * spacing, y = (row + random()) * spacing;
+    const { moisture, dry } = habitat(x, y);
+    if (random() > (moisture - .18) * 3.7) continue;
+    const r = random();
+    const tall = Math.max(0, moisture - .61) * 29;
+    const height = 3 + r * 9 + tall;
+    const gold = Math.max(0, dry + .22 * random() - .65);
+    const light = r * 35 + tall;
+    const color = (offset) => `rgb(${Math.round(82 + light + gold * 98 + offset)},${Math.round(106 + light + gold * 32 + offset)},${Math.round(46 + light * .55 + gold * 32 + offset)})`;
+    result.push({ x, y, r, height, color: color(7), shade: color(-12), seed: height > 13 && random() < .28 });
+  }
+  // Small colonies with several satellite plants, away from the repeating tile edges.
+  for (const [kind, count] of [["stone", 14], ["clover", 9], ["weed", 7], ["flower", 5]]) {
+    for (let i = 0; i < count; i++) {
+      const cx = 30 + random() * (SIZE - 60), cy = 30 + random() * (SIZE - 60);
+      const n = kind === "clover" ? 20 : kind === "stone" ? 4 : 8;
+      for (let j = 0; j < n; j++) {
+        const r = random(), angle = random() * 6.283;
+        const radius = random() * (kind === "stone" ? 11 : 22);
+        const x = cx + Math.cos(angle) * radius, y = cy + Math.sin(angle) * radius * .68;
+        result.push({ x, y, r, kind, height: 6 + 7 * r, color: i % 2 ? "#dbb659" : "#d4cda0" });
+      }
+    }
   }
   return result;
+}
+
+function fleck(ctx, x, y, w, h, color) {
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.moveTo(x - w, y);
+  ctx.lineTo(x - w * .45, y - h);
+  ctx.lineTo(x + w * .6, y - h * .78);
+  ctx.lineTo(x + w, y + h * .4);
+  ctx.lineTo(x - w * .32, y + h);
+  ctx.fill();
+}
+
+function detail(ctx, root, x, y, bend) {
+  const { kind, height, r } = root;
+  if (kind === "stone") {
+    const size = 1.4 + r * 2.6;
+    fleck(ctx, x + 1, y + 1, size + 1, size * .63, "#39402a");
+    fleck(ctx, x, y, size, size * .68, "#716d50");
+    fleck(ctx, x - .4, y - .7, size * .8, size * .38, "#9e956e");
+  } else if (kind === "clover") {
+    fleck(ctx, x, y, 3.5, 2, "#394e24");
+    for (let i = -1; i <= 1; i++) {
+      fleck(ctx, x + i * 1.8, y - (i ? .5 : 2.6), 1.65, 1.4, r < .5 ? "#718932" : "#58742f");
+    }
+  } else {
+    ctx.fillStyle = "#465b22";
+    blade(ctx, x, y, height, bend, .9);
+    ctx.fillStyle = "#81933f";
+    blade(ctx, x, y, height * .55, bend * .5 - 4, 1.85);
+    blade(ctx, x, y - 2, height * .5, bend * .55 + 4, 1.6);
+    if (kind === "flower") {
+      fleck(ctx, x + bend, y - height, 2.3, 1.6, root.color);
+      fleck(ctx, x + bend, y - height + .5, .9, .9, "#b7832b");
+    }
+  }
 }
 
 function wrappedClumps(roots) {
@@ -60,7 +151,7 @@ function wrappedClumps(roots) {
     const root = roots[order];
     for (const dx of [-SIZE, 0, SIZE]) for (const dy of [-SIZE, 0, SIZE]) {
       const x = root.x + dx, y = root.y + dy;
-      if (x < -8 || x > SIZE + 8 || y < -3 || y - root.height > SIZE) continue;
+      if (x < -14 || x > SIZE + 14 || y < -4 || y - root.height > SIZE + 4) continue;
       draws.push({ ...root, x, y, order });
     }
   }
@@ -88,10 +179,13 @@ function paintPose(ctx, frame, roots) {
   ctx.clip();
   for (const root of roots) {
     const phase = frame / FRAMES * Math.PI * 2;
-    const bend = Math.sin(phase) * 3 + Math.sin(phase * 2 + root.r * Math.PI * 2) * .65;
-    const tip = root.r * .6 + .15;
-    const color = [87 + (145 - 87) * tip, 105 + (150 - 105) * tip, 48 + (77 - 48) * tip];
+    const bend = (Math.sin(phase) * 3 + Math.sin(phase * 2 + root.r * Math.PI * 2) * .65)
+      * Math.min(1.8, root.height / 10);
     const x = root.x, y = root.y + offset;
+    if (root.kind) {
+      detail(ctx, root, x, y, bend);
+      continue;
+    }
     ctx.fillStyle = "rgba(14,25,10,.16)";
     ctx.beginPath();
     ctx.moveTo(x - 3, y + 1);
@@ -102,10 +196,12 @@ function paintPose(ctx, frame, roots) {
     ctx.lineTo(x, y + 2.5);
     ctx.closePath();
     ctx.fill();
-    ctx.fillStyle = `rgba(${Math.round(color[0])},${Math.round(color[1])},${Math.round(color[2])},.90)`;
-    blade(ctx, x, y, root.height, bend, .95);
-    blade(ctx, x - 2, y, root.height * .72, bend - 2, .85);
-    blade(ctx, x + 2, y, root.height * .85, bend + 2, .85);
+    ctx.fillStyle = root.shade;
+    blade(ctx, x - 2, y, root.height * .72, bend * .8 - 2, .95);
+    ctx.fillStyle = root.color;
+    blade(ctx, x, y, root.height, bend, .92);
+    blade(ctx, x + 2, y, root.height * .85, bend * .85 + 2, .8);
+    if (root.seed) fleck(ctx, x + bend, y - root.height, 1, 2.3, "#b4a363");
   }
   ctx.restore();
 }
@@ -130,9 +226,8 @@ function windCanvas() {
 export function createGrassBakedCarpetMaterial(pixi, terrainLighting = false) {
   const canvas = createWorkerSafeCanvas(SIZE, SIZE * FRAMES);
   const ctx = canvas.getContext("2d");
-  const field = grassGroundPixels(9);
   const image = ctx.createImageData(SIZE, SIZE);
-  image.data.set(field.pixels);
+  ground(image);
   const roots = wrappedClumps(clumps());
   for (let frame = 0; frame < FRAMES; frame++) {
     ctx.putImageData(image, 0, frame * SIZE);

@@ -14,7 +14,7 @@ class RecordingCanvas {
     let pose, points;
     this.context = {
       save() {}, restore() {}, clip() {}, closePath() {},
-      rect: (_x, y) => { pose = []; this.poses[y / 256] = pose; },
+      rect: (_x, y) => { pose = []; this.poses[y / 512] = pose; },
       beginPath: () => { points = []; },
       moveTo: (x, y) => points.push([x, y]),
       lineTo: (x, y) => points.push([x, y]),
@@ -40,7 +40,7 @@ try {
 
   const first = make(true), repeat = make(false);
   const [atlas, wind] = first.textures.map(({ canvas }) => canvas);
-  assert.deepEqual([atlas.width, atlas.height], [256, 2048]);
+  assert.deepEqual([atlas.width, atlas.height], [512, 4096]);
   assert.deepEqual([wind.width, wind.height], [128, 128]);
   assert.equal(first.material.textureBytes, (atlas.width * atlas.height + wind.width * wind.height) * 4);
   assert.equal(first.material.resources.uGrassPoses, first.textures[0].texture.source);
@@ -67,17 +67,22 @@ try {
   reference.destroy();
 
   assert.equal(atlas.poses.length, 8);
-  assert.deepEqual(atlas.images.map(({ y }) => y), Array.from({ length: 8 }, (_, i) => i * 256));
+  assert.deepEqual(atlas.images.map(({ y }) => y), Array.from({ length: 8 }, (_, i) => i * 512));
   for (const { pixels } of atlas.images) {
     assert.deepEqual(pixels, atlas.images[0].pixels, "every pose starts with the same ground");
     for (let i = 3; i < pixels.length; i += 4) assert.equal(pixels[i], 255);
   }
   const roots = atlas.poses.map((draws, frame) => {
-    assert.equal(draws.length % 4, 0, "each wrapped root draws one shadow and three blades");
-    return draws.filter((_, i) => i % 4 === 0).map(({ points }) => [points[0][0] + 3, points[0][1] - 1 - frame * 256]);
+    const shadows = draws.filter(draw => draw.color === "rgba(14,25,10,.16)");
+    for (const color of ["#b4a363", "#d4cda0", "#dbb659", "#394e24", "#716d50"]) {
+      assert(draws.some(draw => draw.color === color), "seed heads, flowers, clover and stones");
+    }
+    return shadows.map(({ points }) => [points[0][0] + 3, points[0][1] - 1 - frame * 512]);
   });
+  const uniqueRoots = roots[0].filter(([x, y]) => x >= 0 && x < 512 && y >= 0 && y < 512);
+  assert(uniqueRoots.length > 3456, "at least 50% denser than 24 squared per 256px tile");
   assert(roots[0].some(([, y]) => y < 0), "top-edge shadow copies are retained");
-  assert(roots[0].some(([, y]) => y > 256), "bottom-edge blades can extend into the tile");
+  assert(roots[0].some(([, y]) => y > 512), "bottom-edge blades can extend into the tile");
   for (const pose of roots) {
     assert.equal(pose.length, roots[0].length);
     // Adding/subtracting the atlas-row offset can round JavaScript doubles slightly.
@@ -86,12 +91,19 @@ try {
     }
     for (let i = 1; i < pose.length; i++) assert(pose[i][1] >= pose[i - 1][1], "wrapped copies use destination painter order");
   }
-  const silhouettes = atlas.poses.map((draws, frame) => JSON.stringify(draws.filter((_, i) => i % 4 !== 0)
-    .map(({ points }) => points.map(([x, y]) => [x.toFixed(8), (y - frame * 256).toFixed(8)]))));
+  const silhouettes = atlas.poses.map((draws, frame) => JSON.stringify(draws.filter(draw => draw.color !== "rgba(14,25,10,.16)")
+    .map(({ points }) => points.map(([x, y]) => [x.toFixed(8), (y - frame * 512).toFixed(8)]))));
   // The two neutral crossings of a wind cycle may share a silhouette.
   assert(new Set(silhouettes).size >= 4, "the atlas contains multiple distinguishable bending poses");
   assert.deepEqual(atlas.poses, repeat.textures[0].canvas.poses, "artwork generation is deterministic");
   assert.deepEqual(wind.images, repeat.textures[1].canvas.images, "wind fields are deterministic");
+  const layer = Object.create(GrassLayer.prototype);
+  layer.blast = new Float32Array(4);
+  layer.bendAt(10, 20, 72, .75);
+  layer.bendAt(34, 45, 28, 1);
+  assert.deepEqual([...layer.blast], [10, 20, 72, .75]);
+  layer.update(100);
+  assert.equal(layer.blast[3], 0, "no stale bend on a frame without flashes");
   first.material.destroy();
   repeat.material.destroy();
   assert.deepEqual(first.freed, first.textures.map(({ canvas }) => ({ canvas, deep: true })));
