@@ -151,6 +151,17 @@ const start = {
   });
   const hits = state.livePanzerfaustImpacts(performance.now());
   assert(hits.length === 2, "Only landed AP hits share the Panzerfaust cue");
+  const [, tankFlash, gunFlash, , coax] = state.muzzleFlashes;
+  assert(tankFlash.cannon.durationMs === 4000 / 30 && gunFlash.cannon.durationMs === 2000 / 30,
+    "Cannon flights take one tick per 50 world pixels");
+  assert(!coax.cannon, "Coax keeps its own tracer");
+  for (const [index, flash] of [tankFlash, gunFlash].entries()) {
+    const hit = hits[index];
+    assert(hit.createdAt === flash.createdAt + flash.cannon.durationMs,
+      "Armor sparks start when the tracer arrives");
+    assert(hit.x === flash.cannon.toX && hit.y === flash.cannon.toY,
+      "Tracer and impact share a contact point");
+  }
   assert(hits[0].x < car.x && hits[0].normal === Math.PI && hits[0].backAngle === Math.PI,
     "Tank AP strikes the near side of the rotated scout car");
   assert(hits[1].y === building.y - 32 - 6 && hits[1].normal === -Math.PI / 2,

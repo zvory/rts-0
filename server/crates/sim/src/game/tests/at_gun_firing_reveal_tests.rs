@@ -372,6 +372,18 @@ fn shooting_tank_trap_does_not_reveal_hidden_attacker() {
         .expect("tank trap should exist")
         .hp;
     let events = game.tick();
+    let due = game
+        .state
+        .direct_shots
+        .shots
+        .iter()
+        .find(|shot| shot.target == trap)
+        .expect("in-flight cannon shot")
+        .impact_tick;
+    assert_eq!(game.state.entities.get(trap).unwrap().hp, trap_hp);
+    while game.state.tick < due {
+        game.tick();
+    }
     advance_to_fog_refresh(&mut game);
 
     assert!(

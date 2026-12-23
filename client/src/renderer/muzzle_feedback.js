@@ -23,6 +23,10 @@ export function _drawMuzzleFlashes(state, colorByOwner) {
   this._compactImpacts?.resetLights();
   if (!state || typeof state.liveMuzzleFlashes !== "function") return;
   const now = rendererVisualNow(this);
+  const shells = this._cannonFlights ??= new Map();
+  for (const [id, shell] of shells) {
+    if (now >= shell.end || now < shell.start) shells.delete(id);
+  }
   const rifles = this._rifleFlights ??= new Map();
   for (const [key, flight] of rifles) {
     if (now >= flight.end || now < flight.start) rifles.delete(key);
@@ -39,7 +43,10 @@ export function _drawMuzzleFlashes(state, colorByOwner) {
   for (const f of flashes) {
     if (isDiscipleProjectile(f.weaponKind)) continue;
     const attacker = state.entityById(f.from);
-    if (!attacker) continue;
+    if (!attacker) {
+      if (f.cannon) launchShell(shells, f, now, f.cannon);
+      continue;
+    }
     const target = state.entityById(f.to);
     let targetPos = f.shotOrigin ? (f.targetPos || target) : (target || f.targetPos);
 
@@ -118,6 +125,7 @@ export function _drawMuzzleFlashes(state, colorByOwner) {
       // A close target can be behind the muzzle, even when the gun faces it.
       const angle = attacker.weaponFacing ?? attacker.facing ??
         (targetPos ? Math.atan2(targetPos.y - attacker.y, targetPos.x - attacker.x) : 0);
+      if (f.cannon) launchShell(shells, f, now, origin);
       drawCannonFlare(g, this._compactImpacts, mx, my, angle, baseR, age, f.from);
       continue;
     }
@@ -165,10 +173,31 @@ export function _drawMuzzleFlashes(state, colorByOwner) {
       gfxNoFill(g);
     }
   }
+  for (const {x, y, dx, dy, start, end} of shells.values()) {
+    const head = (now - start) / (end - start);
+    const distance = Math.hypot(dx, dy);
+    if (distance <= 0 || head <= 0) continue;
+    const streak = (length, width, color, alpha) => {
+      const tail = Math.max(0, head - length / distance);
+      gfxStrokeLine(g, x + dx * tail, y + dy * tail, x + dx * head, y + dy * head,
+        width, color, alpha);
+    };
+    streak(38, 7, 0xffa400, 0.32);
+    streak(32, 4.5, 0xffd21a, 1);
+    streak(21, 2, 0xfff9ac, 1);
+  }
   for (const {x, y, dx, dy, start, end} of rifles.values()) {
     const distance = Math.hypot(dx, dy);
     drawBullet(g, x, y, dx, dy, distance, distance * (now - start) / (end - start), 0);
   }
+}
+
+// Freeze the animated muzzle once. Recoil and shooter death cannot move a fired round.
+function launchShell(shells, flash, now, {x, y}) {
+  const {from, createdAt: start, cannon} = flash;
+  const end = start + cannon.durationMs;
+  if (now < start || now >= end || shells.get(from)?.start === start) return;
+  shells.set(from, {x, y, dx: cannon.toX - x, dy: cannon.toY - y, start, end});
 }
 
 function drawBullet(g, x, y, dx, dy, distance, head, offset) {

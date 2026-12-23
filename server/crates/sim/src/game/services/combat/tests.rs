@@ -272,12 +272,12 @@ fn run_combat_tick_and_impacts(
         &mut firing_reveals,
         tick,
     );
-    // These fixtures discard the store after a single firing cycle. Include rifle
+    // These fixtures discard the store after a single firing cycle. Include rifle and cannon
     // impacts in the outcome and let orb tests opt into their longer flight.
     if !resolve_impacts {
         direct_shots
             .shots
-            .retain(|shot| matches!(shot.flight, crate::game::direct_shot::Flight::Rifle));
+            .retain(|shot| !matches!(shot.flight, crate::game::direct_shot::Flight::Orb));
     }
     while let Some(due) = direct_shots.shots.iter().map(|shot| shot.impact_tick).min() {
         super::shot::resolve_impacts_due(
@@ -1360,7 +1360,7 @@ fn tank_attack_move_stops_when_it_reaches_an_enemy() {
     let tank_id = entities
         .spawn_unit(1, EntityKind::Tank, 100.0, 100.0)
         .expect("tank should spawn");
-    let _enemy_id = entities
+    let enemy_id = entities
         .spawn_unit(2, EntityKind::Rifleman, 120.0, 100.0)
         .expect("enemy should spawn");
     if let Some(tank) = entities.get_mut(tank_id) {
@@ -1374,7 +1374,7 @@ fn tank_attack_move_stops_when_it_reaches_an_enemy() {
     run_combat_tick(&mut entities);
 
     let tank = entities.get(tank_id).expect("tank should exist");
-    assert_eq!(tank.target_id(), None);
+    assert_eq!(tank.target_id(), Some(enemy_id), "target lives at launch");
     assert!(
         tank.path_is_empty(),
         "attack-moving tank should stop to engage the enemy"
@@ -1387,7 +1387,7 @@ fn tank_move_order_fires_without_leaving_move_path() {
     let tank_id = entities
         .spawn_unit(1, EntityKind::Tank, 100.0, 100.0)
         .expect("tank should spawn");
-    let _enemy_id = entities
+    let enemy_id = entities
         .spawn_unit(2, EntityKind::Rifleman, 120.0, 100.0)
         .expect("enemy should spawn");
     if let Some(tank) = entities.get_mut(tank_id) {
@@ -1401,7 +1401,7 @@ fn tank_move_order_fires_without_leaving_move_path() {
     run_combat_tick(&mut entities);
 
     let tank = entities.get(tank_id).expect("tank should exist");
-    assert_eq!(tank.target_id(), None);
+    assert_eq!(tank.target_id(), Some(enemy_id), "target lives at launch");
     assert!(
         tank.attack_cd() > 0,
         "aligned moving tank turret should fire"

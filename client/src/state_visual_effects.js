@@ -1,4 +1,4 @@
-import { STATS, ESCAPE_TRAIL_DURATION_MS, ARTILLERY_OUTER_RADIUS_TILES, MORTAR_OUTER_RADIUS_TILES, MORTAR_IMPACT_DURATION_MS } from "./config.js";
+import { TICK_HZ, STATS, ESCAPE_TRAIL_DURATION_MS, ARTILLERY_OUTER_RADIUS_TILES, MORTAR_OUTER_RADIUS_TILES, MORTAR_IMPACT_DURATION_MS } from "./config.js";
 import { EVENT, KIND, STATE, WEAPON_KIND, daoForKind, isBuilding, isUnit } from "./protocol.js";
 import { sampleWeaponRecoilCycle } from "./weapon_recoil_cycle.js";
 
@@ -137,17 +137,23 @@ export class VisualEffectBuffers {
       if (eventTimes && i && now !== eventTimes[i - 1]) burstIndices.clear();
       if (ev && ev.e === EVENT.ATTACK && typeof ev.from === "number" && typeof ev.to === "number") {
         const targetPos = eventTargetPos(ev);
+        let cannon;
         if (ev.weaponKind === WEAPON_KIND.TANK_CANNON || ev.weaponKind === WEAPON_KIND.ANTI_TANK_GUN) {
-          // The server emits Miss immediately after its corresponding Attack.
-          const next = events[i + 1];
-          if (next?.e !== EVENT.MISS || next.to !== ev.to) {
-            const target = entityById?.(ev.to) ?? events.find(e => e?.e === EVENT.DEATH && e.id === ev.to);
-            const source = ev.reveal ?? entityById?.(ev.from);
-            if (source && target && !target.shotReveal && !target.aboveFogReveal) {
-              const shot = { fromX: source.x, fromY: source.y, model: experimentalGraphicsEnabled };
-              const contact = hullContact(shot, target, tileSize);
-              if (contact) this.addDirectImpact(target, now, contact, Math.atan2(source.y - target.y, source.x - target.x));
-            }
+          const source = ev.reveal ?? entityById?.(ev.from);
+          const target = entityById?.(ev.to) ?? events.find(e => e?.e === EVENT.DEATH && e.id === ev.to);
+          const end = targetPos ?? target;
+          if (source && end) {
+            // Match DirectShotStore using center distance, even for a near-face strike.
+            const range = Math.hypot(end.x - source.x, end.y - source.y);
+            const durationMs = Math.max(1, Math.ceil(range * TICK_HZ / 1500)) * 1000 / TICK_HZ;
+            const next = events[i + 1];
+            const missed = next?.e === EVENT.MISS && next.to === ev.to;
+            const contact = !missed && target && !target.shotReveal && !target.aboveFogReveal
+              ? hullContact({ fromX: source.x, fromY: source.y, model: experimentalGraphicsEnabled }, target, tileSize)
+              : null;
+            cannon = { x: source.x, y: source.y, toX: contact?.x ?? end.x, toY: contact?.y ?? end.y, durationMs };
+            if (contact) this.addDirectImpact(target, now + durationMs, contact,
+              Math.atan2(source.y - target.y, source.x - target.x));
           }
         }
         const daoShot = DISCIPLE_PROJECTILE_KINDS.has(ev.weaponKind);
@@ -168,6 +174,7 @@ export class VisualEffectBuffers {
             from: ev.from,
             to: ev.to,
             targetPos: targetPos || (daoTarget ? { x: daoTarget.x, y: daoTarget.y } : null),
+            cannon,
             daoOwner: daoShooter?.owner ?? null,
             daoOrigin: daoShooter ? { x: daoShooter.x, y: daoShooter.y } : null,
             weaponKind: normalizedWeaponKind(ev.weaponKind),
@@ -501,7 +508,7 @@ export class VisualEffectBuffers {
   liveMuzzleFlashes(now) {
     const ttlMs = 240;
     this.muzzleFlashes = this.muzzleFlashes.filter((f) => now - f.createdAt <=
-      (DISCIPLE_PROJECTILE_KINDS.has(f.weaponKind) ? 600 : ttlMs));
+      (DISCIPLE_PROJECTILE_KINDS.has(f.weaponKind) ? 600 : Math.max(ttlMs, f.cannon?.durationMs || 0)));
     return this.muzzleFlashes;
   }
 
