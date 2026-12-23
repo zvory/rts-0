@@ -299,6 +299,26 @@ assert.equal(layer.hasShadowFor(entities[0].id), false, "failed uploads retain n
   assert.equal(data[13], 0);
   assert.equal(data[4], 1.75);
 
+  // Two lights on 19 boxes grow the flash buffer to 64 rows. The
+  // non-indexed draw must still use exactly 36 corners for every box.
+  class Stub {
+    constructor(options) { Object.assign(this, options); }
+    setDataWithSize() {}
+  }
+  projection.P = { Buffer: Stub, Geometry: Stub, Mesh: Stub, BufferUsage: {} };
+  projection.container = { addChild() {} };
+  projection.shader = () => ({});
+  const boxes = { instanceCount: 19, attributes: {
+    aCorner: { buffer: { data: new Float32Array(36 * 3) }, stride: 12 },
+    aInstanceOrigin: { buffer: { data: new Float32Array(19 * 11) }, stride: 44, offset: 0, instance: true },
+  } };
+  projection.submit(boxes, false);
+  const { geometry } = projection.batches.get(boxes).mesh;
+  assert.equal(geometry.instanceCount, 38);
+  assert.equal(geometry.attributes.aFlash.buffer.data.length, 64 * 15);
+  const first = Object.values(geometry.attributes)[0];
+  assert.equal(first.buffer.data.byteLength / first.stride, 36);
+
   const viewport = { impacts: [{ x: 10, y: 20, createdAt: 0, radiusTiles: 2 }], now: 0 };
   const empty = { unitGeometry: { attributes: { aInstanceOrigin: source.attributes.aGround }, instanceCount: 0 } };
   projection.draw(empty, { viewport });

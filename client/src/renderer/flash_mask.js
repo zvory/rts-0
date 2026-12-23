@@ -22,10 +22,13 @@ export class FlashMask {
     const buffer = new P.Buffer({ data: new Float32Array((stride + 4) * 16),
       usage: P.BufferUsage.VERTEX | P.BufferUsage.COPY_DST, shrinkToFit: false });
     const row = { buffer, stride: (stride + 4) * 4, instance: true };
-    const attributes = { aFlash: { ...row, format: "float32x4", offset: stride * 4 } };
+    // Pixi sizes non-indexed draws from the first attribute. Preserve
+    // aCorner so growing the instance buffer cannot change the vertex count.
+    const attributes = {};
     for (const [name, attr] of Object.entries(source.attributes)) {
       attributes[name] = attr.instance ? { ...attr, ...row } : { ...attr };
     }
+    attributes.aFlash = { ...row, format: "float32x4", offset: stride * 4 };
     const geometry = new P.Geometry({ attributes, indexBuffer: source.indexBuffer });
     const mesh = new P.Mesh({ geometry, shader: this.shader(model, palette) });
     this.container.addChild(mesh);
