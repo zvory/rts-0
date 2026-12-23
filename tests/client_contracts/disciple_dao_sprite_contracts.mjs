@@ -10,6 +10,7 @@ import { PRESENTATION_ENTITY_FIELDS } from "../../client/src/presentation/entity
 import { WARRIOR_PNG_FRAME_STRIP } from "../../client/src/renderer/rigs/warrior_png_strip.js";
 import { frameStripFrameIndex, frameStripVisualFacing, frameStripSpriteOffset } from "../../client/src/renderer/rigs/frame_strip_runtime.js";
 import { liveUnitIconMarkupFor } from "../../client/src/renderer/rigs/unit_icon_sources.js";
+import { MinimapUnitIcons } from "../../client/src/minimap_unit_icons.js";
 import { createMinimapAnimation } from "../../client/src/renderer/rigs/minimap_animation.js";
 import { circularBodyRadius, pointHitsBodyCircle } from "../../client/src/input/placement.js";
 import { buildFormationLinePreview } from "../../client/src/input/formation_line.js";
@@ -311,6 +312,43 @@ for (const [dao, master, adept] of [["wind", WIND_MASTER_PNG_FRAME_STRIP, WIND_P
   minimap.beginFrame([unit], {}, 600);
   assert.match(minimap.layers(unit)[0].part, /^master:frame:/);
   assert.ok(minimap.parts(unit.kind).includes(`master:frame:7`));
+  for (const prepare of [true, false]) {
+    const color = "#0072b2", requested = [], sheets = [];
+    const icons = new MinimapUnitIcons({
+      animation: createMinimapAnimation(),
+      loadImage: async (_kind, _color, { minimapPart }) => {
+        requested.push(minimapPart);
+        return { width: 24, height: 24 };
+      },
+      loadModelSheet: async path => {
+        sheets.push(path);
+        return { width: 1024, height: 1024 };
+      },
+      createCanvas: () => ({ getContext: () => ({ drawImage() {}, fillRect() {} }) }),
+      yieldToHost: async () => {},
+    });
+    if (prepare) await icons.prepare([{ ...unit, color }]);
+    else {
+      icons.beginFrame([unit], {}, 600);
+      icons.draw({}, unit, color, unit, 480);
+      await Promise.all([...icons.entries.values()].map(entry => entry.promise));
+    }
+    assert.deepEqual(requested.sort(), Array.from({ length: 8 }, (_, i) => `master:frame:${i}`),
+      `${dao} Master ${prepare ? "preparation" : "first sight"} loads only Master frames`);
+    assert.deepEqual(sheets, []);
+    await icons.prepare([{ ...unit, daoMaster: false, color }]);
+    assert.deepEqual(sheets, ["/assets/minimap-models-0072b2.webp"]);
+    assert.equal(requested.length, 8);
+    // Custom colors use rigs for both ranks, even when the Master arrived first.
+    const custom = "#123456";
+    const adeptUnit = { ...unit, id: 124, daoMaster: false };
+    icons.beginFrame([unit, adeptUnit], {}, 600);
+    icons.draw({}, unit, custom, unit, 480);
+    icons.draw({}, adeptUnit, custom, adeptUnit, 480);
+    await Promise.all([...icons.entries.values()].map(entry => entry.promise));
+    assert.deepEqual(requested.slice(8).sort(), minimap.parts(unit.kind).sort());
+    icons.destroy();
+  }
   assert.equal(selectionBudgetGridModel([unit]).blocks[0].label, `${dao[0].toUpperCase() + dao.slice(1)} Master`);
 }
 minimap.destroy();

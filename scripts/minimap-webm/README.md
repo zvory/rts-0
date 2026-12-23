@@ -68,7 +68,7 @@ for private sharing. Intermediate samples/masters can be deleted after selecting
 
 The exporter calls the production `Minimap.render()` directly, using the regular `GameState`,
 `Fog`, and `MatchNoticePresenter` classes. `regular-minimap.mjs` supplies a native Canvas host,
-loads the unit portraits and existing artillery icon, and advances a deterministic game-time clock. It contains no
+loads the unit portraits and artillery markers in player colors, and advances a deterministic game-time clock. It contains no
 second implementation of terrain, fog, entity markers, or attack rings. The only export-specific
 drawing is the MM:SS clock. Future minimap drawing changes therefore flow into exports too.
 

@@ -120,6 +120,7 @@ try {
  const parent={clientWidth:640,clientHeight:480,appendChild(view){view.parentNode=this;},removeChild(view){view.parentNode=null;}};
  const renderer=await Renderer.create(parent);
  renderer._map={tileSize:32};
+ renderer._liveFrameStripsByKind=createLiveFrameStrips();
  for(const [index,strip]of STRIPS.entries())renderer._liveFrameStripTextures.set(liveFrameStripTextureKey('bow_novice',strip,index),PIXI.Texture.from('bow-page-'+index));
  const entity={id:7301,kind:'bow_novice',owner:1,x:400,y:300,hp:48,maxHp:48,state:'idle',facing:Math.PI,weaponFacing:Math.PI};
  const state={playerId:1,selection:new Set(),resources:{}};

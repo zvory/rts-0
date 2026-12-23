@@ -16,7 +16,7 @@ styles.css        # HUD, lobby, menus, command card
 hud_command.css   # Command-card ability status, cooldown clocks/countdowns, and Dao choices
 lobby_map_selector.css # Custom lobby map picker layout and responsive preview popover
 live_pause.css    # live-match pause overlay and actions
-assets/decals/    # SVG decal source art plus generated worker-decodable PNG mask atlas
+assets/decals/    # Local legacy source art and PNG mask atlas for art checks
 src/
   protocol.js     # PINNED — message tag constants + builder helpers (mirror of §2)
   config.js       # PINNED — stable public facade for render/UI constants and balance mirrors
@@ -114,7 +114,7 @@ src/
   lab_panel_window.js # draggable/resizable chrome helper for the app-owned LabPanel
   lab_control_policy.js # Lab control collaborator placeholder injected into Match
   control_policy_projection.js # frozen read-only ownership/command-surface projection
-  visual_profiles.js # Lab-scoped visual experimentation profile registry and resolver
+  visual_profiles.js # Loaded on demand for Lab launches with a visual profile or validation error
   settings_container.js # Reusable settings shell: opener, tabs, focus, teardown
   settings_panels.js # Portable settings tab panel descriptors
   minimap_size_control.js # Persisted Game-tab minimap size preference; CSS fits both viewport axes
@@ -400,15 +400,12 @@ export class UnitRigInstance {
 ```
 `UnitRigInstance` owns one Pixi container and one graphics child per normalized rig part, redraws
 primitive geometry with sampled transforms and tint slots, and tears down all owned children through
-`destroy()`. Live rig routing is per-kind through `_liveRigDefinitionsByKind`. Worker, Golem,
-Command Car, and Ekat still compile authored SVG sources as raster metadata and fallback layers.
-Command Car renders its body from a production PNG atlas while preserving SVG effects; Rifleman,
-loaded Panzerfaust, Machine Gunner, Anti-Tank Gun, Mortar Team, Artillery, Scout Car, Scout Plane,
-and Tank use
-raster-native normalized metadata plus their production PNG frame strip or atlas. Missing rig
-definitions and missing production PNG textures fail closed; raster units never fall back to a
-duplicate SVG depiction. Shadow and body parts route through separate live pools so normal unit and
-shot-reveal layer ordering stays intact.
+`destroy()`. The [3D model roster](client-rendering.md#kriegsia-and-cultivator-3d-models)
+requires successful model initialization before Match or Lab can start. The renderer keeps
+rig definitions and directional pose metadata for anchors, shot reveals, health bars and
+effects. Reading a pose does not request a sprite texture. The three Dao Masters use frame
+strips. Other retained unit atlases support icons and local visual review. A missing model
+stops startup and prompts the player to reload.
 
 Local lab visual profiles may supply per-entity unit rig overrides to `Renderer.render` through
 `visualUnitOverrides`. The renderer resolves those rules against the current frame's real unit
@@ -444,23 +441,20 @@ Raster rig workflow:
 - Lab frame-strip previews may declare `suppressRocketRack: true` to hide the legacy overhead
   loaded-rocket overlay while displaying their own registered static rack. This is scoped to
   the active Lab override and does not change gameplay, projectile feedback, or normal routing.
-- Training buttons pass `commandCard: true` to the renderer's unit icon resolver. Kriegsia and
-  Cultivators use static 40×34 CSS pixel portraits baked from the 3D models at double resolution.
+- Training buttons, the Tab menu and multi-selection cells share the renderer's HUD portrait resolver.
+  Kriegsia and Cultivators use static 40×34 CSS pixel portraits baked from the 3D models at double resolution.
   Run `node scripts/art/command-portraits.mjs` after changing the poses, `COMMAND_PORTRAITS`
-  column order or `PLAYER_PALETTE` row order. Unknown colors and unlisted kinds use the regular
-  rig icon path. Selection and tab menu icons retain the rig path. See the minimap rules below for overhead models.
-- Production frame strips may declare `directionalStrips`. Every page participates in live-asset
-  readiness, then body and model-shadow rendering select the same page on the current pose clock.
-  Bow Novices use the approved sixteen-heading, 160-frame family;
-  Lab overrides remain independent. Their HUD portraits composite separate fixed/paint images
-  with the actual page dimensions rather than assuming a one-row, stacked-paint strip.
-  Fallback minimap layers identify both page and frame, preserving all sixteen headings and the
-  per-unit target-acquisition draw clock.
-- PNG-backed units are defined by `renderer/rigs/raster_rig_definitions.js`, frame-strip metadata,
-  or `renderer/rigs/*_png_atlas.js`, then routed through `png_routing.js`, `png_runtime.js`, and the
-  shared rig animation sampler. Raster-native metadata owns anchors, animation bindings, semantic
-  part ids, recoil, facing, shadows, effects, and route splits; frame strips may declare a base
-  facing offset plus a firing-frame override when authored locomotion and attack poses use different
+  column order or `PLAYER_PALETTE` row order. Masters, unknown colors and unlisted kinds use
+  the rig icon path. See the minimap rules below for overhead models.
+- The icon catalog and Lab review profiles may declare `directionalStrips`. For example,
+  Bow Novice minimap parts identify a page and frame in the sixteen-heading family.
+  Only the Master strips participate in ordinary unit texture readiness. The deployment
+  audit evaluates the building and Master catalogs, HUD and minimap output, and direct
+  texture references. Keep locally reviewed art in the checkout when a generator,
+  contract test or visual profile still uses it.
+- Raster metadata owns anchors, animation bindings, semantic part ids, recoil, facing,
+  shadows, effects and route splits. Frame strips may declare a base facing offset
+  plus a firing-frame override when authored locomotion and attack poses use different
   forward axes. Cultivator combat strips retain the original character row and carry
   image-generated golden attack-effect cells in a second row (`attackTrail`). Their four-row
   team-color atlases add fixed-material and shaded paint layers (`teamPaint.baseRow=2`,
@@ -480,7 +474,7 @@ Raster rig workflow:
   HUD portraits and fallback minimap parts split the same component frames into fixed and paint
   layers while retaining sampled rig transforms. Anti-Tank Gun paint uses 65% of each owner-color
   channel; Mortar paint blends each channel 40% toward white. The shared role tint applies to
-  gameplay frame strips, component atlases, HUD portraits and fallback minimap parts, preserving
+  Lab frame strips, component atlases, rig icons and fallback minimap parts, preserving
   source shading and fixed materials. Other unit kinds retain their owner color unchanged.
   Mortar tubes receive paint; gunmetal, wood,
   skin, tan equipment, tires and tracks stay fixed. The Tank roof gun is packed as fixed artwork
@@ -496,24 +490,12 @@ Raster rig workflow:
   state alone never starts a trail. `scripts/art/cultivator-golden-pipeline.mjs` reproducibly packs
   the checked-in effect sources while preserving original body cells and appending the new
   Novice poses. Workers have no combat trail. No SVG source or vector-art fallback
-  exists for those units. Command-card and selection-panel portraits use an atlas's
-  assembled reference when available; setup-capable component-only atlases declare an explicit
-  deployed composition so the UI shows the complete set-up silhouette, including support legs,
-  instead of substituting different art. The current tank atlas is an enabled visual experiment, not final
-  art: it uses the pass-11 white-painted Tiger I hull/body, turret/coax, and separate main-barrel
-  cells while transparent track frames suppress track rendering. The separate barrel cell maps to
-  `part.barrel`, so raster-native metadata keeps cannon recoil separate instead of merging that
-  motion into the turret. The active `pass11-white-dim30` atlas is an imagegen repaint of pass 10;
-  it keeps the no-guide semantic sheet, bakes 30% lower brightness and 20% lower saturation, relies
-  on visible-alpha postprocessing plus explicit 1.2x world-scale compensation, and intentionally applies runtime team tint over the dimmed white base
-  using the semantic atlas tint slots. Mortar Team rendering uses a generated three-cell M2
-  4.2-inch-inspired wheeled mortar sheet: assembled reference, team-tinted carriage/frame and
-  tube/barrel assembly, plus fixed-color tire overlays. The carriage sprite follows the
-  raster-native carriage recoil binding while the separate tube sprite follows the stronger weapon recoil
-  binding. Packed, deploying, and deployed states use only the carriage, tires, and tube;
-  the retired square base plate is no longer rendered. See
-  [raster-unit-art-handoff.md](raster-unit-art-handoff.md) for the asset-authority boundary,
-  production inventory, and validation contract.
+  exists for those units.
+- Rig-based icons use an assembled reference when available. Component-only support
+  weapon atlases declare a deployed composition so their support legs remain visible.
+  The Tank icon retains its hull, turret and barrel cells, and the Mortar icon uses the
+  carriage, tires and tube. See [raster-unit-art-handoff.md](raster-unit-art-handoff.md)
+  for source art provenance and validation.
 - Keep generated PNG sources, the production derivative, prompt, and manifest together under each
   `client/assets/rigs/` unit directory. Retired SVG contact sheets and their generator are not part
   of the production asset contract.
@@ -584,11 +566,10 @@ The field affects only rendering. The client masks water when writing crater pix
 so ground marks (including shoreline blast footprints) never paint water. During an observer-perspective repair it temporarily retains the old
 visible surface and hydrates a hidden replacement in batches of at most 48 durable records per
 presented frame. Completion atomically adopts the replacement and destroys the old surface; a
-newer reset cancels only the unfinished replacement. A ready decal atlas transfers to the hidden
-surface rather than being fetched and decoded again. SVG files remain source art;
-`scripts/generate-ground-decal-atlas.mjs` creates
-the checked-in `ground-decals-v1.png` plus deterministic rect metadata, and runtime loads that one
-PNG through `fetch`/`createImageBitmap`. A visible unit death paired with an inline mark by kind and position carries
+newer reset cancels only the unfinished replacement. The legacy PNG atlas, its SVG and PNG
+sources and `scripts/generate-ground-decal-atlas.mjs` remain available for local art checks.
+The live renderer uses the source manifest's variant counts and draws marks procedurally.
+The deployment excludes `client/assets/decals`. A visible unit death paired with an inline mark by kind and position carries
 the death event's unit ID only in the transient delivery. A confirmed death also ends any temporary
 firing reveal for that ID, including a last shot in the same snapshot. Projectiles still play.
 The renderer retains the matching visible instance in its original fog and depth layer until the
@@ -604,14 +585,11 @@ Mortars use the infantry mark path. Historical marks never start a breakup.
 Perspective and map resets discard pending falls. Entrenched units, fallback non-Master sprites,
 and missing or ambiguous poses retain the fallback path. Historical Cultivator infantry marks do
 not replay deaths or add permanent stains. Vehicle and building scorch records use the seeded
-pixel pattern described under ground decal rendering. For atlas-backed marks,
-an unavailable or failed atlas remains a reported blocking asset error and never silently chooses a
-procedural replacement. Historical decals are retained as normalized records in `GameState` for
+pixel pattern described under ground decal rendering. Historical decals are retained as normalized records in `GameState` for
 rehydration but are not retained display objects or iterated during ordinary frames. `diagnostics()`
 exposes total stamped decals, queued decals, texture update
 count, texture dimensions/downsample, child count, and asset-load status for stress checks. The
-renderer tears down the decal sprite, texture, canvas, tint scratch canvas, loaded atlas masks, and
-late async asset loads through `Renderer.destroy()` / rematch cleanup.
+renderer tears down the decal sprite, texture and canvas through `Renderer.destroy()` / rematch cleanup.
 
 `renderer/tank_tread_layer.js`
 ```js
@@ -1606,7 +1584,9 @@ fog fallback, minimap blips, HUD selection/tech checks, renderer feedback, and o
 should accept the injected frame view when called from the RAF path and fall back to `GameState`
 queries only for direct module tests or event handlers outside the frame. Static resource nodes with
 no remaining resources are omitted from frame-local entity views and minimap blips. Minimap
-artillery firing indicators render as 30x24 PNG-backed icon markup without an extra surrounding ring.
+artillery firing indicators use the firing owner's overhead model sheet at 30×24 without an extra
+surrounding ring. Live matches request the sheet on first use and share it with visible units.
+Replay export prepares that same sheet before drawing the first firing event, even through fog.
 Selected worker units do not draw weapon range indicators, even when their frame-local view exposes
 weapon range metadata. Entrenched units render as smaller, trench-tinted rig instances without a
 separate occupied-infantry trench ring in the selection layer. Trench ground decals render at half
@@ -2362,7 +2342,7 @@ pings, but the match-owned notice presenter suppresses notice audio so observers
 callouts. Repeated under-attack events in one match-scoped incident are admitted once across toast,
 minimap, and audio together.
 `artilleryFiring` events are forwarded directly to `Minimap.markArtilleryFiring`; the minimap draws
-the artillery rig icon above fog for every recipient without using it as entity visibility.
+the artillery marker above fog for every recipient without using it as entity visibility.
 
 `Match` composes a render-only clock and injects it into `Renderer`. Fixed-realtime play advances
 it at 1×. Authoritative room-time state changes its continuous rate so paused or ended rooms freeze
@@ -2637,7 +2617,8 @@ presentation, ownership, capture, backend, parity-gate, and benchmark contracts 
   Panzerfausts switch between sampled poses. Only launcher windup and launcher recoil draw
   the tube forward. The other models turn with their body.
   Dao Masters, other factions without models and non-palette colors
-  keep the animated HUD rig path with its own poses, ranks and recoil.
+  keep the animated HUD rig path with its own poses, ranks and recoil. Preparation and
+  first sight load only the current rank’s frames, even for Adepts and Masters of the same color.
   `MinimapUnitIcons` shares loaded sheets and white flash masks across poses. Initial
   loading, capture readiness, cancellation and destruction cover both paths. The browser
   and native exporter supply their own image loaders. Pending loads never draw dots.

@@ -337,11 +337,27 @@ async function captureWorktree({ browser, server, side, ticks, workload, options
       () => !!window.__rts?.match && window.__rts?.net?.frames?.length > 0,
       { timeout: 20_000 },
     );
+    // Freeze the opening snapshot. The icon cache starts empty, so wait for
+    // a presented frame before checking all owners' requests and decodes.
+    await page.evaluate(() => {
+      const { net } = window.__rts;
+      if (net.timer !== null) net.clearTimeoutFn(net.timer);
+      net.timer = null;
+    });
+    await page.waitForFunction(
+      () => {
+        const match = window.__rts.match;
+        if (!match?.presentationCoordinator?.displayedFrameCount) return false;
+        const icons = match.minimap.unitIconReadiness();
+        const failure = icons.failedAssets[0];
+        if (failure) throw new Error(`Opening minimap asset ${failure.id} failed: ${failure.message}`);
+        return icons.ready;
+      },
+      { timeout: 20_000 },
+    );
     await page.evaluate(() => {
       const app = window.__rts;
       const net = app.net;
-      if (net.timer !== null) net.clearTimeoutFn(net.timer);
-      net.timer = null;
       window.__rtsParityLastSnapshot = null;
       net.on("snapshot", (snapshot) => { window.__rtsParityLastSnapshot = snapshot; });
       window.__rtsParityPreviousMatch = app.match;

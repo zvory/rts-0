@@ -1,7 +1,5 @@
 import {STRIPS as SWORD_DISCIPLE_PAGES} from './rigs/sword_disciple_sixteen_metadata.js';
 import {STRIPS as ROCKET_GAMEPLAY} from './rigs/rocket_truck_gameplay_metadata.js';
-import {STRIPS as AT_APPROVED_PAGES} from './rigs/anti_tank_all_painted_metadata.js';
-import {scaleAntiTankStrip} from './rigs/anti_tank_visual_scale.js';
 import {COMMAND_SIXTEEN_STRIP} from './rigs/command_sixteen_metadata.js';
 import {scaleDirectionalInfantryStrip} from './rigs/infantry_visual_scale.js';
 import {STRIP as rifleman} from './rigs/rifleman_sixteen_metadata.js';
@@ -12,74 +10,44 @@ import {selectPanzerfaustPage} from './rigs/panzerfaust_cardinal_animation.js';
 import {KIND} from '../protocol.js';
 import {SCOUT_SIXTEEN_STRIP} from './rigs/scout_sixteen_metadata.js';
 import {TANK_EIGHT_STRIP} from './rigs/tank_eight_metadata.js';
-import {STRIPS as MORTAR_APPROVED_PAGES} from './rigs/mortar_sixteen_metadata.js';
 import {selectFrameStripPage} from './rigs/frame_strip_page_selection.js';
-const scaledAntiTankPages=Object.freeze(AT_APPROVED_PAGES.map(strip=>scaleAntiTankStrip(strip)));
 const scaledRifleman=scaleDirectionalInfantryStrip(rifleman);
 const scaledMachineGunner=scaleDirectionalInfantryStrip(machineGunner);
 const scaledMachineGunnerTrench=scaleDirectionalInfantryStrip(machineGunnerTrench, true);
 
-export function _vehicleFrameStrip(entity=null){
- if(entity?.kind===KIND.ROCKET_LAUNCHER){const pages=this._rocketGameplayPages??ROCKET_GAMEPLAY.map((strip,i)=>({strip,texture:this._visualFrameStripTextureFor('rocket-gameplay-'+i,strip)}));if(pages.every(p=>p.texture))this._rocketGameplayPages=pages;const page=pages[Math.floor(Math.max(0,Math.min(18,entity.rocketRackCount??18))/7)];return page?.texture?page:null;}
- if(entity && entity.kind!==KIND.TANK && entity.kind!==KIND.SCOUT_CAR && entity.kind!==KIND.COMMAND_CAR)return null;
- const strip=entity?.kind===KIND.COMMAND_CAR?COMMAND_SIXTEEN_STRIP:entity?.kind===KIND.SCOUT_CAR?SCOUT_SIXTEEN_STRIP:TANK_EIGHT_STRIP;
- // Feedback and health bars use pose geometry even when the body is a mesh.
- if(this._kjExperiment?.supports(entity?.kind ?? KIND.TANK, entity))return {strip};
- const texture=this._visualFrameStripTextureFor(entity?.kind===KIND.COMMAND_CAR?'command-sixteen':entity?.kind===KIND.SCOUT_CAR?'scout-sixteen':'tank-eight',strip);
- return texture?{strip,texture}:null;
-}
-export function _antiTankFrameStrip(entity,renderContext=null){
- if(entity?.kind!==KIND.ANTI_TANK_GUN)return null;
- const cache=this._infantryStrips??=new Map();
- if(!cache.has('anti-tank-approved-sixteen')){
-  const pages=scaledAntiTankPages.map(strip=>({strip,texture:this._visualFrameStripTextureFor('anti-tank-approved-sixteen',strip)}));
-  if(pages.every(page=>page.texture))cache.set('anti-tank-approved-sixteen',{directionalPages:pages});
- }
- return selectFrameStripPage(cache.get('anti-tank-approved-sixteen'),entity,renderContext||{})||null;
-}
-export function _mortarFrameStrip(entity,renderContext=null){
- if(entity?.kind!==KIND.MORTAR_TEAM)return null;
- const cache=this._infantryStrips??=new Map();
- if(!cache.has('mortar-approved-sixteen')){
-  const pages=MORTAR_APPROVED_PAGES.map(strip=>({strip,texture:this._visualFrameStripTextureFor('mortar-approved-sixteen',strip)}));
-  if(pages.every(page=>page.texture))cache.set('mortar-approved-sixteen',{directionalPages:pages});
- }
- return selectFrameStripPage(cache.get('mortar-approved-sixteen'),entity,renderContext||{})||null;
-}
-export function _infantryFrameStrip(entity=null,renderContext=null){
- let key='rifleman',strip=scaledRifleman;
- if(entity?.kind===KIND.MACHINE_GUNNER){
-  const context=renderContext??this._unitRenderContexts?.get?.(entity.id);
-  const trench=context?.occupiedTrench===true||Number(entity.occupiedTrenchId)>0;
-  key=trench?'machine_gunner-trench':'machine_gunner';strip=trench?scaledMachineGunnerTrench:scaledMachineGunner;
- }
- else if(entity?.kind===KIND.WARRIOR){
-  const context=renderContext??this._unitRenderContexts?.get?.(entity.id);
-  // Occupied-trench art remains unchanged. Actual sword feedback selects the
-  // approved four-pose strike inside this family; an attack order alone does not.
-  if(context?.occupiedTrench===true||Number(entity.occupiedTrenchId)>0)return null;
-  const cache=this._infantryStrips??=new Map();
-  if(!cache.has('sword-disciple-sixteen')){
-   const pages=SWORD_DISCIPLE_PAGES.map(strip=>({strip,texture:this._visualFrameStripTextureFor('sword-disciple-sixteen',strip)}));
-   if(pages.every(page=>page.texture))cache.set('sword-disciple-sixteen',{directionalPages:pages});
+// The HUD and muzzle effects still use pose geometry. No pose lookup may
+// request a body texture, even for a unit selected before its first draw.
+export function _vehicleFrameStrip(entity) {
+  switch (entity?.kind ?? KIND.TANK) {
+    case KIND.ROCKET_LAUNCHER: {
+      const rack = Math.max(0, Math.min(18, entity.rocketRackCount ?? 18));
+      return { strip: ROCKET_GAMEPLAY[Math.floor(rack / 7)] };
+    }
+    case KIND.COMMAND_CAR: return { strip: COMMAND_SIXTEEN_STRIP };
+    case KIND.SCOUT_CAR: return { strip: SCOUT_SIXTEEN_STRIP };
+    case KIND.TANK: return { strip: TANK_EIGHT_STRIP };
+    default: return null;
   }
-  return selectFrameStripPage(cache.get('sword-disciple-sixteen'),entity,context||{})||null;
- }
- else if(entity?.kind===KIND.PANZERFAUST){
-  const context=renderContext??this._unitRenderContexts?.get?.(entity.id);
-  if(this._panzerfaust3dExperiment){
-   const poses=this._panzerfaustModelPoses??={directionalPages:PANZERFAUST_COMBINED_PAGES.map(source=>({strip:scaleDirectionalInfantryStrip(source)}))};
-   return selectPanzerfaustPage(poses,entity,context);
-  }
-  const cache=this._infantryStrips??=new Map();
-  if(!cache.has('panzerfaust-combined')){
-   const pages=PANZERFAUST_COMBINED_PAGES.map(source=>{const strip=scaleDirectionalInfantryStrip(source);return {strip,texture:this._visualFrameStripTextureFor('panzerfaust-combined',strip)};});
-   if(pages.every(page=>page.texture))cache.set('panzerfaust-combined',{directionalPages:pages});
-  }
-  return selectPanzerfaustPage(cache.get('panzerfaust-combined'),entity,context||{})||null;
- }else if(entity&&entity.kind!==KIND.RIFLEMAN)return null;
- if(this._rifleman3dExperiment)return {strip};
- const cache=this._infantryStrips??=new Map();
- if(!cache.has(key)){const texture=this._visualFrameStripTextureFor(key,strip);if(texture)cache.set(key,{strip,texture});}
- return cache.get(key)??null;
 }
+
+export function _infantryFrameStrip(entity, renderContext) {
+  const context = renderContext ?? this._unitRenderContexts?.get(entity?.id) ?? {};
+  switch (entity?.kind ?? KIND.RIFLEMAN) {
+    case KIND.RIFLEMAN: return { strip: scaledRifleman };
+    case KIND.MACHINE_GUNNER: {
+      const trench = context.occupiedTrench || Number(entity.occupiedTrenchId) > 0;
+      return { strip: trench ? scaledMachineGunnerTrench : scaledMachineGunner };
+    }
+    case KIND.WARRIOR:
+      if (context.occupiedTrench || Number(entity.occupiedTrenchId) > 0) return null;
+      return selectFrameStripPage(swordPoses, entity, context);
+    case KIND.PANZERFAUST:
+      return selectPanzerfaustPage(launcherPoses, entity, context);
+    default: return null;
+  }
+}
+
+const swordPoses = { directionalPages: SWORD_DISCIPLE_PAGES.map(strip => ({ strip })) };
+const launcherPoses = {
+  directionalPages: PANZERFAUST_COMBINED_PAGES.map(source => ({ strip: scaleDirectionalInfantryStrip(source) })),
+};

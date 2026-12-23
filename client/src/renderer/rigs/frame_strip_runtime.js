@@ -30,7 +30,7 @@ export function infantryModelFor(renderer, entity) {
 
 export function renderFrameStripUnit(renderer, entity, strip, texture, options = {}) {
   if (!strip || !options.poolName || !options.layerName) return null;
-  const model = !options.silhouetteShadow && infantryModelFor(renderer, entity);
+  const model = !options.visualReview && !options.silhouetteShadow && infantryModelFor(renderer, entity);
   if (model) return model.render(renderer, entity, options);
   if (!texture) return null;
   const pool = renderer._liveRigPools?.[options.poolName];

@@ -1,26 +1,26 @@
 const loadVehicles = () => import("./kj_experiment.js");
 const loadInfantry = () => import("./rifleman_3d_experiment.js");
 
-// Match and Lab share a worker. Keep each model family optional so a failed
-// asset fetch leaves its sprite route intact.
-export async function ensureUnitModels(renderer, surface, params, vehicles = loadVehicles, infantry = loadInfantry) {
+// Lab uses the match surface too. Propagate any failed family through the
+// worker initialization barrier so the host never receives a partial roster.
+export async function ensureUnitModels(renderer, surface, vehicles = loadVehicles, infantry = loadInfantry) {
   if (surface !== "match") return;
-  if (!renderer._kjExperiment && params.get("kj3d") !== "0") {
-    try {
+  let family = "unit and building";
+  try {
+    if (!renderer._kjExperiment) {
       const { createKjExperiment } = await vehicles();
       renderer._kjExperiment = createKjExperiment();
-    } catch (error) {
-      console.warn("Using unit sprites because vehicle models failed to load", error);
     }
-  }
-  if (params.get("rifleman3d") === "0" ||
-      (renderer._rifleman3dExperiment && renderer._panzerfaust3dExperiment)) return;
-  try {
+    if (renderer._rifleman3dExperiment && renderer._panzerfaust3dExperiment) return;
+    family = "infantry";
     const { createRifleman3dExperiment } = await infantry();
     renderer._rifleman3dExperiment ??= await createRifleman3dExperiment();
+    family = "Panzerfaust";
     renderer._panzerfaust3dExperiment ??= await createRifleman3dExperiment(true);
-  } catch (error) {
-    console.warn("Using sprites for unavailable infantry models", error);
+  } catch (cause) {
+    const error = new Error(`Required 3D ${family} models failed to load. ${cause?.message || cause}`, { cause });
+    error.code = "modelLoadFailed";
+    throw error;
   }
 }
 

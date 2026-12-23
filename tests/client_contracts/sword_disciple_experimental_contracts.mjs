@@ -54,11 +54,9 @@ for(const name of ['fixed','paint','neutral']) {
 }
 
 const entity={id:1,kind:KIND.WARRIOR,state:STATE.IDLE,x:100,y:200,facing:0,weaponFacing:0};
-let ready=false;
-const renderer={_visualFrameStripTextureFor:()=>ready?{source:{}}:null};
-assert.equal(route.call(renderer,entity),null,'pending atlas keeps normal art');
-ready=true;
-assert.equal(route.call(renderer,entity).strip,LIVE_STRIP,'a previously pending atlas can become ready');
+const renderer={_visualFrameStripTextureFor:()=>assert.fail('pose lookup requested a sprite')};
+assert.equal(route.call(renderer,entity).texture,undefined);
+assert.equal(route.call(renderer,entity).strip,LIVE_STRIP,'the model keeps its approved pose geometry');
 for(const kind of [KIND.BOW_NOVICE,KIND.WIND_ADEPT,KIND.WAR_ADEPT,KIND.MAGIC_ADEPT]) {
   assert.equal(route.call(renderer,{...entity,kind}),null,'other disciples retain their existing family');
 }

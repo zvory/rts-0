@@ -383,6 +383,11 @@ const TEST_WORKER_OVERRIDES = Object.freeze([
     for (const name of NOOP_RENDERER_OVERLAYS) renderer[name] = () => {};
     renderer._drawGroundDecals = () => 0;
     renderer._drawTrenches = () => 0;
+    renderer._rifleman3dExperiment = {
+      groups: { reset() {} },
+      render() { throw new Error("explicit Lab review must use the selected strip"); },
+      destroy() {},
+    };
     const profile = getVisualProfile("rifleman-recoil-strip-1");
     const override = profile.frameStripOverrides[0];
     renderer._visualFrameStripTextures.set(
@@ -452,13 +457,14 @@ const TEST_WORKER_OVERRIDES = Object.freeze([
     const profile = getVisualProfile("rifleman-panzerfaust-composite-1");
     const override = profile.frameStripOverrides[0];
     assert(
-      renderer._assetReadiness.get(`live-frame-strip:${LOADED_RIFLEMAN_RIG_KEY}`)?.kind === KIND.RIFLEMAN,
-      "loaded Panzerfaust strip readiness is reported for Rifleman capture subjects",
+      !renderer._assetReadiness.has(`live-frame-strip:${LOADED_RIFLEMAN_RIG_KEY}`),
+      "legacy launcher sprites are never requested by default",
     );
     renderer._visualFrameStripTextures.set(
       `${KIND.PANZERFAUST}:${override.strip.imageVersion}`,
       PIXI.Texture.from("panzerfaust-composite-test-texture"),
     );
+    renderer._liveFrameStripsByKind.set(KIND.RIFLEMAN, RIFLEMAN_PNG_FRAME_STRIP);
     renderer._liveFrameStripTextures.set(
       KIND.RIFLEMAN,
       PIXI.Texture.from("normal-rifleman-test-texture"),

@@ -1,13 +1,12 @@
 import assert from "node:assert/strict";
 import { KIND, STATE } from "../client/src/protocol.js";
 import { createLiveRigDefinitions } from "../client/src/renderer/rigs/live_routing.js";
-import { createLivePngRigAtlases } from "../client/src/renderer/rigs/png_routing.js";
-import { fakeAtlasTexture, makeRigRenderer } from "./helpers/rig_renderer_harness.mjs";
+import { makeRigRenderer } from "./helpers/rig_renderer_harness.mjs";
 
 const renderer = makeRigRenderer();
 renderer._liveRigDefinitionsByKind = createLiveRigDefinitions();
-renderer._livePngRigAtlasesByKind = createLivePngRigAtlases();
-renderer._livePngRigAtlasTextures = new Map([[KIND.TANK, fakeAtlasTexture()]]);
+renderer._kjExperiment = { supports: () => true, render() {} };
+renderer._frameStripMovementVisual = () => ({ moving: false });
 renderer._unitRenderContexts = new Map();
 const entity = { id: 4, kind: KIND.TANK, owner: 1, x: 32, y: 44, facing: 0, state: STATE.IDLE };
 const colors = new Map([[1, 0x336699]]);

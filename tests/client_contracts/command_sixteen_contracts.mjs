@@ -19,7 +19,7 @@ assert.equal(all.frameCount,16);assert.equal(accepted.frameCount,8);
 assert.equal(packing.records.length,16);assert.ok(packing.alphaCoverageErrorMax<=1);
 const renderer={_visualFrameStripTextureFor:()=>({})};
 assert.equal(_vehicleFrameStrip.call(renderer,{kind:'command_car'}).strip,all,'standard graphics must select the exact user-approved sixteen-view family');
-renderer._visualFrameStripTextureFor=()=>null;assert.equal(_vehicleFrameStrip.call(renderer,{kind:'command_car'}),null,'texture-pending route must preserve legacy/loading fallback');
+assert.equal(_vehicleFrameStrip.call({}, { kind: 'command_car' }).texture, undefined, 'pose geometry never loads a sprite');
 const factory=createInspectionPngPixiFactory();
 const harness={_liveRigPools:{units:new Map()},_seen:{units:new Set()},layers:{units:new FakeContainer()},_rigPixiFactory:factory};
 let instance;

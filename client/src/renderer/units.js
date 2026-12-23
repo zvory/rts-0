@@ -11,16 +11,13 @@ import {
   liveRigRoutePlanFor,
 } from "./rigs/live_routing.js";
 import { liveFrameStripFor, liveFrameStripKeyForEntity, selectLiveFrameStrip } from "./rigs/frame_strip_routing.js";
-import { livePngRigAtlasFor } from "./rigs/png_routing.js";
 import { createRigRenderContext, sampleRigAnimationInto } from "./rigs/animation.js";
 import {
   animationStageFor,
   frameStripDrawPlanFor,
-  pngDrawPlanFor,
   reconcileActiveLiveRigPools,
 } from "./rigs/draw_plans.js";
 import { infantryModelFor, renderFrameStripUnit } from "./rigs/frame_strip_runtime.js";
-import { renderPngUnitRig } from "./rigs/png_runtime.js";
 import { renderLiveUnitRig } from "./rigs/runtime.js";
 import { hasProjectedUnitShadow, shadowSunModel } from "./unified_gpu_shadows.js";
 import {
@@ -114,7 +111,7 @@ export function _drawUnit(e, colorByOwner, state, pools = {}) {
     throw new Error(`missing live rig route for unit kind ${e.kind}`);
   }
 
-  if (!visualOverride && this._kjExperiment?.supports(e.kind, e)) {
+  if (!visualOverride && !pools.visualFrameStrip && this._kjExperiment?.supports(e.kind, e)) {
     const route = frameStripDrawPlanFor(routePlan).unitRoute;
     const renderContext = pools.renderContext || this._rigRenderContextFor(e, colorByOwner, state);
     applyRigAlpha(renderContext, pools.alpha);
@@ -133,11 +130,10 @@ export function _drawUnit(e, colorByOwner, state, pools = {}) {
     familyMovement=pools.renderContext?null:this._frameStripMovementVisual?.(e,state);
     if(familyMovement){stripContext.frameStripMoving=familyMovement.moving;stripContext.frameStripMovementActivity=familyMovement.activity;}
   }
-  const visualFrameStrip = !visualOverride ? selectFrameStripPage(pools.visualFrameStrip,e,stripContext||{})
-    || this._antiTankFrameStrip?.(e,stripContext)
-    || this._mortarFrameStrip?.(e,stripContext)
-    || this._vehicleFrameStrip?.(e)
-    || this._infantryFrameStrip?.(e,stripContext)
+  // Only a fully loaded, explicitly selected Lab page can replace a model.
+  const reviewPage = !visualOverride && selectFrameStripPage(pools.visualFrameStrip, e, stripContext || {});
+  const visualFrameStrip = !visualOverride ? reviewPage
+    || (infantryModelFor(this, e) && this._infantryFrameStrip?.(e, stripContext))
     || selectLiveFrameStrip(this,e,stripContext||{}) || null : null;
   const frameStrip = visualFrameStrip?.strip || (visualOverride ? null : liveFrameStripFor(this._liveFrameStripsByKind, frameStripKey));
   const frameStripTexture = visualFrameStrip
@@ -184,6 +180,7 @@ export function _drawUnit(e, colorByOwner, state, pools = {}) {
       });
     }
     renderFrameStripUnit(this, e, frameStrip, frameStripTexture, {
+      visualReview: Boolean(reviewPage),
       poolName: drawPlan.unitRoute.poolName,
       layerName: drawPlan.unitRoute.layerName,
       alpha: pools.alpha,
@@ -199,55 +196,8 @@ export function _drawUnit(e, colorByOwner, state, pools = {}) {
     return null;
   }
 
-  const pngAtlas = visualOverride ? null : livePngRigAtlasFor(this._livePngRigAtlasesByKind, rigKey);
-  const pngAtlasTexture = this._livePngRigAtlasTextures?.get?.(rigKey) ?? null;
-  if (!visualOverride && isRasterRigKey(rigKey) && !frameStrip && !pngAtlas) {
-    throw new Error(`missing production PNG route for unit kind ${e.kind}`);
-  }
-  if (pngAtlas && !pngAtlasTexture) {
-    throw new Error(`missing live PNG atlas texture for unit kind ${e.kind}`);
-  }
-  if (pngAtlas) {
-    const renderContext = pools.renderContext || this._rigRenderContextFor?.(e, colorByOwner, state) || {};
-    applyRigAlpha(renderContext, pools.alpha);
-    rememberRigRenderContext(this, e, pools, renderContext);
-    const drawPlan = pngDrawPlanFor(definition, pngAtlas, routePlan);
-    const sampledAnimation = sampleRigAnimationInto(
-      animationStageFor(definition, drawPlan.sampledParts),
-      e,
-      renderContext,
-    );
-    for (const step of drawPlan.steps) {
-      if (projectedShadow && step.route === routePlan.shadowRoute) continue;
-      if (step.runtime === "png") {
-        renderPngUnitRig(this, e, colorByOwner, state, definition, {
-          atlas: pngAtlas,
-          atlasTexture: pngAtlasTexture,
-          route: step.route,
-          alpha: pools.alpha,
-          renderContext,
-          sampledAnimation,
-          routesCovered: true,
-          collectResults: false,
-        });
-      } else {
-        renderLiveUnitRig(this, e, colorByOwner, state, definition, {
-          route: step.route,
-          alpha: pools.alpha,
-          renderContext,
-          sampledAnimation,
-          collectResults: false,
-        });
-      }
-    }
-    reconcileActiveLiveRigPools(
-      this,
-      e.id,
-      projectedShadow
-        ? drawPlan.activePoolNames.filter((name) => name !== routePlan.shadowRoute?.poolName)
-        : drawPlan.activePoolNames,
-    );
-    return null;
+  if (!visualOverride && isRasterRigKey(rigKey)) {
+    throw new Error(`missing required model for unit kind ${e.kind}`);
   }
 
   const routes = projectedShadow

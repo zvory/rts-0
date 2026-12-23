@@ -41,16 +41,11 @@ export async function createRegularMinimap(header, { createCanvas, loadImage, ra
     canvas.removeEventListener = events.removeEventListener.bind(events);
     canvas.getBoundingClientRect = () => ({ x: 0, y: 0, left: 0, top: 0, width: 220, height: 220 });
     canvas.ownerDocument = { createElement: () => createCanvas(1, 1) };
-    const markup = await inlineSvgImageSources(liveUnitIconMarkupFor(KIND.ARTILLERY), async href => {
-      const path = new URL(`../../client/${href.replace(/^\//, '')}`, import.meta.url);
-      return `data:image/png;base64,${(await fs.readFile(path)).toString('base64')}`;
-    });
-    const artilleryIconImage = await loadImage(Buffer.from(markup));
     const state = new GameState(header.start, { renderClock: { now: () => now } });
     const map = state.map, cells = map.width * map.height;
     const fog = new Fog(map.width, map.height, map.terrain);
     const minimap = new Minimap(canvas, state, null, fog, null, null, {
-      commandsEnabled: false, artilleryIconImage,
+      commandsEnabled: false,
       unitAnimation: createMinimapAnimation(),
       loadModelSheet: async path => loadImage(await fs.readFile(new URL(`../../client${path}`, import.meta.url))),
       loadUnitIcon: async (kind, teamColor, { minimapPart }) => {
@@ -67,7 +62,14 @@ export async function createRegularMinimap(header, { createCanvas, loadImage, ra
     const notices = new MatchNoticePresenter({ minimap, isReplay: () => true, isSpectator: () => true, now: () => now });
     return {
       canvas, minimap, state, fog,
-      async prepare(row) { await minimap.prepareUnitIcons(row.snapshot.entities); },
+      async prepare(row) {
+        // A firing event can be the only visible sign of this owner's army.
+        // Wait for its palette sheet before encoding the first marker frame.
+        const markers = (row.timedEvents || [])
+          .filter(({ event }) => event.e === EVENT.ARTILLERY_FIRING)
+          .map(({ event }) => ({ kind: KIND.ARTILLERY, owner: event.owner }));
+        await minimap.prepareUnitIcons(markers.length ? row.snapshot.entities.concat(markers) : row.snapshot.entities);
+      },
       render(row) {
         if (!row.snapshot || !row.visibleBits || !row.exploredBits) throw Error('incomplete production-render sample');
         const visibleTiles = unpackTiles(row.visibleBits, cells);

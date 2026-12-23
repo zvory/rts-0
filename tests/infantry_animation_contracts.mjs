@@ -36,20 +36,19 @@ for(const kind of ["rifleman","machine_gunner","panzerfaust"]){const e={id:9,kin
 assert.equal(selectionProxyForEntity({id:10,kind:"machine_gunner",x:200,y:300,facing:0,setupState:SETUP.DEPLOYED}, 32).uprightClick,false);
 
 import {_infantryFrameStrip} from '../client/src/renderer/directional_strips.js';
-import {PANZERFAUST_COMBINED_PAGES} from '../client/src/renderer/rigs/panzerfaust_combined_review.js';
 const loads=[],renderer={_visualFrameStripTextureFor(key,strip){loads.push(key+':'+strip.imageVersion);return{source:{}};}};
 const rifle=_infantryFrameStrip.call(renderer,{kind:'rifleman'}).strip,gunner=_infantryFrameStrip.call(renderer,{kind:'machine_gunner'}).strip,loaded=_infantryFrameStrip.call(renderer,{kind:'panzerfaust',panzerfaustLoaded:true}).strip;
 assert.equal(rifle.riflemanEightAnimation,true);assert.equal(gunner.mgHumanAnimation,true);assert.equal(loaded.panzerfaustCardinalAnimation,true);
 assert.equal(_infantryFrameStrip.call(renderer,{kind:'panzerfaust',panzerfaustLoaded:false},{recoilWeaponKind:WEAPON_KIND.PANZERFAUST_LOADED_SHOT,recoilProgress:1}).strip,loaded,'launch recovery survives the authoritative loaded flag being consumed');
 assert.equal(_infantryFrameStrip.call(renderer,{kind:'panzerfaust',panzerfaustLoaded:false},{}).strip,loaded,'spent launcher keeps its approved Panzerfaust uniform');
-assert.equal(_infantryFrameStrip.call(renderer,{kind:'tank'}),null);assert.equal(new Set(loads).size,2+PANZERFAUST_COMBINED_PAGES.length,'each unit and Panzerfaust page owns a distinct experimental texture cache key');
+assert.equal(_infantryFrameStrip.call(renderer,{kind:'tank'}),null);assert.equal(loads.length,0,'infantry pose lookups must never fetch sprite textures');
 for(const strip of [rifle,gunner,loaded]){
  const count=strip===rifle?320:strip===gunner?160:96,headings=strip===loaded?4:16;
  assert.equal(strip.frameCount,count);assert(strip.frameWidth*strip.frameColumns<=2048);assert(strip.frameHeight*Math.ceil(strip.frameCount/strip.frameColumns)<=2048);assert.equal(strip.directional.directionCount,headings);
  assert.equal(strip.frameOrigins.length,count);assert.equal(strip.poseGeometry.muzzleByFrame.length,count);
  for(let f=0;f<count;f++){const b=strip.poseGeometry.frameBounds[f];assert(b.width>0&&b.height>0&&b.x>=0&&b.y>=0&&b.x+b.width<=strip.frameWidth&&b.y+b.height<=strip.frameHeight);assert(strip.frameOrigins[f].every(Number.isFinite));assert(Number.isFinite(strip.poseGeometry.muzzleByFrame[f].x)&&Number.isFinite(strip.poseGeometry.muzzleByFrame[f].y));}
 }
-console.log('Infantry routing, distinct caches, spent-launcher recovery and packed geometry passed');
+console.log('Infantry routing, texture-free poses, spent-launcher recovery and packed geometry passed');
 
 import {tiltScreen} from '../client/src/camera_tilt.js';
 import {MapTiltPresentation,presentBattlefield} from '../client/src/renderer/map_tilt.js';

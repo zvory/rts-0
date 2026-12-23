@@ -546,7 +546,6 @@ export class HUD {
       unitIconMarkup: descriptor.unitIconKind
         ? this.unitIconMarkupForKind?.(descriptor.unitIconKind, {
             teamColor: this._selectedOwnerColor(),
-            commandCard: true,
           }) || ""
         : "",
       label: descriptor.label,

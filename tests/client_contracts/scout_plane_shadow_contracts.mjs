@@ -1,3 +1,4 @@
+import { createLiveFrameStrips } from "../../client/src/renderer/rigs/frame_strip_routing.js";
 import { assert } from "./assertions.mjs";
 import { KIND } from "../../client/src/protocol.js";
 import { Renderer } from "../../client/src/renderer/index.js";
@@ -20,6 +21,7 @@ import { installFakePixi } from "./pixi_fakes.mjs";
     renderer._map = { tileSize: 32 };
     const stripTexture = PIXI.Texture.from("scout-plane-strip-test-texture");
     renderer._map.sun = { azimuthDegrees: 315, elevationDegrees: 35 };
+    renderer._liveFrameStripsByKind = createLiveFrameStrips();
     renderer._liveFrameStripTextures.set(KIND.SCOUT_PLANE, stripTexture);
     const entity = {
       id: 507,

@@ -1,3 +1,4 @@
+import { createLiveFrameStrips } from "../../client/src/renderer/rigs/frame_strip_routing.js";
 import { infantrySpriteTuning } from '../../client/src/config.js';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -136,12 +137,12 @@ for (const frame of [97, 113, 137, 153]) {
     const renderer = await Renderer.create(parent);
     renderer._map = { tileSize: 32 };
     const texture = PIXI.Texture.from('rifleman-eight-test');
+    renderer._liveFrameStripsByKind = createLiveFrameStrips();
     renderer._liveFrameStripTextures.set('rifleman', texture);
     const state = { playerId: 1, selection: new Set(), resources: {} };
     renderer._drawUnit(subject, new Map(), state);
     assert(renderer._liveRigPools.liveUnitRigShadows.has(subject.id));
-    renderer._infantryFrameStrip = () => ({ strip, texture });
-    renderer._drawUnit(subject, new Map(), state);
+    renderer._drawUnit(subject, new Map(), state, { visualFrameStrip: { strip, texture } });
     assert.equal(renderer._liveRigPools.liveUnitRigShadows.has(subject.id), false, 'no legacy foot oval remains');
     renderer.destroy();
   } finally { restore(); }

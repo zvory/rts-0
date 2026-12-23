@@ -11,6 +11,21 @@ const priorStatsDescriptor = Object.getOwnPropertyDescriptor(globalThis, "__rtsR
 const priorControl = globalThis.__rtsRenderWorkerControl;
 globalThis.requestAnimationFrame = (callback) => { callback(10); return 1; };
 
+async function requiredModelFailureContract() {
+  const { adapter, worker, canvas } = createFixture();
+  try {
+    const ready = adapter._initialize(canvas, { widthCssPx: 640, heightCssPx: 480, dpr: 1 });
+    worker.emit(response(RENDER_WORKER_RESPONSE.FAILED, 1, {
+      frameId: 0, code: "modelLoadFailed", message: "Required 3D infantry models failed to load.",
+    }));
+    const failure = await ready.catch(error => error);
+    assert(failure?.code === "modelLoadFailed" && failure.message.includes("infantry"),
+      "model failures reject startup and preserve the reason for the app");
+  } finally {
+    adapter.destroy();
+  }
+}
+
 async function queueAndLifecycleContracts() {
   const fixture = createFixture({ gpuShadowTiming: true });
   const { adapter, worker, canvas, root, assembler } = fixture;
@@ -617,6 +632,7 @@ async function assertRejects(promise, message) {
 }
 
 try {
+  await requiredModelFailureContract();
   await queueAndLifecycleContracts();
   await pipelineContracts();
   await captureBarrierContracts();
