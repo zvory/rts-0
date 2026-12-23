@@ -271,6 +271,12 @@ fragments to their assigned frame to prevent neighboring poses from bleeding
 together. Pixi places the completed sprites in world-Y order alongside
 trench rims, effects and other sprites.
 
+3D buildings share the unit layer. Production bars and queue counts draw above
+that layer and below fog. Each shared building rig resets its activity pose on
+every draw. Training targets, the Engineering Complex display, depot crane
+and welding arcs use the visible front item's progress (between zero and one,
+excluding waiting items). Their motion follows the renderer visual clock.
+
 Out-of-layer models, fading bodies and item glow use pooled single-body
 textures so their sprites can be consumed immediately. All paths share the
 same pixel density, projection and layer ordering. Unused pages retire after

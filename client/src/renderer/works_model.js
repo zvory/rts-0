@@ -1,3 +1,4 @@
+import { productionActive } from "./production_activity.js";
 import { createIndustrialModel } from "./industrial_model.js";
 import { build as tank } from "./kj_tank.js";
 import { build as scoutCar } from "./kj_scout_car.js";
@@ -56,7 +57,7 @@ const vehicle = [
 export const factory = (T) => build(T, vehicle, 6.55),
   steelworks = (T) => build(T, gun, 7.95);
 function build(T, parts, scale) {
-  const { root, mesh, box, rod, post, combine, group, rotors, fan, litBay, update } =
+  const { root, texture, mesh, box, rod, post, combine, group, rotors, fan, litBay, update } =
     createIndustrialModel(T, parts === vehicle ? 0x798382 : 0x92644c, { works: true });
 
   function finishFor(id) {
@@ -265,11 +266,13 @@ function build(T, parts, scale) {
     }
   }
   root.scale.setScalar(scale);
+  const weld = weldingArc(T, root, texture, parts === vehicle);
   let lastPaint;
   return {
     root,
-    update(time, color) {
+    update(time, color, entity) {
       update(time, color);
+      weld(time, entity);
       if (color !== lastPaint) {
         for (const { model, aim } of parked) model.update({ color, aim });
         lastPaint = color;
@@ -280,5 +283,50 @@ function build(T, parts, scale) {
         chains.position.y = 4.1 * (1 - chains.scale.y);
       }
     },
+  };
+}
+
+// A depth-tested arc just inside the open bay, with sparks thrown toward the apron.
+function weldingArc(T, root, texture, vehicleBay) {
+  const arc = new T.Group();
+  root.add(arc);
+  const map = texture((ctx, n) => {
+    const r = n / 2;
+    const light = ctx.createRadialGradient(r, r, 0, r, r, r);
+    light.addColorStop(0, "#ffffff");
+    light.addColorStop(0.11, "#dcffff");
+    light.addColorStop(0.26, "#69cfffbb");
+    light.addColorStop(1, "#197aff00");
+    ctx.fillStyle = light;
+    ctx.fillRect(0, 0, n, n);
+  }, 64);
+  const glow = new T.Mesh(new T.PlaneGeometry(3.3, 3.3), new T.MeshBasicMaterial({
+    map, transparent: true, blending: T.AdditiveBlending, depthWrite: false,
+  }));
+  glow.rotation.x = -0.94;
+  arc.add(glow);
+  const sparks = new T.InstancedMesh(new T.BoxGeometry(0.045, 0.18, 0.045),
+    new T.MeshBasicMaterial({ color: 0xffce72 }), 8);
+  arc.add(sparks);
+  const pose = new T.Object3D();
+  return (time, entity) => {
+    const clock = time + (entity?.id ?? 0) * 0.37;
+    const burst = Math.floor(clock / 1.7);
+    const t = clock % 1.7;
+    arc.visible = productionActive(entity) && t < 0.77;
+    if (!arc.visible) return;
+    const x = vehicleBay ? [-3.55, 1.4, 3.55][burst % 3] : (burst % 2 ? 1.92 : -0.78);
+    arc.position.set(x + 0.36 * t, vehicleBay ? 1.38 : 1.04, vehicleBay ? 4.16 : 3.44);
+    glow.scale.setScalar(Math.min(1, t * 16, (0.77 - t) * 6) * (0.9 + 0.16 * Math.sin(t * 37)));
+    for (let i = 0; i < sparks.count; i++) {
+      const age = (t + i * 0.053) % 0.4;
+      const vx = 3.5 * Math.sin(i * 4);
+      const vy = 2 + (i % 3);
+      pose.position.set(vx * age, age * (vy - 10 * age), age * 2.4);
+      pose.rotation.z = -Math.atan2(vx, vy - 20 * age);
+      pose.scale.setScalar(1 - age * 2);
+      pose.updateMatrix();
+      sparks.setMatrixAt(i, pose.matrix);
+    }
   };
 }

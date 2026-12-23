@@ -1,3 +1,4 @@
+import { productionActive } from "./production_activity.js";
 import { parts, tower } from "./resource_depot_geometry.js";
 export function build(T, lookout = false) {
   const pi = Math.PI,
@@ -283,7 +284,7 @@ export function build(T, lookout = false) {
   ])
     for (let i of [-1, 1])
       box(x, 0.415, z + i * 0.58, 1.19, 0.8, 0.075, "rust");
-  // Static crane, trolley and suspended load.
+  // Fixed jib above the travelling trolley.
   box(-2.05, 2.84, 2.6, 3.48, 0.3, 0.34, "blue");
   box(-2.05, 3.01, 2.6, 3.55, 0.055, 0.4, "trim");
   box(-2.05, 2.85, 2.78, 3.44, 0.155, 0.025, "hazard");
@@ -343,12 +344,18 @@ export function build(T, lookout = false) {
   );
   crate(0, 0, 0, 0.89, 0.62, 0.79, load);
   box(0, 0.386, 0, 0.95, 0.093, 0.18, "gold", load);
-  trolley.position.set(-2.2, 0, 2.6);
-  load.position.y = 1.48;
-  for (const r of ropes) {
-    r.scale.y = 0.77;
-    r.position.y = 2.265;
+  function moveCrane(time) {
+    // Lift before traversing, then lower at each end of the rail.
+    const travel = (1 - Math.cos(time * Math.PI / 3)) / 2;
+    trolley.position.set(-2.2 - 1.26 * travel, 0, 2.6);
+    load.position.y = 1.48 + 0.46 * Math.sin(time * Math.PI / 3) ** 2;
+    const hook = load.position.y + 0.4;
+    for (const rope of ropes) {
+      rope.scale.y = 2.645 - hook;
+      rope.position.y = (2.645 + hook) / 2;
+    }
   }
+  moveCrane(0);
   function combine(parent) {
     const batches = new Map();
     for (const o of parent.children.slice()) {
@@ -417,7 +424,8 @@ export function build(T, lookout = false) {
   depot.scale.setScalar(12.8);
   return {
     root: depot,
-    update(time, color) {
+    update(time, color, entity) {
+      moveCrane(productionActive(entity) ? time : 0);
       fan.rotation.y = time * 3.8;
       mats.blue.color.setHex(color);
     },

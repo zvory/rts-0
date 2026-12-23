@@ -1,3 +1,4 @@
+import { productionActive } from "./production_activity.js";
 import { fieldBuilding } from "./field_building.js";
 export function build(T) {
   const school = new T.Group();
@@ -161,12 +162,12 @@ export function build(T) {
   school.scale.setScalar(6.18);
   return {
     root: school,
-    update(time, color) {
+    update(time, color, entity) {
       mats.blue.color.setHex(color);
       // Counterweighted targets fold down and spring back one at a time.
       for (let i = 0; i < 4; i++) {
-        const phase = (time + i * 2.25) % 9;
-        const t = Math.max(0, Math.min(1, phase / 0.3, (1.38 - phase) / 0.49));
+        const phase = (time + i * 1.5) % 6;
+        const t = productionActive(entity) ? Math.max(0, Math.min(1, phase / 0.3, (1.38 - phase) / 0.49)) : 0;
         targets[i].rotation.x = -0.25 + 1.72 * t * t * (3 - 2 * t);
       }
     },
