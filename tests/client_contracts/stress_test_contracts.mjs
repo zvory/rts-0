@@ -121,16 +121,22 @@ import {
   const match = runner.match = {
     lastSnapshotTick: 1,
     presentationCoordinator: {
-      get displayedFrameCount() { return [0, 1, 2, 3, 3, 4][polls]; },
+      get displayedFrameCount() { return [0, 1, 2, 3, 4, 5, 5, 6][polls]; },
     },
     renderer: {
-      captureReadiness() { return { ready: polls++ !== 1 }; },
+      captureReadiness() {
+        const frame = polls++;
+        return { ready: frame !== 1, renderErrors: frame === 4 ? [{ label: "terrain" }] : [] };
+      },
     },
     minimap: { unitIconReadiness() { return { ready: polls !== 3 }; } },
   };
   const attempt = { match, generation: runner.matchGeneration };
-  assert(await runner.waitForBattlefield(attempt, doc) && polls === 6,
-    "wait for two distinct ready presentations after renderer and minimap loading");
+  assert(await runner.waitForBattlefield(attempt, doc) && polls === 8,
+    "wait for two distinct ready presentations after loading and a transient render error");
+  match.frameErrors = { count: 1 };
+  await rejects(runner.waitForBattlefield(attempt, doc), /battlefield frame failed/);
+  match.frameErrors.count = 0;
   match.renderer.captureReadiness = () => ({ failedAssets: [{ id: "terrain" }] });
   await rejects(runner.waitForBattlefield(attempt, doc), /terrain could not be loaded/);
   match.renderer.terminalFailure = () => new Error("Worker stopped");

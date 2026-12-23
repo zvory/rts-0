@@ -137,9 +137,12 @@ export class StressTestRunner {
           continue;
         }
 
-        const profile = await finishBrowserProfiler(profilerState, this.launch.label);
-        if (!this.isCurrentAttempt(attempt)) continue;
+        // Stop sampling and check the last measured presentation before profile
+        // processing yields to later playback frames.
+        const profilePromise = finishBrowserProfiler(profilerState, this.launch.label);
         checkedBattlefieldReadiness(attempt.match);
+        const profile = await profilePromise;
+        if (!this.isCurrentAttempt(attempt)) continue;
         const presentationSummary = stressTestPresentationSummary(
           renderWorker,
           frameSummary.frameCount,
@@ -246,9 +249,8 @@ export class StressTestRunner {
     let firstReadyFrame = 0;
     while (this.isCurrentAttempt(attempt) && stressTestForegroundReady(documentLike)) {
       const displayed = match.presentationCoordinator?.displayedFrameCount || 0;
-      const { graphics, icons } = checkedBattlefieldReadiness(match);
-      const ready = displayed > 0 && graphics.ready && icons.ready &&
-        !graphics.renderErrors?.length && documentLike.fonts?.status !== "loading";
+      const ready = checkedBattlefieldReadiness(match, { loading: true }) &&
+        displayed > 0 && documentLike.fonts?.status !== "loading";
       if (!ready) firstReadyFrame = 0;
       else if (!firstReadyFrame) firstReadyFrame = displayed;
       else if (displayed > firstReadyFrame) return true;
@@ -360,14 +362,19 @@ export class StressTestRunner {
 
 // Assets can load on demand as combat starts. A failed worker can also leave
 // completed frames in its counters, so check again before accepting the sample.
-function checkedBattlefieldReadiness(match) {
+function checkedBattlefieldReadiness(match, { loading = false } = {}) {
   const failure = match.renderer.terminalFailure?.();
   if (failure) throw new Error(failure.message || "The renderer failed during the stress test.");
+  if (match.frameErrors?.count > 0) throw new Error("A battlefield frame failed during the stress test.");
   const graphics = match.renderer.captureReadiness();
   const icons = match.minimap.unitIconReadiness();
   const failed = graphics.failedAssets?.[0] || icons.failedAssets?.[0];
   if (failed) throw new Error(`The battlefield asset ${failed.id} could not be loaded.`);
-  return { graphics, icons };
+  if (graphics.renderErrors?.length) {
+    if (loading) return false;
+    throw new Error("The renderer reported an incomplete battlefield frame.");
+  }
+  return graphics.ready && icons.ready;
 }
 
 class BrowserTimingObserver {
