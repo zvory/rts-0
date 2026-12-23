@@ -57,6 +57,23 @@ import { _drawMuzzleFlashes } from "../../client/src/renderer/muzzle_feedback.js
     assert(draw(175, []).some(([op, x]) => op === "lineTo" && x > 350 && x < 400),
       "the tracer advances after the firing unit disappears");
     assert(!draw(200, []).some(([op]) => op === "lineTo"), "the streak ends at impact");
+    // Published model anchors take priority without sampling the fallback rig.
+    gun.kind = KIND.TANK;
+    const model = {
+      kjKind: gun.kind, container: { position: gun },
+      muzzle: { x: 134, y: 91 }, pintleMuzzle: { x: 110, y: 83 },
+    };
+    renderer._liveRigPools = { liveUnitRigs: new Map([[gun.id, model]]) };
+    renderer._liveRigDefinitionsByKind = {
+      get() { throw new Error("model muzzle sampled the fallback rig"); },
+    };
+    for (const [weaponKind, point] of [
+      [WEAPON_KIND.TANK_CANNON, model.muzzle], [WEAPON_KIND.TANK_COAX, model.pintleMuzzle],
+    ]) {
+      draw(30, [{ ...shot, weaponKind }]);
+      assert(grass.blast[0] === point.x && grass.blast[1] === point.y,
+        "each weapon uses its own model muzzle");
+    }
     effects.destroy();
     assert(light.destroyed, "teardown releases the muzzle light");
   } finally {
