@@ -1,3 +1,4 @@
+import { rejects } from "node:assert/strict";
 import { assert } from "./assertions.mjs";
 import {
   StressTestRunner,
@@ -130,6 +131,10 @@ import {
   const attempt = { match, generation: runner.matchGeneration };
   assert(await runner.waitForBattlefield(attempt, doc) && polls === 6,
     "wait for two distinct ready presentations after renderer and minimap loading");
+  match.renderer.captureReadiness = () => ({ failedAssets: [{ id: "terrain" }] });
+  await rejects(runner.waitForBattlefield(attempt, doc), /terrain could not be loaded/);
+  match.renderer.terminalFailure = () => new Error("Worker stopped");
+  await rejects(runner.waitForBattlefield(attempt, doc), /Worker stopped/);
   doc.hidden = true;
   assert(!await runner.waitForBattlefield(attempt, doc), "background loading cannot start warmup");
 }
@@ -138,6 +143,9 @@ import {
   const trace = { samples: [], stacks: [], frames: [], resources: [] };
   const payload = { profile: { trace, flamegraphSvg: "<svg/>" } };
   assert(profileFitsReport(payload), "a small JS profile fits the upload budget");
+  trace.samples = Array(4001).fill({});
+  assert(!profileFitsReport(payload), "sample table limit applies even below the body cap");
+  trace.samples = [];
   payload.profile.flamegraphSvg = "é".repeat(385_000);
   assert(!profileFitsReport(payload), "SVG cap counts encoded bytes");
   payload.profile.flamegraphSvg = "<svg/>";

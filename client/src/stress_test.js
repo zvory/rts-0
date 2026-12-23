@@ -112,6 +112,7 @@ export class StressTestRunner {
           continue;
         }
 
+        checkedBattlefieldReadiness(attempt.match);
         attempt.match.frameProfiler?.reset();
         resetRenderWorkerDiagnostics(attempt.match);
         this.setState("measuring");
@@ -138,6 +139,7 @@ export class StressTestRunner {
 
         const profile = await finishBrowserProfiler(profilerState, this.launch.label);
         if (!this.isCurrentAttempt(attempt)) continue;
+        checkedBattlefieldReadiness(attempt.match);
         const presentationSummary = stressTestPresentationSummary(
           renderWorker,
           frameSummary.frameCount,
@@ -243,13 +245,8 @@ export class StressTestRunner {
     const deadline = Date.now() + 30_000;
     let firstReadyFrame = 0;
     while (this.isCurrentAttempt(attempt) && stressTestForegroundReady(documentLike)) {
-      const failure = match.renderer.terminalFailure?.();
-      if (failure) throw new Error(failure.message || "The renderer failed during startup.");
       const displayed = match.presentationCoordinator?.displayedFrameCount || 0;
-      const graphics = match.renderer.captureReadiness();
-      const icons = match.minimap.unitIconReadiness();
-      const failed = graphics.failedAssets?.[0] || icons.failedAssets?.[0];
-      if (failed) throw new Error(`The battlefield asset ${failed.id} could not be loaded.`);
+      const { graphics, icons } = checkedBattlefieldReadiness(match);
       const ready = displayed > 0 && graphics.ready && icons.ready &&
         !graphics.renderErrors?.length && documentLike.fonts?.status !== "loading";
       if (!ready) firstReadyFrame = 0;
@@ -361,6 +358,18 @@ export class StressTestRunner {
   }
 }
 
+// Assets can load on demand as combat starts. A failed worker can also leave
+// completed frames in its counters, so check again before accepting the sample.
+function checkedBattlefieldReadiness(match) {
+  const failure = match.renderer.terminalFailure?.();
+  if (failure) throw new Error(failure.message || "The renderer failed during the stress test.");
+  const graphics = match.renderer.captureReadiness();
+  const icons = match.minimap.unitIconReadiness();
+  const failed = graphics.failedAssets?.[0] || icons.failedAssets?.[0];
+  if (failed) throw new Error(`The battlefield asset ${failed.id} could not be loaded.`);
+  return { graphics, icons };
+}
+
 class BrowserTimingObserver {
   constructor() {
     this.observers = [];
@@ -454,7 +463,8 @@ function phaseTimingsProfile(error) {
   return {
     kind: "phase-timings",
     supported: false,
-    error,
+    // The server bounds this field in UTF-8 bytes, including localized browser errors.
+    error: new TextEncoder().encode(error).length <= 240 ? error : "The JS profile was unavailable.",
     trace: null,
     summary: null,
     flamegraphSvg: "",
