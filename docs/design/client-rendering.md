@@ -998,7 +998,13 @@ along the struck face’s outward normal. Eleven short fragments surround a
 yellow spike pointing back toward the launch position. The spike fades in
 180 ms and leaves no mark on the vehicle. Impacts without a matched hull retain
 the radial effect so they disclose no unseen firing direction. Damage, decals and visibility are unchanged.
-The flying round shares the loaded model’s warhead profile. The worker projects
+Tank cannon and anti-tank gun hits on visible hulls and buildings reuse this
+directional burst immediately on attack. A matching Miss directly after the
+attack suppresses it. Buildings use the near edge of their axis-aligned tile
+footprint. A visible death event can supply the target when the hit destroys it.
+Infantry HE keeps its separate splash effect.
+
+The flying Panzerfaust round shares the loaded model’s warhead profile. The worker projects
 its faceted 3D mesh and deployed fins along a straight line from the muzzle,
 without a tracer or second projectile sprite. It fades over the final 8% of flight.
 
