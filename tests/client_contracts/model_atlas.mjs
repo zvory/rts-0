@@ -24,8 +24,8 @@ import { ModelAtlas, atlasSide } from "../../client/src/renderer/model_atlas.js"
       assert.equal(chassis.position.length(), 0);
       assert.equal(chassis.quaternion.w, 1, "tracks stay grounded");
       if (shotAge === 0) {
-        const travel = rest.clone().sub(turret.position).dot(axis) * chassis.scale.x;
-        assert(Math.abs(travel - 4.5) < 1e-8);
+        assert.deepEqual(turret.position, rest);
+        assert.equal(tank.muzzle.parent.position.z * chassis.scale.x, -8);
       }
       return axis.clone().applyQuaternion(hull.quaternion).y;
     });

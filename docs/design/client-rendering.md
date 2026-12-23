@@ -165,8 +165,10 @@ rigid meshes by material. A vertex joint index selects a transform from the
 unit's row in a per-kind texture. Color, directional depth and terrain shadow shaders reconstruct
 all 54 Tank shoe transforms from the same phase. Picking uses curved shoes and straight-run
 endpoints. Cannon fire leaves the Tank tracks and wheels planted. The hull
-rocks along the shot axis with a damped rebound, while the turret slides
-back 4.5 world pixels relative to its ring. Both settle within 650 ms.
+rocks along the shot axis with a damped rebound, while the barrel slides
+back 8 world pixels through the mantlet. The turret stays on its ring.
+The flat sprite has a combined turret and gun layer, so that layer travels
+4.5 world pixels. Both versions settle within 650 ms.
 Other procedural models still use a flat parent-first list of visible parts.
 
 At load time each infantry rig samples its authored tracks at roughly 480 Hz,

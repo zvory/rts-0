@@ -5,5 +5,5 @@ export const TURRET_RECOIL_PX = 4.5;
 export function tankRockAngle(seconds) {
   if (!(seconds > 0 && seconds < 0.65)) return 0;
   const fade = Math.min(1, (0.65 - seconds) / 0.15);
-  return 0.085 * Math.exp(-5 * seconds) * Math.sin(16 * seconds) * fade * fade;
+  return 0.115 * Math.exp(-4.5 * seconds) * Math.sin(15 * seconds) * fade * fade;
 }

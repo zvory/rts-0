@@ -1,5 +1,5 @@
 import { tankBelt } from "./tank_tracks.js";
-import { tankRockAngle, TURRET_RECOIL_PX } from "./tank_recoil.js";
+import { tankRockAngle } from "./tank_recoil.js";
 
 // Tank candidate, authored in metres. Each rigid part batches its painted
 // and unpainted triangles separately so livery changes need no geometry rebuild.
@@ -264,10 +264,10 @@ export function build(T, kind) {
     paints.color.setHex(color);
     turret.rotation.y = aim;
     const age = shotAge >= 0 ? shotAge : Infinity;
-    const kick = (TURRET_RECOIL_PX / scale) * turretKick;
+    // The barrel slides through the mantlet. Keep the turret on its ring.
+    gun.position.z = -(8 / scale) * turretKick;
     const x = Math.sin(aim),
       z = Math.cos(aim);
-    turret.position.set(-x * kick, 1.56, 0.25 - z * kick);
     flash.visible = fire > 0.84;
     flash.scale.setScalar(0.55 + Math.max(0, fire - 0.84) * 4);
     const dt = Math.max(0, time - (wheelsState.lastTime ?? 0));
