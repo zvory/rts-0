@@ -277,7 +277,9 @@ function applyRigAlpha(renderContext, alpha) {
 
 function rememberRigRenderContext(renderer, entity, pools, renderContext) {
   if (!pools.rememberRenderContext) return;
-  renderer._unitRenderContexts?.set?.(entity.id, { ...renderContext });
+  // The renderer creates a fresh context per draw. Callers may reuse their own.
+  const remembered = pools.renderContext ? { ...renderContext } : renderContext;
+  renderer._unitRenderContexts?.set?.(entity.id, remembered);
 }
 
 export function _rigRenderContextFor(e, colorByOwner, state) {
