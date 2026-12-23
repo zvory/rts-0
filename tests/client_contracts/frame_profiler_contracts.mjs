@@ -55,16 +55,16 @@ export function runFrameProfilerContracts() {
         && stream?.setup?.snapshotStreamSpectator === false
         && JSON.stringify(stream?.setup?.snapshotStreamTeamIds) === JSON.stringify([1, 2, 1, 2])
         && stream?.setup?.snapshotStreamVisibilityTileCount === 126 * 126
-        && stream?.setup?.waitForMinEntities === 381,
+        && stream?.setup?.waitForMinEntities === 392,
       "client-only Hellhole measures the full-cadence Player 1 2v2 projection",
     );
     assert(!defaultIds.includes("fixed-roster-hellhole-integrated"), "live server/client Hellhole is opt-in and cannot contaminate default isolated measurements");
     const integrated = workloads.find((workload) => workload.id === "fixed-roster-hellhole-integrated");
     assert(
       integrated?.kind === "labScenario"
-        && integrated?.setup?.waitForMinEntities === 461
-        && integrated?.setup?.liveLabScenario?.minimumProjectedEntityCount === 461
-        && integrated?.setup?.liveLabScenario?.projectedEntityCount === 468,
+        && integrated?.setup?.waitForMinEntities === 470
+        && integrated?.setup?.liveLabScenario?.minimumProjectedEntityCount === 470
+        && integrated?.setup?.liveLabScenario?.projectedEntityCount === 484,
       "integrated Hellhole retains the canonical Lab range through deterministic death/respawn churn",
     );
     const expectedLab = integrated.setup.liveLabScenario;
