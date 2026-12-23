@@ -5,6 +5,7 @@ import { cultivatorItemTier, updateItemRadiance, destroyItemRadiance } from "./i
 import { createModelLighting, MODEL_CAMERA_ELEVATION, VEHICLE_MODEL_SPAN as span } from "./model_lighting.js";
 import { outlineDirection, recordModelOutline } from "./model_outline.js";
 import { VehicleBatches } from "./vehicle_batches.js";
+import { modelMuzzle } from "./model_perspective.js";
 import { ModelGroups } from "./model_groups.js";
 import { modelScale } from "./lab_model_render.js";
 import * as THREE from "/assets/experiments/rifleman-live-3d/three/three.module.js";
@@ -130,12 +131,9 @@ export function createKjExperiment() {
       instance.radiant = !!itemRadianceTier;
       groups.push(renderer, stage, kind, instance, false, shadow, pose);
       if (instance.model.muzzle) {
-        instance.model.muzzle.getWorldPosition(tip).project(camera);
-        const half = (span * instance.container.scale.x) / 2;
-        instance.muzzle = { x: entity.x + tip.x * half, y: entity.y + (ground.y - tip.y) * half };
+        instance.muzzle = modelMuzzle(instance.model.muzzle.getWorldPosition(tip), camera, instance);
         if (instance.model.pintleMuzzle) {
-          instance.model.pintleMuzzle.getWorldPosition(tip).project(camera);
-          instance.pintleMuzzle = { x: entity.x + tip.x * half, y: entity.y + (ground.y - tip.y) * half };
+          instance.pintleMuzzle = modelMuzzle(instance.model.pintleMuzzle.getWorldPosition(tip), camera, instance);
         }
       }
       if (disciple) {

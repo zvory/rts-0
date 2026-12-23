@@ -257,7 +257,14 @@ focal distance `d=3*viewportHeight`, projection is
 there is no orbit or yaw. In the direct renderer the worker applies this projection
 to Pixi world vertices in the root framebuffer. The Pixi 8.19.0 WebGL2 shader adapter
 changes homogeneous W and scales clip Y after the normal vertex shader. Three projects
-model anchors with the same denominator, keeping offsets upright and retaining model depth.
+model anchors with the same denominator. Each 3D unit vertex also contributes its
+camera-facing depth relative to the model origin. For local screen offsets (dx,dy)
+and depth dz in zoomed pixels, the result is
+`((u+dx)/(1-(v*sin(a)+dz)/d), (v*cos(a)+dy)/(1-(v*sin(a)+dz)/d))`.
+This changes the visible side as the camera pans without rotating the unit.
+The same per-instance correction applies inside isolated model textures before
+Pixi places their upright quads. Muzzle points retain depth for reprojection.
+Model depth ordering, flat mode, shadow geometry and sprite art stay unchanged.
 A render boundary resets projection before screen overlays. Intermediate filter and shadow
 textures stay orthographic. Presentation restores the world transform even on exceptions.
 
@@ -469,7 +476,7 @@ For live 3D units, the worker returns a modelOutlines map on the presented
 acknowledgement. Each unit id maps to the billboard foot x/y, world span, normalized anchor x/y
 and four min/max pairs for normalized model x, y, x+y and x−y. The worker caches extreme vertices along
 26 local directions for each rigid batch. Each live instance keeps one model-local click shape.
-The worker refreshes it when the heading changes bins (64 directions), the unit enters
+The worker refreshes it when relative camera perspective changes, the heading changes bins (64 directions), the unit enters
 or leaves a trench, or a relevant stance, weapon or deployment state changes. It keeps the
 shape steady through small animation changes such as idle breathing and tread motion.
 The worker still records the current foot, scale and anchor every frame. A click near an

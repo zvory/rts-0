@@ -58,6 +58,7 @@ const batch = new T.InstancedMesh(new T.BoxGeometry(), new T.MeshBasicMaterial()
 batch.directSlots = [1, 0];
 batch.directCopies = 2;
 const body = {
+  perspective: { x: -.25, y: .125, scale: .5 },
   container: { x: 5, y: 8, scale: { x: 1 } }, modelSize: 24, modelAnchor: .75, directDepth: .5,
 };
 const group = {
@@ -76,6 +77,9 @@ assert.equal(quad.material.uniforms.depthMap.value, pixels.depthTexture);
 assert.deepEqual(direct.gpu.draws, [[group.scene, pixels, true], [quad, surface, false]]);
 const { screenBox, modelDepth } = batch.geometry.attributes;
 assert.equal(screenBox.meshPerAttribute, 2);
+const lens = batch.geometry.attributes.modelLens;
+assert.equal(lens.meshPerAttribute, 2);
+assert.deepEqual([...lens.array], [-.25, .125, .5, -.25, .125, .5]);
 assert.deepEqual([...screenBox.array.slice(0, 4)], [-194, -91, 24, -12]);
 assert.deepEqual([...modelDepth.array], [31, 41, -.5, 11, 21, .5]);
 direct.marker(.4);
@@ -84,6 +88,7 @@ assert.deepEqual(calls.slice(-2), [[.4, .4], [0, 1]]);
 assert.equal(gl.fb, surface);
 direct.draw([group], 1, true);
 assert.equal(direct.gpu.draws.length, 3);
+assert.deepEqual([...lens.array.slice(0, 3)], [-.25, .125, .5], "filtered tiles retain model perspective");
 assert.deepEqual(direct.gpu.draws[2], [group.scene, surface, true]);
 assert.deepEqual([...screenBox.array.slice(0, 4)], [0, 0, 1, 0]);
 assert.deepEqual(direct.uniforms.directTint.value.toArray(), [1, 1, 1]);
@@ -101,8 +106,10 @@ assert.equal(direct.uniforms.directSheet.value.y, -2 / 160);
 direct.finish();
 owner._worldProjection.degrees = 0;
 owner._mapTiltDegrees = 0;
+for (const target of group.targets) target.perspective = null;
 direct.draw([group], 2);
 assert.deepEqual([...screenBox.array.slice(0, 4)], [-90, -34, 24, -12]);
+assert.deepEqual([...lens.array], [0, 0, 0, 0, 0, 0], "flat mode clears reused lens attributes");
 assert.equal(gl.fb, null);
 direct.finish();
 target.isRoot = false;

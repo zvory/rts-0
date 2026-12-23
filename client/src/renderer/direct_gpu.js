@@ -7,6 +7,15 @@ const project = `
   #include <project_vertex>
   vec4 localView = mvPosition - viewMatrix * vec4(modelDepth.x, 0., modelDepth.y, 0.);
   vec4 clip = projectionMatrix * localView;
+  // Subtract the view translation so infantry and vehicles share depth zero.
+  float modelZ = (localView.z - viewMatrix[3].z) * projectionMatrix[0][0] * .5;
+  float lensW = max(.01, 1. - modelZ * modelLens.z);
+  clip.xy = (clip.xy + vec2(2., -2.) * modelLens.xy * modelZ) / lensW;
+  // Depth must be affine in screen space. Divide its displacement from
+  // the model origin by the same W as XY, so a sloped face stays planar
+  // across triangles. Keep even extreme zooms inside this body's layer.
+  float originZ = projectionMatrix[2][2] * viewMatrix[3].z + projectionMatrix[3].z;
+  clip.z = clamp(originZ + (clip.z - originZ) / lensW, -1., 1.);
   vec2 offsetPx = vec2(clip.x, -clip.y) * screenBox.z;
   offsetPx.y += screenBox.w;
   // Apply perspective at the ground anchor, keeping model offsets upright.
@@ -20,6 +29,8 @@ const project = `
     vec2 ndc = plane * directSheet.xy + directSheet.zw * divisor;
     gl_Position = vec4(ndc, (modelDepth.z + clip.z * directStep) * divisor, divisor);
   }
+  // Keep perspective interpolation without changing layer depth.
+  gl_Position *= lensW;
 `;
 
 // Batches own their geometry and materials. Extend the color shader once,
@@ -35,6 +46,7 @@ function install(batch, T, uniforms) {
     shader.vertexShader = `
       attribute vec4 screenBox;
       attribute vec3 modelDepth;
+      attribute vec3 modelLens;
       uniform vec4 directSheet;
       uniform vec4 directTilt;
       uniform float directStep;
@@ -52,6 +64,7 @@ function install(batch, T, uniforms) {
   return {
     box: attribute("screenBox", 4),
     depth: attribute("modelDepth", 3),
+    lens: attribute("modelLens", 3),
   };
 }
 
@@ -60,7 +73,7 @@ function update(group, uniforms, world, cx, cy) {
   group.prepareBatches();
   for (const batch of group.scene.children) {
     if (!batch.visible || !batch.directSlots) continue;
-    const { box, depth } = batch.display ??= install(batch, group.T, uniforms);
+    const { box, depth, lens } = batch.display ??= install(batch, group.T, uniforms);
     for (let i = 0; i < batch.count / batch.directCopies; ++i) {
       const slot = batch.directSlots[i];
       const body = group.targets[slot];
@@ -74,10 +87,12 @@ function update(group, uniforms, world, cx, cy) {
         // sprite applies its transform and opacity once after composition.
         box.setXYZW(i, 0, 0, 1, 0);
       }
+      const p = body.perspective;
+      lens.setXYZ(i, p?.x ?? 0, p?.y ?? 0, p?.scale ?? 0);
       const offset = group.offsets?.[slot];
       depth.setXYZ(i, offset?.[0] ?? 0, offset?.[1] ?? 0, world ? body.directDepth : 0);
     }
-    box.needsUpdate = depth.needsUpdate = true;
+    box.needsUpdate = lens.needsUpdate = depth.needsUpdate = true;
   }
 }
 

@@ -95,4 +95,48 @@ const pair = withModelOutlines(buildSelectionScene({
 assert.equal(pickSelectionProxy(pair, { x: 109.5, y: 80 }, { preference: p => Number(p.id === 1) }).id, 3,
   "a direct hit beats a preferred unit's halo");
 assert.equal(pickSelectionProxy(pair, { x: 107.5, y: 80 }).id, 1, "nearest halo wins");
-console.log("Posed model picking passed");
+
+// At a fixed pose the projected muzzle and click support must coincide on
+// either side of the screen, including an infantry-style offset camera.
+{
+  const { updateModelPerspective, modelMuzzle } = await import("../../client/src/renderer/model_perspective.js");
+  const { uprightWorldPoint, projectRendererWorldPoint } = await import("../../client/src/renderer/upright_unit_sprite.js");
+  const view = {
+    app: { renderer: { screen: { width: 800, height: 600 } } },
+    world: { x: 0, y: 0, scale: { x: 2 } }, _mapTiltDegrees: 35,
+  };
+  const instance = {
+    container: { x: 400, y: 340, scale: { x: 1.25 } },
+    modelSize: 100, modelAnchor: .62,
+  };
+  const cam = camera.clone();
+  cam.position.y = 12;
+  cam.updateMatrixWorld();
+  const shape = new ModelOutline(T, cam, -Infinity);
+  const tip = new T.Vector3(8, 20, 25);
+  const muzzle = modelMuzzle(tip.clone(), cam, instance);
+  const near = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1e-5, [actual, expected]);
+  for (const dx of [-300, 0, 300]) {
+    view.world.x = dx;
+    updateModelPerspective(view, instance);
+    shape.begin(instance, false, 1);
+    assert.equal(shape.sampling, true, "camera motion invalidates the cached silhouette");
+    shape.add(tip.toArray(), new T.Matrix4());
+    instance.modelBounds = shape.bounds;
+    const foot = projectRendererWorldPoint(view, instance.container);
+    const span = 250 / foot.depth;
+    const projected = projectRendererWorldPoint(view, uprightWorldPoint(view, instance.container, muzzle));
+    const distance = 1800 - 80 * Math.sin(35 * Math.PI / 180) - 25 * 2.5;
+    near(projected.x, 400 + (dx + 8 * 2.5) * 1800 / distance);
+    near(projected.y, 300 + (80 * Math.cos(35 * Math.PI / 180) - 20 * 2.5) * 1800 / distance);
+    near(foot.x + (shape.bounds[0] - .5) * span, projected.x);
+    near(foot.y + (shape.bounds[2] - instance.modelAnchor) * span, projected.y);
+    shape.begin(instance, false, 1);
+    assert.equal(shape.sampling, false);
+  }
+  view._mapTiltDegrees = 0;
+  updateModelPerspective(view, instance);
+  assert.equal(instance.perspective, null);
+  assert.equal(uprightWorldPoint(view, instance.container, muzzle), muzzle);
+}
+console.log("Posed model picking and perspective passed");
