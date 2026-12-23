@@ -182,9 +182,9 @@ export function _drawMuzzleFlashes(state, colorByOwner) {
       gfxStrokeLine(g, x + dx * tail, y + dy * tail, x + dx * head, y + dy * head,
         width, color, alpha);
     };
-    streak(38, 7, 0xffa400, 0.32);
-    streak(32, 4.5, 0xffd21a, 1);
-    streak(21, 2, 0xfff9ac, 1);
+    streak(38, 4.5, 0xffa400, 0.32);
+    streak(32, 3, 0xffd21a, 1);
+    streak(21, 1.3, 0xfff9ac, 1);
   }
   for (const {x, y, dx, dy, start, end} of rifles.values()) {
     const distance = Math.hypot(dx, dy);

@@ -303,10 +303,10 @@ fn cannon_damage_and_he_wait_for_the_distance_based_impact_tick() {
             .spawn_unit(1, EntityKind::Tank, 100.0, 100.0)
             .unwrap();
         let primary = entities
-            .spawn_unit(2, EntityKind::Rifleman, 201.0, 100.0)
+            .spawn_unit(2, EntityKind::Rifleman, 221.0, 100.0)
             .unwrap();
         let nearby = entities
-            .spawn_unit(2, EntityKind::Rifleman, 221.0, 100.0)
+            .spawn_unit(2, EntityKind::Rifleman, 241.0, 100.0)
             .unwrap();
         let hp = |entities: &EntityStore| [primary, nearby].map(|id| entities.get(id).unwrap().hp);
         let before = hp(&entities);
@@ -332,13 +332,13 @@ fn cannon_damage_and_he_wait_for_the_distance_based_impact_tick() {
             1,
             100.0,
             100.0,
-            201.0,
+            221.0,
             100.0,
             0.0,
             10,
         );
-        assert_eq!(shots.shots[0].impact_tick, 13);
-        for tick in 10..=13 {
+        assert_eq!(shots.shots[0].impact_tick, 12);
+        for tick in 10..=12 {
             super::super::shot::resolve_impacts_due(
                 &map,
                 &mut entities,
@@ -348,7 +348,7 @@ fn cannon_damage_and_he_wait_for_the_distance_based_impact_tick() {
                 &mut shots,
                 tick,
             );
-            if tick < 13 {
+            if tick < 12 {
                 assert_eq!(hp(&entities), before);
             }
         }

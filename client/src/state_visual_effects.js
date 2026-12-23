@@ -145,7 +145,7 @@ export class VisualEffectBuffers {
           if (source && end) {
             // Match DirectShotStore using center distance, even for a near-face strike.
             const range = Math.hypot(end.x - source.x, end.y - source.y);
-            const durationMs = Math.max(1, Math.ceil(range * TICK_HZ / 1500)) * 1000 / TICK_HZ;
+            const durationMs = Math.max(1, Math.ceil(range * TICK_HZ / 2100)) * 1000 / TICK_HZ;
             const next = events[i + 1];
             const missed = next?.e === EVENT.MISS && next.to === ev.to;
             const contact = !missed && target && !target.shotReveal && !target.aboveFogReveal

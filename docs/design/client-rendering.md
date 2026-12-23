@@ -1019,7 +1019,7 @@ ticks at 2,700 px/s. It continues independently of the shooter's movement or dea
 
 Tank main guns and deployed anti-tank guns draw a directional flare at the animated
 muzzle. A thick yellow streak travels from the launch muzzle to the visible hull
-contact or attack endpoint. Flight lasts one tick per 50 world pixels of center
+contact or attack endpoint. Flight lasts one tick per 70 world pixels of center
 distance, rounded up (minimum one), with armor sparks starting at arrival.
 The white core and orange facets fade within 144 ms.
 A separate pool reuses the compact impact glow mask for 165 ms of screen-blended

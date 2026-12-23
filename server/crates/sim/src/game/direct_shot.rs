@@ -54,7 +54,7 @@ impl DirectShotStore {
         let delay = match flight {
             Flight::Orb => ((0.1 + (distance / 650.0).max(0.06)) * hz).ceil() as u32,
             Flight::TankCannon | Flight::TankHe { .. } | Flight::AntiTankGun => {
-                (distance * hz / 1500.0).ceil() as u32
+                (distance * hz / 2100.0).ceil() as u32
             }
             Flight::Rifle => (distance * hz / 2700.0).ceil() as u32,
         };

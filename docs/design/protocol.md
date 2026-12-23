@@ -1365,7 +1365,7 @@ described in §2.4. `toPos` lets tracers draw even when the hit target is no lon
 current default direct-fire attacks emit their default weapon id, Tanks emit `tank_cannon`, and
 artillery self-reveal attacks emit `artillery_gun`. Clients must tolerate missing or unknown
 weapon ids by falling back to the legacy attacker-kind feedback path. Tank and AT cannon attack events mark launch. The
-client uses the shooter and resolved target centers to time the tracer at 50 world
+client uses the shooter and resolved target centers to time the tracer at 70 world
 pixels per tick, rounded up to at least one tick. Direct damage is locked to the
 resolved victim. Tank HE splash uses a separate visible impact event. Compact event code 10 is retired.
 Full-world dev-watch projections attach a deterministic
