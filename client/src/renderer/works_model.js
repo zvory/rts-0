@@ -328,5 +328,6 @@ function weldingArc(T, root, texture, vehicleBay) {
       pose.updateMatrix();
       sparks.setMatrixAt(i, pose.matrix);
     }
+    sparks.instanceMatrix.needsUpdate = true;
   };
 }
