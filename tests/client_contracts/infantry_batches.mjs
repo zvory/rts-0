@@ -1,3 +1,4 @@
+import { prepareGunnerDeployment } from "../../client/src/renderer/gunner_deployment.js";
 import { watchPose, stepProgress, strideAngle, strideTicks } from "../../client/src/renderer/infantry_watch.js";
 import { equipGestures } from "../../client/src/renderer/infantry_gestures.js";
 import { bakeClips } from "../../client/src/renderer/infantry_clip.js";
@@ -38,6 +39,7 @@ for (const name of ["rifleman", "machine-gunner", "panzerfaust"]) {
   assert.ok(before.bounds.min.distanceTo(after.bounds.min) < 1e-5);
   assert.ok(before.bounds.max.distanceTo(after.bounds.max) < 1e-5);
   for (const part of attachments) assert.equal(scene.getObjectById(part.id), part);
+  if (name === "machine-gunner") prepareGunnerDeployment(T, scene, gltf.animations);
   const props = equipGestures(T, scene);
   const baked = bakeClips(T, scene, gltf.animations, attachments.slice(0, 2), attachments[2],
     kit, name === "machine-gunner", props);
@@ -46,19 +48,27 @@ for (const name of ["rifleman", "machine-gunner", "panzerfaust"]) {
   const idle = actions.get("idle");
   const side = kit ? "l" : "r";
   const arm = scene.getObjectByName("arm_" + side), sleeve = scene.getObjectByName("sleeve_" + side);
-  for (let frame = 0; frame <= 210; frame++) {
+  assert.equal(actions.get("smoke").duration, 60);
+  let exhales = 0, exhaling = false;
+  for (let frame = 0; frame <= 1800; frame++) {
     const t = frame / 30;
     idle.sample(t % idle.duration);
     const upper = arm.scale.y, lower = sleeve.scale.y;
     actions.get("smoke").sample(t);
     assert.ok(Math.abs(arm.scale.y - upper) < 1e-5 && Math.abs(sleeve.scale.y - lower) < 1e-5);
-    if (t >= 2.14 && t <= 3.38) {
+    const puff = props.mist.some(p => p.scale.x > .08);
+    if (puff && !exhaling) exhales++;
+    exhaling = puff;
+    if (t >= 1.2 && t <= 58.5) assert.equal(props.paper.scale.x, 1);
+    if ([0, 9, 20, 32, 41, 53].some(start => t >= start + 2.14 && t <= start + 3.38)) {
       const head = scene.getObjectByName("Helmet");
       const lips = new T.Vector3(0, 0, .14).multiply(head.scale).applyQuaternion(head.quaternion).add(head.position);
       const filter = new T.Vector3(0, -.075, 0).applyQuaternion(props.paper.quaternion).add(props.paper.position);
       assert.ok(filter.distanceTo(lips) < 1e-5);
     }
   }
+  assert.equal(exhales, 6);
+  assert.equal(props.paper.scale.x, 0);
   for (const sign of [1, -1]) {
     const step = actions.get(sign > 0 ? "stepRight" : "stepLeft");
     const up = new T.Vector3(0, 1, 0);
@@ -72,14 +82,30 @@ for (const name of ["rifleman", "machine-gunner", "panzerfaust"]) {
         step.sample(u * step.duration);
         const position = foot.position.clone().applyAxisAngle(up, -sign * strideAngle * stepProgress(u));
         assert.ok(position.distanceTo(start) < 1e-5, name + " planted boot");
-        if (i === strideTicks / 2) assert.ok(attachments[planted[1 - half]].position.y > start.y + .08);
+        if (i === strideTicks / 2) {
+          const lift = attachments[planted[1 - half]].position.y - start.y;
+          assert.ok(lift > .01 && lift < .035, name + " low pivot");
+        }
       }
     }
   }
   actions.get("smoke").sample(4.6);
   assert.ok(props.mist.some(p => p.scale.x > .08));
-  if (name === "machine-gunner") assert.ok(!actions.has("cycle"));
-  else {
+  if (name === "machine-gunner") {
+    assert.ok(!actions.has("cycle"));
+    actions.get("setup").sample(1);
+    scene.updateMatrixWorld(true);
+    const fixed = ["MG42", "Cradle", "Pad0", "Pad1", "Pad2", "hand_l", "shoe_l", "shoe_r"]
+      .map(key => scene.getObjectByName(key));
+    const reference = fixed.map(part => part.matrixWorld.clone());
+    const lengths = [arm.scale.y, sleeve.scale.y];
+    for (let i = 0; i <= 900; i++) {
+      actions.get("mountedSmoke").sample(i / 15);
+      scene.updateMatrixWorld(true);
+      assert.ok(fixed.every((part, j) => part.matrixWorld.equals(reference[j])), "gun remains planted");
+      assert.ok(Math.abs(arm.scale.y - lengths[0]) < 1e-5 && Math.abs(sleeve.scale.y - lengths[1]) < 1e-5);
+    }
+  } else {
     const cycle = actions.get("cycle");
     const hand = scene.getObjectByName("hand_r");
     cycle.sample(0);
@@ -129,3 +155,30 @@ for (let id = 1; id <= 10000; id++) {
   assert.ok(instance.watch.start >= start + 92 + 1800);
 }
 assert.ok(Math.abs(totalWait / 10000 - 1800) < 60);
+
+// Both gestures occupy their full interval between the outward and return pivots.
+for (const [id, clip, ticks] of [[211, "smoke", 1800], [212, "smoke", 1800], [1, "scan", 210]]) {
+  const unit = { id, kind: "rifleman", state: "idle", owner: 1, x: 0, y: 0 };
+  const instance = {};
+  const at = tick => watchPose(instance, unit, { tick, units: [unit] }, true, 0);
+  at(id === 1 ? 0 : 120);
+  const start = instance.watch.start;
+  assert.match(at(start).clip, /^step/);
+  const settled = start + 2 * strideTicks;
+  assert.equal(at(settled).clip, clip);
+  assert.equal(at(settled + ticks - 1).clip, clip);
+  assert.match(at(settled + ticks).clip, /^step/);
+  assert.equal(at(settled + ticks + 2 * strideTicks), null);
+}
+
+const gunner = { id: 211, kind: "machine_gunner", owner: 1, state: "idle", setupState: "packed", x: 0, y: 0 };
+const rig = {};
+const observe = tick => watchPose(rig, gunner, { tick, units: [gunner] }, true, 0);
+assert.equal(observe(120), null);
+gunner.setupState = "setting_up";
+assert.equal(observe(121), null);
+gunner.setupState = "deployed";
+assert.equal(observe(152), null);
+assert.deepEqual(observe(rig.watch.start), { clip: "mountedSmoke", t: 0, yaw: 0 });
+gunner.targetId = 12;
+assert.equal(observe(rig.watch.start + 150), null);

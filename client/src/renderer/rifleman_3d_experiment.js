@@ -20,7 +20,7 @@ import { applyWorldYDepth } from "./world_y_depth.js";
 import { rigContainerScale } from "./rigs/animation.js";
 import { hexToInt } from "./shared.js";
 import { infantryGroundAnchor } from "./rigs/infantry_ground_alignment.js";
-const stanceIndex = { stepRight: 0, stepLeft: 0, cycle: 2, scan: 0, smoke: 0, idle: 0, run: 1, shoot: 2, setup: 3, trench: 4, windup: 5, launch: 6 };
+const stanceIndex = { mountedSmoke: 3, mountedScan: 3, stepRight: 0, stepLeft: 0, cycle: 2, scan: 0, smoke: 0, idle: 0, run: 1, shoot: 2, setup: 3, trench: 4, windup: 5, launch: 6 };
 
 export async function createRifleman3dExperiment(panzerfaust = false) {
   const models = panzerfaust
@@ -87,7 +87,7 @@ export async function createRifleman3dExperiment(panzerfaust = false) {
       const heldGun = gunner && entrenched;
       const bearing = (moving ? entity.facing : entity.weaponFacing) ?? entity.facing ?? 0;
       const watch = watchPose(instance, entity, renderer._infantryFrame,
-        options.poolName === "liveUnitRigs" && !moving && !mounted && !aiming && !firing, bearing);
+        options.poolName === "liveUnitRigs" && !moving && !burst && !aiming && !firing, bearing);
       const cycling = !gunner && !windup && !launch && age >= 0 && age < .95;
       const clip = watch ? watch.clip : cycling ? "cycle" : heldGun ? "trench" : mounted ? (burst ? "shoot" : "setup") : moving ? "run" : aiming ? "shoot" : "idle";
       const color = hexToInt(context.teamColor);
@@ -106,15 +106,16 @@ export async function createRifleman3dExperiment(panzerfaust = false) {
       const progress = windup ? entity.panzerfaustWindupProgress : 0;
       const release = launch ? (context.recoilPhase ?? 0) : 0;
       const stepping = mounted && !entrenched;
+      const deployment = burst || watch ? 1 : t;
       const turn = gunner ? gunnerTurn(THREE, instance, human.rotation.y,
-        stepping ? (burst ? 1 : t) : 0, now) : null;
+        stepping ? deployment : 0, now) : null;
       human.baked.pose(windup ? actions.get("windup") : launch ? actions.get("launch") : action,
         windup ? progress : launch ? release : t,
         windup || launch || entity.panzerfaustLoaded === true, launch,
         windup ? progress === 0 : launch ? release >= 1 : true, turn);
       const groundBase = entrenched ? trenchBase : (1 - ground.y) / 2;
       const anchor = stepping
-        ? gunnerDeploymentAnchor(THREE, entity, context, burst ? 1 : t,
+        ? gunnerDeploymentAnchor(THREE, entity, context, deployment,
           infantrySoleBase(packedShoes, camera, sole, human.matrix), groundBase)
         : infantryGroundAnchor(entity, context);
       instance.container.position.set(anchor.x, anchor.y);
@@ -128,7 +129,7 @@ export async function createRifleman3dExperiment(panzerfaust = false) {
       // Register the stance to the selection oval, retaining the jog's vertical bounce.
       // The lowest projected toe changes as a foot lifts. Keep the ground
       // registration fixed through the turn or the planted boot slides.
-      const base = watch ? (instance.watch.base ??= infantrySoleBase(shoeMatrices, camera, sole))
+      const base = watch && !mounted ? (instance.watch.base ??= infantrySoleBase(shoeMatrices, camera, sole))
         : entrenched ? trenchBase : moving ? groundBase + 0.057
         : anchor.base ?? infantrySoleBase(shoeMatrices, camera, sole);
       instance.modelAnchor = base;
@@ -138,7 +139,7 @@ export async function createRifleman3dExperiment(panzerfaust = false) {
       // Hold the body steady through stride and idle loops. Track large
       // stance changes as the gun deploys or the launcher comes up.
       const stance = windup ? "windup" : launch ? "launch" : clip;
-      const phase = windup ? progress : launch ? release : mounted || aiming ? t : 0;
+      const phase = windup ? progress : launch ? release : mounted && watch ? 1 : mounted || aiming ? t : 0;
       const pose = outlineDirection(facing) | (stanceIndex[stance] << 6) |
         (entity.panzerfaustLoaded ? 1 << 9 : 0) | (gunner ? 1 << 10 : 0) |
         (Math.round(phase * 8) << 11) |

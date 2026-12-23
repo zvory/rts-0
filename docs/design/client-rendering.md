@@ -153,13 +153,16 @@ The three infantry models share about 18.7 world pixels per meter. The Rifleman 
 Panzerfaust use the same body mesh and scale, including after firing the launcher.
 Equipment extending above the helmet does not affect body size.
 Standing infantry in the default 3D view wait 1,800 observed idle ticks before
-becoming eligible for a seven-second watch or smoking gesture. Each eligible
+becoming eligible for a seven-second scan or a one-minute smoke break. Each eligible
 wait is exponentially distributed with a mean of 1,800 ticks. Movement,
 targets, weapon handling and trench occupancy interrupt the gesture. Turns
 favor looking away from nearby visible infantry of the same owner. Each
-30° increment takes 14 ticks with alternating planted boots. The seven-second
-gesture starts after the outward steps and ends before the return steps.
-The free hand reaches the mouth with a two-link elbow solve. Only the
+30° pivot takes 14 ticks. The hips lead while the boots stay low and
+alternate support. The gesture starts after the outward turn and ends before
+the return turn. Smokers keep the cigarette in hand between six spaced draws.
+A deployed machine gunner lifts his head from the sights while keeping
+the gun, tripod and support hand in place. Automatic deployment counts
+toward the initial idle minute. The free hand reaches the mouth with a two-link elbow solve. Only the
 rendered pose changes. Rifle shots drive a 950 ms cycle including recoil,
 bolt lift, pull, push and lock. Machine guns and launcher shots skip the bolt.
 The standing 3D Machine Gunner steps back one foot at a time during setup.

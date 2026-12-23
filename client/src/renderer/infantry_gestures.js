@@ -1,4 +1,4 @@
-import { strideAngle, strideTicks, stepProgress } from "./infantry_watch.js";
+import { smokeSeconds, strideAngle, strideTicks, stepProgress } from "./infantry_watch.js";
 
 // Extra rigid parts use the same baked joint palette as the GLB. Keep the
 // ember and breath out of selection, shadow geometry and ordinary batches.
@@ -74,6 +74,17 @@ export function addGestures(T, human, actions, { paper, mist, bolt }, kit) {
     actions.set(sign > 0 ? "stepRight" : "stepLeft", { duration, steps: strideTicks * 2, once: true, sample(t) {
       idle.sample(0);
       const u = t / duration;
+      // Eyes and belt turn ahead of the boots. Transfer weight laterally
+      // once through the pivot, without bouncing on each footfall.
+      const pulse = Math.sin(Math.PI * u) ** 2;
+      const shift = V(sign * .032 * Math.sin(2 * Math.PI * u), -.012 * pulse, .008 * pulse);
+      const lead = -sign * .14 * pulse;
+      const hip = new T.Quaternion().setFromAxisAngle(up, lead);
+      for (const part of [...upper, node("Skirt")]) {
+        part.position.applyQuaternion(hip).add(shift);
+        part.quaternion.premultiply(hip);
+      }
+      head.rotateY(lead);
       for (const side of ["l", "r"]) {
         const first = (side === "r") === (sign > 0);
         const phase = T.MathUtils.clamp(2 * u - (first ? 0 : 1), 0, 1);
@@ -84,14 +95,12 @@ export function addGestures(T, human, actions, { paper, mist, bolt }, kit) {
         const foot = node("shoe_" + side), shin = node("boot_" + side);
         foot.position.applyAxisAngle(up, offset);
         foot.quaternion.premultiply(new T.Quaternion().setFromAxisAngle(up, offset));
-        foot.position.y += .105 * lift;
+        foot.position.y += .023 * lift;
         shin.position.applyAxisAngle(up, offset * .55);
-        shin.position.add(V(0, .045, .125).multiplyScalar(lift));
+        shin.position.add(V(0, .009, .032).multiplyScalar(lift)).addScaledVector(shift, .5);
+        node("leg_" + side).position.applyQuaternion(hip).add(shift);
         link(node("leg_" + side), shin.position);
         link(shin, foot.position);
-        for (const part of upper) {
-          part.position.add(V(side === "r" ? .036 : -.036, -.025, 0).multiplyScalar(lift));
-        }
       }
     } });
   }
@@ -123,25 +132,43 @@ export function addGestures(T, human, actions, { paper, mist, bolt }, kit) {
     paper.scale.setScalar(hold);
   }
 
-  for (const name of ["scan", "smoke"]) {
-    actions.set(name, { duration: 7, steps: 210, once: true, sample(t) {
-      idle.sample(t % idle.duration);
-      const smoking = name === "smoke";
-      const shift = ease(t, .2, 1.4) - ease(t, 5.3, 6.8);
-      const look = shift * Math.cos((t - 1.4) * 1.27);
+  const names = ["scan", "smoke"];
+  if (actions.has("setup")) names.push("mountedScan", "mountedSmoke");
+  for (const name of names) {
+    const smoking = name === "smoke" || name === "mountedSmoke";
+    const mounted = name.startsWith("mounted");
+    const duration = smoking ? smokeSeconds : 7;
+    // Interpolate the slow gestures at 15 samples/s to bound palette size.
+    actions.set(name, { duration, smoking, steps: duration * (smoking ? 15 : 30), once: true, sample(t) {
+      if (mounted) actions.get("setup").sample(1);
+      else idle.sample(t % idle.duration);
+      const settle = ease(t, .2, 1.4) - ease(t, duration - 1.7, duration - .2);
+      const shift = smoking ? settle * (.52 + .48 * Math.cos(.58 * t)) : settle;
+      const look = smoking ? settle * (.63 * Math.cos(.81 * t) + .37 * Math.sin(.37 * t))
+        : shift * Math.cos((t - 1.4) * 1.27);
       const twist = new T.Quaternion().setFromAxisAngle(up, look * .23);
-      for (const part of upper) {
-        part.position.applyQuaternion(twist).add(V(.071 * shift, -.036 * shift, 0));
-        part.quaternion.premultiply(twist);
+      if (mounted) {
+        // Rise off the sights and lean away from the receiver. Keep the
+        // supporting hand, firearm, tripod and both feet at their setup keys.
+        head.position.add(V(-.085, .105, -.068).multiplyScalar(settle));
+        head.rotateY(-.56 * settle);
+      } else {
+        for (const part of upper) {
+          part.position.applyQuaternion(twist).add(V(.071 * shift, -.036 * shift, 0));
+          part.quaternion.premultiply(twist);
+        }
       }
       head.rotateY(look * (smoking ? .31 : .87));
       head.rotateX(.15 * look);
       if (!smoking) return;
+      const hold = ease(t, .45, 1.2) - ease(t, duration - 1.45, duration - .55);
+      // Keep the cigarette in hand between unevenly spaced draws.
+      const lastDraw = [0, 9, 20, 32, 41, 53].findLast(start => start <= t);
+      t -= lastDraw;
       const draw = ease(t, 1.25, 2.14) - ease(t, 3.38, 4.18);
       head.rotateX(.18 * draw - .27 * (ease(t, 3.4, 3.95) - ease(t, 4.4, 5.4)));
       const mouth = V(0, 0, .14).multiply(head.scale).applyQuaternion(head.quaternion).add(head.position);
       const out = V(sign * .47, -.17, .87).normalize().applyQuaternion(head.quaternion);
-      const hold = ease(t, .45, 1.2) - ease(t, 5.25, 6.2);
       takeDrag(mouth, out, hold, draw);
       mist.forEach((p, i) => {
         const age = (t - 3.68 - i * .095) / 1.72;

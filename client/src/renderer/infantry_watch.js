@@ -1,4 +1,4 @@
-import { KIND, STATE } from "../protocol.js";
+import { KIND, SETUP, STATE } from "../protocol.js";
 import { unitAnimationSeed } from "./rigs/unit_animation_timing.js";
 
 export const strideTicks = 14;
@@ -8,6 +8,7 @@ export function stepProgress(u) {
   return u * u * (3 - 2 * u);
 }
 
+export const smokeSeconds = 60;
 const minute = 1800;
 const infantry = new Set([KIND.RIFLEMAN, KIND.PANZERFAUST, KIND.MACHINE_GUNNER]);
 
@@ -51,17 +52,22 @@ export function watchPose(instance, unit, frame, idle, facing) {
   const w = instance.watch;
   w.last = tick;
   if (tick < w.start) return null;
-  w.steps ??= Math.round(outward(unit, frame.units, facing, w.side) / strideAngle);
+  // Automatic setup happens during the initial quiet minute. A deployed
+  // operator can look around but must keep the weapon on its bearing.
+  const mounted = unit.setupState === SETUP.DEPLOYED;
+  if (unit.setupState && unit.setupState !== SETUP.PACKED && !mounted) return null;
+  w.steps ??= mounted ? 0 : Math.round(outward(unit, frame.units, facing, w.side) / strideAngle);
   const age = tick - w.start;
   const turning = Math.abs(w.steps) * strideTicks;
-  const returning = turning + 210;
+  const returning = turning + (w.smoke ? smokeSeconds : 7) * 30;
   if (age >= returning + turning) {
     Object.assign(w, schedule(unit, tick, w.sequence + 1), { steps: null, base: null });
     return null;
   }
   const yaw = w.steps * strideAngle;
   if (age >= turning && age < returning) {
-    return { clip: w.smoke ? "smoke" : "scan", t: (age - turning) / 30, yaw };
+    const clip = mounted ? (w.smoke ? "mountedSmoke" : "mountedScan") : (w.smoke ? "smoke" : "scan");
+    return { clip, t: (age - turning) / 30, yaw };
   }
   const back = age >= returning;
   const travel = back ? age - returning : age;

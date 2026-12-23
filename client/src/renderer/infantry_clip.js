@@ -127,7 +127,7 @@ export function bakeClips(T, human, clips, shoes, muzzle, kit, gunner, gestures)
   return {
     texture, actions,
     pose(action, t, loaded, spent, flash = true, turn = null) {
-      visible = BODY | (action === actions.get("smoke") ? SMOKE : 0) | (gunner ? TRIPOD | LEGS : 0) | (flash ? FLASH : 0) | (loaded ? TUBE | (spent ? 0 : HEAD) : 0);
+      visible = BODY | (action.smoking ? SMOKE : 0) | (gunner ? TRIPOD | LEGS : 0) | (flash ? FLASH : 0) | (loaded ? TUBE | (spent ? 0 : HEAD) : 0);
       human.updateMatrix();
       const u = t / action.duration;
       const frame = action.steps * (action.once ? Math.min(1, Math.max(0, u)) : u - Math.floor(u));
