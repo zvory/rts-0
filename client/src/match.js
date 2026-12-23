@@ -1068,11 +1068,10 @@ export class Match {
    * @returns {number} 0..1
    */
   computeAlpha() {
-    const { prevRecvTime, currRecvTime } = this.snapshotTimes();
-    if (prevRecvTime == null || currRecvTime == null) return 1;
-    const renderTime = performance.now() - INTERP_DELAY_MS;
-    const span = currRecvTime - prevRecvTime || SNAPSHOT_MS;
-    const a = (renderTime - prevRecvTime) / span;
+    const { prevSampleMs, currSampleMs } = this.state;
+    if (prevSampleMs == null || currSampleMs == null) return 1;
+    const now = this.renderClock.interpolationNow?.() ?? performance.now();
+    const a = (now - INTERP_DELAY_MS - prevSampleMs) / (currSampleMs - prevSampleMs);
     return a < 0 ? 0 : a > 1 ? 1 : a;
   }
 
@@ -1086,28 +1085,6 @@ export class Match {
 
   exitFixedCapture() {
     return exitFixedCapture(this);
-  }
-
-  /**
-   * Read the two latest snapshot receive timestamps stamped by GameState.
-   * GameState owns the buffer; we only need its two recv times for timing.
-   * Tolerant of a couple of likely field shapes so we stay decoupled.
-   * @returns {{prevRecvTime: number|null, currRecvTime: number|null}}
-   */
-  snapshotTimes() {
-    const s = this.state;
-    let prev = s.prevRecvTime;
-    let curr = s.currRecvTime;
-    if (prev == null && s.prev && typeof s.prev.recvTime === "number") {
-      prev = s.prev.recvTime;
-    }
-    if (curr == null && s.current && typeof s.current.recvTime === "number") {
-      curr = s.current.recvTime;
-    }
-    return {
-      prevRecvTime: typeof prev === "number" ? prev : null,
-      currRecvTime: typeof curr === "number" ? curr : null,
-    };
   }
 
   /**

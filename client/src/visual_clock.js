@@ -7,17 +7,34 @@ export class RenderClock {
     this.anchorVisualMs = Number.isFinite(resumeAtMs) ? resumeAtMs : performanceMs;
     this.anchorPerformanceMs = performanceMs;
     this.rate = rate;
+    this.playbackRate = rate;
+    this.livePaused = false;
+    this.pausedMs = 0;
   }
 
   now() {
     return this.anchorVisualMs + (performance.now() - this.anchorPerformanceMs) * this.rate;
   }
 
+  // Snapshot spacing already reflects playback speed. Only remove time spent stopped.
+  interpolationNow(wallMs = performance.now()) {
+    return (this.rate === 0 ? this.anchorPerformanceMs : wallMs) - this.pausedMs;
+  }
+
+  setLivePaused(paused) {
+    this.livePaused = paused;
+    this.setRate(this.playbackRate);
+  }
+
   setRate(rate) {
     if (!Number.isFinite(rate) || rate < 0) {
       throw new RangeError("Render clock rate must be a non-negative finite number.");
     }
+    this.playbackRate = rate;
+    if (this.livePaused) rate = 0;
+    if (rate === this.rate) return;
     const performanceMs = performance.now();
+    if (this.rate === 0) this.pausedMs += performanceMs - this.anchorPerformanceMs;
     this.anchorVisualMs += (performanceMs - this.anchorPerformanceMs) * this.rate;
     this.anchorPerformanceMs = performanceMs;
     this.rate = rate;

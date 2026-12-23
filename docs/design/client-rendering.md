@@ -561,6 +561,14 @@ while their collision and marquee footprints remain unchanged.
 
 ## 4. Presentation frame
 
+Authoritative live pause (including the resume countdown) and paused or ended room time
+freeze the visual clock used by projectiles, tracers, recoil and unit animation. Live pause
+preserves the underlying playback rate. Snapshot interpolation uses unscaled elapsed time
+excluding pauses, since snapshot spacing already reflects playback speed. A snapshot received
+while stopped (for example a replay step or seek) displays immediately. Real receive timestamps,
+camera input, diagnostics and frame submission continue on wall time. Fixed capture owns its
+own explicit clock and restores pause state on exit.
+
 Static map presentation changes only with the static-map revision. Per-rAF data is assembled once
 by Match. Large grids cross the boundary as source-detached cloneable buffers:
 
