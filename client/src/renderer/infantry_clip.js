@@ -1,3 +1,4 @@
+import { addGestures } from "./infantry_gestures.js";
 import { gunnerShiftSampler } from "./gunner_deployment.js";
 import { supportVertices } from "./model_outline.js";
 
@@ -20,7 +21,7 @@ function sampleClip(root, clip) {
 
 // Bake the existing rigid clips in model coordinates, without entity yaw.
 // Subdivide authored intervals to limit error when interpolating rotations.
-export function bakeClips(T, human, clips, shoes, muzzle, kit, gunner) {
+export function bakeClips(T, human, clips, shoes, muzzle, kit, gunner, gestures) {
   // Keep interpolants to reconstruct the final pose when a visible soldier dies.
   const actions = new Map(clips.map(clip => [clip.name, {
     duration: clip.duration,
@@ -28,8 +29,9 @@ export function bakeClips(T, human, clips, shoes, muzzle, kit, gunner) {
     sample: sampleClip(human, clip),
   }]));
   const { tube, head } = kit ?? {};
-  const BODY = 1, TUBE = 2, HEAD = 4, FLASH = 8, TRIPOD = 16, LEGS = 32;
+  const BODY = 1, TUBE = 2, HEAD = 4, FLASH = 8, TRIPOD = 16, LEGS = 32, SMOKE = 64;
   function group(node) {
+    if (node.userData.gesture) return SMOKE;
     for (let p = node; p; p = p.parent) {
       if (gunner && /^(Cradle|(?:Pad|Strut|Brace)[0-2])$/.test(p.name)) return TRIPOD;
       if (gunner && /^(leg|boot|shoe)_[lr]$/.test(p.name)) return LEGS;
@@ -57,6 +59,7 @@ export function bakeClips(T, human, clips, shoes, muzzle, kit, gunner) {
       kit.pose(1 - T.MathUtils.smoothstep(release, 0.65, 1), true, true, "shoot", 0);
     } });
   }
+  if (gestures) addGestures(T, human, actions, gestures);
   function pickable(node) {
     if (node.material.isMeshBasicMaterial || node.material.transparent) return false;
     for (let p = node; p; p = p.parent) if (p.userData.excludeFromPicking) return false;
@@ -74,7 +77,7 @@ export function bakeClips(T, human, clips, shoes, muzzle, kit, gunner) {
   let rows = 0;
   for (const action of actions.values()) {
     action.start = rows;
-    action.steps = Math.max(1, Math.round(action.duration * 60)) * 8;
+    action.steps ??= Math.max(1, Math.round(action.duration * 60)) * 8;
     rows += action.steps + 1;
   }
   const plantedRow = rows + 1;
@@ -124,7 +127,7 @@ export function bakeClips(T, human, clips, shoes, muzzle, kit, gunner) {
   return {
     texture, actions,
     pose(action, t, loaded, spent, flash = true, turn = null) {
-      visible = BODY | (gunner ? TRIPOD | LEGS : 0) | (flash ? FLASH : 0) | (loaded ? TUBE | (spent ? 0 : HEAD) : 0);
+      visible = BODY | (action === actions.get("smoke") ? SMOKE : 0) | (gunner ? TRIPOD | LEGS : 0) | (flash ? FLASH : 0) | (loaded ? TUBE | (spent ? 0 : HEAD) : 0);
       human.updateMatrix();
       const u = t / action.duration;
       const frame = action.steps * (action.once ? Math.min(1, Math.max(0, u)) : u - Math.floor(u));
@@ -170,7 +173,7 @@ export function bakeClips(T, human, clips, shoes, muzzle, kit, gunner) {
       }
       if (shadow?.layer.addRig) {
         // Reuse the same immutable palette and caster geometry for each mask.
-        let mask = visible;
+        let mask = visible & ~SMOKE;
         if (turning) {
           shadow.layer.addRig(shadowRig, shadow, tripod.matrix, tripod.row, tripod.weight, TRIPOD);
           mask &= ~TRIPOD;

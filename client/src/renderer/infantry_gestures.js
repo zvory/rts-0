@@ -1,0 +1,109 @@
+// Extra rigid parts use the same baked joint palette as the GLB. Keep the
+// ember and breath out of selection, shadow geometry and ordinary batches.
+export function equipGestures(T, human) {
+  const root = human.getObjectByName("Coat").parent;
+  function prop(parent, geometry, options) {
+    const mesh = new T.Mesh(geometry, new T.MeshStandardMaterial(options));
+    parent.add(mesh);
+    mesh.userData.gesture = true;
+    mesh.userData.excludeFromPicking = true;
+    return mesh;
+  }
+  const paper = prop(root, new T.CylinderGeometry(.014, .014, .15, 8), { color: 0xfff3d6 });
+  const ember = prop(paper, new T.SphereGeometry(.019, 8, 6), { color: 0xff6410, emissive: 0xff4000, emissiveIntensity: 3 });
+  ember.position.y = .078;
+  const mist = Array.from({ length: 10 }, () => prop(root, new T.SphereGeometry(1, 8, 6),
+    { color: 0xe5e9ea, transparent: true, opacity: .23, depthWrite: false, emissive: 0x67696b }));
+  // The palette selects props by mask. Keep them hidden on articulated falls.
+  paper.visible = false;
+  for (const puff of mist) puff.visible = false;
+  const rifle = human.getObjectByName("Rifle");
+  const bolt = rifle && prop(rifle, new T.BoxGeometry(.2, .035, .035), { color: 0x89929c });
+  if (bolt) {
+    bolt.userData.gesture = false;
+    bolt.position.set(.09, .069, 0);
+    const handle = prop(bolt, new T.BoxGeometry(.035, .035, .12), { color: 0x485264 });
+    handle.position.set(-.07, 0, .06);
+    handle.userData.gesture = false;
+  }
+  return { paper, mist, bolt };
+}
+
+export function addGestures(T, human, actions, { paper, mist, bolt }) {
+  const node = name => human.getObjectByName(name);
+  const head = node("Helmet"), coat = node("Coat"), hand = node("hand_r");
+  const arm = node("arm_r"), sleeve = node("sleeve_r");
+  const up = new T.Vector3(0, 1, 0);
+  const V = (...args) => new T.Vector3(...args);
+  function link(segment, end) {
+    const d = end.clone().sub(segment.position);
+    segment.scale.y = d.length();
+    segment.quaternion.setFromUnitVectors(up, d.normalize());
+  }
+  function reach(target, elbow, weight) {
+    hand.position.lerp(target, weight);
+    sleeve.position.lerp(elbow, weight);
+    link(arm, sleeve.position);
+    link(sleeve, hand.position);
+  }
+  const ease = T.MathUtils.smoothstep;
+  if (bolt) {
+    const shoot = actions.get("shoot");
+    actions.set("cycle", { duration: .95, steps: 114, once: true, sample(t) {
+      shoot.sample(Math.min(.94, .35 + t));
+      const grip = ease(t, .16, .31) - ease(t, .8, .95);
+      const lift = ease(t, .29, .4) - ease(t, .71, .81);
+      const pull = ease(t, .4, .54) - ease(t, .59, .72);
+      head.position.add(V(.065, .085, -.065).multiplyScalar(grip));
+      head.rotation.x += .22 * grip;
+      bolt.rotation.x = -1.2 * lift;
+      bolt.position.x = .09 - .18 * pull;
+      const target = V(bolt.position.x - .07, .065 + .12 * lift, .117 - .06 * lift)
+        .applyQuaternion(bolt.parent.quaternion).add(bolt.parent.position);
+      reach(target, V(-.49, 1.23 + .12 * lift, .08 - .21 * pull), grip);
+      hand.rotateX(-lift);
+    } });
+  }
+  const idle = actions.get("idle");
+  const upper = coat.parent.children.filter(o => /^(Coat|Helmet|Rifle|MG42|arm_[lr]|sleeve_[lr]|hand_[lr])$/.test(o.name));
+  for (const name of ["scan", "smoke"]) {
+    actions.set(name, { duration: 7, steps: 210, once: true, sample(t) {
+      idle.sample(t % idle.duration);
+      const smoking = name === "smoke";
+      const shift = ease(t, .2, 1.4) - ease(t, 5.3, 6.8);
+      const look = shift * Math.cos((t - 1.4) * 1.27);
+      const twist = new T.Quaternion().setFromAxisAngle(up, look * .23);
+      for (const part of upper) {
+        part.position.applyQuaternion(twist).add(V(.071 * shift, -.036 * shift, 0));
+        part.quaternion.premultiply(twist);
+      }
+      head.rotateY(look * (smoking ? .31 : .87));
+      head.rotateX(.15 * look);
+      for (const side of ["l", "r"]) {
+        const shoe = node("shoe_" + side), shin = node("boot_" + side);
+        const lift = Math.max(0, Math.sin(t * 8) * (side === "r" ? 1 : -1));
+        shoe.position.y += .072 * lift * (1 - ease(t, 1.2, 1.6) + ease(t, 5.4, 5.8)) * Math.min(1, (7-t)*4);
+        link(shin, shoe.position);
+      }
+      if (!smoking) return;
+      const draw = ease(t, 1.25, 2.14) - ease(t, 3.38, 4.18);
+      head.rotateX(.18 * draw - .27 * (ease(t, 3.4, 3.95) - ease(t, 4.4, 5.4)));
+      const mouth = V(0, 0, .115).applyQuaternion(head.quaternion).add(head.position);
+      const out = V(-.35, -.22, .91).normalize().applyQuaternion(head.quaternion);
+      const fingers = mouth.clone().addScaledVector(out, .074);
+      const rest = V(-.46, 1.11, .39);
+      const hold = ease(t, .45, 1.2) - ease(t, 5.25, 6.2);
+      reach(rest.lerp(fingers, draw), V(-.43 + .15 * draw, .92 + .25 * draw, .16 + .17 * draw), hold);
+      paper.position.copy(hand.position).addScaledVector(out, .045);
+      paper.quaternion.setFromUnitVectors(up, out);
+      paper.scale.setScalar(hold);
+      mist.forEach((p, i) => {
+        const age = (t - 3.68 - i * .095) / 1.72;
+        p.position.copy(mouth).addScaledVector(out, .11 + .65 * age);
+        p.position.y += .88 * age * age + .23 * age;
+        p.position.x += .17 * Math.sin(age * 6 + i * .28) * age;
+        p.scale.setScalar(age > 0 && age < 1 ? (.052 + .16 * age) * Math.sin(Math.PI * age) ** .55 : 0);
+      });
+    } });
+  }
+}

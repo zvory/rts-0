@@ -1,0 +1,56 @@
+import { KIND, STATE } from "../protocol.js";
+import { unitAnimationSeed } from "./rigs/unit_animation_timing.js";
+
+const minute = 1800;
+const infantry = new Set([KIND.RIFLEMAN, KIND.PANZERFAUST, KIND.MACHINE_GUNNER]);
+
+function schedule(unit, tick, sequence) {
+  const seed = unit.id + Math.imul(sequence, 0x9e3779b9);
+  const roll = unitAnimationSeed({ id: seed });
+  return {
+    sequence,
+    start: tick + Math.ceil(-minute * Math.log1p(-roll)),
+    smoke: unitAnimationSeed({ id: seed ^ 0x5721 }) < 0.48,
+    side: roll < 0.5 ? 1 : -1,
+  };
+}
+
+// Use only visible squadmates. Weight the closest ones most heavily.
+function outward(unit, units, facing, side) {
+  let x = 0, y = 0;
+  for (const other of units) {
+    if (other.owner !== unit.owner || !infantry.has(other.kind)) continue;
+    const dx = unit.x - other.x, dy = unit.y - other.y;
+    const d = Math.hypot(dx, dy);
+    if (d > 0 && d < 140) {
+      x += dx * (1 / d - 1 / 140);
+      y += dy * (1 / d - 1 / 140);
+    }
+  }
+  if (Math.hypot(x, y) < 0.1) return side * 1.15;
+  const delta = Math.atan2(y, x) - facing;
+  return Math.atan2(Math.sin(delta), Math.cos(delta));
+}
+
+export function watchPose(instance, unit, frame, idle, facing) {
+  const tick = frame?.tick;
+  if (!idle || unit.state !== STATE.IDLE || unit.targetId != null || !Number.isFinite(tick)) {
+    instance.watch = null;
+    return null;
+  }
+  if (!instance.watch || tick < instance.watch.last || unit.x !== instance.watch.x || unit.y !== instance.watch.y) {
+    instance.watch = { ...schedule(unit, tick + minute, tick), x: unit.x, y: unit.y };
+  }
+  const w = instance.watch;
+  w.last = tick;
+  if (tick < w.start) return null;
+  const t = (tick - w.start) / 30;
+  if (t >= 7) {
+    Object.assign(w, schedule(unit, tick, w.sequence + 1), { yaw: null });
+    return null;
+  }
+  w.yaw ??= outward(unit, frame.units, facing, w.side);
+  const smooth = v => v * v * (3 - 2 * v);
+  const turn = smooth(Math.min(1, t / 1.6, (7 - t) / 1.6));
+  return { clip: w.smoke ? "smoke" : "scan", t, yaw: turn * w.yaw };
+}

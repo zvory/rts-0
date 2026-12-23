@@ -152,6 +152,13 @@ The procedural models scale at the stage origin before shadow and muzzle project
 The three infantry models share about 18.7 world pixels per meter. The Rifleman and
 Panzerfaust use the same body mesh and scale, including after firing the launcher.
 Equipment extending above the helmet does not affect body size.
+Standing infantry in the default 3D view wait 1,800 observed idle ticks before
+becoming eligible for a seven-second watch or smoking gesture. Each eligible
+wait is exponentially distributed with a mean of 1,800 ticks. Movement,
+targets, weapon handling and trench occupancy interrupt the gesture. Turns
+favor looking away from nearby visible infantry of the same owner. Only the
+rendered pose changes. Rifle shots drive a 950 ms cycle including recoil,
+bolt lift, pull, push and lock. Machine guns and launcher shots skip the bolt.
 The standing 3D Machine Gunner steps back one foot at a time during setup.
 His anchor blends from the packed soles to the tripod center before the pads
 land. The tripod keeps its planted heading while the gun and gunner rotate

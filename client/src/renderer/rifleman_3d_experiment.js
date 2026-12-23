@@ -1,3 +1,5 @@
+import { equipGestures } from "./infantry_gestures.js";
+import { watchPose } from "./infantry_watch.js";
 import { modelMuzzle } from "./model_perspective.js";
 import { drawInfantryPose, gunnerStances } from "./infantry_fall.js";
 import { gunnerTurn, gunnerDeploymentAnchor, infantrySoleBase, prepareGunnerDeployment } from "./gunner_deployment.js";
@@ -18,7 +20,7 @@ import { applyWorldYDepth } from "./world_y_depth.js";
 import { rigContainerScale } from "./rigs/animation.js";
 import { hexToInt } from "./shared.js";
 import { infantryGroundAnchor } from "./rigs/infantry_ground_alignment.js";
-const stanceIndex = { idle: 0, run: 1, shoot: 2, setup: 3, trench: 4, windup: 5, launch: 6 };
+const stanceIndex = { cycle: 2, scan: 0, smoke: 0, idle: 0, run: 1, shoot: 2, setup: 3, trench: 4, windup: 5, launch: 6 };
 
 export async function createRifleman3dExperiment(panzerfaust = false) {
   const models = panzerfaust
@@ -83,13 +85,17 @@ export async function createRifleman3dExperiment(panzerfaust = false) {
       const age = instance.shot == null ? Infinity : (now - instance.shot) / 1000;
       const aiming = entrenched || windup || launch || age < 1.35 || (!moving && entity.targetId != null && instance.shot != null);
       const heldGun = gunner && entrenched;
-      const clip = heldGun ? "trench" : mounted ? (burst ? "shoot" : "setup") : moving ? "run" : aiming ? "shoot" : "idle";
+      const bearing = (moving ? entity.facing : entity.weaponFacing) ?? entity.facing ?? 0;
+      const watch = watchPose(instance, entity, renderer._infantryFrame,
+        options.poolName === "liveUnitRigs" && !moving && !mounted && !aiming && !firing, bearing);
+      const cycling = !gunner && !windup && !launch && age >= 0 && age < .95;
+      const clip = watch ? watch.clip : cycling ? "cycle" : heldGun ? "trench" : mounted ? (burst ? "shoot" : "setup") : moving ? "run" : aiming ? "shoot" : "idle";
       const color = hexToInt(context.teamColor);
       for (const m of paint) m.color.setHex(color).multiplyScalar(m.userData.teamPaint);
-      const facing = (moving ? entity.facing : entity.weaponFacing) ?? entity.facing ?? 0;
+      const facing = bearing + (watch?.yaw ?? 0);
       human.rotation.y = Math.PI / 2 - facing;
       const action = actions.get(clip);
-      const t = heldGun ? (burst ? context.recoilPhase : 0) : mounted
+      const t = watch ? watch.t : cycling ? age : heldGun ? (burst ? context.recoilPhase : 0) : mounted
         ? burst
           ? context.recoilPhase
           : context.setupVisual.frameProgress ?? context.setupVisual.prongFactor
@@ -190,10 +196,11 @@ async function loadModel(name, panzerfaust = false) {
   mergeHuman(THREE, human, gltf, mergeGeometries);
   for (const clip of gunner ? ["idle", "run", "setup", "shoot", "trench"] : ["idle", "run", "shoot"])
     if (!gltf.animations.some(c => c.name === clip)) throw Error(`Missing ${name} clip: ${clip}`);
+  const gestures = equipGestures(THREE, human);
   const resources = new Set();
   human.traverse((o) => {
     if (!o.isMesh) return;
-    o.castShadow = !o.material.transparent && !o.material.isMeshBasicMaterial;
+    o.castShadow = !o.userData.gesture && !o.material.transparent && !o.material.isMeshBasicMaterial;
     for (let parent = o; parent; parent = parent.parent) {
       if (parent.name === "MuzzleFire") o.castShadow = false;
     }
@@ -205,7 +212,7 @@ async function loadModel(name, panzerfaust = false) {
   const shoes = ["shoe_l", "shoe_r"].map((id) => human.getObjectByName(id));
   if (!muzzle || shoes.some((shoe) => !shoe)) throw Error(`Missing ${name} attachment`);
   if (gunner) prepareGunnerDeployment(THREE, human, gltf.animations);
-  human.baked = bakeClips(THREE, human, gltf.animations, shoes, muzzle, kit, gunner);
+  human.baked = bakeClips(THREE, human, gltf.animations, shoes, muzzle, kit, gunner, gestures);
   const packedShoes = [];
   if (gunner) {
     human.baked.pose(human.baked.actions.get("setup"), 0);

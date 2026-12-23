@@ -654,6 +654,7 @@ export class Renderer {
         ? frameViews.interpolatedEntities
         : state.entitiesInterpolated(alpha) || [];
       regularEntities = entities.filter((e) => !e.shotReveal && !e.aboveFogReveal);
+      this._infantryFrame = { tick: state.tick, units: regularEntities };
       updateSwordDiscipleReadyTargets(this._swordReadyTargets ??= new Map(), regularEntities, this._experimentalGraphicsEnabled);
       shotReveals = entities.filter((e) => e.shotReveal || e.aboveFogReveal);
       selection = state.selection || new Set();
