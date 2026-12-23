@@ -1,3 +1,4 @@
+import { machineGun } from "./kj_machine_gun.js";
 // Scout car candidate, authored in metres. Each rigid part batches its painted
 // and unpainted triangles separately so livery changes need no geometry rebuild.
 export function build(T, kind) {
@@ -9,8 +10,7 @@ export function build(T, kind) {
     edge = 0x9da6a8,
     black = 0x151a21,
     tire = 0x292831;
-  const brass = 0xc2843a,
-    leather = 0x854529;
+  const leather = 0x854529;
   const team = "paint",
     shade = "shade",
     rim = "rim";
@@ -27,7 +27,6 @@ export function build(T, kind) {
   chassis.scale.setScalar(scale);
   const hull = make(chassis);
   const turret = make(hull, 0, 2.12, -1.2);
-  const gun = make(turret);
   const batches = new Map();
   function add(part, c, geo, x, y, z, rx = 0, ry = 0, rz = 0) {
     if (!batches.has(part)) batches.set(part, new Map());
@@ -176,16 +175,7 @@ export function build(T, kind) {
   box(hull, black, 0, 0.96, -1.2, 0.8, 0.098, 0.8);
   cyl(hull, steel, 0, 1.091, -1.2, 0.274, 0.172);
   cyl(hull, black, 0, 1.57, -1.2, 0.101, 0.975);
-  cyl(turret, steel, 0, -0.085, 0, 0.157, 0.354, "x");
-  box(gun, black, 0, 0.106, 0.081, 0.27, 0.296, 0.791);
-  box(gun, steel, 0, 0.268, 0.081, 0.298, 0.069, 0.676);
-  box(gun, leather, 0, 0.073, -0.468, 0.145, 0.201, 0.335);
-  box(gun, 0x616643, -0.268, 0.083, 0.161, 0.302, 0.309, 0.434);
-  for (let j = 0; j < 4; j++) cyl(gun, brass, -0.207, 0.223, 0.022 + j * 0.077, 0.037, 0.249, "x");
-  cyl(gun, black, 0, 0.119, 1.093, 0.082, 1.347, "z");
-  for (let j = 0; j < 7; j++) cyl(gun, steel, 0, 0.119, 0.52 + j * 0.125, 0.095, 0.065, "z");
-  cyl(gun, steel, 0, 0.119, 1.731, 0.109, 0.172, "z");
-  cyl(gun, black, 0, 0.119, 1.823, 0.062, 0.024, "z");
+  const { gun, flash } = machineGun(T, turret, { make, box, cyl, black, steel });
 
   // Hood recognition mark, bonnet catches and canvas rolls.
   for (const s of sides) {
@@ -209,16 +199,6 @@ export function build(T, kind) {
     }
   }
   batches.clear();
-  const flash = make(gun, 0, 0.119, 1.836);
-  const flame = new T.Mesh(new T.ConeGeometry(0.197, 0.728, 7), new T.MeshBasicMaterial({ color: 0xffb332 }));
-  flame.rotation.x = pi / 2;
-  flame.position.z = 0.364;
-  flash.add(flame);
-  const spark = new T.Mesh(new T.OctahedronGeometry(0.179), new T.MeshBasicMaterial({ color: 0xfff7cb }));
-  spark.scale.set(1.35, 1.35, 1.91);
-  spark.position.z = 0.184;
-  flash.add(spark);
-  flash.visible = false;
   const local = {};
   function update({ time = 0, moving = false, fire = 0, aim = 0, color = 0x497bad, wheelsState = local }) {
     paints.color.setHex(color);

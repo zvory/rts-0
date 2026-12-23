@@ -1,3 +1,4 @@
+import { machineGun } from "./kj_machine_gun.js";
 import { tankBelt } from "./tank_tracks.js";
 import { tankRockAngle } from "./tank_recoil.js";
 
@@ -196,6 +197,12 @@ export function build(T, kind) {
     cyl(gun, steel, 0, 0.39, z, 0.184, 0.098, "z", 12);
   box(gun, steel, 0, 0.39, 4.53, 0.144, 0.345, 0.42);
   cyl(gun, black, 0, 0.39, 4.79, 0.113, 0.021, "z");
+  // A fixed post on the cupola carries the freely rotating fork.
+  cyl(turret, black, -0.51, 1.38, -0.39, 0.082, 0.32);
+  const pintle = make(turret, -0.51, 1.57, -0.39);
+  pintle.scale.setScalar(0.66);
+  const mg = machineGun(T, pintle, { make, box, cyl, black, steel });
+
   for (const [part, group] of batches) {
     for (const [mat, { positions, colors }] of group) {
       const geo = new T.BufferGeometry();
@@ -263,10 +270,17 @@ export function build(T, kind) {
     shotAge = Infinity,
     turretKick = 0,
     aim = 0,
+    pintleAim = aim,
+    pintleFire = 0,
     color = 0xffffff,
   }) {
     paints.color.setHex(color);
     turret.rotation.y = aim;
+    // Both angles are hull-relative. Cancel the parent turret's yaw.
+    pintle.rotation.y = pintleAim - aim;
+    mg.gun.position.z = -0.21 * pintleFire;
+    mg.flash.visible = pintleFire > 0.65;
+    mg.flash.rotation.z = time * 28;
     const age = shotAge >= 0 ? shotAge : Infinity;
     // The barrel slides through the mantlet. Keep the turret on its ring.
     gun.position.z = -(8 / scale) * turretKick;
@@ -289,5 +303,5 @@ export function build(T, kind) {
     hull.quaternion.setFromAxisAngle(axis.set(-z, 0, x), tankRockAngle(age));
     if (moving) hull.rotateX(0.009 * Math.cos(time * 17));
   }
-  return { root, update, muzzle: flash };
+  return { root, update, muzzle: flash, pintleMuzzle: mg.flash };
 }

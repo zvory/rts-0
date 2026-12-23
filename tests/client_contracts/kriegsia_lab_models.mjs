@@ -48,6 +48,26 @@ for (const kind of Object.keys(modelScale).filter(kind => kind !== KIND.TANK)) {
 {
   const { build } = await import("../../client/src/renderer/kj_tank.js");
   const tank = build(T, KIND.TANK);
+  const entity = { id: 7, kind: KIND.TANK, facing: 0.6, commanderFacing: -0.8 };
+  const axisMG = new T.Vector3(Math.sin(1.4), 0, Math.cos(1.4));
+  for (const weaponFacing of [0, 1.7, -2.8]) {
+    const pose = kick => {
+      const context = createRigRenderContext({ ...entity, weaponFacing }, {
+        state: { weaponRecoil: (_, kind, now, weapon) => weapon === WEAPON_KIND.TANK_COAX ? kick : 0 },
+      });
+      tank.update({ aim: entity.facing - weaponFacing, ...modelMotion({}, entity, context) });
+      assert.equal(tank.pintleMuzzle.visible, Boolean(kick));
+      assert.equal(tank.muzzle.visible, false);
+      assert(tank.pintleMuzzle.getWorldDirection(new T.Vector3()).distanceTo(axisMG) < 1e-9);
+      return tank.pintleMuzzle.getWorldPosition(new T.Vector3());
+    };
+    const rest = pose(0);
+    const cannon = tank.muzzle.getWorldPosition(new T.Vector3());
+    const offset = rest.clone().sub(pose(1));
+    assert(offset.length() > 1 && offset.normalize().distanceTo(axisMG) < 1e-9);
+    assert.deepEqual(tank.muzzle.getWorldPosition(new T.Vector3()), cannon);
+    assert.deepEqual(pose(0), rest);
+  }
   const turret = tank.muzzle.parent.parent;
   const hull = turret.parent;
   const chassis = hull.parent;
