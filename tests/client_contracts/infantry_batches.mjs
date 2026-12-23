@@ -1,3 +1,4 @@
+import { frameStripMovementVisual } from "../../client/src/renderer/frame_strip_movement.js";
 import { prepareGunnerDeployment } from "../../client/src/renderer/gunner_deployment.js";
 import { watchPose, stepProgress, strideAngle, strideTicks } from "../../client/src/renderer/infantry_watch.js";
 import { equipGestures } from "../../client/src/renderer/infantry_gestures.js";
@@ -162,6 +163,85 @@ const merged = group.children.find(child => child.material.vertexColors);
 assert.equal(merged.material.userData.teamPaint, 1);
 assert.deepEqual(new Set(merged.geometry.attributes.color.array), new Set([0.25, 0.5]));
 console.log("Infantry batching preserves geometry, paint and attachments");
+
+// Repeated crowd corrections must leave the first gesture on schedule.
+for (const kind of ["rifleman", "panzerfaust", "machine_gunner"]) {
+  const unit = { id: 1, kind, owner: 1, state: "idle", x: 100, y: 0 };
+  const rig = {}, motion = new Map();
+  function sample(tick, x) {
+    const previous = { ...unit };
+    unit.x = x;
+    const state = { tick, units: [unit], _prevById: new Map([[1, previous]]), _curById: new Map([[1, unit]]) };
+    const { moving } = frameStripMovementVisual(unit, state, motion, tick * 1000 / 30);
+    const pose = watchPose(rig, unit, state, !moving, 0);
+    return { moving, pose };
+  }
+  sample(0, 100);
+  const start = rig.watch.start;
+  for (let tick = 1; tick < start; tick++) {
+    assert.equal(sample(tick, 100 + (tick % 2 ? 2 : -2)).moving, false);
+  }
+  assert.match(sample(start, 100).pose.clip, /^step/);
+  assert.ok(sample(start + 1, 100.01).pose);
+  for (let i = 1; i <= 4; i++) sample(start + 1 + i, 100 + i);
+  assert.equal(rig.watch, null, "sustained displacement interrupts rest");
+  unit.targetId = 2;
+  assert.equal(sample(start + 19, 104).moving, false, "acquiring a target while stationary");
+  assert.ok(sample(start + 20, 105).moving, "automatic pursuit can run while idle");
+  unit.targetId = null;
+  unit.state = "move";
+  assert.ok(sample(start + 40, 105.5).moving, "orders still animate immediately");
+  const speed = kind === "machine_gunner" ? 1.28 : 1.6;
+  for (let i = 1; i <= 30; i++) {
+    assert.ok(sample(start + 40 + i, 105.5 + i * speed).moving, "normal travel stays animated");
+  }
+}
+
+// A barracks rally leaves attack-move active after arrival on the road.
+{
+  const unit = { id: 216, kind: "rifleman", state: "move", owner: 1, x: 624, y: 1424,
+    orderPlan: [{ kind: "attackMove", x: 624, y: 1424 }] };
+  const rig = {}, motion = new Map();
+  function sample(tick, x) {
+    const previous = { ...unit };
+    unit.x = x;
+    const frame = { tick, units: [unit], _curById: new Map([[216, unit]]) };
+    if (tick) frame._prevById = new Map([[216, previous]]);
+    const { moving } = frameStripMovementVisual(unit, frame, motion, tick * 1000 / 30);
+    return { moving, pose: watchPose(rig, unit, frame, !moving, 0) };
+  }
+  assert.equal(sample(0, 624).moving, false);
+  sample(1, 624);
+  const start = rig.watch.start;
+  assert.equal(sample(90, 624.8).moving, false);
+  assert.ok(sample(start, 624).pose);
+  assert.equal(sample(start + 1, 626.4).moving, false);
+  assert.equal(sample(start + 2, 628.8).moving, true);
+  assert.equal(rig.watch, null);
+  // Corrections begin immediately on arrival, with no stationary frame
+  // between the run and the crowd settling around the rally point.
+  for (let i = 1; i <= 10; i++) {
+    const { moving } = sample(start + 2 + i, 628.8 + (i % 2 ? 0.8 : -0.8));
+    if (i >= 4) assert.equal(moving, false, "corrections cannot prolong a run");
+  }
+  const next = rig.watch.start;
+  assert.ok(next >= start + 1806);
+  assert.ok(sample(next, 628.8).pose);
+}
+
+// Either source can lead while interpolation catches up.
+for (const source of ["render", "snapshot"]) {
+  const unit = { id: 1, kind: "rifleman", state: "idle", x: 0, y: 0 };
+  const motion = new Map();
+  const snapshot = tick => ({ x: source === "snapshot" ? tick : 0, y: 0 });
+  for (let tick = 0; tick <= 4; tick++) {
+    unit.x = source === "render" ? tick : 0;
+    const state = { tick, _prevById: new Map([[1, snapshot(Math.max(0, tick - 1))]]),
+      _curById: new Map([[1, snapshot(tick)]]) };
+    assert.equal(frameStripMovementVisual(unit, state, motion, tick * 33).moving,
+      tick > 3, source + " displacement accumulates beyond the rest radius");
+  }
+}
 
 let totalWait = 0;
 for (let id = 1; id <= 10000; id++) {

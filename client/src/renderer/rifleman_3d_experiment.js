@@ -72,7 +72,8 @@ export async function createRifleman3dExperiment(panzerfaust = false) {
       const launch =
         kit && context.recoilWeaponKind === WEAPON_KIND.PANZERFAUST_LOADED_SHOT && context.recoilProgress > 0;
       const entrenched = Boolean(context.occupiedTrench);
-      const moving = !entrenched && !mounted && !windup && !launch && !firing && (context.frameStripMoving ?? entity.state === "move");
+      const displaced = context.frameStripMoving ?? entity.state === "move";
+      const moving = !entrenched && !mounted && !windup && !launch && !firing && displaced;
       if (moving) {
         instance.shot = null;
       }
@@ -87,7 +88,7 @@ export async function createRifleman3dExperiment(panzerfaust = false) {
       const heldGun = gunner && entrenched;
       const bearing = (moving ? entity.facing : entity.weaponFacing) ?? entity.facing ?? 0;
       const watch = watchPose(instance, entity, renderer._infantryFrame,
-        options.poolName === "liveUnitRigs" && !moving && !burst && !aiming && !firing, bearing);
+        options.poolName === "liveUnitRigs" && !displaced && !burst && !aiming && !firing, bearing);
       const cycling = !gunner && !windup && !launch && age >= 0 && age < actions.get("cycle").duration;
       const clip = watch ? watch.clip : cycling ? "cycle" : heldGun ? "trench" : mounted ? (burst ? "shoot" : "setup") : moving ? "run" : aiming ? "shoot" : "idle";
       const color = hexToInt(context.teamColor);
