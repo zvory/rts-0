@@ -17,8 +17,8 @@ order: 20
 - **Damage** — per hit, before armor.
 - **DPS** — damage ÷ cooldown, every shot hitting.
 - **Machine guns** show a range, from one bullet hitting to the whole cycle. See {{page:mechanics/combat}}.
-- **Damage per hit** (in *Damage dealt* / *Damage taken*) — after armor, on open ground.
-- **Hits to kill (time)** — time counts from the first shot.
+- **Damage** (in *Damage dealt* / *Damage taken*) — after armor, on open ground.
+- **Hits to kill (time)** — counts individual hits. Time starts at the first shot and assumes every shot lands at the base firing rate.
 - **Tank targets** show front / side / rear.
 
 ## Not included

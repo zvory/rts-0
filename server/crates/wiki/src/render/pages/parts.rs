@@ -673,21 +673,45 @@ pub(super) fn hits(hp: f64, dmg: f64) -> Option<f64> {
     (dmg > 0.0 && hp > 0.0).then(|| (hp / dmg).ceil())
 }
 
-pub(super) fn hits_cell(w: &Wiki, hp: f64, dmg: f64, cooldown: f64) -> (String, f64) {
-    match hits(hp, dmg) {
-        None => ("—".into(), f64::INFINITY),
-        Some(k) => {
-            let t = if cooldown > 0.0 {
-                format!(
-                    " <span class=\"muted\">({})</span>",
-                    w.u.secs((k - 1.0) * cooldown)
-                )
-            } else {
-                String::new()
-            };
-            (format!("{}{}", fmt(k), t), k)
-        }
+// Count complete cycles before the lethal cycle, then locate its first lethal bullet.
+// Use base timing, with the same longer gaps first as in the simulation.
+fn lethal_hit(row: &Value, hp: f64, cooldown: f64) -> Option<(f64, f64)> {
+    let damage = row_hit(row).1;
+    let completed = hits(hp, damage)? - 1.0;
+    let elapsed = completed * cooldown;
+    let totals = arr(row, "cycleDamage");
+    if totals.is_empty() {
+        return Some((completed + 1.0, elapsed));
     }
+    let remaining = hp - completed * damage;
+    let index = totals
+        .iter()
+        .position(|v| v.as_f64().is_some_and(|d| d >= remaining))? as f64;
+    let count = totals.len() as f64;
+    let delay = index * (cooldown / count).floor() + index.min(cooldown % count);
+    Some((completed * count + index + 1.0, elapsed + delay))
+}
+
+#[test]
+fn lethal_shot_uses_rounded_totals_and_longer_first_gap() {
+    let row = serde_json::json!({"burstMin":2,"burstMax":7,"cycleDamage":[2,5,7]});
+    for (hp, hits, ticks) in [(2, 1, 0), (5, 2, 4), (7, 3, 7), (8, 4, 10), (12, 5, 14)] {
+        assert_eq!(
+            lethal_hit(&row, hp as f64, 10.0),
+            Some((hits as f64, ticks as f64))
+        );
+    }
+}
+
+fn hits_cell(w: &Wiki, row: &Value, hp: f64, cooldown: f64) -> (String, f64) {
+    let Some((k, ticks)) = lethal_hit(row, hp, cooldown) else {
+        return ("—".into(), f64::INFINITY);
+    };
+    let mut cell = fmt(k);
+    if cooldown > 0.0 {
+        let _ = write!(cell, " <span class=\"muted\">({})</span>", w.u.secs(ticks));
+    }
+    (cell, k)
 }
 
 pub(super) fn target_hp(w: &Wiki, id: &str) -> f64 {
@@ -709,10 +733,39 @@ pub(super) fn playable(w: &Wiki, id: &str) -> bool {
     !w.factions_of(w.kind_of(id), id).is_empty()
 }
 
+fn damage_cells(w: &Wiki, row: &Value, hp: f64, cd: f64) -> (String, String, f64) {
+    if row.get("rear").is_some() {
+        let (f, si, r) = (nz(row, "front"), nz(row, "side"), nz(row, "rear"));
+        let kk = |x: f64| hits(hp, x).map(fmt).unwrap_or("—".into());
+        (
+            format!(
+                "{} / {} / {} <span class=\"muted\">front / side / rear</span>",
+                fmt(f),
+                fmt(si),
+                fmt(r)
+            ),
+            format!("{} / {} / {}", kk(f), kk(si), kk(r)),
+            hits(hp, f).unwrap_or(f64::INFINITY),
+        )
+    } else {
+        let (lo, hi) = row_hit(row);
+        let (cell, k) = hits_cell(w, row, hp, cd);
+        let mut d = if lo == hi {
+            fmt(hi)
+        } else {
+            format!("{}–{}", fmt(lo), fmt(hi))
+        };
+        if row.get("burstMax").is_some() {
+            d.push_str(" <span class=\"muted\">per cycle</span>");
+        }
+        (d, cell, k)
+    }
+}
+
 pub(super) fn weapon_damage_table(w: &Wiki, weapon: &Value) -> String {
     let cd = nz(weapon, "cooldownTicks");
     let mut h = String::from(
-        "<table class=\"wikitable sortable\"><thead><tr><th>Target</th><th>Faction</th><th>Armor</th><th>HP</th><th>Damage per hit</th><th>Hits to kill (time)</th></tr></thead><tbody>",
+        "<table class=\"wikitable sortable\"><thead><tr><th>Target</th><th>Faction</th><th>Armor</th><th>HP</th><th>Damage</th><th>Hits to kill (time)</th></tr></thead><tbody>",
     );
     for row in arr(weapon, "vs") {
         let t = s(row, "target");
@@ -720,38 +773,14 @@ pub(super) fn weapon_damage_table(w: &Wiki, weapon: &Value) -> String {
             continue;
         }
         let hp = target_hp(w, &t);
-        let dmg = nz(row, "dmg");
-        let (dmg_cell, hits_html, sort) = if row.get("rear").is_some() {
-            let (f, si, r) = (nz(row, "front"), nz(row, "side"), nz(row, "rear"));
-            let kk = |x: f64| hits(hp, x).map(fmt).unwrap_or("—".into());
-            (
-                format!(
-                    "{} / {} / {} <span class=\"muted\">front / side / rear</span>",
-                    fmt(f),
-                    fmt(si),
-                    fmt(r)
-                ),
-                format!("{} / {} / {}", kk(f), kk(si), kk(r)),
-                hits(hp, f).unwrap_or(f64::INFINITY),
-            )
-        } else {
-            let (lo, hi) = row_hit(row);
-            let (mut cell, k) = hits_cell(w, hp, hi, cd);
-            let mut d = if lo == hi {
-                fmt(hi)
-            } else {
-                format!("{}–{}", fmt(lo), fmt(hi))
-            };
-            if lo != hi {
-                if let Some(kl) = hits(hp, lo) {
-                    let _ = write!(cell, " <span class=\"muted\">to {}</span>", fmt(kl));
-                }
-            }
-            if let Some(e) = n(row, "entrenched") {
-                let _ = write!(d, " <span class=\"muted\">(entrenched {})</span>", fmt(e));
-            }
-            (d, cell, k)
-        };
+        let (mut dmg_cell, hits_html, sort) = damage_cells(w, row, hp, cd);
+        if let Some(e) = n(row, "entrenched") {
+            let _ = write!(
+                dmg_cell,
+                " <span class=\"muted\">(entrenched {})</span>",
+                fmt(e)
+            );
+        }
         let fac = w
             .factions_of(w.kind_of(&t), &t)
             .iter()
@@ -765,7 +794,7 @@ pub(super) fn weapon_damage_table(w: &Wiki, weapon: &Value) -> String {
             esc(&fac),
             esc(&target_armor(w, &t)),
             fmt(hp),
-            dmg,
+            row_hit(row).1,
             dmg_cell,
             if sort.is_finite() { fmt(sort) } else { "99999".into() },
             hits_html
@@ -809,32 +838,7 @@ pub(super) fn damage_taken_table(w: &Wiki, target: &str) -> String {
             continue;
         };
         let cd = nz(weapon, "cooldownTicks");
-        let (dmg_cell, hits_html, sort) = if row.get("rear").is_some() {
-            let (f, si, r) = (nz(row, "front"), nz(row, "side"), nz(row, "rear"));
-            let kk = |x: f64| hits(hp, x).map(fmt).unwrap_or("—".into());
-            (
-                format!(
-                    "{} / {} / {} <span class=\"muted\">front / side / rear</span>",
-                    fmt(f),
-                    fmt(si),
-                    fmt(r)
-                ),
-                format!("{} / {} / {}", kk(f), kk(si), kk(r)),
-                hits(hp, f).unwrap_or(f64::INFINITY),
-            )
-        } else {
-            let (lo, hi) = row_hit(row);
-            let (cell, k) = hits_cell(w, hp, hi, cd);
-            (
-                if lo == hi {
-                    fmt(hi)
-                } else {
-                    format!("{}–{} <span class=\"muted\">cycle</span>", fmt(lo), fmt(hi))
-                },
-                cell,
-                k,
-            )
-        };
+        let (dmg_cell, hits_html, sort) = damage_cells(w, row, hp, cd);
         let id = s(weapon, "id");
         rows.push((
             sort,
@@ -842,7 +846,7 @@ pub(super) fn damage_taken_table(w: &Wiki, target: &str) -> String {
                 "<tr><td><a href=\"weapons.html#w-{id}\">{}</a></td><td>{}</td><td class=\"num\" data-v=\"{}\">{}</td><td class=\"num\" data-v=\"{}\">{}</td></tr>",
                 esc(&w.weapon_label(&id)),
                 w.links(&users),
-                nz(row, "dmg"),
+                row_hit(row).1,
                 dmg_cell,
                 if sort.is_finite() { fmt(sort) } else { "99999".into() },
                 hits_html
@@ -850,7 +854,7 @@ pub(super) fn damage_taken_table(w: &Wiki, target: &str) -> String {
         ));
     }
     rows.sort_by(|a, b| a.0.partial_cmp(&b.0).unwrap_or(std::cmp::Ordering::Equal));
-    let mut h = String::from("<table class=\"wikitable sortable\"><thead><tr><th>Weapon</th><th>Used by</th><th>Damage per hit</th><th>Hits to kill (time)</th></tr></thead><tbody>");
+    let mut h = String::from("<table class=\"wikitable sortable\"><thead><tr><th>Weapon</th><th>Used by</th><th>Damage</th><th>Hits to kill (time)</th></tr></thead><tbody>");
     for (_, r) in rows {
         h.push_str(&r);
     }

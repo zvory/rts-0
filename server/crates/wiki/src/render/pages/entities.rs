@@ -687,7 +687,7 @@ pub(super) fn unit_page(w: &Wiki, u: &Value) {
         .collect();
     if !dealing.is_empty() {
         h.push_str(&h2("damage-dealt", "Damage dealt"));
-        h.push_str("<p class=\"muted\">Damage per hit after armor, on open ground. Hits to kill assume every shot lands; time counts from the first shot.</p>");
+        h.push_str("<p class=\"muted\">Damage per hit (per cycle for machine guns) after armor, on open ground. Hits to kill assume every shot lands; time uses base cooldowns and starts at the first shot.</p>");
         for (i, wv) in dealing.iter().enumerate() {
             let _ = write!(
                 h,

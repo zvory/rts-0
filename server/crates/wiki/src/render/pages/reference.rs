@@ -76,7 +76,7 @@ pub(super) fn weapons_page(w: &Wiki) {
         .filter(|wv| nz(wv, "dmg") > 0.0 && strs(wv, "usedBy").iter().any(|u| playable(w, u)))
         .collect();
     h.push_str(&h2("matrix", "Damage matrix"));
-    h.push_str("<p class=\"muted\">Damage per hit after armor. Tank: front / side / rear. Shaded: reduced by armor or a weapon rule. Hover a header to see who uses it.</p><div class=\"matrix-wrap\"><table class=\"wikitable matrix\"><thead><tr><th>Target</th><th>HP</th>");
+    h.push_str("<p class=\"muted\">Damage per hit (per cycle for machine guns) after armor. Tank: front / side / rear. Shaded: reduced by armor or a weapon rule. Hover a header to see who uses it.</p><div class=\"matrix-wrap\"><table class=\"wikitable matrix\"><thead><tr><th>Target</th><th>HP</th>");
     for wv in &cols {
         let users: Vec<String> = strs(wv, "usedBy")
             .iter()
