@@ -578,7 +578,7 @@ export class GroundDecalLayer {
 }
 ```
 `GroundDecalLayer` normally owns one container on the `decals` world layer. Its base sprite uses a
-downsampled OffscreenCanvas-backed Pixi texture. Blast marks retain the original soot. On impacted
+downsampled OffscreenCanvas-backed Pixi texture at two world pixels per texel. Blast marks retain the original soot. On impacted
 eight-by-eight tile patches, `renderer/crater.js` adds a nearest-sampled texture at one sample per
 world pixel. Mortars and rockets use the same small bowl and artillery uses a larger bowl.
 Nearby impacts add to a shared height field before shading so they form one continuous depression.
@@ -605,7 +605,8 @@ tracks or turret collapse consistently in replays. Vehicle scorch marks remain b
 Mortars use the infantry mark path. Historical marks never start a breakup.
 Perspective and map resets discard pending falls. Entrenched units, classic non-Master sprites,
 and missing or ambiguous poses retain the fallback path. Historical Cultivator infantry marks do
-not replay deaths or add permanent stains. Other visible death and impact decals stamp from those rects;
+not replay deaths or add permanent stains. Vehicle and building scorch records use the seeded
+pixel pattern described under ground decal rendering. For atlas-backed marks,
 an unavailable or failed atlas remains a reported blocking asset error and never silently chooses a
 procedural replacement. Historical decals are retained as normalized records in `GameState` for
 rehydration but are not retained display objects or iterated during ordinary frames. `diagnostics()`
@@ -2496,11 +2497,14 @@ between terrain and trenches):
   without replaying transient events.
 - Infantry deaths leave deterministic team-colored blood stains. Visible live deaths can also
   animate from the last unit pose. Historical records restore only the stain, and missing poses
-  never produce a static body sprite. Vehicle and support-weapon
-  deaths stamp neutral charcoal hull-shaped scorch masks with smaller, subdued player-colored paint
-  fragments. Destroyed buildings stamp neutral charcoal rectangles exactly matching their rendered
-  `footW` × `footH` footprint at the map's tile size, with a charcoal core eroded by deterministic
-  soot, edge bites, and ash breakup rather than straight fade bands, but no player-color fragments.
+  never produce a static body sprite.
+- Vehicle, support-weapon and building scorch records stamp permanent, irregular soot in five
+  shades on a four-world-pixel grid. Facing and hull size orient vehicle burns. Building footprints
+  set the scale, with uneven edges that can extend beyond the foundation. Each mark includes
+  small fragments in the projected owner's color on the finer two-world-pixel grid. Buildings
+  leave five, tanks three and other scorch records two. The record seed fixes the pattern across
+  refreshes and replay seeks. Fragments share the ground texture and have no separate models,
+  collision or expiry timer.
 - Mortar impacts stamp a compact, air-burst-style starburst with a small dark center; artillery
   impacts stamp a larger starburst scaled to their authoritative impact radius. Both are neutral
   earth/charcoal marks, with no source owner or hidden-source recovery.

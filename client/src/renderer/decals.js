@@ -1,6 +1,6 @@
 import { stampCrater } from "./crater.js";
-import { STATS } from "../config.js";
-import { KIND, TERRAIN } from "../protocol.js";
+import { stampScorch } from "./decals/scorch.js";
+import { TERRAIN } from "../protocol.js";
 import {
   mulberry32,
   normalizeColorNumber,
@@ -9,7 +9,7 @@ import {
 import { createWorkerSafeCanvas } from "./raster_primitives.js";
 import { TankTreadLayer } from "./tank_tread_layer.js";
 
-export const GROUND_DECAL_TEXTURE_WORLD_SCALE = 4;
+export const GROUND_DECAL_TEXTURE_WORLD_SCALE = 2;
 const PERSPECTIVE_HYDRATION_BATCH_SIZE = 48;
 
 const DECAL_CLASS_INFANTRY = "infantry";
@@ -17,8 +17,6 @@ const DECAL_CLASS_SCORCH = "scorch";
 const DECAL_CLASS_BUILDING_SCORCH = "buildingScorch";
 const DECAL_CLASS_MORTAR_BLAST = "mortarBlast";
 const DECAL_CLASS_ARTILLERY_BLAST = "artilleryBlast";
-const SCORCH_DARK = 0x070706;
-const SCORCH_ASH = 0x181816;
 const BLAST_SOIL = 0x5a4024;
 const BLAST_CHAR = 0x1d170e;
 const MORTAR_BLAST_RADIUS_WORLD = 48;
@@ -324,101 +322,12 @@ export function _drawGroundDecals(source, { fog = null } = {}) {
   });
 }
 
-function stampBuildingScorch(ctx, decal, downsample) {
-  if (!ctx || !Number.isFinite(decal?.x) || !Number.isFinite(decal?.y)) return false;
-  if (!Number.isFinite(decal.footprintWidth) || decal.footprintWidth <= 0) return false;
-  if (!Number.isFinite(decal.footprintHeight) || decal.footprintHeight <= 0) return false;
-
-  const width = decal.footprintWidth / downsample;
-  const height = decal.footprintHeight / downsample;
-  const x = decal.x / downsample - width / 2;
-  const y = decal.y / downsample - height / 2;
-  const rng = mulberry32(decal.seed || decal.id || 1);
-  const edgeX = clamp(width * (0.09 + rng() * 0.04), 1, width * 0.24);
-  const edgeY = clamp(height * (0.09 + rng() * 0.04), 1, height * 0.24);
-  const coreAlpha = 0.48 + rng() * 0.08;
-  ctx.save();
-  stampFeatheredBuildingScorch(ctx, x, y, width, height, edgeX, edgeY, coreAlpha, rng);
-  stampBuildingScorchAsh(ctx, x, y, width, height, edgeX, edgeY, decal, rng);
-  ctx.restore();
-  return true;
-}
-
-function stampFeatheredBuildingScorch(ctx, x, y, width, height, edgeX, edgeY, coreAlpha, rng) {
-  stampBuildingScorchSootEdge(ctx, x, y, width, height, edgeX, edgeY, rng);
-  const coreX = x + edgeX;
-  const coreY = y + edgeY;
-  const coreWidth = width - edgeX * 2;
-  const coreHeight = height - edgeY * 2;
-  ctx.fillStyle = rgba(SCORCH_DARK, coreAlpha * 0.86);
-  ctx.fillRect(coreX, coreY, coreWidth, coreHeight);
-  stampBuildingScorchEdgeBites(ctx, coreX, coreY, coreWidth, coreHeight, rng);
-}
-
-function stampBuildingScorchSootEdge(ctx, x, y, width, height, edgeX, edgeY, rng) {
-  const fragmentCount = 16 + Math.floor(rng() * 7);
-  for (let index = 0; index < fragmentCount; index += 1) {
-    const side = Math.floor(rng() * 4);
-    const fragmentWidth = Math.max(1, width * (0.025 + rng() * 0.065));
-    const fragmentHeight = Math.max(1, height * (0.025 + rng() * 0.065));
-    let fragmentX = x + rng() * Math.max(0, width - fragmentWidth);
-    let fragmentY = y + rng() * Math.max(0, height - fragmentHeight);
-    if (side === 0) fragmentY = y + rng() * edgeY * 1.5;
-    else if (side === 1) fragmentX = x + width - fragmentWidth - rng() * edgeX * 1.5;
-    else if (side === 2) fragmentY = y + height - fragmentHeight - rng() * edgeY * 1.5;
-    else fragmentX = x + rng() * edgeX * 1.5;
-    ctx.fillStyle = rgba(SCORCH_DARK, 0.04 + rng() * 0.1);
-    ctx.fillRect(fragmentX, fragmentY, fragmentWidth, fragmentHeight);
-  }
-}
-
-function stampBuildingScorchEdgeBites(ctx, x, y, width, height, rng) {
-  const biteCount = 8 + Math.floor(rng() * 5);
-  ctx.globalCompositeOperation = "destination-out";
-  for (let index = 0; index < biteCount; index += 1) {
-    const side = Math.floor(rng() * 4);
-    const biteWidth = Math.max(1, width * (0.05 + rng() * 0.08));
-    const biteHeight = Math.max(1, height * (0.05 + rng() * 0.08));
-    let biteX = x + rng() * Math.max(0, width - biteWidth);
-    let biteY = y + rng() * Math.max(0, height - biteHeight);
-    if (side === 0) biteY = y;
-    else if (side === 1) biteX = x + width - biteWidth;
-    else if (side === 2) biteY = y + height - biteHeight;
-    else biteX = x;
-    ctx.fillStyle = rgba(0x000000, 0.16 + rng() * 0.28);
-    ctx.fillRect(biteX, biteY, biteWidth, biteHeight);
-  }
-  ctx.globalCompositeOperation = "source-over";
-}
-
-function stampBuildingScorchAsh(ctx, x, y, width, height, edgeX, edgeY, decal, rng) {
-  const innerX = x + edgeX * (1.45 + rng() * 0.25);
-  const innerY = y + edgeY * (1.45 + rng() * 0.25);
-  const innerWidth = Math.max(1, width - (innerX - x) * 2);
-  const innerHeight = Math.max(1, height - (innerY - y) * 2);
-  const fragmentCount = 7 + ((decal.variant || 0) % 3);
-  for (let index = 0; index < fragmentCount; index += 1) {
-    const fragmentWidth = Math.max(1, innerWidth * (0.1 + rng() * 0.15));
-    const fragmentHeight = Math.max(1, innerHeight * (0.08 + rng() * 0.14));
-    const fragmentX = innerX + rng() * Math.max(0, innerWidth - fragmentWidth);
-    const fragmentY = innerY + rng() * Math.max(0, innerHeight - fragmentHeight);
-    ctx.fillStyle = rgba(index % 3 === 0 ? SCORCH_DARK : SCORCH_ASH, 0.07 + rng() * 0.1);
-    ctx.fillRect(fragmentX, fragmentY, fragmentWidth, fragmentHeight);
-  }
-}
-
 export function stampGroundDecal(ctx, decal, downsample = GROUND_DECAL_TEXTURE_WORLD_SCALE) {
-  if (decal?.decalClass === DECAL_CLASS_BUILDING_SCORCH) {
-    return stampBuildingScorch(ctx, decal, downsample);
-  }
   if (!ctx || !decal || !Number.isFinite(decal.x) || !Number.isFinite(decal.y)) return false;
-  if (
-    decal.decalClass !== DECAL_CLASS_INFANTRY &&
-    decal.decalClass !== DECAL_CLASS_SCORCH &&
-    !isBlastDecalClass(decal.decalClass)
-  ) {
-    return false;
+  if (decal.decalClass === DECAL_CLASS_SCORCH || decal.decalClass === DECAL_CLASS_BUILDING_SCORCH) {
+    return stampScorch(ctx, decal, downsample);
   }
+  if (decal.decalClass !== DECAL_CLASS_INFANTRY && !isBlastDecalClass(decal.decalClass)) return false;
   const rng = mulberry32(decal.seed || decal.id || 1);
   const x = decal.x / downsample;
   const y = decal.y / downsample;
@@ -430,8 +339,6 @@ export function stampGroundDecal(ctx, decal, downsample = GROUND_DECAL_TEXTURE_W
   ctx.scale(variantScale, variantScale);
   if (decal.decalClass === DECAL_CLASS_INFANTRY) {
     stampInfantry(ctx, decal, rng, downsample);
-  } else if (decal.decalClass === DECAL_CLASS_SCORCH) {
-    stampScorch(ctx, decal, rng, downsample);
   } else {
     stampBlast(ctx, decal, rng, downsample);
   }
@@ -537,59 +444,6 @@ function fillPolygon(ctx, points) {
   ctx.fill();
 }
 
-function stampScorch(ctx, decal, rng, downsample) {
-  const color = normalizeColorNumber(decal.color);
-  const stat = STATS[decal.kind] || {};
-  const body = stat.body || {};
-  const isTank = decal.kind === KIND.TANK;
-  const lengthScale = isTank ? 1.65 : 1;
-  const widthScale = isTank ? 1.38 : 1;
-  const length = Math.max(22, body.length || (stat.size || 16) * 2.4) * lengthScale / downsample;
-  const width = Math.max(12, body.width || (stat.size || 16) * 1.25) * widthScale / downsample;
-  const char = 0.8 + rng() * 0.16;
-  if (isTank) {
-    ctx.fillStyle = rgba(0x070706, 0.12);
-    irregularHullPath(ctx, length * char * 1.14, width * 1.14 * (0.9 + rng() * 0.18), rng);
-    ctx.fill();
-    ctx.fillStyle = rgba(0x070706, 0.18);
-    irregularHullPath(ctx, length * char * 1.07, width * 1.07 * (0.9 + rng() * 0.18), rng);
-    ctx.fill();
-  }
-  ctx.fillStyle = rgba(0x070706, isTank ? 0.5 : 0.36);
-  irregularHullPath(ctx, length * char, width * (0.9 + rng() * 0.18), rng);
-  ctx.fill();
-  ctx.fillStyle = rgba(0x181816, isTank ? 0.2 : 0.14);
-  irregularHullPath(ctx, length * 0.76, width * 0.7, rng);
-  ctx.fill();
-
-  const chips = 2 + (decal.variant % 3);
-  ctx.fillStyle = rgba(color, isTank ? 0.3 : 0.22);
-  for (let i = 0; i < chips; i += 1) {
-    const px = (-length * 0.35) + rng() * length * 0.7;
-    const py = (-width * 0.32) + rng() * width * 0.64;
-    const chipW = Math.max(1, (3 + rng() * 7) / downsample);
-    const chipH = Math.max(1, (2 + rng() * 4) / downsample);
-    ctx.save();
-    ctx.translate(px, py);
-    ctx.rotate((rng() - 0.5) * 0.8);
-    ctx.fillRect(-chipW / 2, -chipH / 2, chipW, chipH);
-    ctx.restore();
-  }
-}
-
-function irregularHullPath(ctx, length, width, rng) {
-  const halfL = length / 2;
-  const halfW = width / 2;
-  const jitterL = length * 0.08;
-  const jitterW = width * 0.12;
-  ctx.beginPath();
-  ctx.moveTo(-halfL + (rng() - 0.5) * jitterL, -halfW + (rng() - 0.5) * jitterW);
-  ctx.lineTo(halfL + (rng() - 0.5) * jitterL, -halfW * 0.85 + (rng() - 0.5) * jitterW);
-  ctx.lineTo(halfL * 0.95 + (rng() - 0.5) * jitterL, halfW + (rng() - 0.5) * jitterW);
-  ctx.lineTo(-halfL * 0.9 + (rng() - 0.5) * jitterL, halfW * 0.9 + (rng() - 0.5) * jitterW);
-  ctx.closePath();
-}
-
 function drawEllipse(ctx, x, y, rx, ry, rotation, fillStyle) {
   ctx.fillStyle = fillStyle;
   ctx.beginPath();
@@ -616,8 +470,4 @@ function isBlastDecalClass(decalClass) {
 
 function seededAngle(rng) {
   return (rng() * 2 - 1) * Math.PI;
-}
-
-function clamp(value, min, max) {
-  return Math.min(max, Math.max(min, value));
 }

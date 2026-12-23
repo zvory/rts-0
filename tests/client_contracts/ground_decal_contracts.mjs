@@ -79,23 +79,36 @@ function authoritativeRecord(id, overrides = {}) {
   assert(decal.footprintWidth === 96 && decal.footprintHeight === 64,
     "building decals use the building's full rectangular footprint dimensions");
 
-  const calls = [];
-  const ctx = {
-    save() { calls.push(["save"]); },
-    restore() { calls.push(["restore"]); },
-    fillRect(x, y, width, height) { calls.push(["fillRect", x, y, width, height]); },
-    ellipse() { calls.push(["ellipse"]); },
-    arc() { calls.push(["arc"]); },
-  };
-  assert(stampGroundDecal(ctx, decal, 4), "renderer stamps a building scorch decal");
-  const scorchRects = calls.filter((call) => call[0] === "fillRect");
-  assert(
-    scorchRects.every((rect) => rect[1] >= 28 && rect[2] >= 40 && rect[1] + rect[3] <= 52 && rect[2] + rect[4] <= 56),
-    "building scorch remains inside its rectangular footprint after downsampling",
-  );
-  assert(scorchRects.length >= 32, "building scorch includes softened soot and ash fragments");
-  assert(!calls.some((call) => call[0] === "ellipse" || call[0] === "arc"),
-    "building scorch decals remain rectangular");
+  function recordedMark(record) {
+    const pixels = [];
+    const ctx = {
+      save() {},
+      restore() {},
+      fillRect(x, y, w, h) { pixels.push([x, y, w, h, this.fillStyle]); },
+    };
+    assert(stampGroundDecal(ctx, record), "renderer stamps a valid scorch record");
+    return pixels;
+  }
+
+  const tank = { ...decal, kind: KIND.TANK, decalClass: GROUND_DECAL_CLASS.SCORCH, facing: 0.7 };
+  for (const [record, paintPixels] of [[decal, 20], [tank, 10], [{ ...tank, kind: KIND.ANTI_TANK_GUN }, 7]]) {
+    const pixels = recordedMark(record);
+    assert(JSON.stringify(pixels) === JSON.stringify(recordedMark({ ...record })),
+      "rebuilding a scorch reproduces the same soot and chips");
+    assert(JSON.stringify(pixels) !== JSON.stringify(recordedMark({ ...record, seed: 99 })),
+      "different seeds vary the burn pattern");
+    const soot = pixels.filter(([, , w]) => w === 2);
+    assert(soot.length > 10 && soot.every(([x, y, , h]) => x % 2 === 0 && y % 2 === 0 && h === 2),
+      "scorch cells stay aligned with the four-world-pixel grid even on rotated hulls");
+    const paint = pixels.filter(([, , , , color]) => color === "rgba(255,0,0,1)");
+    assert(paint.length === paintPixels && paint.every(([, , w, h]) => w === 1 && h === 1),
+      "five building, three tank or two support chips use small owner-colored pixels");
+    const other = recordedMark({ ...record, color: "#00ff00" });
+    assert(other.filter(([, , , , color]) => color === "rgba(0,255,0,1)").length === paintPixels,
+      "a second owner's fragments use its projected color");
+  }
+  assert(!stampGroundDecal({}, { ...decal, footprintWidth: Infinity }),
+    "invalid building footprints cannot start a raster loop");
 }
 
 {
