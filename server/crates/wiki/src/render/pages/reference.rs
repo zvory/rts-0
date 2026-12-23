@@ -10,7 +10,7 @@ pub(super) fn weapons_page(w: &Wiki) {
     let facing = get(w.cur(), "facing");
     let _ = write!(
         h,
-        "<ul><li><b>Armored</b> targets take 25% damage from weapons without armor penetration (AP). AP restores part of it.</li><li><i>Facing</i> weapons deal ×{} / ×{} / ×{} to a Tank's front / side / rear.</li><li>Machine guns fire bursts, so their damage is a range.</li></ul><p>Full rules: <a href=\"mechanics-combat.html\">Combat</a>.</p>",
+        "<ul><li><b>Armored</b> targets take 25% damage from weapons without armor penetration (AP). AP restores part of it.</li><li><i>Facing</i> weapons deal ×{} / ×{} / ×{} to a Tank's front / side / rear.</li><li>Machine gun damage covers three evenly spaced shots per cycle.</li></ul><p>Full rules: <a href=\"mechanics-combat.html\">Combat</a>.</p>",
         fmt(nz(facing, "front")),
         fmt(nz(facing, "side")),
         fmt(nz(facing, "rear"))
@@ -76,7 +76,7 @@ pub(super) fn weapons_page(w: &Wiki) {
         .filter(|wv| nz(wv, "dmg") > 0.0 && strs(wv, "usedBy").iter().any(|u| playable(w, u)))
         .collect();
     h.push_str(&h2("matrix", "Damage matrix"));
-    h.push_str("<p class=\"muted\">Damage per hit after armor. Tank: front / side / rear. Shaded: reduced by armor or a weapon rule. Hover a header to see who uses it.</p><div class=\"matrix-wrap\"><table class=\"wikitable matrix\"><thead><tr><th>Target</th><th>HP</th>");
+    h.push_str("<p class=\"muted\">Damage per hit (per cycle for machine guns) after armor. Tank: front / side / rear. Shaded: reduced by armor or a weapon rule. Hover a header to see who uses it.</p><div class=\"matrix-wrap\"><table class=\"wikitable matrix\"><thead><tr><th>Target</th><th>HP</th>");
     for wv in &cols {
         let users: Vec<String> = strs(wv, "usedBy")
             .iter()

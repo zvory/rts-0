@@ -156,7 +156,7 @@ const start = {
   assert(state.weaponRecoilPhase(15, KIND.TANK, performance.now()) === 0, "tank coax attack events do not start a cannon recoil phase");
   const now = performance.now();
   assert(state.weaponRecoil(15, KIND.TANK, now, WEAPON_KIND.TANK_COAX) > 0, "coax attack starts its independent recoil");
-  assert(state.weaponRecoil(15, KIND.TANK, now + 200, WEAPON_KIND.TANK_COAX) === 0, "coax recoil settles after 160 ms");
+  assert(state.weaponRecoil(15, KIND.TANK, now + 100, WEAPON_KIND.TANK_COAX) === 0, "coax recoil settles after 90 ms");
   assert(!state.visualEffects.tankCoaxRecoilById.has(15), "expired coax recoil is removed");
 }
 

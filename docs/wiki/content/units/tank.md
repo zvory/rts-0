@@ -22,5 +22,5 @@ constants: TANK_
 ## Notes
 
 - Cannon shells also deal {{TANK_HE_SPLASH_DAMAGE}} splash damage in {{TANK_HE_RADIUS_TILES}} tiles.
-- The coaxial MG fires bursts: {{dmg:tank_coax>rifleman.burstMin}}–{{dmg:tank_coax>rifleman.burstMax}} damage to infantry.
+- The coaxial MG fires evenly spaced shots totaling {{dmg:tank_coax>rifleman.burstMin}}–{{dmg:tank_coax>rifleman.burstMax}} damage to infantry per cycle.
 - {{research:tank_plus}}: turn ×{{TANK_PLUS_TURN_MULTIPLIER}}, speed {{TANK_PLUS_SPEED_MULTIPLIER|change}}, sight +{{TANK_PLUS_SIGHT_BONUS}}, reaches full range {{TANK_PLUS_RANGE_RAMP_RATE|x}} as fast.

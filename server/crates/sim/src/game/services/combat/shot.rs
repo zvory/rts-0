@@ -19,7 +19,7 @@ use super::{
 };
 
 /// Called only after the caller has established target legality, range and weapon alignment.
-/// Returns whether a firing cycle was committed (including a miss).
+/// Returns whether a shot was committed (including a miss).
 #[allow(clippy::too_many_arguments)]
 pub(super) fn try_fire(
     map: &Map,
@@ -48,6 +48,7 @@ pub(super) fn try_fire(
     if source.hp == 0 {
         return false;
     }
+    let kind = source.kind;
     let (owner, start, is_unit, miss_chance) = (
         source.owner,
         (source.pos_x(), source.pos_y()),
@@ -81,13 +82,13 @@ pub(super) fn try_fire(
     {
         return false;
     }
-    let outcomes = if machine_gun::is_machine_gun(weapon.id) {
+    let (outcome, reload) = if machine_gun::is_machine_gun(weapon.id) {
         machine_gun::fire(
             map, entities, teams, spatial, los, fog, smokes, rng, events, attacker, target, weapon,
-            range, damage, tick,
+            range, damage, cooldown, tick,
         )
     } else {
-        damage::apply_damage(
+        let outcome = damage::apply_damage(
             map,
             entities,
             blockers,
@@ -107,12 +108,20 @@ pub(super) fn try_fire(
             end.1,
             miss_chance,
             tick,
+        );
+        (
+            outcome,
+            crate::rules::combat::randomized_attack_reload(
+                kind,
+                attacker,
+                weapon.id.stable_id(),
+                tick,
+                cooldown,
+            ),
         )
-        .into_iter()
-        .collect()
     };
     if is_unit {
-        for outcome in outcomes.into_iter().filter(|shot| shot.reveals_attacker) {
+        if let Some(outcome) = outcome.filter(|shot| shot.reveals_attacker) {
             record_firing_reveals_for_victim_team(
                 firing_reveals,
                 events.keys().copied().collect::<Vec<_>>(),
@@ -128,14 +137,7 @@ pub(super) fn try_fire(
         }
     }
     if let Some(source) = entities.get_mut(attacker) {
-        let cooldown = crate::rules::combat::randomized_attack_reload(
-            source.kind,
-            attacker,
-            weapon.id.stable_id(),
-            tick,
-            cooldown,
-        );
-        source.set_weapon_cooldown(weapon.id, cooldown);
+        source.set_weapon_cooldown(weapon.id, reload);
         if source.default_weapon_kind() == Some(weapon.id) {
             source.end_war_charge();
         }
@@ -188,7 +190,7 @@ pub(super) fn resolve_impacts_due(
                 shot.damage,
                 shot.owner,
                 (shot.source[0].to_world(), shot.source[1].to_world()),
-                0,
+                None,
                 tick,
             );
         }

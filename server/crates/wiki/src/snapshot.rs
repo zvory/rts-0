@@ -330,8 +330,8 @@ fn requirement(req: TechRequirement) -> Value {
     }
 }
 
-/// Weapons the simulation fires as machine-gun bursts (mirrors `is_machine_gun` in
-/// sim/src/game/services/combat/machine_gun.rs): MG_BURST_BULLETS rays, the first aimed at the
+/// Weapons the simulation fires as machine-gun cycles (mirrors `is_machine_gun` in
+/// sim/src/game/services/combat/machine_gun.rs): MG_CYCLE_BULLETS rays, the first aimed at the
 /// target, each hit worth MG_RAY_DAMAGE_MULTIPLIER of the profile damage, summed before armor.
 /// The burst constants are read by name at run time, so rules versions without them still export.
 /// (Matched by stable id, so versions without one of these weapons still compile.)
@@ -349,7 +349,9 @@ struct Burst {
 
 fn burst_rules(consts: &HashMap<String, f64>) -> Option<Burst> {
     Some(Burst {
-        rays: *consts.get("MG_BURST_BULLETS")? as u32,
+        rays: *consts
+            .get("MG_CYCLE_BULLETS")
+            .or_else(|| consts.get("MG_BURST_BULLETS"))? as u32,
         multiplier: *consts.get("MG_RAY_DAMAGE_MULTIPLIER")? as f32,
     })
 }
@@ -691,8 +693,13 @@ fn weapon_entry(
                 row["rear"] = json!(facing_damage(w, t, ArmorFacing::Rear));
             }
             if let Some(b) = burst {
-                let one = hit_damage(w, t, burst_damage(w, 1, b));
-                let all = hit_damage(w, t, burst_damage(w, b.rays, b));
+                let total = |hits| hit_damage(w, t, burst_damage(w, hits, b)).max(1);
+                let one = total(1);
+                let all = total(b.rays);
+                // Historical bursts landed at once. Only spaced shots need partial-cycle totals.
+                if consts.contains_key("MG_CYCLE_BULLETS") {
+                    row["cycleDamage"] = json!((1..=b.rays).map(total).collect::<Vec<_>>());
+                }
                 row["burstMin"] = json!(one);
                 row["burstMax"] = json!(all);
                 if let Some(e) = compat::entrenched_damage(t, all) {
@@ -945,6 +952,28 @@ mod tests {
                 "{} not listed as a user of {entry}",
                 id(k)
             );
+        }
+    }
+
+    #[test]
+    fn machine_gun_damage_ranges_survive_the_cycle_constant_rename() {
+        let weapon = combat::weapon_profile(WeaponKind::MachineGunnerMg).unwrap();
+        for name in ["MG_BURST_BULLETS", "MG_CYCLE_BULLETS"] {
+            let constants = HashMap::from([
+                (name.to_string(), 3.0),
+                ("MG_RAY_DAMAGE_MULTIPLIER".to_string(), 0.6),
+            ]);
+            let cycle = burst_rules(&constants).unwrap();
+            assert_eq!(burst_damage(weapon, 1, &cycle), 2);
+            assert_eq!(burst_damage(weapon, cycle.rays, &cycle), 7);
+            let entry = weapon_entry(weapon, "mg", None, vec![], Some(&cycle), &constants);
+            let rows = entry["vs"].as_array().unwrap();
+            let rifle = rows.iter().find(|r| r["target"] == "rifleman").unwrap();
+            if name == "MG_CYCLE_BULLETS" {
+                assert_eq!(rifle["cycleDamage"], json!([2, 5, 7]));
+            } else {
+                assert!(rifle.get("cycleDamage").is_none());
+            }
         }
     }
 

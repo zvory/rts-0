@@ -2,6 +2,7 @@ use super::*;
 use crate::game::firing_reveal::FiringRevealSource;
 use crate::rng::PortableRng;
 use rand::SeedableRng;
+use std::collections::BTreeMap;
 fn open_map(size: u32) -> Map {
     Map {
         width: size,
@@ -37,7 +38,7 @@ fn cone_geometry_has_expected_single_target_and_dense_coverage() {
     let mut rng = PortableRng::seed_from_u64(721);
     let (mut single, mut dense) = (0, 0);
     for _ in 0..30000 {
-        for ray in 0..rules::MG_BURST_BULLETS {
+        for ray in 0..rules::MG_CYCLE_BULLETS {
             let angle: f32 = if ray == 0 {
                 0.0
             } else {
@@ -51,7 +52,7 @@ fn cone_geometry_has_expected_single_target_and_dense_coverage() {
                 &map,
                 &entities,
                 &teams,
-                &[center],
+                [center],
                 attacker,
                 1,
                 center,
@@ -68,7 +69,7 @@ fn cone_geometry_has_expected_single_target_and_dense_coverage() {
                     &map,
                     &entities,
                     &teams,
-                    &[center, left, right],
+                    [center, left, right],
                     attacker,
                     1,
                     center,
@@ -105,7 +106,7 @@ fn bullets_stop_at_first_enemy_and_pass_friendly_infantry() {
         &map,
         &entities,
         &TeamRelations::from_player_teams([(1, 1), (2, 2), (3, 3)]),
-        &[rear, friend, front],
+        [rear, friend, front],
         attacker,
         1,
         rear,
@@ -118,7 +119,7 @@ fn bullets_stop_at_first_enemy_and_pass_friendly_infantry() {
 }
 
 #[test]
-fn burst_damages_front_only_and_emits_fixed_rays_without_hidden_viewer_data() {
+fn cycle_damages_front_only_and_emits_fixed_rays_without_hidden_viewer_data() {
     let map = open_map(32);
     let mut entities = EntityStore::new();
     let attacker = entities
@@ -165,58 +166,9 @@ fn burst_damages_front_only_and_emits_fixed_rays_without_hidden_viewer_data() {
                 }
             ))
             .count(),
-        rules::MG_BURST_BULLETS
+        rules::MG_CYCLE_BULLETS
     );
     assert!(events[&3].is_empty());
-}
-
-#[test]
-fn scout_car_burst_cannot_one_shot_completed_resource_buildings() {
-    for (kind, max_hp) in [(EntityKind::SteelMine, 37), (EntityKind::PumpJack, 56)] {
-        let map = open_map(16);
-        let mut entities = EntityStore::new();
-        let attacker = entities
-            .spawn_unit(1, EntityKind::ScoutCar, 100.0, 100.0)
-            .unwrap();
-        let target = entities
-            .spawn_building(2, kind, 180.0, 100.0, true)
-            .unwrap();
-        let fog = visible_fog(&map, &entities);
-        let spatial = SpatialIndex::build(&entities, map.width, map.height);
-        let mut events = HashMap::from([(1, vec![]), (2, vec![])]);
-        fire(
-            &map,
-            &mut entities,
-            &TeamRelations::from_player_teams([(1, 1), (2, 2)]),
-            &spatial,
-            &LineOfSight::new(&map),
-            &fog,
-            &SmokeCloudStore::new(),
-            &mut PortableRng::seed_from_u64(1),
-            &mut events,
-            &mut vec![],
-            attacker,
-            target,
-            rules::weapon_profile(rules::WeaponKind::ScoutCarMg).unwrap(),
-            250.0,
-            1,
-        );
-        let remaining_hp = entities.get(target).unwrap().hp;
-        assert!(
-            (max_hp - 11..=max_hp - 4).contains(&remaining_hp),
-            "{kind:?} takes one to three Scout Car rays, not a lethal burst"
-        );
-        assert!(matches!(events[&1].first(), Some(Event::Attack { to, .. }) if *to == target));
-        let target_rays = events[&1]
-            .iter()
-            .filter(|event| matches!(event, Event::Attack { to, .. } if *to == target))
-            .count();
-        assert_eq!(
-            max_hp - remaining_hp,
-            (target_rays as f32 * 3.6).round() as u32,
-            "{kind:?}"
-        );
-    }
 }
 
 #[test]
@@ -372,6 +324,7 @@ fn shooting_traps_does_not_disclose_a_concealed_shooter() {
 }
 
 mod building_range;
+mod retarget;
 #[allow(clippy::too_many_arguments)]
 fn fire(
     map: &Map,
@@ -391,25 +344,52 @@ fn fire(
     tick: u32,
 ) {
     let blockers = super::super::ShotBlockerIndex::build(map, entities);
-    assert!(super::super::shot::try_fire(
-        map,
-        entities,
-        &blockers,
-        teams,
-        spatial,
-        los,
-        fog,
-        smokes,
-        &mut crate::game::direct_shot::DirectShotStore::default(),
-        rng,
-        events,
-        reveals,
+    let kind = entities.get(attacker).unwrap().kind;
+    let expected = rules::randomized_attack_reload(
+        kind,
         attacker,
-        intended,
-        profile,
-        range,
-        profile.dmg,
-        profile.cooldown,
+        profile.id.stable_id(),
         tick,
-    ));
+        profile.cooldown,
+    );
+    let mut elapsed = 0;
+    for index in 0..rules::MG_CYCLE_BULLETS {
+        let before = events[&1].len();
+        assert!(super::super::shot::try_fire(
+            map,
+            entities,
+            &blockers,
+            teams,
+            spatial,
+            los,
+            fog,
+            smokes,
+            &mut crate::game::direct_shot::DirectShotStore::default(),
+            rng,
+            events,
+            reveals,
+            attacker,
+            intended,
+            profile,
+            range,
+            profile.dmg,
+            profile.cooldown,
+            tick + elapsed,
+        ));
+
+        // Fog can suppress this ray, but a shot never emits a second tracer.
+        assert!(events[&1].len() <= before + 1);
+        let source = entities.get_mut(attacker).unwrap();
+        let gap = source.weapon_cooldown(profile.id);
+        let count = rules::MG_CYCLE_BULLETS as u32;
+        assert_eq!(
+            gap,
+            expected / count + u32::from((index as u32) < expected % count)
+        );
+        elapsed += gap;
+        for _ in 0..gap {
+            source.tick_weapon_cooldowns();
+        }
+    }
+    assert_eq!(elapsed, expected);
 }
