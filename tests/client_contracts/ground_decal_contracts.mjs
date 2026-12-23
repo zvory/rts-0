@@ -90,6 +90,10 @@ function authoritativeRecord(id, overrides = {}) {
     return pixels;
   }
 
+  const zeroSeed = { ...decal, seed: 0 };
+  assert(JSON.stringify(recordedMark(zeroSeed)) === JSON.stringify(recordedMark({ ...zeroSeed, id: 13 })),
+    "a zero scorch seed determines the pattern independently of the record ID");
+
   const tank = { ...decal, kind: KIND.TANK, decalClass: GROUND_DECAL_CLASS.SCORCH, facing: 0.7 };
   for (const [record, paintPixels] of [[decal, 20], [tank, 10], [{ ...tank, kind: KIND.ANTI_TANK_GUN }, 7]]) {
     const pixels = recordedMark(record);

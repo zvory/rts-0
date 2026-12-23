@@ -51,7 +51,7 @@ export function stampScorch(ctx, decal, downsample) {
   const ry = Math.max(width * 0.61, length * 0.37) / SOOT_CELL;
   const theta = building || !Number.isFinite(decal.facing) ? 0 : decal.facing;
   const cos = Math.cos(theta), sin = Math.sin(theta);
-  const random = mulberry32(decal.seed || decal.id || 1);
+  const random = mulberry32(decal.seed ?? decal.id ?? 1);
   const phase = random() * TURN, phase2 = random() * TURN;
   const field = Array.from({ length: 256 }, () => random() - 0.5);
   const shade = (i, j) => field[(i & 15) + 16 * (j & 15)];
