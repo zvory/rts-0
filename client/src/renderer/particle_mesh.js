@@ -1,5 +1,5 @@
-// Wreck particles are ordered translucent disks and straight, butt-capped
-// sparks. Reuse one dynamic mesh per wreck instead of rebuilding paths.
+// Reuse a dynamic colored mesh for a wreck or the airborne feedback layer.
+// Vertices use Pixi's packed tint and opacity, with positions in layer space.
 const vertex = `#version 300 es
 precision highp float;
 in vec2 aPosition;
@@ -42,11 +42,11 @@ function rgba(color, alpha) {
   return (color >>> 16) | (color & 0xff00) | ((color & 255) << 16) | ((alpha * 255) << 24);
 }
 
-export function wreckMesh(P) {
-  const shader = P.Shader.from({ gl: { vertex, fragment, name: "wreck-particles" }, resources: {} });
+export function particleMesh(P, IndexArray = Uint16Array) {
+  const shader = P.Shader.from({ gl: { vertex, fragment, name: "effect-particles" }, resources: {} });
   let data = new Float32Array(3072),
     packed = new Uint32Array(data.buffer);
-  let indices = new Uint16Array(3072);
+  let indices = new IndexArray(3072);
   const buffer = new P.Buffer({
     data,
     usage: P.BufferUsage.VERTEX | P.BufferUsage.COPY_DST,
@@ -64,13 +64,13 @@ export function wreckMesh(P) {
     used = 0;
   function reserve(n) {
     if ((count + n) * 3 <= data.length) return;
-    // At most 316 disks (under 80 vertices each) and 124 sparks per
-    // wreck. Uint16 indices cover even simultaneous truck bursts.
+    // A wreck has at most 316 disks (under 80 vertices each) and 124 sparks.
+    // It fits 16-bit indices. Whole-frame feedback uses 32 bits.
     const bigger = new Float32Array(Math.max(data.length * 2, (count + n) * 3));
     bigger.set(data);
     data = bigger;
     packed = new Uint32Array(data.buffer);
-    const more = new Uint16Array(bigger.length);
+    const more = new IndexArray(bigger.length);
     more.set(indices);
     indices = more;
   }
@@ -80,6 +80,29 @@ export function wreckMesh(P) {
     data[i + 1] = y;
     packed[i + 2] = color;
   }
+  mesh.quad = (x, y, w, h, tint, alpha) => {
+    if (w <= 0 || h <= 0) return;
+    const start = count,
+      color = rgba(tint, alpha);
+    reserve(4);
+    point(x, y, color);
+    point(x + w, y, color);
+    point(x, y + h, color);
+    point(x + w, y + h, color);
+    indices[used++] = start;
+    indices[used++] = start + 1;
+    indices[used++] = start + 2;
+    indices[used++] = start + 1;
+    indices[used++] = start + 3;
+    indices[used++] = start + 2;
+  };
+  mesh.triangles = (xy, elements, tint, alpha) => {
+    reserve(xy.length / 2);
+    const color = rgba(tint, alpha),
+      start = count;
+    for (let i = 0; i < xy.length; i += 2) point(xy[i], xy[i + 1], color);
+    for (let i = 0; i < elements.length; i++) indices[used++] = start + elements[i];
+  };
   mesh.disk = (x, y, r, tint, alpha) => {
     // Match the Pixi 8.19 quarter-circle subdivision at the original radius.
     const steps = Math.ceil(2.3 * Math.sqrt(2 * r));
@@ -111,6 +134,11 @@ export function wreckMesh(P) {
     point(u - ox, v - oy, color);
     point(u + ox, v + oy, color);
     for (let i = 0; i < 6; i++) indices[used++] = start + (i < 3 ? i : i - 2);
+  };
+  mesh.clearGeometry = () => {
+    used = count = 0;
+    mesh.visible = false;
+    return mesh;
   };
   mesh.finish = () => {
     mesh.visible = used > 0;
