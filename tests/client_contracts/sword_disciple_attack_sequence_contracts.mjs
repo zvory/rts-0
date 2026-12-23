@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import crypto from 'node:crypto';
 import {PNG} from 'pngjs';
 import {KIND,STATE,WEAPON_KIND} from '../../client/src/protocol.js';
-import {_experimentalRiflemanFrameStrip as route} from '../../client/src/renderer/experimental_graphics.js';
+import {_infantryFrameStrip as route} from '../../client/src/renderer/directional_strips.js';
 import {STRIP} from '../../client/src/renderer/rigs/sword_disciple_attack_sequence_metadata.js';
 import {STRIPS as LIVE_PAGES} from '../../client/src/renderer/rigs/sword_disciple_sixteen_metadata.js';
 const LIVE=LIVE_PAGES[0];
@@ -56,7 +56,7 @@ for(let frame=0;frame<16;frame++) {
 
 const subject={id:7,kind:KIND.WARRIOR,state:STATE.IDLE,x:100,y:200,facing:0,weaponFacing:0};
 let ready=false;
-const renderer={_experimentalGraphicsEnabled:true,_visualFrameStripTextureFor:()=>ready?{source:{}}:null};
+const renderer={_visualFrameStripTextureFor:()=>ready?{source:{}}:null};
 assert.equal(route.call(renderer,subject),null,'pending textures retain normal fallback');
 ready=true;
 const recoil={recoilProgress:1,recoilWeaponKind:WEAPON_KIND.WARRIOR_SWORD};
@@ -66,8 +66,6 @@ assert.equal(route.call(renderer,{...subject,occupiedTrenchId:1},recoil),null);
 for(const kind of [KIND.BOW_NOVICE,KIND.WIND_ADEPT,KIND.WAR_ADEPT,KIND.MAGIC_ADEPT]) {
   assert.equal(route.call(renderer,{...subject,kind},recoil),null,'other disciples keep existing art');
 }
-renderer._experimentalGraphicsEnabled=false;
-assert.equal(route.call(renderer,subject,recoil),null,'normal graphics remains unchanged');
 
 for(let d=0;d<8;d++) {
   const facing=-Math.PI/2+d*Math.PI/4;

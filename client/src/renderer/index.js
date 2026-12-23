@@ -5,9 +5,9 @@ import { HpBarBatch } from "./hp_bar_batch.js";
 import { destroyCliffLoam } from "./cliff_loam.js";
 import { TrenchSpriteLayer } from "./trench_sprites.js";
 import { updateSwordDiscipleReadyTargets } from './rigs/sword_disciple_ready_pose.js';
-import { ensureGraphicsModeAssets, modelReplacesSprite } from "./graphics_mode_assets.js";
+import { ensureGraphicsAssets, modelReplacesSprite } from "./graphics_assets.js";
 import { destroySandLayer } from "./sand.js";
-import { experimentalTankTrapReady } from "./rigs/building_png.js";
+import { tankTrapReady } from "./rigs/building_png.js";
 import { VehicleExhaust } from "./vehicle_exhaust.js";
 import {uprightWorldPoint as rocketUprightWorldPoint} from './upright_unit_sprite.js';
 import { frameStripShadowOverrides } from "./frame_strip_shadow_overrides.js";
@@ -41,7 +41,7 @@ import { gfxNoFill, gfxRect, gfxReset, gfxFill, gfxStroke } from "./native_graph
 // This module is worker-owned production code; main-thread client modules must not import it.
 
 import { COLORS } from "../config.js";
-import { setExperimentalGraphicsEnabled, _experimentalRiflemanFrameStrip, _experimentalTankFrameStrip, _experimentalMortarFrameStrip, _experimentalAntiTankFrameStrip } from "./experimental_graphics.js";
+import { _infantryFrameStrip, _vehicleFrameStrip, _mortarFrameStrip, _antiTankFrameStrip } from "./directional_strips.js";
 import { collectPintleShots } from "./pintle.js";
 import { KIND, isUnit, isBuilding, isResource } from "../protocol.js";
 import { _drawBuilding } from "./buildings.js";
@@ -197,7 +197,6 @@ export class Renderer {
     gpuShadowTiming = false,
     gpuCompletePresentations = false,
     castShadowsEnabled = true,
-    experimentalGraphicsEnabled = false,
     deferUnitSprites = false,
   } = {}) {
     this._parent = canvasParent;
@@ -214,7 +213,6 @@ export class Renderer {
       throw new Error("GPU-complete presentation benchmarking requires WebGL finish().");
     }
     this._castShadowsEnabled = castShadowsEnabled !== false;
-    this._experimentalGraphicsEnabled = experimentalGraphicsEnabled === true;
     PIXI.TextureStyle.defaultOptions.scaleMode = "nearest";
     // Keep interpolated entity positions fractional. Nearest scaling preserves
     // the low-res look without snapping smooth server-snapshot interpolation.
@@ -451,9 +449,9 @@ export class Renderer {
     return this._renderClock?.now?.() ?? performance.now();
   }
 
-  _loadLivePngRigAtlases(experimentalEnabled = this._experimentalGraphicsEnabled) {
+  _loadLivePngRigAtlases() {
     for (const [kind, atlas] of this._livePngRigAtlasesByKind || []) {
-      if (experimentalEnabled && (kind === KIND.TANK || modelReplacesSprite(this, kind))) continue;
+      if (kind === KIND.TANK || modelReplacesSprite(this, kind)) continue;
       if (this._assetReadiness.has(`live-png:${kind}`)) continue;
       this._trackVisualAsset(`live-png:${kind}`, loadPngRigAtlasTexture(PIXI, atlas)
         .then((texture) => {
@@ -467,9 +465,9 @@ export class Renderer {
     }
   }
 
-  _loadLiveFrameStrips(experimentalEnabled = this._experimentalGraphicsEnabled) {
+  _loadLiveFrameStrips() {
     for (const [kind, strip] of this._liveFrameStripsByKind || []) {
-      if (experimentalEnabled && modelReplacesSprite(this, kind)) continue;
+      if (modelReplacesSprite(this, kind)) continue;
       for (const [index, page] of (strip.directionalStrips || [strip]).entries()) {
         const key = liveFrameStripTextureKey(kind, page, index);
         if (this._assetReadiness.has(`live-frame-strip:${key}`)) continue;
@@ -657,7 +655,7 @@ export class Renderer {
         : state.entitiesInterpolated(alpha) || [];
       regularEntities = entities.filter((e) => !e.shotReveal && !e.aboveFogReveal);
       this._infantryFrame = { tick: state.tick, units: regularEntities, map: state.map };
-      updateSwordDiscipleReadyTargets(this._swordReadyTargets ??= new Map(), regularEntities, this._experimentalGraphicsEnabled);
+      updateSwordDiscipleReadyTargets(this._swordReadyTargets ??= new Map(), regularEntities);
       shotReveals = entities.filter((e) => e.shotReveal || e.aboveFogReveal);
       selection = state.selection || new Set();
       colorByOwner = this._ownerColors(state);
@@ -729,11 +727,10 @@ export class Renderer {
           viewportWidth: camera?.viewW ?? this.app.renderer.screen?.width,
           viewportHeight: camera?.viewH ?? this.app.renderer.screen?.height,
           frameStripShadowOverrides: frameStripShadowOverrides(this, regularEntities, visualFrameStripOverrideMap, state, colorByOwner),
-          experimentalInfantry: this._experimentalGraphicsEnabled,
-          experimentalTankTrap: experimentalTankTrapReady(this),
-          experimentalTank: Boolean(this._experimentalTankFrameStrip?.()),
-          experimentalScout: Boolean(this._experimentalTankFrameStrip?.({kind:KIND.SCOUT_CAR})),
-          proneMachineGunnerIds: this._experimentalGraphicsEnabled ? new Set(regularEntities.filter(e=>e.kind===KIND.MACHINE_GUNNER && !(Number(e.occupiedTrenchId)>0) && this._deployedWeaponSetupVisual(e).frameProgress>=.6).map(e=>e.id)) : null,
+          tankTrapReady: tankTrapReady(this),
+          tankStripReady: Boolean(this._vehicleFrameStrip?.()),
+          scoutStripReady: Boolean(this._vehicleFrameStrip?.({kind:KIND.SCOUT_CAR})),
+          proneMachineGunnerIds: new Set(regularEntities.filter(e=>e.kind===KIND.MACHINE_GUNNER && !(Number(e.occupiedTrenchId)>0) && this._deployedWeaponSetupVisual(e).frameProgress>=.6).map(e=>e.id)),
         }),
       );
     });
@@ -1416,12 +1413,11 @@ function updateStaticDoodadVisibility(camera) {
 }
 
 Object.assign(Renderer.prototype, {
-  ensureGraphicsModeAssets,
-  setExperimentalGraphicsEnabled,
-  _experimentalRiflemanFrameStrip,
-  _experimentalTankFrameStrip,
-  _experimentalMortarFrameStrip,
-  _experimentalAntiTankFrameStrip,
+  ensureGraphicsAssets,
+  _infantryFrameStrip,
+  _vehicleFrameStrip,
+  _mortarFrameStrip,
+  _antiTankFrameStrip,
   buildStaticMap: buildStaticMapWithDoodads,
   replaceStaticDoodads,
   patchStaticDoodads,

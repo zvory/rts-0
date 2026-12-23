@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import crypto from 'node:crypto';
 import {PNG} from 'pngjs';
 import {KIND,STATE} from '../../client/src/protocol.js';
-import {_experimentalRiflemanFrameStrip as route} from '../../client/src/renderer/experimental_graphics.js';
+import {_infantryFrameStrip as route} from '../../client/src/renderer/directional_strips.js';
 import {STRIP as DIAGONAL} from '../../client/src/renderer/rigs/sword_disciple_lowered_candidate_metadata.js';
 import {STRIP} from '../../client/src/renderer/rigs/sword_disciple_cardinal_candidate_metadata.js';
 import {STRIPS as LIVE_STRIPS} from '../../client/src/renderer/rigs/sword_disciple_sixteen_metadata.js';
@@ -55,9 +55,7 @@ for(const name of ['fixed','paint','neutral']) {
 
 const entity={id:1,kind:KIND.WARRIOR,state:STATE.IDLE,x:100,y:200,facing:0,weaponFacing:0};
 let ready=false;
-const renderer={_experimentalGraphicsEnabled:false,_visualFrameStripTextureFor:()=>ready?{source:{}}:null};
-assert.equal(route.call(renderer,entity),null,'normal graphics keeps its original strip');
-renderer._experimentalGraphicsEnabled=true;
+const renderer={_visualFrameStripTextureFor:()=>ready?{source:{}}:null};
 assert.equal(route.call(renderer,entity),null,'pending atlas keeps normal art');
 ready=true;
 assert.equal(route.call(renderer,entity).strip,LIVE_STRIP,'a previously pending atlas can become ready');
@@ -72,8 +70,6 @@ assert.equal(route.call(renderer,entity,{recoilProgress:1,recoilWeaponKind:'disc
   'unrelated weapon feedback does not hide the new art');
 assert.equal(route.call(renderer,{...entity,state:STATE.ATTACK},{}).strip,LIVE_STRIP,
   'an attack order alone does not invent a sword strike');
-renderer._experimentalGraphicsEnabled=false;
-assert.equal(route.call(renderer,entity),null,'cached experimental art respects an immediate opt-out');
 
 for(let direction=0;direction<8;direction++) {
   const facing=-Math.PI/2+direction*Math.PI/4;
@@ -91,13 +87,12 @@ for(let direction=0;direction<8;direction++) {
 assert.equal(frameStripFrameIndex(STRIP,{...entity,facing:Math.PI/4,weaponFacing:-Math.PI/4},{frameStripMoving:true}),11);
 assert.equal(frameStripFrameIndex(STRIP,{...entity,facing:Math.PI/4,weaponFacing:-Math.PI/4},{frameStripMoving:false}),1);
 
-const normalProxy=selectionProxyForEntity(entity,32,null,false);
-const experimentalProxy=selectionProxyForEntity(entity,32,null,true);
+const normalProxy=selectionProxyForEntity({...entity,occupiedTrenchId:5},32);
+const experimentalProxy=selectionProxyForEntity(entity, 32);
 assert.deepEqual(experimentalProxy.footprint,normalProxy.footprint,'body clicks never change collision/marquee footprint');
 assert.equal(experimentalProxy.uprightClick,true);
 assert.deepEqual(experimentalProxy.uprightAnchor,{...infantryGroundAnchor(entity),heightPx:0});
-assert.equal(normalProxy.uprightClick,undefined);
-assert.equal(selectionProxyForEntity({...entity,occupiedTrenchId:5},32,null,true).uprightClick,undefined);
+assert.equal(selectionProxyForEntity({...entity,occupiedTrenchId:5}, 32).uprightClick,undefined);
 
 const harness={_liveRigPools:{units:new Map()},_seen:{units:new Set()},layers:{units:new FakeContainer()},
   _rigPixiFactory:createInspectionPngPixiFactory()};

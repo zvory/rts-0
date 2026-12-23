@@ -8,7 +8,7 @@ import {STRIP} from '../../client/src/renderer/rigs/sword_disciple_motion_metada
 import {STRIPS as LIVE_PAGES} from '../../client/src/renderer/rigs/sword_disciple_sixteen_metadata.js';
 const LIVE_STRIP=LIVE_PAGES[0];
 import {STRIP as ATTACK} from '../../client/src/renderer/rigs/sword_disciple_attack_sequence_metadata.js';
-import {_experimentalRiflemanFrameStrip as route} from '../../client/src/renderer/experimental_graphics.js';
+import {_infantryFrameStrip as route} from '../../client/src/renderer/directional_strips.js';
 import {frameStripFrameIndex,frameStripVisualFacing} from '../../client/src/renderer/rigs/frame_strip_runtime.js';
 import {sampleWeaponRecoilCycle} from '../../client/src/weapon_recoil_cycle.js';
 
@@ -74,12 +74,10 @@ for(let d=0;d<8;d++) {
   }
 }
 let ready=false;
-const renderer={_experimentalGraphicsEnabled:true,_visualFrameStripTextureFor:()=>ready?{source:{}}:null};
+const renderer={_visualFrameStripTextureFor:()=>ready?{source:{}}:null};
 assert.equal(route.call(renderer,subject),null);
 ready=true;
 assert.equal(route.call(renderer,subject).strip,LIVE_STRIP);
 assert.equal(route.call(renderer,subject,{occupiedTrench:true}),null);
 for(const kind of [KIND.BOW_NOVICE,KIND.WIND_ADEPT,KIND.WAR_ADEPT,KIND.MAGIC_ADEPT])assert.equal(route.call(renderer,{...subject,kind}),null);
-renderer._experimentalGraphicsEnabled=false;
-assert.equal(route.call(renderer,subject),null);
 console.log('sword_disciple_motion_contracts: approved 32-frame run cycle, exact idle/attack preservation, 8-way ordinary motion and fallback routing passed');

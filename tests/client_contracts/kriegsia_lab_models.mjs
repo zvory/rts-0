@@ -245,7 +245,6 @@ assert.ok(truckBounds.min.distanceTo(new T.Vector3(-11.3, 0, -29.04631)) < 0.001
 assert.ok(truckBounds.max.distanceTo(new T.Vector3(11.3, 23.07096, 24.35)) < 0.001);
 
 const { ensureUnitModels } = await import("../../client/src/renderer/unit_model_loader.js");
-const { readExperimentalGraphicsEnabled } = await import("../../client/src/experimental_graphics_settings.js");
 const calls = [];
 const vehicles = async () => ({ createKjExperiment: () => calls.push("vehicles") });
 const infantry = async () => ({
@@ -253,15 +252,14 @@ const infantry = async () => ({
 });
 const load = (renderer, surface = "match", query = "") =>
   ensureUnitModels(renderer, surface, new URLSearchParams(query), vehicles, infantry);
-const ordinary = { _experimentalGraphicsEnabled: readExperimentalGraphicsEnabled(null) };
+const ordinary = {  };
 await load(ordinary, "mapEditor");
-await load({ _experimentalGraphicsEnabled: false });
 assert.deepEqual(calls, []);
 await load(ordinary);
 await load(ordinary);
 assert.deepEqual(calls, ["vehicles", "infantry", "launcher"], "default match loads all models once");
-await load({ _experimentalGraphicsEnabled: true }, "match", "kj3d=0");
-await load({ _experimentalGraphicsEnabled: true }, "match", "rifleman3d=0");
+await load({ }, "match", "kj3d=0");
+await load({ }, "match", "rifleman3d=0");
 assert.deepEqual(calls.slice(3), ["infantry", "launcher", "vehicles"], "Lab families can be isolated");
 
 // Height from sole to crown (including headwear, excluding weapons) in the idle rigs.

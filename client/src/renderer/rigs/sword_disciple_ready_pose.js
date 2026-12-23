@@ -17,9 +17,8 @@ export function swordDiscipleReadyNearEnemy(entity, target, tileSize = 32) {
 
 // Reuse one renderer-owned lookup, retaining only current full visible unit records.
 // This must not use the worker compatibility movement cache: its records contain XY only.
-export function updateSwordDiscipleReadyTargets(targets, entities, enabled = true) {
+export function updateSwordDiscipleReadyTargets(targets, entities) {
   targets.clear();
-  if (!enabled) return targets;
   for (const entity of entities) {
     if (Number.isInteger(entity?.id) && isUnit(entity.kind) && entity.hp > 0
         && !entity.visionOnly && !entity.shotReveal && !entity.aboveFogReveal) {

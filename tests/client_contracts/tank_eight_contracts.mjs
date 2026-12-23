@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { sampleWeaponRecoilCycle } from '../../client/src/weapon_recoil_cycle.js';
-import { _experimentalTankFrameStrip } from '../../client/src/renderer/experimental_graphics.js';
+import { _vehicleFrameStrip } from '../../client/src/renderer/directional_strips.js';
 import { createRigRenderContext } from '../../client/src/renderer/rigs/animation.js';
 import { TANK_EIGHT_STRIP as strip } from '../../client/src/renderer/rigs/tank_eight_metadata.js';
 import { tankEightDirection, tankEightMuzzle, tankEightTurretOffset } from '../../client/src/renderer/rigs/tank_eight_animation.js';
@@ -10,19 +10,16 @@ import { createInspectionPngPixiFactory, FakeContainer } from '../helpers/rig_in
 assert.equal(frameStripVisualFacing({ facing: 0.7 }), 0.7, 'entity-only facing retains its null-strip fallback');
 
 let loads = 0;
-const state = { _experimentalGraphicsEnabled: false,
+const state = {
   _visualFrameStripTextureFor() { loads++; return { source: {} }; } };
-assert.equal(_experimentalTankFrameStrip.call(state, { kind: 'tank' }), null);
-assert.equal(loads, 0);
-state._experimentalGraphicsEnabled = true;
 for (const kind of ['worker', 'anti_tank_gun', 'mortar_team']) {
-  assert.equal(_experimentalTankFrameStrip.call(state, { kind }), null, 'archived paired units stay inactive');
+  assert.equal(_vehicleFrameStrip.call(state, { kind }), null, 'archived paired units stay inactive');
 }
 assert.equal(loads, 0);
-assert.equal(_experimentalTankFrameStrip.call(state, { kind: 'scout_car' }).strip.unit, 'scout_car');
-assert.equal(_experimentalTankFrameStrip.call(state, { kind: 'tank' }).strip, strip);
+assert.equal(_vehicleFrameStrip.call(state, { kind: 'scout_car' }).strip.unit, 'scout_car');
+assert.equal(_vehicleFrameStrip.call(state, { kind: 'tank' }).strip, strip);
 state._visualFrameStripTextureFor = () => null;
-assert.equal(_experimentalTankFrameStrip.call(state, { kind: 'tank' }), null, 'pending atlas retains normal art');
+assert.equal(_vehicleFrameStrip.call(state, { kind: 'tank' }), null, 'pending atlas retains normal art');
 const harness = { _liveRigPools: { units: new Map() }, _seen: { units: new Set() },
   layers: { units: new FakeContainer() }, _rigPixiFactory: createInspectionPngPixiFactory() };
 const texture = { source: {} };

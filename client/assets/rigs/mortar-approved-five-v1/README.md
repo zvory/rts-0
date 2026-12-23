@@ -49,7 +49,7 @@ files in this checkout. The original overhead material/style input remains in
 ```sh
 node scripts/art/pack-mortar-approved.mjs --check
 node tests/client_contracts/mortar_approved_contracts.mjs
-RTS_INTERACT_EXPERIMENTAL_GRAPHICS=1 node scripts/art/capture-mortar-approved.mjs
+node scripts/art/capture-mortar-approved.mjs
 ```
 
 The capture uses ordinary experimental routing, not a Lab art override. It moves

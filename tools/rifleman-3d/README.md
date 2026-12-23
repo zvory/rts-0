@@ -8,7 +8,7 @@ The Lab path adapts zvorygin/rifleman-live-3d at 4299766e9. The 55° orthographi
 
 An occupied trench uses the shared 85% scale and the shouldered pose at the end of the firing clip. A horizontal plane 1.21 model units above the feet clips the buried mesh and anchors the visible body at the trench center. The lower body darkens at the cut, and the exposed mesh draws over the rim so the barrel stays visible as the unit turns. Leaving the trench restores the open-ground placement and shading.
 
-Open `/lab?rtsExperimentalGraphics=1&rtsRifleman3d=1` to see the model. In Interact, set `RTS_INTERACT_EXPERIMENTAL_GRAPHICS=1` and `RTS_INTERACT_RIFLEMAN_3D=1` before opening a fresh Lab session. Regular matches and Lab sessions without this flag continue to use sprites. The experiment includes the Three.js r187 runtime and its MIT license in the asset directory.
+Matches and Lab load the model automatically. For sprite comparisons in Lab, use `/lab?rtsRifleman3d=0` or set `RTS_INTERACT_RIFLEMAN_3D=0` before opening a fresh Interact session. The asset directory includes the Three.js r187 runtime and its MIT license.
 
 The same opt-in draws Panzerfaust troops using the animated rifleman body and the
 [launcher and camouflage kit](../../client/src/renderer/panzerfaust_model.js).

@@ -50,7 +50,7 @@ The static review batch can be rebuilt with
 `node scripts/art/pack-infantry-static-review.mjs`; both support `--check`.
 These authoring assets have no live renderer binding.
 
-The default camera is derived from `CAMERA.experimentalMapTilt`: currently **55 degrees
+The default camera is derived from `CAMERA.mapTilt`: currently **55 degrees
 above horizontal ground**, or **35 degrees from vertical/top-down**. For an intentional
 camera study, use the unambiguous `--elevation-above-ground 55` flag. There is no ambiguous
 `--tilt 55` input. Azimuth and roll remain fixed at zero.

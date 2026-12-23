@@ -1,6 +1,6 @@
 import { MORTAR_VISUAL_SCALE } from "../mortar_geometry.js";
 import { unitRecoilProgress } from "./unit_animation_timing.js";
-import { HARVEST_TICKS, STATS, TICK_HZ, EXPERIMENTAL_RIFLEMAN_TRENCH } from "../../config.js";
+import { HARVEST_TICKS, STATS, TICK_HZ, INFANTRY_TRENCH } from "../../config.js";
 import { ABILITY, KIND, SETUP, STATE, WEAPON_KIND } from "../../protocol.js";
 import { weaponRecoilDurationMs } from "../../weapon_recoil_cycle.js";
 import { angleLerp, clamp01, hexToInt, polar, recoilVector, smoothstep01, tankBodyVisual, weaponRecoilOffset } from "../shared.js";
@@ -9,7 +9,7 @@ import { normalizedPartSet } from "./part_selection.js";
 const RIG_CONTEXT_READY = Symbol("rtsRigContextReady");
 const RIG_ANIMATION_STAGE = Symbol("rtsRigAnimationStage");
 const ARTILLERY_VISUAL_SCALE = 0.75;
-const OCCUPIED_TRENCH_UNIT_SCALE = EXPERIMENTAL_RIFLEMAN_TRENCH.scale;
+const OCCUPIED_TRENCH_UNIT_SCALE = INFANTRY_TRENCH.scale;
 const HARVEST_CYCLE_MS = (HARVEST_TICKS / TICK_HZ) * 1000;
 const PUMP_JACK_CYCLE_MS = HARVEST_CYCLE_MS * 3;
 const JACKHAMMER_STROKES_PER_SECOND = 7;

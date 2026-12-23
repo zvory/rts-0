@@ -19,7 +19,7 @@ for(const[path,hash]of Object.entries(approval.sources))assert.equal(
  crypto.createHash('sha256').update(fs.readFileSync(new URL('../../'+path,import.meta.url))).digest('hex'),hash);
 const cache=new Map(STRIPS.map(strip=>[`mortar_team:${strip.imageVersion}`,{source:{},image:strip.image}]));
 assert.equal(cache.size,5,'every heading needs a distinct loaded texture');
-const renderer={_experimentalGraphicsEnabled:true,_visualFrameStripTextures:cache,
+const renderer={_visualFrameStripTextures:cache,
  _visualFrameStripTextureFor:Renderer.prototype._visualFrameStripTextureFor,_recordRenderDiagnostic(){}};
 const historical=Renderer.prototype._resolveVisualFrameStripOverrides.call(renderer,[{kind:'mortar_team',directionalStrips:STRIPS}]).get('mortar_team');
 const seen=new Set();
@@ -35,7 +35,7 @@ for(let h=0;h<16;h++)for(const moving of[false,true]){
  assert.equal(frameStripFrameIndex(selected.strip,entity,context),0);
  assert.equal(frameStripVisualFacing(selected.strip,entity,context),0,'never spin an oblique bitmap');
  seen.add(selected.texture);
- const shadows=frameStripShadowOverrides({_experimentalMortarFrameStrip:(e,c)=>selectFrameStripPage(historical,e,c),
+ const shadows=frameStripShadowOverrides({_mortarFrameStrip:(e,c)=>selectFrameStripPage(historical,e,c),
   _rigRenderContextFor:()=>context,_frameStripMovementVisual:()=>({moving})},[entity],new Map(),{},{});
  assert.equal(shadows.get(1).facing,selected.strip.directional.firstFacing,'shadows follow snapped sprite bearing');
  assert.ok(shadows.get(1).volumes.length>0);

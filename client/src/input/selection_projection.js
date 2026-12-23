@@ -1,5 +1,5 @@
 import { projectModelClick } from "./model_click.js";
-import { DIRECTIONAL_INFANTRY_SIZE_MULTIPLIER, STATS, entityBodyRadius, EXPERIMENTAL_RIFLEMAN_TRENCH, directionalInfantryGroundOffset, infantrySpriteTuning, infantryTrenchHeading, infantryTrenchPoseTuning, infantryTrenchScaleRatio } from "../config.js";
+import { DIRECTIONAL_INFANTRY_SIZE_MULTIPLIER, STATS, entityBodyRadius, INFANTRY_TRENCH, directionalInfantryGroundOffset, infantrySpriteTuning, infantryTrenchHeading, infantryTrenchPoseTuning, infantryTrenchScaleRatio } from "../config.js";
 import { KIND, isBuilding, isResource, isUnit } from "../protocol.js";
 import { clickGeometry } from "./click_geometry.js";
 import { DEFAULT_HIT_RADIUS, DEFAULT_TILE_SIZE } from "./constants.js";
@@ -15,7 +15,6 @@ export function buildSelectionScene({
   tileSize = DEFAULT_TILE_SIZE,
   generation = 1,
   frameId = 0,
-  experimentalGraphicsEnabled = false,
 } = {}) {
   if (!projection || projection.version !== 1 || typeof projection.project !== "function") {
     throw new TypeError("SelectionSceneV1 requires a ProjectionSnapshotV1");
@@ -23,7 +22,7 @@ export function buildSelectionScene({
   const proxies = [];
   const sourceEntities = Array.isArray(entities) ? entities : [];
   for (let index = 0; index < sourceEntities.length; index += 1) {
-    const proxy = selectionProxyForEntity(sourceEntities[index], tileSize, preparedEntities?.[index], experimentalGraphicsEnabled);
+    const proxy = selectionProxyForEntity(sourceEntities[index], tileSize, preparedEntities?.[index]);
     if (proxy) proxies.push(proxy);
   }
   const rememberedProxies = [];
@@ -41,7 +40,7 @@ export function buildSelectionScene({
   });
 }
 
-export function selectionProxyForEntity(entity, tileSize = DEFAULT_TILE_SIZE, prepared = null, experimentalGraphicsEnabled = false) {
+export function selectionProxyForEntity(entity, tileSize = DEFAULT_TILE_SIZE, prepared = null) {
   if (
     !entity ||
     entity.shotReveal ||
@@ -82,7 +81,7 @@ export function selectionProxyForEntity(entity, tileSize = DEFAULT_TILE_SIZE, pr
     ? Math.max(8, Math.max(finitePositive(stat.footW, 1), finitePositive(stat.footH, 1)) * mapTileSize * 0.5)
     : Math.max(8, size);
   const pointClick = clickGeometry(entity, footprint);
-  if (experimentalGraphicsEnabled && entity.kind === KIND.WARRIOR && !(Number(entity.occupiedTrenchId) > 0)) {
+  if (entity.kind === KIND.WARRIOR && !(Number(entity.occupiedTrenchId) > 0)) {
     // The approved upright body is about 40px tall. Only point clicks follow
     // the body; collision, formations and marquee selection keep their ground circle.
     pointClick.uprightClick = true;
@@ -91,7 +90,7 @@ export function selectionProxyForEntity(entity, tileSize = DEFAULT_TILE_SIZE, pr
     pointClick.clickFootprint = polygonFootprint(entity.x, groundY - 16, 28, 48, 0);
     pointClick.directClickFootprint = polygonFootprint(entity.x, groundY - 16, 22, 42, 0);
   }
-  if (experimentalGraphicsEnabled && [KIND.RIFLEMAN,KIND.MACHINE_GUNNER,KIND.PANZERFAUST].includes(entity.kind)) {
+  if ([KIND.RIFLEMAN,KIND.MACHINE_GUNNER,KIND.PANZERFAUST].includes(entity.kind)) {
     const trenchId = Number(entity.occupiedTrenchId);
     const occupiedTrench = Number.isInteger(trenchId) && trenchId > 0;
     const tuning = infantrySpriteTuning(entity.kind, occupiedTrench);
@@ -108,7 +107,7 @@ export function selectionProxyForEntity(entity, tileSize = DEFAULT_TILE_SIZE, pr
       pointClick.directClickFootprint=polygonFootprint(entity.x-Math.cos(facing)*4*bodyScale,groundY-Math.sin(facing)*4*bodyScale,54*bodyScale,18*bodyScale,facing);
     }
     if (occupiedTrench) {
-      const { sinkPx, clipY, scale } = EXPERIMENTAL_RIFLEMAN_TRENCH;
+      const { sinkPx, clipY, scale } = INFANTRY_TRENCH;
       const pose = infantryTrenchPoseTuning(entity.kind, infantryTrenchHeading(entity));
       const posedBodyScale = bodyScale * infantryTrenchScaleRatio(entity.kind, pose);
       const box = (width, height) => {

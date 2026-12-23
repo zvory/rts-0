@@ -18,13 +18,9 @@ async function queueAndLifecycleContracts() {
   assert(worker.messages.at(-1).type === "presentationPreferences"
     && worker.messages.at(-1).payload.projectedUnitShadowsEnabled === true,
   "projected unit-shadow preference crosses the worker control boundary immediately");
-  adapter.setExperimentalGraphicsEnabled(true);
   adapter.setProjectedUnitShadowsEnabled(false);
-  assert(worker.messages.at(-1).payload.experimentalGraphicsEnabled === true,
-    "changing shadows preserves experimental graphics");
-  adapter.setExperimentalGraphicsEnabled(false);
   assert(worker.messages.at(-1).payload.projectedUnitShadowsEnabled === false,
-    "changing experimental graphics preserves the shadow preference");
+    "shadows can be disabled independently");
   adapter.setProjectedUnitShadowsEnabled(true);
   const frame1 = assemble(assembler, 1);
   const frame2 = assemble(assembler, 2);
@@ -526,7 +522,7 @@ async function lazyDiagnosticsContracts() {
   }
 }
 
-function createFixture({ surface = "match", gpuShadowTiming = false, experimentalGraphicsEnabled = false } = {}) {
+function createFixture({ surface = "match", gpuShadowTiming = false } = {}) {
   const map = { width: 2, height: 2, tileSize: 32, terrain: [0, 1, 2, 3], resources: [] };
   const assembler = new PresentationFrameAssembler({ map });
   const worker = new FakeWorker();
@@ -559,7 +555,7 @@ function createFixture({ surface = "match", gpuShadowTiming = false, experimenta
       weaponRecoilPhase: (id, kind, now, weaponKind) => weaponKind === "tank_coax" ? 0.6 : 0.2 }),
     staticMap: () => assembler.staticMap,
     renderIncident: (incident) => incidents.push(incident),
-  }, { surface, gpuShadowTiming, experimentalGraphicsEnabled });
+  }, { surface, gpuShadowTiming });
   return { adapter, worker, canvas, root, assembler, map, incidents };
 }
 
@@ -625,18 +621,6 @@ async function assertRejects(promise, message) {
 }
 
 try {
-  {
-    const {adapter,worker} = createFixture({experimentalGraphicsEnabled:true});
-    const ready=adapter._initialize({}, {widthCssPx:640,heightCssPx:480,dpr:1});
-    assert(worker.messages.at(-1).payload.configuration.experimentalGraphicsEnabled === true,
-      "worker initialization carries experimental startup preference");
-    worker.emit(response(RENDER_WORKER_RESPONSE.READY,1,{backend:"webgl"}));
-    await ready;
-    adapter.setProjectedUnitShadowsEnabled(false);
-    assert(worker.messages.at(-1).payload.experimentalGraphicsEnabled === true,
-      "initial shadow preference cannot switch an experimental preparation back to classic");
-    adapter.destroy();
-  }
   await queueAndLifecycleContracts();
   await pipelineContracts();
   await captureBarrierContracts();

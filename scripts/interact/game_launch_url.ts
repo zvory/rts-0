@@ -30,7 +30,7 @@ export function interactLaunchUrl({
     url.searchParams.set("map", map);
     url.searchParams.set("interact", "map-editor");
     url.searchParams.set("rtsNoAutoPointerLock", "1");
-    return withMapTilt(url);
+    return withLabModelOverrides(url);
   }
   if (mode === "lab") {
     const url = new URL("/lab", baseUrl);
@@ -41,7 +41,7 @@ export function interactLaunchUrl({
     if (visualProfile) url.searchParams.set("visualProfile", safeToken(visualProfile, "", 48));
     url.searchParams.set("interact", "lab");
     url.searchParams.set("rtsNoAutoPointerLock", "1");
-    return withMapTilt(url);
+    return withLabModelOverrides(url);
   }
   if (mode === "scenario") {
     const url = new URL("/", baseUrl);
@@ -53,7 +53,7 @@ export function interactLaunchUrl({
     if (devScenario.case) url.searchParams.set("case", devScenario.case);
     url.searchParams.set("interact", "dev-scenario");
     url.searchParams.set("rtsNoAutoPointerLock", "1");
-    return withMapTilt(url);
+    return withLabModelOverrides(url);
   }
   const url = new URL("/", baseUrl);
   const aiPlayers = Array.isArray(spectate) && spectate.length === 2 ? spectate : null;
@@ -72,7 +72,7 @@ export function interactLaunchUrl({
   if (map && map !== "Chokes") url.searchParams.set("rtsMap", map);
   url.searchParams.set("interact", "game");
   url.searchParams.set("rtsNoAutoPointerLock", "1");
-  return withMapTilt(url);
+  return withLabModelOverrides(url);
 }
 
 function safeToken(value: unknown, fallback: string, maxLength: number) {
@@ -80,12 +80,8 @@ function safeToken(value: unknown, fallback: string, maxLength: number) {
   return token || fallback;
 }
 
-function withMapTilt(url: URL) {
+function withLabModelOverrides(url: URL) {
   if (url.pathname === "/lab" && process.env.RTS_INTERACT_RIFLEMAN_3D === "0") url.searchParams.set("rtsRifleman3d", "0");
   if (url.pathname === "/lab" && process.env.RTS_INTERACT_KJ_3D === "0") url.searchParams.set("rtsKj3d", "0");
-  const experimental = process.env.RTS_INTERACT_EXPERIMENTAL_GRAPHICS;
-  if (experimental === "1" || experimental === "0") url.searchParams.set("rtsExperimentalGraphics", experimental);
-  const tilt = Number(process.env.RTS_INTERACT_MAP_TILT);
-  if (Number.isFinite(tilt) && tilt > 0 && tilt <= 45) url.searchParams.set("rtsMapTilt", String(tilt));
   return url.href;
 }

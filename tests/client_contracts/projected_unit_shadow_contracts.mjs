@@ -243,25 +243,23 @@ assert.equal(layer.unitGeometry.instanceCount, 0,
 layer.setUnitShadowsEnabled(true);
 
 const trap = {id: 21, kind: KIND.TANK_TRAP, x: 100, y: 200};
-assert.equal(layer.update([trap], camera), 0, "normal tank-trap graphics do not select the painted model shadow");
-assert.equal(layer.update([trap], {...camera, experimentalInfantry: true}), 0, "pending trap atlas does not select the model shadow");
-assert.equal(layer.update([trap], {...camera, experimentalTankTrap: true}), 15, "ready painted trap projects its fifteen authored model boxes");
+assert.equal(layer.update([trap], camera), 0, "pending trap atlas does not select the model shadow");
+assert.equal(layer.update([trap], {...camera, tankTrapReady: true}), 15, "ready painted trap projects its fifteen authored model boxes");
 assert(layer.hasShadowFor(trap.id));
-assert.equal(layer.update([trap], camera), 0, "turning experimental traps off removes their model shadow");
+assert.equal(layer.update([trap], camera), 0, "losing the trap atlas clears its model shadow");
 assert(!layer.hasShadowFor(trap.id));
 const tank = { id: 500, kind: KIND.TANK, x: 100, y: 200, facing: 0, weaponFacing: Math.PI / 2 };
-assert.equal(layer.update([tank], camera), 1, "normal tank retains the legacy single-box shadow");
-assert.equal(layer.update([tank], { ...camera, experimentalInfantry: true }), 1,
+assert.equal(layer.update([tank], camera), 1,
   "a pending tank atlas retains the normal shadow proxy");
-assert.equal(layer.update([tank], { ...camera, experimentalTank: true }), 3,
-  "ready experimental tank uses only hull, turret and barrel boxes");
+assert.equal(layer.update([tank], { ...camera, tankStripReady: true }), 3,
+  "ready directional tank uses only hull, turret and barrel boxes");
 assert.equal(uploadedShapes[0].facing, 0);
 assert.equal(uploadedShapes[1].facing, Math.PI / 2);
 assert.equal(uploadedShapes[2].facing, Math.PI / 2);
 const scout = { ...tank, id: 27, kind: 'scout_car', facing: Math.PI / 8, weaponFacing: -Math.PI / 2 };
-assert.equal(layer.update([scout], { ...camera, experimentalTank: true }), 1,
+assert.equal(layer.update([scout], { ...camera, tankStripReady: true }), 1,
   'ready tank artwork cannot switch a pending scout atlas to model shadows');
-assert.equal(layer.update([scout], { ...camera, experimentalScout: true }), 3,
+assert.equal(layer.update([scout], { ...camera, scoutStripReady: true }), 3,
   'ready scout artwork selects three body-only model shadow boxes');
 
 

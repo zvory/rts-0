@@ -259,8 +259,7 @@ export class Match {
     this.renderer.setProjectedUnitShadowsEnabled?.(
       this.state.showProjectedUnitShadowsEnabled,
     );
-    this.camera.setMapTilt?.(matchMapTilt(this, this.state.experimentalGraphicsEnabled, this.camera.mapTilt));
-    this.renderer.setExperimentalGraphicsEnabled?.(this.state.experimentalGraphicsEnabled);
+    this.camera.setMapTilt?.(matchMapTilt(this));
     this.fog = this._timeInit(
       "match.fog",
       () => options.preparedBattlefield?.fog || new Fog(this.state.map.width, this.state.map.height, this.state.map.terrain),

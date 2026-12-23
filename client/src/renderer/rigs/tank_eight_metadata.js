@@ -1,4 +1,4 @@
-// Sixteen-heading tank approved by the user for experimental graphics, 2026-11-29.
+// Sixteen-heading tank approved by the user, 2026-11-29.
 export const TANK_EIGHT_STRIP = {
   "enabled": true,
   "unit": "tank",

@@ -69,7 +69,7 @@ framingForWorldPoints(points, { paddingCssPx = 0 } = {}) -> CameraSnapshotV1 | n
 fitWorldPoints(points, { paddingCssPx = 0 } = {}) -> boolean
 panByScreenDelta(delta) -> void
 dollyBy(factor, anchorScreen?) -> void
-setMapTilt(degrees) -> void // experimental projection preference, bounded to 0..45
+setMapTilt(degrees) -> void // ground projection, bounded to 0..45
 resize(viewportWidthCssPx, viewportHeightCssPx) -> void
 setMapBounds(worldWidthPx, worldHeightPx) -> void
 snapshot() -> CameraSnapshotV1
@@ -105,14 +105,12 @@ replays, Lab sessions, and the Map Editor retain their wider overview ranges.
 Matches and Lab use live Three.js models by default for the Worker, Tank, Scout Car,
 Command Car, Scout Plane, Anti-Tank Gun, Mortar, Artillery, Rocket Launcher, Rifleman,
 Machine Gunner and Panzerfaust, plus the Sword Disciple, Bow Novice, Wind Adept,
-Magic Adept and War Adept. Masters retain their sprites. The experimental graphics preference controls
-both model families. Turning it off restores sprites and saved opt-outs are respected.
+Magic Adept and War Adept. Masters retain their sprites.
 The Map Editor skips model loading. In matches and Lab, the worker checks which model families
 actually initialized before requesting unit textures. It keeps pose metadata for bars and weapon
 effects, loads Master sprites and any missing family's fallbacks, and waits for required textures
 before presenting. If only the Panzerfaust model fails, both its loaded strip and the shared
-unloaded Rifleman strip remain available. Switching to classic graphics waits for deferred sprites
-before the first classic frame. Repeated switches reuse loaded textures.
+unloaded Rifleman strip remain available.
 
 For Lab comparisons disable procedural units (including Cultivators) with `rtsKj3d=0` or infantry with
 `rtsRifleman3d=0`. Interact accepts `RTS_INTERACT_KJ_3D=0` and
@@ -326,16 +324,11 @@ Each unit uses the existing rig's facing, setup, movement and shot clocks. The A
 returning after the recoil event expires. Hull rock, rollback and weapon offsets are visual
 only and never move the simulation entity or the selection anchor.
 
-### Experimental battlefield tilt
+### Battlefield tilt
 
-The experimental graphics preference uses a camera elevation of **55 degrees above the
-ground**, equivalent to **35 degrees away from vertical/top-down** (`CAMERA.experimentalMapTilt`).
-Both match startup and the in-match toggle use that shared value, alongside the 3D models. `rtsExperimentalGraphics=1`
-explicitly opts a preview link into this preference at startup without persisting it. Switching it off restores top-down projection. `mapTilt` always measures
-from vertical; passing 55 to it would mean a different angle and exceed its current bound.
-`rtsMapTilt=0..45` remains available for isolated angle studies when the preference is off.
-The tilt is session-local and is not persisted in `CameraSnapshotV1`.
-Interact launches accept `RTS_INTERACT_MAP_TILT=35` when starting a fresh daemon.
+Matches, spectators, replays and countdowns use a camera elevation of **55 degrees above
+ground**, equivalent to **35 degrees from vertical** (`CAMERA.mapTilt`). A Lab profile can
+supply its own `mapTiltDegrees`. Tilt is not persisted in `CameraSnapshotV1`.
 
 The orthographic base coefficients optionally include `mapTilt` in detached projection
 records. Public projection, ground picking, visible-ground polygons and selection queries
@@ -373,10 +366,10 @@ with the same camera for standing, running, prone and trench poses; existing sou
 their original generation provenance and require in-game reuse review, especially prone poses.
 The actual inverse-projected ground span controls live-player zoom limits. GPU resources resize with
 viewport/DPR and are disposed on teardown. The tilted-plane render texture resizes in place
-and stays alive across preference off/on cycles until renderer teardown, preserving Pixi
+and stays alive until renderer teardown, preserving Pixi
 bind groups that reference its source.
 
-Experimental infantry preserve the baked sprite shape: feet use the ground homography and
+Directional infantry preserve the baked sprite shape: feet use the ground homography and
 bodies use uniform `zoom/depth` scale. An inverse-projected body quad cancels the sheet's
 warp while retaining its world-Y-sorted layer, fog, alpha and canopy ownership. The body
 click polygon, muzzle origin and health-bar anchor use the same upright offset convention.
@@ -393,12 +386,12 @@ alignment, including idle, running and sword poses. Its existing oval radius and
 remain unchanged. Its body click proxy, HP/item overlays and model contact shadows follow
 the translated body; contact Y translation compensates for ground-plane tilt. Authored
 sprite pixels, horizontal origins, physical scale and game positions remain unchanged.
-Classic/trench warrior artwork retains its original anchor.
+Entrenched warrior artwork retains its original anchor.
 Stationary Rifleman, Panzerfaust and packed MG hold their first authored idle pose per
 heading. Idle/breathing source frames remain in their atlases for authoring, but are
 not played. Locomotion, deployment, launcher handling and firing/recovery still animate.
 All looping unit locomotion clips use a stable hashed entity-id phase, including
-classic strips and each experimental infantry family. Both poses and frame-change
+fallback strips and each directional infantry family. Both poses and frame-change
 instants are staggered without changing loop cadence; turns and rig recreation keep
 the same phase. Firing clips vary handling/recovery timing per entity without
 rotating or wrapping one-shot sequences. Recoil recovery uses the same individual
@@ -406,7 +399,7 @@ phase; Rifleman shot reconstruction retains the raw event clock. Attack trails a
 body lunges follow the body clip, including its existing hold deadline. Server
 shots, damage, projectiles, windup and deployment clocks remain authoritative.
 
-Experimental Graphics uses three model-rendered trench sprites on grass and sand. The
+The renderer uses three model-rendered trench sprites on grass and sand. The
 authoritative trench center and diameter register both layers, and the trench ID chooses the
 shape. Both layers render at 75% scale around the trench center. On load the
 worker downsamples each 276 by 210 source cell to 35 by 26 pixels, including
@@ -415,9 +408,9 @@ trench occupation unchanged. The model sources and packing command are recorded 
 [atlas provenance](../../client/assets/entrenchments/model-earthworks-v1.json). The base sits in the ground layer. The front rim and a soft cavity shadow draw just
 ahead of the occupant in the world-Y-sorted unit layer. Selected unit headings use a lower
 cavity shadow so it covers less of the pose. The procedural trench handles the
-other terrain, classic graphics and missing assets.
+other terrain and missing assets.
 
-Occupied experimental infantry use the Panzerfaust's ready-pose helmet height as a reference.
+Entrenched infantry use the Panzerfaust's ready-pose helmet height as a reference.
 The shared trench placement sinks the body by 15 authored pixels, scaled with the art, and
 clips it at ground-local Y=4 after upright prewarping. The Rifleman and the MG gunner add a
 heading-specific correction based on the Panzerfaust reference. The MG gunner blends its packed
@@ -433,23 +426,22 @@ The MG uses abdomen registration and a grounded 40×10×2.5 box shadow when pron
 
 Loaded Panzerfausts keep their launcher for movement and rifle fire, equip it during
 authoritative windup, and return to Rifleman art after launch recovery. New frame origins
-and muzzle points are explicit packed metadata. Only the experimental preference selects
-these candidate strips; default graphics retain their existing assets.
-With experimental graphics enabled, PNG building bodies use the same upright compensation,
+and muzzle points are explicit packed metadata.
+PNG building bodies use the same upright compensation,
 including every Cultivator atlas (the lotus Nexus, Shop, Portal, Tournament Grounds, Three Dao
 Pavilion and Technique Library) and the fallback pump jack and steel mine rigs. Every atlas part retains its
 animated pivot, team tint, alpha and authored paint order. Portal silk and its aperture mask
 share the building anchor so the opening stays aligned. Ground shadows, selection/placement
 footprints, status overlays, the Healing Seal ground effect, SVG/loading fallbacks, other unit
-kinds and world labels retain ground-sheet projection. Turning the preference off hides
-the compensated meshes immediately; pooled rig/container teardown releases their GPU resources.
+kinds and world labels retain ground-sheet projection. Pooled rig teardown releases
+the compensated meshes and their GPU resources.
 
-In experimental graphics, completed steel mines and pump jacks use the direct model pass
+Completed steel mines and pump jacks use the direct model pass
 over the existing deposits. Active breakers strike 6.3 times per second and move between
 target points in three strokes. Active pump jacks drive a linked crank, beam and piston
 on a 2.4-second cycle. Idle extractors reset to a resting pose on the shared rig.
 
-Both graphics settings use ground-aligned orthographic renders for steel and oil deposits.
+The renderer uses ground-aligned orthographic renders for steel and oil deposits.
 Construction and matches without the direct pass use the same sheet for extractors. Rebuild the shared sheet with
 `node scripts/art/bake-resources.mjs`. Each pose pairs fixed materials and shadow with
 owner paint in adjacent cells. At load time the worker resamples the 156-pixel
@@ -462,7 +454,7 @@ five times per second. Construction and inactive extractors hold a resting pose.
 fog dimming, gold rims and mining marks remain independent of the baked art. The older
 building rigs and procedural deposits cover loading or asset failure.
 
-In experimental graphics, Kriegsia Resource Depots, Barracks, Training Centres,
+Kriegsia Resource Depots, Barracks, Training Centres,
 Vehicle Works, Gun Works and Engineering Complexes assemble in the direct model
 pass once the atlas and renderer are ready. Server `buildProgress` controls the
 foundation, temporary supports or hut ribs, walls, roofs and fittings. Each kind
@@ -471,7 +463,7 @@ The renderer sets the whole pose per entity, so progress can pause or rewind.
 Completion selects the existing finished rig. Other graphics paths retain the
 translucent scaffold. Build times, gameplay footprints and visibility are unchanged.
 
-Completed Kriegsia resource depots in experimental graphics use a shared 3D warehouse
+Completed Kriegsia resource depots use a shared 3D warehouse
 model in the direct pass. A built observation post selects the variant with a rooftop
 lookout. Paint uses the owner tint, and only the roof fan moves with visual time.
 Both versions retain the existing soil and grounding pass. Matches
@@ -486,27 +478,27 @@ share the body's calibrated model scale. All six building kinds share one genera
 entity slot is destroyed. The former depot hardpack generator and bake remain historical
 provenance only; the runtime has no depot-only soil loader or texture. Cultivator depots keep their Nexus art.
 
-Barbed wire and experimental tank traps use the same one-sample-per-world-pixel
+Barbed wire and tank traps use the same one-sample-per-world-pixel
 scale as the unit models. At load time the renderer resamples each source view
 separately, then uses nearest filtering at every zoom. Wire uses a 32×32 frame.
 Each trap frame uses 57×57 including transparent padding, with the pivot scaled
 to keep the feet aligned with the ground marks.
 
-Experimental tank traps select the user-approved grounded four-view atlas in
+Tank traps select the user-approved grounded four-view atlas in
 `client/assets/rigs/tank-trap-grounded-v2`. Entity ID chooses a stable view; each visible
 silhouette spans 32 world pixels without changing the one-tile collision/selection footprint.
 Bodies use fixed neutral steel colors, with no team tint. The three supporting beam ends
 share the model's ground plane. Fifteen oriented boxes from that same model provide
-sun-projected shadows only while the experimental atlas is ready and enabled. A pooled
+sun-projected shadows only while the atlas is ready. A pooled
 entity-owned ground mark combines a translucent support-triangle imprint with darker
 patches at the three feet; it never blinks and leaves the actual terrain visible. These
 marks follow normal building visibility/removal rather than persistent combat-decal history.
-Normal graphics, pending assets and failed assets retain the existing imperative tank trap.
+Pending and failed assets retain the existing imperative tank trap.
 Contiguous tank trap contact graphics share a retained Pixi render group. A change of
 ground mark or loading state repacks that group. Intervening building shadows keep their
 original draw order, and removing the last pooled contact releases the group.
 
-The same preference selects the user-approved sixteen-direction Tank hull and connected
+The Tank sprite uses the user-approved sixteen-direction Tank hull and connected
 turret/barrel strips. Hull frames follow `facing`, turret frames follow `weaponFacing`,
 each rounded to 22.5-degree steps; the modeled turret-ring offset follows the hull independently.
 Hull registration uses the measured deck centre and area; turret registration uses the painted
@@ -515,8 +507,7 @@ The new intermediate views were generated together as coherent eight-view compon
 remaining generated shape differences are accepted in the user approval record.
 The packed frame origins and muzzle landmarks share the upright projection convention.
 No firing-state sprites are required: the normal shot clock drives native flash/tracer
-feedback and a small cannon-only procedural recoil. Missing/pending textures retain the
-existing Tank rig. Disabling the preference restores the existing Tank art.
+feedback and a small cannon-only procedural recoil.
 Scout Cars use sixteen body directions and sixteen independently aimed gun directions, snapped to
 22.5-degree steps. The body owns the rear-deck plate, white center marker and corner lines; the
 plain gun pole stays centered on that mount for every body/weapon pairing. Each body view is
@@ -524,26 +515,25 @@ registered by its exposed wooden-deck corners using uniform model-area scale and
 Magenta source regions become the shaded team-paint mask; headlights, wood, tires and mount
 remain fixed-color. Three conservative body-only shadow boxes come from the same generation
 model; the gun and pole cast no shadow. Both body and contact shadows snap to the body artwork.
-A separate ready-Scout-atlas flag preserves the ordinary proxy during loading and when the
-preference is off. Runtime atlas dimensions are 1920×1920 (32 frames in six columns).
-Command Cars use the user-approved sixteen-heading experimental strip with subtle recessed
+The Scout keeps its loading proxy until the 1920×1920 atlas (32 frames in six columns) is ready.
+Command Cars use the user-approved sixteen-heading strip with subtle recessed
 rectangular headlights, packed gold radio cargo and two central rear antennas. Body size follows
 an antenna-excluded body-area registration at the game Command/Scout length ratio (34.8/40.8).
 The original eight accepted cells remain byte-identical; the user approved the eight intermediate
-views in the fixed-anchor Scout comparison on 2026-12-03. Normal experimental graphics and the
+views in the fixed-anchor Scout comparison on 2026-12-03. The gameplay sprite and the
 retained `command-sixteen-review` Lab profile select exactly the same sixteen-view family.
 The current and historical eight-view strips derive chassis contacts and five conservative cast
 shadow boxes (including the two antenna masts) from their generation model, snapped to the selected
-sprite heading. The shared frame-strip shadow override resolver accepts texture-ready experimental
+sprite heading. The shared frame-strip shadow override resolver accepts texture-ready directional
 vehicle strips as well as explicit Lab overrides, keeping loading/default fallbacks intact.
 See [the Command Car family](../../client/assets/rigs/kriegsia-command-sixteen-v1/README.md) for
 provenance, size uncertainty, review scope and deterministic rebuild commands.
 The other approved Kriegsia NE/SW pairs are archived authoring references and are not selected
-by this preference. Experimental Tank shadows use three bounding boxes derived from the
+in matches. Tank shadows use three bounding boxes derived from the
 same posed generation model: hull, turret, and barrel. The hull shadow snaps to the hull
 sprite heading; the turret/barrel shadows rotate independently around the hull's turret ring.
 Model metres use the same packed world scale as the art. The detailed shadow pass receives
-an explicit ready-Tank-atlas flag, so default graphics and loading fallback retain the older
+an explicit ready-Tank-atlas flag, so loading fallbacks retain the older
 55×34×33 proxy. Collision geometry is unchanged. These are silhouette approximations rather
 than the generation model's wheel, hatch and tube meshes.
 The contact-shadow ellipse also uses that hull footprint and its snapped heading, including
@@ -645,11 +635,10 @@ Both click polygons use the presented projection and reject depth-plane gaps. Ho
 entity-target commands share this picker; marquee and viewport admission retain original bodies.
 Simulation collision, placement, formation spacing, visuals and selection rings are unchanged.
 
-With the experimental-graphics preference enabled (on by default after its one-time rollout), standing infantry sprite point-click proxies
+Standing Rifleman, Machine Gunner and Panzerfaust sprite point-click proxies
 use an authored upright body box: 22×46 world pixels centered 20 pixels above the foot anchor,
-with a 28×52 near-miss box. The normal ground circle remains the marquee footprint. This is a
-presentation-only preference, sent to the Pixi worker as `experimentalGraphicsEnabled`; it
-never changes the authoritative entity, fog admission, collision, or command coordinates.
+with a 28×52 near-miss box, scaled by each unit’s sprite tuning. Standing Sword Disciples use a 22×42 box with a 28×48 near-miss box. The ground circle remains the marquee footprint.
+These bounds leave authoritative entities, fog admission, collision and command coordinates unchanged.
 Deployed MG sprite point-click proxies instead follow a ground rectangle around the abdomen,
 while their collision and marquee footprints remain unchanged.
 
@@ -871,7 +860,7 @@ versions, safe integer ids, finite bounded dimensions/DPR/timings, and shape-mat
 Its payload lifetimes are explicit:
 
 - initialization: transferred canvas, CSS size, DPR, PresentationFrameV2/StaticMapPresentationV2
-  versions, and immutable configuration including the initial experimental-graphics preference;
+  versions, and immutable configuration;
 - map generation: one static-map payload and transferred terrain/elevation copies per generation;
 - durable update: monotonic ground-decal revision plus its detached records;
 - revisioned data: transferred visible/explored copies only when each revision changes;
@@ -883,14 +872,11 @@ Its payload lifetimes are explicit:
   presentation-preference payload currently carries the configurable detailed-unit-shadow boolean so
   disabling it stops worker-side model projection instead of merely hiding the result.
 
-Match renderer preparation uses the initial graphics preference to start the experimental Rifleman
-and Tank replacements concurrently with other assets and await them before `ready`. Experimental
-startup omits the classic Tank atlas. The classic Rifleman sheet remains necessary as the unloaded
-Panzerfaust fallback while its directional pages load; HUD/minimap icons also retain their existing
-sources. Returning to ordinary graphics loads the skipped Tank atlas once before accepting a frame
-in that mode. Preference messages and frames share the worker's serial queue, and mode-asset waits
-fail after fifteen seconds instead of blocking the queue indefinitely. Other roster assets retain
-their existing loading policy; this does not introduce timed background streaming.
+The worker initializes models before loading required sprites. For unavailable model
+families it prepares directional Rifleman and Tank textures alongside other assets before
+`ready`. The Tank icon atlas stays out of the world texture queue. Unloaded Panzerfausts
+share the Rifleman fallback while directional pages load. Required asset waits time out
+after fifteen seconds.
 
 Responses are `ready` after startup assets are ready, `retained`, `presented` with frame id and worker
 update/present timings, `superseded`, bounded `failed`, and `destroyed`. The message builder never
@@ -927,7 +913,7 @@ of angular rasterization error; sub-texel blockers can soften rather than wideni
 atmosphere and directional unit shadows. Players may disable detailed unit shadows, retaining
 lightweight native unit shadows and sunlight.
 
-Experimental graphics attach renderer-owned `visualCliffHeight` data
+The renderer attaches renderer-owned `visualCliffHeight` data
 `{width,height,step,data}` (world-pixel heights) to the static renderer map. The existing directional
 horizon sweep samples this approximate surface in addition to authored elevation for static cliff
 casting/receiving, using the same authored sun, cache resolution and coverage compositor. This field
@@ -1235,20 +1221,19 @@ behind its anchor receives the existing white-edge, 85%-team-fill silhouette whe
 presented frame intersects opaque tower art. A generated eight-source-pixel occupancy grid unions
 fixed and team-paint alpha, preserving transparent lattice openings. A summed-area lookup is built
 once; each frame first rejects disjoint projected bounds, then tests source-alpha occupancy. Queries
-match flat, tilted and experimental upright projection, using current frame bounds/anchors rather
+match flat, tilted and upright projection, using current frame bounds/anchors rather
 than full padded textures. Legacy strips use generated per-frame source-alpha bounds (alpha >=64).
 No runtime readback, extra texture, new fog admission, or movement blocker is introduced. Units in
 front remain full-color. `visionOnly` entities keep their existing dedicated above-fog outline pass.
 
-Experimental cliffs also keep a renderer-only `cliffGroundMap`: its terrain array extends nearest non-ROCK materials beneath the clipped volume, leaving the actual map terrain and collision untouched. Base terrain, animated grass, sand and water share this underlay. Shoreline blue-channel suppression distinguishes cliff/water boundaries from ordinary shores; water depth-distance seeds exclude ROCK. Water meshes stay beneath the cliff art even when their assets finish asynchronously.
+Cliffs also keep a renderer-only `cliffGroundMap`: its terrain array extends nearest non-ROCK materials beneath the clipped volume, leaving the actual map terrain and collision untouched. Base terrain, animated grass, sand and water share this underlay. Shoreline blue-channel suppression distinguishes cliff/water boundaries from ordinary shores; water depth-distance seeds exclude ROCK. Water meshes stay beneath the cliff art even when their assets finish asynchronously.
 
-Authored loam near rock draws a separate world-space material below the cliff art in experimental
-graphics. The loam is continuous along the rock lip. The underlying grass stays in the render pass
+Authored loam near rock draws a separate world-space material below the cliff art. The loam is continuous along the rock lip. The underlying grass stays in the render pass
 so the outer loam mask can break into tufts and exposed clumps. The same mask guides sparse scree into neighboring turf while protecting other
 terrain such as roads or water. Classic's two central cliffs use authored soil fans and breaks,
 with the existing rock, movement, and cover rules.
 
-Cliffs retain ROCK code 1, collision and shot blocking. Single-tile formations remain valid. Experimental graphics and the Map Editor share the same 35° projection. Flat match graphics are unchanged.
+Cliffs retain ROCK code 1, collision and shot blocking. Single-tile formations remain valid. Matches and the Map Editor share the same cliff geometry.
 
 The sandstone candidate keeps the eight-world-pixel landform in `renderer/cliff_field.js` for static shadows and model placement. `cliff_model.js` projects rotated copies of a seven-sided rock mesh into a CPU depth buffer, shades the faces with the map sun and retains muted facets across the darker crowns. A fan of world-space samples along the back and sides exposes a chipped stone rim within the ROCK footprint. World-space placement includes neighboring rocks that project across chunk boundaries. `cliff_contour.js` clips the result to ROCK cells and uploads sparse chunks of at most 16×16 tiles with one nearest-filtered texel per two world pixels on each axis. Terrain and sun changes rebuild the textures. Ordinary frames draw sprites. Replacement, failed builds and teardown release owned textures.
 
@@ -1256,7 +1241,7 @@ The in-game minimap and authoritative editor previews draw cliffs with a warm sa
 
 ## Barracks and training-centre raster grounding
 
-Completed Kriegsia Barracks and Training Centres in experimental graphics use the direct
+Completed Kriegsia Barracks and Training Centres use the direct
 model pass once their atlas textures are ready. Each kind shares a scratch model with
 owner-tinted paint. The Barracks has three static huts. The Training Centre has a cutaway
 classroom and four targets that fold in sequence with visual time, independently of
@@ -1280,8 +1265,7 @@ health-bar clearance without changing placement or selection geometry.
 
 ## Vehicle works, gun works and engineering-complex raster grounding
 
-Completed Kriegsia Vehicle Works and Gun Works use the direct model pass in experimental
-graphics once their atlases are ready. The Vehicle Works displays two unfinished scout cars
+Completed Kriegsia Vehicle Works and Gun Works use the direct model pass once their atlases are ready. The Vehicle Works displays two unfinished scout cars
 and a turretless tank beneath three skylights. These are decorative poses of the unit rigs.
 The Gun Works has one chimney and a moving gantry. Fans and the gantry follow visual time
 independently of production. Both retain soil, owner tint and the 3x3 gameplay footprint.
@@ -1319,9 +1303,9 @@ presses and visible lathe/tooling replace the A1 interior. It preserves the revi
 118-world-pixel roof span, four-pixels-per-unit packing, 208-world-pixel procedural
 soil. Runtime body scale and health-bar clearance follow the footprint calibration. Exact original A1 sources remain as provenance.
 
-### Experimental Sword Disciple directional family
+### Sword Disciple directional family
 
-Experimental Graphics selects the user-approved `sword-disciple-sixteen-v1`
+The renderer selects the user-approved `sword-disciple-sixteen-v1`
 family for `warrior` (Sword Disciple). All16 headings exist: N, NNE, NE, ENE, E,
 ESE, SE, SSE, S, SSW, SW, WSW, W, WNW, NW and NNW. Two1280×1920 atlas pages
 store eight headings each (0..7 and8..15), using160×192 cells. All160 approved
@@ -1354,7 +1338,7 @@ currently visible unit records each frame, separately from the worker's XY-only 
 compatibility cache, and clears it at teardown. This is presentation only: aggro, target
 acquisition, command handling and attack/damage timing remain server-authoritative.
 
-Occupied trenches, missing textures and Experimental Graphics opt-out retain the
+Occupied trenches and missing textures retain the
 original production strip. Bow Disciples and evolved Adepts are unaffected. Approval
 records beside the source families retain exact hashes and scope; historical
 `candidate`/`review` directory names remain source provenance.

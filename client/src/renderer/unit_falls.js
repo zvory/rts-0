@@ -40,7 +40,6 @@ export function unitFallsFor(renderer) {
         if (
           now < entry.received ||
           pool()?.get(id) !== instance ||
-          (!renderer._experimentalGraphicsEnabled && !pose.master) ||
           (live && (entry.start !== null || now - entry.received > 500 || !matches(instance.lastPose, pose)))
         ) {
           finish(id, entry);

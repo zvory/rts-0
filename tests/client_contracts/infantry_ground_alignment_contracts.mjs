@@ -1,14 +1,14 @@
 import assert from 'node:assert/strict';
 import {STRIP as rifleman} from '../../client/src/renderer/rigs/rifleman_sixteen_metadata.js';
 import {STRIP as trenchMg} from '../../client/src/renderer/rigs/infantry_machine_gunner_55_metadata.js';
-import {EXPERIMENTAL_RIFLEMAN_TRENCH, infantrySpriteTuning} from '../../client/src/config.js';
+import {INFANTRY_TRENCH, infantrySpriteTuning} from '../../client/src/config.js';
 import {STRIP as mg} from '../../client/src/renderer/rigs/machine_gunner_sixteen_metadata.js';
 import {PANZERFAUST_COMBINED_PAGES} from '../../client/src/renderer/rigs/panzerfaust_combined_review.js';
 import {scaleDirectionalInfantryStrip} from '../../client/src/renderer/rigs/infantry_visual_scale.js';
 import {frameStripFrameIndex,frameStripSpriteOffset,frameStripWorldScale} from '../../client/src/renderer/rigs/frame_strip_runtime.js';
 import {infantryGroundAnchor} from '../../client/src/renderer/rigs/infantry_ground_alignment.js';
 import {rigContainerScale} from '../../client/src/renderer/rigs/animation.js';
-import {experimentalInfantryMuzzle} from '../../client/src/renderer/rigs/infantry_pose_animation.js';
+import {infantryMuzzle} from '../../client/src/renderer/rigs/infantry_pose_animation.js';
 import {uprightBodyCorners} from '../../client/src/renderer/upright_unit_sprite.js';
 import {selectionProxyForEntity} from '../../client/src/input/selection_projection.js';
 import {frameStripRuntimeColorAdjustment} from '../../client/src/renderer/rigs/frame_strip_color_profile.js';
@@ -21,18 +21,18 @@ for(const [kind,source] of families){
  const tuning=infantrySpriteTuning(kind);
  assert.equal(strip.worldScale,source.worldScale*(.7*1.1*tuning.size),'sprite scale follows the role calibration');
  const entity={id:1,kind,x:400,y:300,state:'idle',panzerfaustLoaded:true,setupState:'packed'};
- const ring=_ringRadius.call({_experimentalRiflemanFrameStrip:()=>({strip})},entity);
+ const ring=_ringRadius.call({_infantryFrameStrip:()=>({strip})},entity);
  const anchor=infantryGroundAnchor(entity);
  const previousRadius=kind==='machine_gunner'?10:9;
  assert(Math.abs(ring.rx-(previousRadius+6)*1.1)<1e-9,'entire selection oval grows by 10%');
- const proxy=selectionProxyForEntity(entity,32,null,true);
+ const proxy=selectionProxyForEntity(entity, 32);
  assert(Math.abs(proxy.footprint.radiusPx-previousRadius*1.1)<1e-9,'marquee footprint follows enlarged physical radius');
  const bounds=points=>({width:Math.max(...points.map(p=>p.x))-Math.min(...points.map(p=>p.x)),height:Math.max(...points.map(p=>p.y))-Math.min(...points.map(p=>p.y))});
  const close=(actual,expected)=>assert(Math.abs(actual-expected)<1e-9);
  const trenchTuning=infantrySpriteTuning(kind,true);
  const trenchClickHeight=((46-15)*1.1*trenchTuning.size+4*1.1-trenchTuning.sink)*.85;
  for(const [extras,width,height] of [[{},28,52*1.1*tuning.size],[{occupiedTrenchId:1},28*.85,trenchClickHeight],...(kind==='machine_gunner'?[[{setupState:'deployed',facing:0,weaponFacing:0},58,22*1.1*tuning.size]]:[])]){
-  const click=selectionProxyForEntity({...entity,...extras},32,null,true);
+  const click=selectionProxyForEntity({...entity,...extras}, 32);
   const box=bounds(click.clickFootprint.points);
   close(box.width,width*1.1*(extras.occupiedTrenchId?trenchTuning.size:tuning.size));close(box.height,height);
  }
@@ -62,7 +62,7 @@ for(const [kind,source] of families){
    const actual=tiltScreen(view,corners[0]),expected=tiltScreen(view,ground);
    assert(Math.abs(actual.y-expected.y)<1e-8,'projected sprite bottom meets projected oval bottom at all depths');
   }
-  const muzzle=experimentalInfantryMuzzle(strip,entity,frame);
+  const muzzle=infantryMuzzle(strip,entity,frame);
   const sourcePoint=strip.poseGeometry.muzzleByFrame[frame],pivot=strip.frameOrigins[frame];
   const pixelY=pivot[1]+sourcePoint.y/strip.worldScale;
   const renderedY=anchor.y+(pixelY-strip.anchorY*strip.frameHeight)*strip.worldScale+offset.y;
@@ -87,8 +87,8 @@ const helmetOffsets = aimingStrips.map((source, index) => {
  const frame = frameStripFrameIndex(strip, entity, occupied, { strip });
  const pivotOffset = (strip.anchorY * strip.frameHeight - strip.frameOrigins[frame][1]) * strip.worldScale;
  const poseOffset = frameStripSpriteOffset(strip, frame, occupied).y - pivotOffset;
- const sink = EXPERIMENTAL_RIFLEMAN_TRENCH.sinkPx * strip.infantryVisualScale;
- const muzzle = experimentalInfantryMuzzle(strip, entity, frame, 1, true, EXPERIMENTAL_RIFLEMAN_TRENCH.sinkPx, occupied);
+ const sink = INFANTRY_TRENCH.sinkPx * strip.infantryVisualScale;
+ const muzzle = infantryMuzzle(strip, entity, frame, 1, true, INFANTRY_TRENCH.sinkPx, occupied);
  assert(Math.abs(muzzle.y - (strip.poseGeometry.muzzleByFrame[frame].y + poseOffset + sink)) < 1e-9);
  return -eastHelmetTop[index] * strip.infantryVisualScale + poseOffset + sink;
 });
@@ -106,8 +106,8 @@ for (const setupState of ['deployed','setting_up','tearing_down']) {
  }
 }
 
-const { _experimentalRiflemanFrameStrip: infantryRoute } = await import('../../client/src/renderer/experimental_graphics.js');
-const infantryRenderer = { _experimentalGraphicsEnabled: true, _visualFrameStripTextureFor: () => ({}) };
+const { _infantryFrameStrip: infantryRoute } = await import('../../client/src/renderer/directional_strips.js');
+const infantryRenderer = { _visualFrameStripTextureFor: () => ({}) };
 const deployedMg = { kind: 'machine_gunner', setupState: 'deployed', facing: 0 };
 const { strip: proneStrip } = infantryRoute.call(infantryRenderer, deployedMg);
 const { strip: occupiedStrip } = infantryRoute.call(infantryRenderer, { ...deployedMg, occupiedTrenchId: 1 });
@@ -123,7 +123,7 @@ const northwestScale = frameStripWorldScale(occupiedStrip, northwestMg, occupied
 assert(Math.abs(northwestScale - trenchMg.worldScale * (0.7 * 1.1 * 1.44)) < 1e-9);
 assert.equal(frameStripWorldScale(occupiedStrip, northwestMg, occupied), northwestScale);
 assert.equal(frameStripWorldScale(occupiedStrip, northwestMg, {}, northwestFrame), occupiedStrip.worldScale);
-const northwestClick = selectionProxyForEntity(northwestMg, 32, null, true).clickFootprint;
+const northwestClick = selectionProxyForEntity(northwestMg, 32).clickFootprint;
 const clickXs = northwestClick.points.map(point => point.x);
 assert.equal((Math.min(...clickXs) + Math.max(...clickXs)) / 2, northwestMg.x + 2);
 
@@ -132,9 +132,9 @@ const [pivotX, pivotY] = occupiedStrip.frameOrigins[northwestFrame];
 const sourceMuzzle = occupiedStrip.poseGeometry.muzzleByFrame[northwestFrame];
 const offset = frameStripSpriteOffset(occupiedStrip, northwestFrame, occupied, northwestMg);
 const scale = rigContainerScale(occupied);
-const sink = EXPERIMENTAL_RIFLEMAN_TRENCH.sinkPx * occupiedStrip.infantryVisualScale;
-const muzzle = experimentalInfantryMuzzle(occupiedStrip, northwestMg, northwestFrame, scale, true,
-  EXPERIMENTAL_RIFLEMAN_TRENCH.sinkPx, occupied);
+const sink = INFANTRY_TRENCH.sinkPx * occupiedStrip.infantryVisualScale;
+const muzzle = infantryMuzzle(occupiedStrip, northwestMg, northwestFrame, scale, true,
+  INFANTRY_TRENCH.sinkPx, occupied);
 const pixelX = pivotX + sourceMuzzle.x / occupiedStrip.worldScale;
 const pixelY = pivotY + sourceMuzzle.y / occupiedStrip.worldScale;
 assert(Math.abs(muzzle.x - northwestMg.x - ((pixelX - occupiedStrip.anchorX * occupiedStrip.frameWidth) * northwestScale + offset.x) * scale) < 1e-9);
@@ -153,7 +153,7 @@ assert.equal(panzerfaustStrip.panzerfaustHeadingIndices[0], 10, 'the launcher se
 for (const panzerfaustLoaded of [true, false]) {
   const occupant = { ...panzerfaust, panzerfaustLoaded };
   const frame = frameStripFrameIndex(panzerfaustStrip, occupant, recentMovement);
-  const hitXs = selectionProxyForEntity(occupant, 32, null, true).clickFootprint.points.map(point => point.x);
+  const hitXs = selectionProxyForEntity(occupant, 32).clickFootprint.points.map(point => point.x);
   assert.equal(frame, panzerfaustLoaded ? 6 : 66);
   assert.equal((Math.min(...hitXs) + Math.max(...hitXs)) / 2, occupant.x - 4.5);
   const [pivotX] = panzerfaustStrip.frameOrigins[frame];
@@ -167,9 +167,9 @@ for (const panzerfaustLoaded of [true, false]) {
 const {WARRIOR_PNG_FRAME_STRIP:classicSword}=await import('../../client/src/renderer/rigs/warrior_png_strip.js');
 const {infantryFrameAlignmentY,infantryGroundShadowAlignmentY,isDirectionalInfantryStrip}=await import('../../client/src/renderer/rigs/infantry_ground_alignment.js');
 const swordsman={id:1,kind:'warrior',x:400,y:300,state:'idle'};
-const {strip:sword}=infantryRoute.call({_experimentalGraphicsEnabled:true,_visualFrameStripTextureFor:()=>({})},swordsman);
+const {strip:sword}=infantryRoute.call({_visualFrameStripTextureFor:()=>({})},swordsman);
 assert(sword.frameCount>=48,'grounding covers the active production attack family as well as idle/run');
-const swordRing=_ringRadius.call({_experimentalRiflemanFrameStrip:()=>({strip:sword})},swordsman);
+const swordRing=_ringRadius.call({_infantryFrameStrip:()=>({strip:sword})},swordsman);
 const swordGround=infantryGroundAnchor(swordsman);
 assert(Math.abs(swordGround.y-swordsman.y-swordRing.cy-swordRing.ry)<1e-9,'Sword Disciple uses bottom of its unchanged selection oval');
 assert(swordRing.cy>0,'existing Sword Disciple oval centre is preserved');
@@ -188,9 +188,9 @@ for(let frame=0;frame<sword.frameCount;frame++){
  }
  assert.equal(infantryFrameAlignmentY(sword,frame,{occupiedTrench:true}),0,'trench registration remains unchanged');
 }
-const swordProxy=selectionProxyForEntity(swordsman,32,null,true),classicProxy=selectionProxyForEntity(swordsman,32,null,false);
+const swordProxy=selectionProxyForEntity(swordsman, 32),trenchProxy=selectionProxyForEntity({...swordsman,occupiedTrenchId:1},32);
 assert.equal(swordProxy.uprightAnchor.y,swordGround.y,'point-click body follows translated sword sprite');
-assert.equal(swordProxy.footprint.radiusPx,classicProxy.footprint.radiusPx,'collision/marquee footprint remains unchanged');
+assert.equal(swordProxy.footprint.radiusPx,trenchProxy.footprint.radiusPx,'collision/marquee footprint remains unchanged');
 assert.equal(infantryGroundAnchor({...swordsman,occupiedTrenchId:1}).y,swordsman.y);
 console.log('Sword Disciple: all-frame oval-bottom projection, contact translation, click anchor and unchanged classic/trench/marquee behavior passed.');
 

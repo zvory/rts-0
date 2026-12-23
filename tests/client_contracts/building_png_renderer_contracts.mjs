@@ -392,7 +392,6 @@ try {
   const trapColors = new Map([[2, 0xff0000]]);
   const trapState = {playerId: 99, players: [{id: 2, color: "#ff0000"}], spectator: true};
   const clearSeen = () => { for (const seen of Object.values(renderer._seen)) seen.clear(); };
-  renderer._experimentalGraphicsEnabled = true;
   renderer._drawBuilding(trap, trapColors, trapState);
   assert(!renderer._liveRigPools.buildingRigs.has(trap.id), "pending tank-trap artwork retains legacy fallback");
   renderer._buildingPngRigAtlasTextures.set(KIND.TANK_TRAP, PIXI.Texture.from("trap-atlas-test"));
@@ -402,18 +401,11 @@ try {
   const paintedTrap = renderer._liveRigPools.buildingRigs.get(trap.id);
   assert(paintedTrap?.parts.size === 1, "ready experimental trap uses one fixed-color sprite");
   assert(paintedTrap.parts.get("sprite.base").display.tint === 0xffffff, "tank-trap steel never receives team tint");
-  renderer._experimentalGraphicsEnabled = false;
-  clearSeen();
-  renderer._drawBuilding(trap, trapColors, trapState);
-  renderer._sweep();
-  assert(paintedTrap.container.visible === false, "disabling experimental art immediately hides the PNG rig");
-  assert(renderer._pools.buildings.get(trap.id)?.visible === true, "normal graphics retains legacy trap body");
   // The raster body cancels map tilt; its HP anchor must cancel the same warp.
-  const previousTilt = renderer._mapTiltDegrees, previousExperimental = renderer._experimentalGraphicsEnabled;
+  const previousTilt = renderer._mapTiltDegrees;
   const previousScreen = renderer.app.renderer.screen;
   renderer.app.renderer.screen = { width: 640, height: 480 };
   renderer.world.x = renderer.world.y = 0; renderer.world.scale.x = 1;
-  renderer._experimentalGraphicsEnabled = true;
   renderer._mapTiltDegrees = 55;
   renderer._buildingPngRigAtlasTextures.set(KIND.BARRACKS, PIXI.Texture.from("military-hp-test"));
   const military = { id: 998, kind: KIND.BARRACKS, x: 160, y: 160, hp: 98, maxHp: 98 };
@@ -424,7 +416,6 @@ try {
   strictAssert.equal(hp.y, hpPoint.y, "HP anchor shares the raster's upright projection");
   renderer._buildingPngRigAtlasTextures.delete(KIND.BARRACKS);
   renderer._mapTiltDegrees = previousTilt;
-  renderer._experimentalGraphicsEnabled = previousExperimental;
   renderer.app.renderer.screen = previousScreen;
   const entity = {
     id: 506,
@@ -550,7 +541,6 @@ try {
   assert(depotBody.atlas === depotAtlas && nexusBody._destroyed,
     "owner faction changes replace the Nexus with unchanged Kriegsia depot art");
   const models = [];
-  renderer._experimentalGraphicsEnabled = true;
   renderer._kjExperiment = { renderBuilding: (_, e) => models.push(!!e.observationPost) };
   renderer._drawBuilding(nexus, colorByOwner, state);
   renderer._drawBuilding({ ...nexus, observationPost: true }, colorByOwner, state);
@@ -565,14 +555,15 @@ try {
   for (const kind of modelKinds) {
     const building = { ...military, kind, owner: 2 };
     renderer._buildingPngRigAtlasTextures.set(kind, PIXI.Texture.from(kind));
-    renderer._experimentalGraphicsEnabled = true;
     renderer._drawBuilding(building, colorByOwner, state);
     renderer._drawBuilding({ ...building, buildProgress: 0.5 }, colorByOwner, state);
-    renderer._experimentalGraphicsEnabled = false;
+    const modelsForKind = renderer._kjExperiment;
+    delete renderer._kjExperiment;
     renderer._drawBuilding({ ...building, buildProgress: 0.5 }, colorByOwner, state);
     assert(renderer._liveRigPools.buildingRigs.get(building.id)?.container.alpha === 0.45,
       "construction without model graphics retains the translucent raster");
     renderer._drawBuilding(building, colorByOwner, state);
+    renderer._kjExperiment = modelsForKind;
     renderer._buildingPngRigAtlasTextures.delete(kind);
   }
   strictAssert.deepEqual(directModels, modelKinds.flatMap(kind => [[kind, 0xc85050, military.buildProgress], [kind, 0xc85050, 0.5]]),

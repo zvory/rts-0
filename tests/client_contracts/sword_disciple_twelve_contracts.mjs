@@ -5,7 +5,7 @@ import {PNG} from 'pngjs';
 import {STRIP} from '../../client/src/renderer/rigs/sword_disciple_twelve_metadata.js';
 import {KIND,STATE,WEAPON_KIND} from '../../client/src/protocol.js';
 import {frameStripFrameIndex,frameStripSpriteOffset} from '../../client/src/renderer/rigs/frame_strip_runtime.js';
-import {_experimentalRiflemanFrameStrip as route} from '../../client/src/renderer/experimental_graphics.js';
+import {_infantryFrameStrip as route} from '../../client/src/renderer/directional_strips.js';
 const root=new URL('../../client/assets/rigs/sword-disciple-twelve-v1/',import.meta.url),rigs=new URL('../',root),read=(f,r=root)=>JSON.parse(fs.readFileSync(new URL(f,r))),mapping=read('generated/registration.json').sourceMapping;
 assert.deepEqual(STRIP,read('generated/strip.json'));assert.equal(STRIP.worldScale,.5);assert.equal(STRIP.frameCount,120);assert.equal(STRIP.reviewFrameSequence,undefined);
 for(const name of ['sword-disciple-twelve-v1','sword-disciple-intermediate-candidate-v2','sword-disciple-intermediate-ene-ssw-candidate-v1']){
