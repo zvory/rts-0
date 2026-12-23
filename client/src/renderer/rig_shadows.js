@@ -16,7 +16,7 @@ mat4 pose(int row) {
 `;
 }
 
-export function rigProject(mode) {
+export function rigProject(mode, flash = false) {
   const clip = mode === "clip";
   return `
   ${clip ? `
@@ -24,7 +24,7 @@ export function rigProject(mode) {
     mat4 posed = mat4(aM0,aM1,aM2,aM3) * (pose(int(aInfo.x)) * (1. - aInfo.y) + pose(int(aInfo.x)+1) * aInfo.y);
     vec3 pos = (posed * vec4(aCorner,1.)).xyz;
     pos.y -= aInfo.w;` : `
-    mat4 vehiclePose = pose(gl_InstanceID);
+    mat4 vehiclePose = pose(${flash ? "int(aFlash.w)" : "gl_InstanceID"});
     if (vehiclePose[3].w == 0.) {gl_Position = vec4(2.,2.,2.,1.); return;}
     if (aJoint.y >= 0.) {
       ${tracksGLSL("aJoint.y")}
