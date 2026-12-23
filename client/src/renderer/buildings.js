@@ -187,6 +187,10 @@ function drawBuildingBody(e, colorByOwner, state, ts, w, h, underConstruction, b
   }
   if (usePngRig && e.kind === KIND.RESOURCE_DEPOT && e.factionId !== "cultivators" && !underConstruction) {
     drawResourceDepotGrounding(this, e, bodyAlpha);
+    if (this._experimentalGraphicsEnabled && this._kjExperiment) {
+      this._kjExperiment.renderBuilding(this, e, this._tintFor(e.owner, colorByOwner), rendererVisualNow(this) / 1000);
+      return;
+    }
   }
   if (e.kind === KIND.OBSERVATION_POST && usePngRig) {
     const contact = this._slot("buildingShadows", e.id);

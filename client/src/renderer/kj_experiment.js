@@ -29,6 +29,7 @@ import { build as war_adept } from "./kj_war_adept.js";
 import { build as wind_adept } from "./kj_wind_adept.js";
 import { build as warrior } from "./kj_warrior.js";
 import { build as bow_novice } from "./kj_bow_novice.js";
+import { build as resourceDepot } from "./resource_depot_model.js";
 const builders = {
   magic_adept, war_adept, wind_adept, warrior, bow_novice,
   tank,
@@ -64,6 +65,31 @@ export function createKjExperiment() {
   return {
     supports: (kind, entity) => !entity?.daoMaster && Object.hasOwn(builders, kind),
     groups,
+    renderBuilding(renderer, entity, color, time) {
+      const modelKind = entity.kind === KIND.RESOURCE_DEPOT && entity.observationPost ? "depot_lookout" : entity.kind;
+      const pool = renderer._liveRigPools.liveUnitRigs;
+      let instance = pool.get(entity.id);
+      if (instance?.kjKind !== modelKind) {
+        instance?.destroy();
+        instance = createInstance(modelKind);
+        pool.set(entity.id, instance);
+      }
+      renderer._seen.liveUnitRigs.add(entity.id);
+      const { container, model } = instance;
+      if (!container.parent) renderer.layers.units.addChild(container);
+      container.visible = true;
+      container.position.set(entity.x, entity.y);
+      applyWorldYDepth(container, entity);
+      stage.clear();
+      stage.add(model.root);
+      stage.position.y = stage.rotation.y = 0;
+      stage.scale.setScalar(1);
+      model.update(time, hexToInt(color));
+      const fits = lighting.sync(renderer._map?.sun);
+      sun.castShadow = groups.selfShadow =
+        renderer._castShadowsEnabled && renderer._projectedUnitShadows?.unitShadowsEnabled === true && fits;
+      groups.push(renderer, stage, modelKind, instance, false, null, 0);
+    },
     render(renderer, entity, options) {
       const selfShadow = lighting.sync(renderer._map?.sun);
       const { kind } = entity;
@@ -182,7 +208,9 @@ export function createKjExperiment() {
     sun.shadow.dispose();
   }
   function buildRig(kind) {
-    const model = builders[kind](THREE, kind, mergeGeometries);
+    const model = kind === KIND.RESOURCE_DEPOT || kind === "depot_lookout"
+      ? resourceDepot(THREE, kind === "depot_lookout")
+      : builders[kind](THREE, kind, mergeGeometries);
     const assets = new Set();
     model.root.traverse((part) => {
       // Muzzle flashes emit light and should never cast shadows.
@@ -191,6 +219,7 @@ export function createKjExperiment() {
       }
       if (part.geometry) assets.add(part.geometry);
       if (part.material) assets.add(part.material);
+      if (part.material?.map) assets.add(part.material.map);
       if (part.isInstancedMesh) assets.add(part);
     });
     return {

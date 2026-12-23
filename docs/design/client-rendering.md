@@ -374,7 +374,11 @@ five times per second. Construction and inactive extractors hold a resting pose.
 fog dimming, gold rims and mining marks remain independent of the baked art. The older
 building rigs and procedural deposits cover loading or asset failure.
 
-Experimental Kriegsia resource depots use the user-approved slab-free warehouse atlas
+Completed Kriegsia resource depots in experimental graphics use a shared 3D warehouse
+model in the direct pass. A built observation post selects the variant with a rooftop
+lookout. Paint uses the owner tint, and only the roof fan moves with visual time.
+Both versions retain the existing soil and grounding pass. Construction and matches
+without the direct model renderer retain the slab-free warehouse atlas
 in `client/assets/rigs/resource-depot-warehouse-v1`. Fixed materials and neutral paint
 occupy separate frames, so only painted surfaces receive team tint. The body is scaled
 384/368 around its registered ground anchor; the gameplay footprint remains 128×128 world
