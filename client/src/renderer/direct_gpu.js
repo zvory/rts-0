@@ -154,7 +154,7 @@ export class DirectGpu {
       gl.depthMask(true);
       gl.clearDepth(1);
       gl.clear(gl.DEPTH_BUFFER_BIT);
-      if (!isolated) this.pixels.begin(gpu, width, height);
+      if (!isolated) this.pixels.begin(gpu, width, height, pixi.resolution);
       for (const group of groups) {
         if (!group.targets.length) continue;
         update(group, uniforms, isolated ? null : world, cx, cy);
