@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { wreckMesh } from "../../client/src/renderer/wreck_mesh.js";
+import { particleMesh } from "../../client/src/renderer/particle_mesh.js";
 import { drawWreckEffect, wreckKinds } from "../../client/src/renderer/wreck_effect.js";
 
 let released = 0;
@@ -44,7 +44,7 @@ const P = {
 
 // Packed tint and opacity are quantized once per particle. Keep disk and
 // spark indices in insertion order even when a frame reuses a larger buffer.
-const mesh = wreckMesh(P);
+const mesh = particleMesh(P);
 mesh.disk(2, 4, 1, 0x123456, 0.5);
 mesh.spark(0, 0, 1, 0, 2, 0xff0000, 1);
 mesh.finish();

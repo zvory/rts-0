@@ -1,3 +1,4 @@
+import { feedbackMesh } from "./feedback_mesh.js";
 import { installWorldProjection } from "./world_projection.js";
 import { resetUnitModels, destroyUnitModels } from "./unit_model_loader.js";
 import { configureOverlayBatching } from "./frame_batching.js";
@@ -279,7 +280,7 @@ export class Renderer {
     this.layers.fog.addChild(this._fogGfx);
     this._groundFeedbackGfx = new PIXI.Graphics();
     this.layers.groundFeedback.addChild(this._groundFeedbackGfx);
-    this._feedbackGfx = new PIXI.Graphics();
+    this._feedbackGfx = feedbackMesh(PIXI);
     this.layers.feedback.addChild(this._feedbackGfx);
     this._resourceModels = new ResourceModels(PIXI, this);
     this._compactImpacts = new CompactImpacts(PIXI, this);
@@ -879,6 +880,7 @@ export class Renderer {
       this._drawSafely("rallyPoints", () => this._drawRallyPoints(feedbackView));
       this._drawSafely("resourceMiningPreview", () => this._drawResourceMiningPreview(feedbackView));
       this._drawSafely("muzzleFlashes", () => this._drawMuzzleFlashes(feedbackView, colorByOwner));
+      this._feedbackGfx.finish?.();
       this._drawSafely("missToasts", () => this._drawMissToasts(feedbackView));
     });
     time("renderer.placement", () => {

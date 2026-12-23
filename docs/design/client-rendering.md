@@ -1145,6 +1145,16 @@ starts at its first MuzzleFire frame (0.35 s). A single 7.5 px yellow streak
 travels to the fixed event endpoint using the launch range rounded up to whole
 ticks at 2,700 px/s. It continues independently of the shooter's movement or death.
 
+### Combat effect geometry
+
+The airborne feedback layer reuses one colored mesh for mortar dust, flying
+rounds, exhaust, tracers and procedural flashes and impacts. Emit primitives
+in painter order and finish once per frame after muzzle flashes. Use 32-bit
+indices because the combined layer can exceed 65,535 vertices. Joined lines
+and polygons use Pixi's tessellation. Ground shadows stay in their original
+graphics layer with targeting rings. Atlas impacts and glows retain their
+separate pools and blend modes.
+
 ### Bullet impacts
 
 Rifle and machine-gun hits on visible vehicle bodies draw three small sparks

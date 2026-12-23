@@ -1,4 +1,4 @@
-import { wreckMesh } from "./wreck_mesh.js";
+import { particleMesh } from "./particle_mesh.js";
 import { KIND } from "../protocol.js";
 
 const guns = new Set([KIND.MORTAR_TEAM, KIND.ANTI_TANK_GUN, KIND.ARTILLERY]);
@@ -13,7 +13,7 @@ export const wreckKinds = new Set([
 // Keep particles above opaque direct draws and isolated fading models alike.
 export function drawWreckEffect(instance, kind, slot, age) {
   const { container } = instance;
-  const g = (instance.plume ??= container.parent.addChild(wreckMesh(PIXI)));
+  const g = (instance.plume ??= container.parent.addChild(particleMesh(PIXI)));
   g.position.copyFrom(container.position);
   g.zIndex = container.zIndex + 1;
   g.scale.copyFrom(container.scale);
