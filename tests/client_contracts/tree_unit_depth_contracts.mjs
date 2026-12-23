@@ -251,6 +251,7 @@ try {
   assert.equal(forestEntry.group.visible, true,
     "drawing a forest silhouette reactivates its retained filter group");
   const forestFilter = forestEntry.filter;
+  assert.equal(forestFilter.clipToViewport, false, "forest silhouettes survive tilted viewport edges");
   const concealmentFilter = renderer._concealmentUnitOutlineFilter;
   renderer.destroy();
   assert.equal(forestFilter.destroyed, true, "per-unit forest outline filters are released on teardown");

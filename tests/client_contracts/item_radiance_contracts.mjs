@@ -1,3 +1,4 @@
+import { unitFallsFor } from "../../client/src/renderer/unit_falls.js";
 import {
   prepareEntitySnapshots,
   preparedPresentationEntityRecord,
@@ -183,6 +184,21 @@ try {
       live.itemGlow.visible !== false,
     "three items add bloom and increase rim strength",
   );
+  assert(rim.options.clipToViewport === false && blur.options.clipToViewport === false,
+    "projected item filters retain coverage outside the flat viewport");
+  live.container.visible = true;
+  live.lastPose = { ...unit, owner: 1, alpha: 1, draw() { body.texture = "fall-slot"; } };
+  const falls = unitFallsFor({
+    _liveRigPools: { liveUnitRigs: new Map([[12, live]]) },
+    _seen: { liveUnitRigs: new Set() },
+    _experimentalGraphicsEnabled: true,
+    visualNow: () => 1100,
+  });
+  assert(falls.start({ deathEntityId: 12, kind: unit.kind, owner: 1 }));
+  live.itemGlow.visible = false;
+  falls.draw(1150);
+  assert(live.itemGlow.visible && live.itemGlow.texture === "fall-slot",
+    "a falling disciple's halo follows its new isolated texture slot");
   unit.itemRadianceTier = 6;
   body.texture = "moving-frame";
   updateItemRadiance(live, unit, 1200);

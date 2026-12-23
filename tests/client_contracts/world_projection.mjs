@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { installWorldProjection, drawWorld } from "../../client/src/renderer/world_projection.js";
+import { presentBattlefield } from "../../client/src/renderer/map_tilt.js";
 import { tiltScreen } from "../../client/src/camera_tilt.js";
 
 const previous = globalThis.PIXI;
@@ -56,6 +57,32 @@ try {
     assert.throws(() => drawWorld(owner), /draw/);
     assert.deepEqual([world.x, world.y, camera.degrees], [140, 110, 0]);
   }
+  globalThis.PIXI.Rectangle = class {
+    constructor(x, y, width, height) { Object.assign(this, { x, y, width, height }); }
+  };
+  renderer.resolution = 2;
+  world.scale = { x: 2, y: 2 };
+  const layer = { filterArea: null, getLocalBounds: () => ({
+    minX: -10000, minY: -10000, maxX: 10000, maxY: 10000,
+  }) };
+  const filter = { clipToViewport: true };
+  const owner = { app, world, _worldProjection: camera, _mapTiltDegrees: 45,
+    layers: { concealmentUnitOutlines: layer }, _concealmentUnitOutlineFilter: filter };
+  app.render = () => {
+    assert.equal(filter.clipToViewport, false);
+    const area = layer.filterArea;
+    assert.ok(area.width < 240 && area.height < 160, "distant reveals cannot expand the filter to map size");
+    for (const x of [0, 240]) for (const y of [0, 160]) {
+      const ground = tiltScreen({ viewW: 240, viewH: 160, mapTilt: 45 }, { x, y }, true);
+      const u = (ground.x - world.x) / 2 - area.x;
+      const v = (ground.y - world.y) / 2 - area.y;
+      assert.ok(u > 0 && u < area.width && v > 0 && v < area.height);
+    }
+    throw Error("projection interrupted");
+  };
+  assert.throws(() => presentBattlefield(owner), /projection interrupted/);
+  assert.equal(layer.filterArea, null);
+  assert.equal(filter.clipToViewport, true);
 } finally {
   if (previous === undefined) delete globalThis.PIXI;
   else globalThis.PIXI = previous;

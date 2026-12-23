@@ -1,3 +1,4 @@
+import { updateItemRadiance } from "./item_radiance.js";
 import { KIND } from "../protocol.js";
 
 const ease = (x) => {
@@ -62,6 +63,9 @@ export function unitFallsFor(renderer) {
           instance.container.alpha =
             pose.alpha * (rifle ? Math.min(1, (650 - age) / 175) : 1 - ease((age - 520) / 190));
           pose.draw(renderer, instance, pose, age, shadow);
+          // Isolation slots change as other units fade. Rebind the halo to this
+          // frame's body and restore its visibility before upright projection.
+          if (pose.itemRadianceTier) updateItemRadiance(instance, pose, now);
         }
         renderer._seen.liveUnitRigs.add(id);
       }

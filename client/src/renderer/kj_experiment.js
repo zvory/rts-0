@@ -113,14 +113,15 @@ export function createKjExperiment() {
         (context.frameStripMoving ? 1 << 16 : 0) | (context.busy ? 1 << 17 : 0) |
         (motion.shotAge < 0.8 ? 1 << 18 : 0) | (motion.rocketRackCount << 19);
       instance.container.alpha = context.shotRevealAlpha ?? options.alpha ?? 1;
+      const itemRadianceTier = disciple ? cultivatorItemTier(entity) : 0;
       if (options.poolName === "liveUnitRigs") {
         instance.lastPose = (disciple || kind === KIND.WORKER) && !context.occupiedTrench
-          ? { kind, owner: entity.owner, params, facing, shadow, alpha: instance.container.alpha, draw: drawFall }
+          ? { kind, owner: entity.owner, params, facing, shadow, itemRadianceTier, alpha: instance.container.alpha, draw: drawFall }
           : null;
       }
       instance.container.visible = true;
       applyWorldYDepth(instance.container, entity);
-      if (disciple) instance.radiant = !!cultivatorItemTier(entity);
+      instance.radiant = !!itemRadianceTier;
       groups.push(renderer, stage, kind, instance, false, shadow, pose);
       if (instance.model.muzzle) {
         instance.model.muzzle.getWorldPosition(tip).project(camera);
