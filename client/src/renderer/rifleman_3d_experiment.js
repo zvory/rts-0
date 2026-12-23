@@ -36,7 +36,7 @@ export async function createRifleman3dExperiment(panzerfaust = false) {
   camera.updateMatrixWorld();
   const ground = new THREE.Vector3().project(camera);
   // Clip and anchor at a single world height so turning never moves the trench cut.
-  const soilY = 1.21;
+  const soilY = 0.91;
   const trenchBase = (1 - new THREE.Vector3(0, soilY, 0).project(camera).y) / 2;
   const groups = new ModelGroups(ModelBatches, THREE, scene, camera, modelSize, soilY, mergeGeometries);
   const instances = new Set();
@@ -144,6 +144,10 @@ export async function createRifleman3dExperiment(panzerfaust = false) {
         };
       }
       groups.push(renderer, human, entity.kind, instance, entrenched, shadow, pose);
+      // Keep the bar over the helmet even when a carried launcher sticks up.
+      instance.visualTopY = entrenched
+        ? anchor.y - (gunner ? 0.76 : 0.62) * scale
+        : undefined;
       tip.setFromMatrixPosition((kit && (windup || launch) ? kit.tip : muzzle).matrixWorld);
       instance.muzzle = modelMuzzle(tip, camera, instance);
       instance.launchMuzzle = launch || windup ? instance.muzzle : null;
