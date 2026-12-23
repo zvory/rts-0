@@ -95,13 +95,18 @@ export class MapTiltPresentation {
 }
 
 export function presentBattlefield(renderer) {
-  if (renderer._mapTiltDegrees) {
-    renderer._mapTiltPresentation ||= new MapTiltPresentation(renderer.app);
-    renderer._mapTiltPresentation.present(renderer.world, renderer._mapTiltDegrees);
-  } else {
-    // Retain the source until renderer teardown, including preference off/on cycles.
-    if (renderer._mapTiltPresentation?.mesh) renderer._mapTiltPresentation.mesh.visible = false;
-    renderer.world.visible = true;
-    renderer.app.render();
+  try {
+    if (renderer._mapTiltDegrees) {
+      renderer._mapTiltPresentation ||= new MapTiltPresentation(renderer.app);
+      renderer._mapTiltPresentation.present(renderer.world, renderer._mapTiltDegrees);
+    } else {
+      // Retain the source until renderer teardown, including preference off/on cycles.
+      if (renderer._mapTiltPresentation?.mesh) renderer._mapTiltPresentation.mesh.visible = false;
+      renderer.world.visible = true;
+      renderer.app.render();
+    }
+  } finally {
+    // A failed Pixi instruction can bypass the last unit marker.
+    renderer._directModels?.gpu.finish();
   }
 }

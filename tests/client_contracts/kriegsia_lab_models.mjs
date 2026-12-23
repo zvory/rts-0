@@ -5,16 +5,12 @@ import { isDiscipleKind, KIND, WEAPON_KIND } from "../../client/src/protocol.js"
 import { createRigRenderContext } from "../../client/src/renderer/rigs/animation.js";
 import { modelMotion } from "../../client/src/renderer/kj_motion.js";
 import { sampleWeaponRecoilCycle } from "../../client/src/weapon_recoil_cycle.js";
-import { modelScale, modelViewport } from "../../client/src/renderer/lab_model_render.js";
+import { modelScale } from "../../client/src/renderer/lab_model_render.js";
 import { FACTION_CATALOGS } from "../../client/src/config/factions.js";
 
 for (const kind of FACTION_CATALOGS.kriegsia.units) {
   const infantry = [KIND.RIFLEMAN, KIND.MACHINE_GUNNER, KIND.PANZERFAUST].includes(kind);
   if (!infantry) assert.ok(modelScale[kind] > 0, kind + " has a calibrated stage");
-  const size = infantry ? 384 : 640;
-  assert.equal(modelViewport(size, kind, "1"), size);
-  assert.equal(modelViewport(size, kind, "4"), size / 4);
-  assert.equal(modelViewport(size, kind, null), size / 2);
 }
 
 // A scratch model alternates two entities, one stopping as the other

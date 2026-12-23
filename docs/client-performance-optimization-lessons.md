@@ -797,6 +797,91 @@ throughput gain over packing. Revisit only with a way to preserve per-sample
 coverage and reduce the cost of interleaving models with other drawables.
 Do not use the earlier 113.5 completions/s as a quality-equivalent comparison.
 
+### Shared battlefield depth for live 3D units
+
+The working approach draws opaque model batches straight into Pixi's battlefield.
+Give each model a slice of the existing depth buffer, then place each group of
+intervening Pixi objects at the boundary between adjacent models. A marker costs
+a batch break but avoids a separate color resolve. Keep the existing world-Y
+sort and painter order for the intervening objects. A diagnostic on dc146c0cc
+found 158 trench lips, 67 other intervening containers and no canopy sprites
+across 20 samples. This workload cannot establish performance in dense forests.
+
+In the earlier four-mode prototype on dc146c0cc, split direct rendering achieved
+45.08 GPU completions/s. A shared 4× MSAA buffer resolved once achieved 71.70,
+the packed control 80.23, and writing in place with a single sample 94.57.
+Enabling 4× MSAA on the whole tilted battlefield in a separate trial yielded
+75.00. Two fresh-browser trials per side averaged 78.4 packed and 90.1 in place.
+A single resolved depth value cannot preserve per-sample coverage. Avoid repeating
+the split or whole-sheet variants without a different approach to edge quality.
+
+The replacement removes the three independent Three.js canvases, model color
+atlases, tile packing and cross-context canvas transfers. Fades, glow, outlines
+and shot reveals use individual, reusable Pixi targets so opacity and filters
+operate on the whole body. Those draws still cost time. Normal rendering retains
+the terrain shadow mask, optional sun self-shading, pose palettes, muzzle
+projection and model-based picking. The classic sprite preference is separate.
+
+Compared with 6c96e6f3d on the Apple M5 Pro in Chrome, uncapped full shadows,
+fixed-roster-hellhole-stream, 1920×1080 CSS at DPR 2. Each row is a fresh browser,
+run sequentially in table order. Exclude 12 initial instrumented frames. Count
+signaled WebGL fences in the final context, with nonblocking polling and a flush
+after submission. Percentiles measure worker start intervals in milliseconds.
+These numbers describe pipelined capacity rather than displayed or input FPS.
+
+| Trial | Seconds | Path | Fences/s | p50 | p95 | p99 |
+| --- | ---: | --- | ---: | ---: | ---: | ---: |
+| 1 | 20 | Packed | 75.20 | 11.20 | 23.27 | 64.57 |
+| 2 | 20 | Direct | 76.24 | 11.90 | 21.29 | 39.90 |
+| 3 | 20 | Direct | 85.10 | 10.00 | 22.00 | 37.70 |
+| 4 | 20 | Packed | 61.10 | 15.20 | 20.20 | 57.18 |
+| 5 | 15 | Direct | 65.52 | 14.00 | 22.89 | 49.87 |
+| 6 | 15 | Packed | 56.94 | 14.10 | 44.85 | 81.47 |
+| 7 | 15 | Packed | 59.44 | 15.70 | 22.66 | 51.83 |
+| 8 | 15 | Direct | 67.87 | 13.60 | 21.62 | 42.57 |
+
+Trials 5–8 reverse the order after reducing isolated shadow allocation and
+correcting disciple health-bar placement. The direct advantage was 18% in
+the first series and 15% in the second. The absolute rate varied considerably.
+An earlier 12-second smoke run reached 124 completions/s but had a startup
+WebGL error and did not reproduce. Clear Pixi's DOM unpack flags before
+Three initializes its array and volume textures. Both series above used the
+fix and had no sampled GL errors or failed or superseded presentations.
+Flat and tilted cameras with and without vehicle self-shading, plus two cycles
+of classic and model graphics, were exercised separately from the timing runs.
+
+At fixed visual time 1379 ms, compare stream frame indices 131, 150, 170,
+177, 235, 398, 438, 557, 576, 752, 829 and 836. Exact RGBA comparison failed
+on all 12, as expected from replacing antialiased model tiles with native
+single-sample geometry. Across 99,532,800 pixels, 7.72% changed, 1.54% differed
+by more than 32 in any RGB channel, and mean absolute channel difference
+was 0.984/255. At native scale, tank treads and small weapons have sharper
+and more uneven edges. The final isolated shadow and health-bar corrections
+reproduced all 12 direct PNGs byte for byte. This does not validate every
+lighting or item combination or establish temporal stability during camera motion.
+
+#### Local follow-up with the expanded death animations
+
+Against 703f77814, the local replacement submits the death pose after setting
+the current opacity. This keeps opaque poses in the regular group and composites
+a fading body as a whole. Four more 15-second runs used the method above.
+
+| Trial | Path | Fences/s | p50 | p95 | p99 |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 1 | Packed | 79.89 | 9.30 | 31.80 | 67.68 |
+| 2 | Direct | 88.31 | 9.10 | 23.20 | 37.06 |
+| 3 | Direct | 87.94 | 9.10 | 23.60 | 39.04 |
+| 4 | Packed | 77.31 | 9.50 | 32.28 | 70.87 |
+
+That is a 12.1% increase in mean throughput, with fewer long stalls. The mean
+of the two run-level p99 intervals fell from 69.28 to 38.05 ms. This still
+misses the sustained 120 Hz target. The test covers direct model rendering
+within the existing tilted battlefield. Terrain, the final projection, HUD
+and fog still use the existing presentation pipeline.
+The same 12-frame exact comparison against 703f77814 changed 7.85% of pixels,
+with a mean absolute RGB difference of 0.997/255. All 12 frames differ.
+Fine edges, particularly tracks and weapons, show the change in sampling.
+
 ## Do not repeat these mistakes
 
 - Do not treat full SVG source parts or bindings as live PNG-route work.

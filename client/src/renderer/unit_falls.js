@@ -1,5 +1,4 @@
 import { KIND } from "../protocol.js";
-import { updateUprightUnitSprite } from "./upright_unit_sprite.js";
 
 const ease = (x) => {
   const t = Math.max(0, Math.min(1, x));
@@ -60,11 +59,9 @@ export function unitFallsFor(renderer) {
             pose.shadow?.layer?.unitShadowsEnabled
               ? pose.shadow
               : null;
-          pose.draw(renderer, instance, pose, age, shadow);
           instance.container.alpha =
             pose.alpha * (rifle ? Math.min(1, (650 - age) / 175) : 1 - ease((age - 520) / 190));
-          instance.sprite.visible = true;
-          updateUprightUnitSprite(renderer, instance);
+          pose.draw(renderer, instance, pose, age, shadow);
         }
         renderer._seen.liveUnitRigs.add(id);
       }

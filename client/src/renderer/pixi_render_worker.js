@@ -350,9 +350,6 @@ function destroy(responseGeneration) {
   destroyed = true;
   try { adapter?.destroy?.(); } catch {}
   adapter = null;
-  renderer?._kjExperiment?.destroy();
-  renderer?._rifleman3dExperiment?.destroy();
-  renderer?._panzerfaust3dExperiment?.destroy();
   renderer = null;
   respond(RENDER_WORKER_RESPONSE.DESTROYED, responseGeneration || generation || 1, {});
   self.close();
