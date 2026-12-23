@@ -1,5 +1,6 @@
 import { drawMinimapModel, minimapModelSheet } from "./minimap_models.js";
-import { SETUP } from "./protocol.js";
+import { MODEL_FRAMES } from "./minimap_model_frames.js";
+import { KIND, SETUP } from "./protocol.js";
 
 // Shared live/export unit presentation. Images are supplied by the host; no unit-dot fallback.
 const SIZES = Object.freeze({
@@ -174,6 +175,16 @@ export class MinimapUnitIcons {
     if (kind === "tank") return ["hull", "turret"];
     if (kind === "anti_tank_gun") return ["packed-base", "packed-barrel", "deployed-base", "deployed-barrel"];
     return [null];
+  }
+
+  // Firing events can arrive through fog before we have drawn the owner's army.
+  // Use the same palette sheet and lifetime as visible units.
+  drawArtilleryMarker(context, color, width, height) {
+    const image = this._model({ kind: KIND.ARTILLERY }, color)?.image;
+    if (!image) return false;
+    const [x, y, side] = MODEL_FRAMES["artillery-idle"];
+    context.drawImage(image, x, y, side, side, -width / 2, -height / 2, width, height);
+    return true;
   }
 
   draw(context, entity, color, point, canvasSize, flash = false) {

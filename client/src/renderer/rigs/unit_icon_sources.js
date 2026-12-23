@@ -1,4 +1,3 @@
-import { commandPortrait } from "./command_portraits.js";
 import { spriteRasterSource, teamPaintComponents } from "./png_icon_source.js";
 import { KIND, SETUP } from "../../protocol.js";
 import { lightenColor } from "../shared.js";
@@ -20,15 +19,11 @@ const ICON_COMPOSITION_STATE = Object.freeze({
 });
 
 /**
- * Return trusted HUD markup backed by the live renderer's preferred production asset.
+ * Return rig markup for animated icons, minimap parts and units without a baked portrait.
  * PNG frame strips/atlases are authoritative for raster units. SVG portraits are used only for
  * units that do not yet have a PNG route.
  */
-export function liveUnitIconMarkupFor(kind, { teamColor = "#0072b2", minimapPart = null, daoMaster = false, commandCard = false } = {}) {
-  if (commandCard) {
-    const portrait = commandPortrait(kind, teamColor);
-    if (portrait) return portrait;
-  }
+export function liveUnitIconMarkupFor(kind, { teamColor = "#0072b2", minimapPart = null, daoMaster = false } = {}) {
   const tintColor = normalizeTeamColor(teamColor, kind);
   const rankedKey = liveFrameStripKeyForEntity({ kind, daoMaster: daoMaster || minimapPart?.startsWith("master:") });
   const rigKey = kind === KIND.PANZERFAUST

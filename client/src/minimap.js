@@ -39,7 +39,6 @@ import {
   underAttackFlashEntityIds,
 } from "./minimap_alerts.js";
 import { MinimapUnitIcons } from "./minimap_unit_icons.js";
-import { createInlineSvgImage } from "./minimap_icon_image.js";
 
 const isImpassableTerrainCode = (code) => PASSABLE[code] !== true;
 
@@ -194,18 +193,6 @@ export class Minimap {
     this._artilleryMarkers = [];
     this._borderPulseUntil = 0;
     this._artilleryIconImage = options.artilleryIconImage || null;
-    this._artilleryIconReady = !!this._artilleryIconImage;
-    this._artilleryIconLoadController = null;
-    if (!this._artilleryIconImage && options.artilleryIconMarkup) {
-      this._artilleryIconLoadController = typeof globalThis.AbortController === "function"
-        ? new globalThis.AbortController()
-        : null;
-      this._artilleryIconImage = createInlineSvgImage(options.artilleryIconMarkup, canvasEl, () => {
-        this._artilleryIconReady = true;
-      }, {
-        signal: this._artilleryIconLoadController?.signal || null,
-      });
-    }
 
     // Bound handlers retained so destroy() can remove the exact references.
     this._onContextMenu = (ev) => {
@@ -384,7 +371,7 @@ export class Minimap {
     if (!Number.isFinite(x) || !Number.isFinite(y)) return;
     const owner = Number.isInteger(ev?.owner) ? ev.owner : 0;
     const facing = Number.isFinite(ev?.facing) ? ev.facing : 0;
-    this._artilleryMarkers.push({ owner, x, y, facing, startedAt: performance.now() });
+    this._artilleryMarkers.push({ owner, kind: KIND.ARTILLERY, x, y, facing, startedAt: performance.now() });
     if (this._artilleryMarkers.length > 48) {
       this._artilleryMarkers.splice(0, this._artilleryMarkers.length - 48);
     }
@@ -831,14 +818,6 @@ export class Minimap {
     return hex(COLORS.selectEnemy);
   }
 
-  _markerOwnerColor(owner) {
-    if (owner === 0) return hex(COLORS.selectNeutral);
-    if (ownOwner(this.state, owner, this.controlPolicy)) return hex(COLORS.selectOwn);
-    if (allyOwner(this.state, owner, this.controlPolicy)) return hex(COLORS.selectAlly);
-    const player = this._playerById(owner);
-    return (player && player.color) || hex(COLORS.selectEnemy);
-  }
-
   _playerById(id) {
     const players = this.state.players || [];
     return players.find((p) => p.id === id) || null;
@@ -895,7 +874,7 @@ export class Minimap {
       const p = this._worldToCanvas(marker.x, marker.y);
       const age = Math.max(0, now - marker.startedAt);
       const progress = Math.min(1, age / ARTILLERY_MINIMAP_MARKER_MS);
-      this._drawArtilleryMarker(p.x, p.y, marker.facing, this._markerOwnerColor(marker.owner), progress);
+      this._drawArtilleryMarker(p.x, p.y, marker.facing, this._blipColor(marker), progress);
     }
   }
 
@@ -908,7 +887,7 @@ export class Minimap {
     ctx.scale(scale, scale);
     ctx.globalAlpha = alpha;
     ctx.rotate(Number.isFinite(facing) ? facing : 0);
-    if (this._artilleryIconReady && this._artilleryIconImage) {
+    if (this._artilleryIconImage) {
       ctx.drawImage(
         this._artilleryIconImage,
         -ARTILLERY_MINIMAP_ICON_W / 2,
@@ -916,7 +895,7 @@ export class Minimap {
         ARTILLERY_MINIMAP_ICON_W,
         ARTILLERY_MINIMAP_ICON_H,
       );
-    } else {
+    } else if (!this._unitIcons.drawArtilleryMarker?.(ctx, color, ARTILLERY_MINIMAP_ICON_W, ARTILLERY_MINIMAP_ICON_H)) {
       this._drawFallbackArtilleryIcon(ctx, color);
     }
     ctx.restore();
@@ -996,13 +975,6 @@ export class Minimap {
     c.removeEventListener("pointerup", this._onCanvasPointerUp);
     c.removeEventListener("pointercancel", this._onCanvasPointerCancel);
     window.removeEventListener("blur", this._onWindowBlur);
-    this._artilleryIconLoadController?.abort?.();
-    this._artilleryIconLoadController = null;
-    if (this._artilleryIconImage) {
-      this._artilleryIconImage.onload = null;
-      this._artilleryIconImage.onerror = null;
-    }
-    this._artilleryIconReady = false;
     this._artilleryIconImage = null;
     this._clearMinimapSetupPreview();
     this._terrainLayer = null;

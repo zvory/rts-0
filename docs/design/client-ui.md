@@ -444,11 +444,11 @@ Raster rig workflow:
 - Lab frame-strip previews may declare `suppressRocketRack: true` to hide the legacy overhead
   loaded-rocket overlay while displaying their own registered static rack. This is scoped to
   the active Lab override and does not change gameplay, projectile feedback, or normal routing.
-- Training buttons pass `commandCard: true` to the renderer's unit icon resolver. Kriegsia and
-  Cultivators use static 40×34 CSS pixel portraits baked from the 3D models at double resolution.
+- Training buttons, the Tab menu and multi-selection cells share the renderer's HUD portrait resolver.
+  Kriegsia and Cultivators use static 40×34 CSS pixel portraits baked from the 3D models at double resolution.
   Run `node scripts/art/command-portraits.mjs` after changing the poses, `COMMAND_PORTRAITS`
-  column order or `PLAYER_PALETTE` row order. Unknown colors and unlisted kinds use the regular
-  rig icon path. Selection and tab menu icons retain the rig path. See the minimap rules below for overhead models.
+  column order or `PLAYER_PALETTE` row order. Masters, unknown colors and unlisted kinds use
+  the rig icon path. See the minimap rules below for overhead models.
 - Production frame strips may declare `directionalStrips`. Every page participates in live-asset
   readiness, then body and model-shadow rendering select the same page on the current pose clock.
   Bow Novices use the approved sixteen-heading, 160-frame family;
@@ -1602,7 +1602,9 @@ fog fallback, minimap blips, HUD selection/tech checks, renderer feedback, and o
 should accept the injected frame view when called from the RAF path and fall back to `GameState`
 queries only for direct module tests or event handlers outside the frame. Static resource nodes with
 no remaining resources are omitted from frame-local entity views and minimap blips. Minimap
-artillery firing indicators render as 30x24 PNG-backed icon markup without an extra surrounding ring.
+artillery firing indicators use the firing owner's overhead model sheet at 30×24 without an extra
+surrounding ring. Live matches request the sheet on first use and share it with visible units.
+The offline export can provide its own marker image.
 Selected worker units do not draw weapon range indicators, even when their frame-local view exposes
 weapon range metadata. Entrenched units render as smaller, trench-tinted rig instances without a
 separate occupied-infantry trench ring in the selection layer. Trench ground decals render at half
@@ -2358,7 +2360,7 @@ pings, but the match-owned notice presenter suppresses notice audio so observers
 callouts. Repeated under-attack events in one match-scoped incident are admitted once across toast,
 minimap, and audio together.
 `artilleryFiring` events are forwarded directly to `Minimap.markArtilleryFiring`; the minimap draws
-the artillery rig icon above fog for every recipient without using it as entity visibility.
+the artillery marker above fog for every recipient without using it as entity visibility.
 
 `Match` composes a render-only clock and injects it into `Renderer`. Fixed-realtime play advances
 it at 1×. Authoritative room-time state changes its continuous rate so paused or ended rooms freeze

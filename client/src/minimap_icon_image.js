@@ -1,30 +1,5 @@
 const SVG_IMAGE_HREF_RE = /(<image\b[^>]*\bhref=")([^"]+)(")/g;
 
-export function createInlineSvgImage(markup, canvas, onReady, { signal = null } = {}) {
-  if (typeof markup !== "string" || !markup) return null;
-  const doc = canvas?.ownerDocument || globalThis.document || null;
-  const image = doc?.createElement
-    ? doc.createElement("img")
-    : typeof globalThis.Image === "function"
-      ? new globalThis.Image()
-      : null;
-  if (!image) return null;
-  image.onload = () => {
-    if (!signal?.aborted) onReady?.();
-  };
-  image.onerror = () => {};
-  inlineSvgImageSources(markup, fetchImageDataUrl, { signal })
-    .then((selfContainedMarkup) => {
-      if (!signal?.aborted) {
-        image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(selfContainedMarkup)}`;
-      }
-    })
-    .catch(() => {
-      // Leave the image unready so the minimap retains its procedural fallback.
-    });
-  return image;
-}
-
 export async function inlineSvgImageSources(markup, loadDataUrl = fetchImageDataUrl, { signal = null } = {}) {
   return (await inlineSvgImageSourceParts(markup, loadDataUrl, { signal })).join("");
 }

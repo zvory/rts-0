@@ -6,6 +6,7 @@ import { MatchInputRouter } from "../client/src/input/router.js";
 import { ClientIntent } from "../client/src/client_intent.js";
 import { CommandInteraction } from "../client/src/command_interaction.js";
 import { createLabControlPolicy } from "../client/src/lab_control_policy.js";
+import { MODEL_FRAMES } from "../client/src/minimap_model_frames.js";
 import { Minimap } from "../client/src/minimap.js";
 import { runMinimapAttackAlertContracts } from "./minimap_attack_alert_contracts.mjs";
 import { runMinimapRoadContracts } from "./minimap_road_contracts.mjs";
@@ -1528,6 +1529,28 @@ for (const ability of [ABILITY.POINT_FIRE, ABILITY.VECTOR_FIELD]) {
     "artillery firing icon uses the event facing",
   );
   minimap.destroy();
+
+  const paths = [];
+  const live = new Minimap(canvas, state, null, fog, null, null, {
+    staticCanvasFactory: staticCanvasFactory(layers),
+    loadModelSheet: async path => {
+      paths.push(path);
+      return { label: "model-sheet", width: 1024, height: 768 };
+    },
+  });
+  assert(live.unitIconReadiness().ready && paths.length === 0, "no eager artillery texture request at minimap startup");
+  live.markArtilleryFiring({ owner: 2, x: 2, y: 2, facing: 0.5 });
+  live._drawArtilleryFiringMarkers(performance.now());
+  assert(!live.unitIconReadiness().ready, "a firing marker requests the sheet before any units are visible");
+  await live.prepareUnitIcons([{ kind: KIND.TANK, owner: 2 }]);
+  live._drawArtilleryFiringMarkers(performance.now());
+  assert(paths.length === 1 && paths[0] === "/assets/minimap-models-d55e00.webp",
+    "artillery through fog shares the firing owner's unit sheet");
+  const [x, y, side] = MODEL_FRAMES["artillery-idle"];
+  const draw = canvas.context.calls.findLast(call => call.op === "drawImage" && call.source === "model-sheet");
+  assert(draw?.args.join() === [x, y, side, side, -15, -12, 30, 24].join(),
+    "live artillery marker draws the artillery frame at the established marker size");
+  live.destroy();
 }
 // Destroy unregisters the zone so rematches cannot double-fire stale minimap handlers.
 {

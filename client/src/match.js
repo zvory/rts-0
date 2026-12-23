@@ -46,7 +46,7 @@ import { ClientIntent } from "./client_intent.js";
 import { CommandInteraction } from "./command_interaction.js";
 import { createControlPolicyProjection } from "./control_policy_projection.js";
 import { CAMERA, INTERP_DELAY_MS, SNAPSHOT_MS } from "./config.js";
-import { EVENT, KIND, S } from "./protocol.js";
+import { EVENT, S } from "./protocol.js";
 import { dom, isTextEntry } from "./bootstrap.js";
 import { createMatchCommandIssuer } from "./match_command_issuer.js";
 
@@ -286,7 +286,6 @@ export class Match {
         unitAnimation: options.preparedBattlefield ? null : createMinimapAnimation(),
         loadModelSheet: loadMinimapModelSheet,
         loadUnitIcon: createMinimapUnitIconLoader(liveUnitIconMarkupFor, dom.minimap),
-        artilleryIconMarkup: liveUnitIconMarkupFor(KIND.ARTILLERY),
       }),
     );
     this.noticePresenter = this._timeInit(
