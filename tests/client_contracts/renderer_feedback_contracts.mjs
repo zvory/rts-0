@@ -1332,7 +1332,7 @@ function nearPoint(call, point, epsilon = 0.001) {
     performance.now = priorNow;
   }
 
-  const { sample } = mortarFlight({}, shell);
+  const { sample, speed } = mortarFlight({}, shell);
   const start = sample(0), current = sample(0.25), end = sample(1);
   assert(start.z > 20 && start.x > shell.fromX, "shot starts above and ahead of the wheels");
   assert(start.slope > 0 && end.slope < 0, "nose turns down over the crest");
@@ -1349,8 +1349,9 @@ function nearPoint(call, point, epsilon = 0.001) {
     "shell pixels match the mortar model resolution around the elevated flight point");
   assert(!groundGfx.calls.some(call => call[0] === "drawCircle"), "no duplicate trajectory on the ground");
   const dots = feedbackGfx.calls.filter(call => call[0] === "drawCircle");
-  assert(dots.length > 10 && dots.every((dot, i) => nearPoint(dot, sample((i + 1) / (dots.length + 1)))),
-    "every airborne warning dot follows the projected shell arc");
+  const count = Math.ceil(speed / 10), first = Math.floor(count * 0.25) + 1;
+  assert(dots.length === count - first && dots.every((dot, i) => nearPoint(dot, sample((i + first) / count))),
+    "only fixed arc dots ahead of the shell remain");
   for (const facing of [0, Math.PI / 2, Math.PI, -Math.PI / 2, Math.PI / 4, undefined]) {
     const dust = new RecordingGraphics(), shadows = new RecordingGraphics();
     const launch = { x: 101, y: 53, toX: 101, toY: 253, facing, seed: 42 };
