@@ -43,9 +43,10 @@ export class ModelGroups {
     const direct = renderer._directModels ??= new DirectModels(renderer);
     const { container } = instance;
     updateModelPerspective(renderer, instance);
-    // Compositing an entire fading body or filtering its silhouette requires
-    // its own alpha coverage. Keep it in Pixi's normal painter order.
-    if (container.parent !== renderer.layers.units || container.alpha !== 1 || instance.radiant) {
+    // Each page tile already composites a whole body before Pixi applies
+    // container alpha. Retain immediate textures for external layers and
+    // glow, and keep the original light grid for self-shadowed fades.
+    if (container.parent !== renderer.layers.units || (container.alpha !== 1 && this.selfShadow) || instance.radiant) {
       const group = this.effect ??= this.create(true);
       this.start(group);
       try {

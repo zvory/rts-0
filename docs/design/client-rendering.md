@@ -316,9 +316,14 @@ Each shared building rig resets its activity pose on every draw. Training target
 and welding arcs use the visible front item's progress (between zero and one,
 excluding waiting items). Their motion follows the renderer visual clock.
 
-Out-of-layer models, fading bodies and item glow use pooled single-body
-textures so their sprites can be consumed immediately. All paths share the
-same pixel density, projection and layer ordering. Unused pages retire after
+Fading bodies on the unit layer use ordinary page tiles. Pixi applies
+opacity to the completed sprite in world-Y order. Fades with directional
+self-shading retain their single-body light grid. These, out-of-layer models
+and item glow use pooled single-body textures for immediate access.
+All paths share the same pixel density, projection and layer ordering.
+Moving poses between tiles can change a few rasterized pixels during fades.
+This visual difference is intentional. The switch preserves ground casts,
+per-body opacity and the animation clock. Unused pages retire after
 60 frames. The worker releases batches and render textures on teardown.
 Each unit uses the existing rig's facing, setup, movement and shot clocks. The AT carriage can finish
 returning after the recoil event expires. Hull rock, rollback and weapon offsets are visual
