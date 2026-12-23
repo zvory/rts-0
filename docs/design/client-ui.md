@@ -2557,8 +2557,8 @@ experimental flag: S, SSW, SW, WSW, W, WNW, NW, NNW, N, NNE, NE, ENE, E, ESE, SE
 clockwise from screen south, in 22.5-degree steps. Its 320 cells contain four idle, eight running
 and eight firing poses per heading.
 `rifleman_eight_animation.js` uses snapshot-aware movement, body bearing while running and
-weapon bearing while stationary. The existing 350ms presentation-only first-shot windup and
-native muzzle effects remain; server damage, audio and attack timing are unchanged. Targeted
+weapon bearing while stationary. Rifle recoil and muzzle effects start on the attack event.
+A single short bullet travels to the hit point over the server flight interval. Targeted
 units retain an aimed hold between shots. Trench occupants retain the existing lowered-body
 mask, scale and aimed hold. Unloaded Panzerfaust soldiers share this rifle presentation;
 loaded launcher handling and other infantry retain their own strips.

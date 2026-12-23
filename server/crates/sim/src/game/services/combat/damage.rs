@@ -35,7 +35,7 @@ pub(super) fn apply_damage(
     teams: &TeamRelations,
     events: &mut HashMap<u32, Vec<Event>>,
     fog: &Fog,
-    disciple_shots: &mut crate::game::disciple_shot::DiscipleShotStore,
+    direct_shots: &mut crate::game::direct_shot::DirectShotStore,
     rng: &mut impl Rng,
     attacker: u32,
     victim: u32,
@@ -109,8 +109,15 @@ pub(super) fn apply_damage(
     } else {
         false
     };
-    let outcome = if !primary_missed && weapon_profile.id == combat_rules::WeaponKind::DiscipleOrb {
-        disciple_shots.schedule(
+    use crate::game::direct_shot::Flight;
+    let flight = match weapon_profile.id {
+        combat_rules::WeaponKind::RiflemanRifle => Some(Flight::Rifle),
+        combat_rules::WeaponKind::DiscipleOrb => Some(Flight::Orb),
+        _ => None,
+    };
+    let outcome = if let Some(flight) = flight.filter(|_| !primary_missed) {
+        direct_shots.schedule(
+            flight,
             attacker_owner,
             attacker,
             shot_victim,

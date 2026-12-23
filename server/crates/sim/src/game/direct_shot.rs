@@ -1,9 +1,18 @@
-//! Detached magic-orb impacts. Launch facts survive caster death and checkpoint restore.
+//! Detached direct-fire impacts. Launch facts survive caster death and checkpoint restore.
 use rts_rules::math::{Coord, GameplayMath as _};
 use serde::{Deserialize, Serialize};
 
+#[derive(Debug, Default, Clone, Copy, Serialize, Deserialize)]
+pub(in crate::game) enum Flight {
+    #[default]
+    Orb,
+    Rifle,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub(in crate::game) struct DiscipleShot {
+pub(in crate::game) struct DirectShot {
+    #[serde(default)]
+    pub flight: Flight,
     pub owner: u32,
     pub attacker: u32,
     pub target: u32,
@@ -15,14 +24,15 @@ pub(in crate::game) struct DiscipleShot {
 }
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
-pub(in crate::game) struct DiscipleShotStore {
-    pub shots: Vec<DiscipleShot>,
+pub(in crate::game) struct DirectShotStore {
+    pub shots: Vec<DirectShot>,
 }
 
-impl DiscipleShotStore {
+impl DirectShotStore {
     #[allow(clippy::too_many_arguments)]
     pub fn schedule(
         &mut self,
+        flight: Flight,
         owner: u32,
         attacker: u32,
         target: u32,
@@ -32,12 +42,16 @@ impl DiscipleShotStore {
         penetration: f32,
         tick: u32,
     ) {
-        // Match disciple_projectiles.js: 100 ms release, at least 60 ms flight, 650 px/s.
         let dx = endpoint.0 - source.0;
         let dy = endpoint.1 - source.1;
-        let seconds = 0.1 + ((dx * dx + dy * dy).det_sqrt() / 650.0).max(0.06);
-        let delay = (seconds * crate::config::TICK_HZ as f32).ceil() as u32;
-        self.shots.push(DiscipleShot {
+        let distance = (dx * dx + dy * dy).det_sqrt();
+        let hz = crate::config::TICK_HZ as f32;
+        let delay = match flight {
+            Flight::Orb => ((0.1 + (distance / 650.0).max(0.06)) * hz).ceil() as u32,
+            Flight::Rifle => (distance * hz / 2700.0).ceil() as u32,
+        };
+        self.shots.push(DirectShot {
+            flight,
             owner,
             attacker,
             target,
@@ -45,7 +59,7 @@ impl DiscipleShotStore {
             endpoint: [Coord::from_world(endpoint.0), Coord::from_world(endpoint.1)],
             damage,
             penetration,
-            impact_tick: tick.saturating_add(delay),
+            impact_tick: tick.saturating_add(delay.max(1)),
         });
     }
 }

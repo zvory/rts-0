@@ -118,13 +118,13 @@ pub(in crate::game) fn combat_system(
     fog: &Fog,
     smokes: &SmokeCloudStore,
     panzerfaust_shots: &mut PanzerfaustShotStore,
-    disciple_shots: &mut crate::game::disciple_shot::DiscipleShotStore,
+    direct_shots: &mut crate::game::direct_shot::DirectShotStore,
     rng: &mut impl Rng,
     events: &mut HashMap<u32, Vec<Event>>,
     firing_reveals: &mut Vec<FiringRevealSource>,
     tick: u32,
 ) {
-    shot::resolve_orbs(map, entities, teams, fog, events, disciple_shots, tick);
+    shot::resolve_impacts_due(map, entities, teams, fog, events, direct_shots, tick);
     let mut body_blockers = crate::game::services::standability::UnitBlockers::new(entities);
     let los = LineOfSight::with_smoke(map, smokes);
     for id in entities.ids() {
@@ -510,7 +510,7 @@ pub(in crate::game) fn combat_system(
                 &los,
                 fog,
                 smokes,
-                disciple_shots,
+                direct_shots,
                 rng,
                 events,
                 firing_reveals,
@@ -619,7 +619,7 @@ pub(in crate::game) fn combat_system(
         &los,
         fog,
         smokes,
-        disciple_shots,
+        direct_shots,
         rng,
         events,
         firing_reveals,

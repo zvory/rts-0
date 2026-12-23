@@ -850,6 +850,11 @@ damage is unchanged.
 The three cosmetic yellow tracers launch 20 ms apart, with 2,700 world pixels/second
 travel, a 7.5-pixel tail, and a 1.1-pixel stroke. Server damage is immediate.
 
+Riflemen and Panzerfaust troops fire individual rifle bullets at 2,700 world pixels/second.
+The server locks the victim and rolls misses at launch. Damage applies after the
+center-to-center flight time rounded up to at least one simulation tick. A lethal hit
+allows a new target to be acquired during reload. Rocket timing is unchanged.
+
 Temporary AT Gun tech hack: owning a living, completed Engineering Complex permanently grants
 that player the retired `anti_tank_gun_unlock` marker for the match, without research or cost.
 Losing the complex does not relock manual or repeat AT Gun production. Unfinished, dead, enemy,

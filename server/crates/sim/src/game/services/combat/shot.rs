@@ -30,7 +30,7 @@ pub(super) fn try_fire(
     los: &LineOfSight<'_>,
     fog: &Fog,
     smokes: &SmokeCloudStore,
-    disciple_shots: &mut crate::game::disciple_shot::DiscipleShotStore,
+    direct_shots: &mut crate::game::direct_shot::DirectShotStore,
     rng: &mut impl Rng,
     events: &mut HashMap<u32, Vec<Event>>,
     firing_reveals: &mut Vec<FiringRevealSource>,
@@ -94,7 +94,7 @@ pub(super) fn try_fire(
             teams,
             events,
             fog,
-            disciple_shots,
+            direct_shots,
             rng,
             attacker,
             target,
@@ -144,13 +144,13 @@ pub(super) fn try_fire(
 }
 
 #[allow(clippy::too_many_arguments)]
-pub(super) fn resolve_orbs(
+pub(super) fn resolve_impacts_due(
     map: &Map,
     entities: &mut EntityStore,
     teams: &TeamRelations,
     fog: &Fog,
     events: &mut HashMap<u32, Vec<Event>>,
-    store: &mut crate::game::disciple_shot::DiscipleShotStore,
+    store: &mut crate::game::direct_shot::DirectShotStore,
     tick: u32,
 ) {
     let shots = std::mem::take(&mut store.shots);
@@ -168,10 +168,13 @@ pub(super) fn resolve_orbs(
         }) {
             continue;
         }
-        if let Some(mut weapon) =
-            crate::rules::combat::weapon_profile(crate::rules::combat::WeaponKind::DiscipleOrb)
-                .copied()
-        {
+        use crate::game::direct_shot::Flight;
+        use crate::rules::combat::WeaponKind;
+        let kind = match shot.flight {
+            Flight::Orb => WeaponKind::DiscipleOrb,
+            Flight::Rifle => WeaponKind::RiflemanRifle,
+        };
+        if let Some(mut weapon) = crate::rules::combat::weapon_profile(kind).copied() {
             weapon.armor_penetration = shot.penetration;
             damage::apply_direct_hit(
                 map,

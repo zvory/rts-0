@@ -134,7 +134,6 @@ export class VisualEffectBuffers {
         const daoShot = DISCIPLE_PROJECTILE_KINDS.has(ev.weaponKind);
         const daoShooter = daoShot && typeof entityById === "function" ? entityById(ev.from) : null;
         const daoTarget = daoShot && !targetPos && typeof entityById === "function" ? entityById(ev.to) : null;
-        const experimentalDelayMs = experimentalGraphicsEnabled && ev.weaponKind === WEAPON_KIND.RIFLEMAN_RIFLE ? 350 : 0;
         if (ev.from !== ev.to && ev.weaponKind !== WEAPON_KIND.WARRIOR_SWORD) {
           this.muzzleFlashes.push({
             from: ev.from,
@@ -143,9 +142,10 @@ export class VisualEffectBuffers {
             daoOwner: daoShooter?.owner ?? null,
             daoOrigin: daoShooter ? { x: daoShooter.x, y: daoShooter.y } : null,
             weaponKind: normalizedWeaponKind(ev.weaponKind),
-            shotOrigin: ev.shotOrigin,
-            ...(experimentalDelayMs ? { experimentalDelayMs } : {}),
-            createdAt: now + experimentalDelayMs
+            shotOrigin: ev.shotOrigin ?? (ev.weaponKind === WEAPON_KIND.RIFLEMAN_RIFLE
+              && Number.isFinite(ev.reveal?.x) && Number.isFinite(ev.reveal?.y)
+              ? [ev.reveal.x, ev.reveal.y] : undefined),
+            createdAt: now
               + (ev.shotOrigin ? (burstIndices.get(ev.from) || 0) * 20 : 0),
           });
         }
@@ -551,13 +551,6 @@ export class VisualEffectBuffers {
 export class VisualEffectBackedState {
   constructor() {
     this.visualEffects = new VisualEffectBuffers();
-  }
-
-  restoreExperimentalShotTiming() {
-    for (const flash of this.muzzleFlashes) if (flash.experimentalDelayMs) {
-      flash.createdAt -= flash.experimentalDelayMs;
-      delete flash.experimentalDelayMs;
-    }
   }
 
   applySnapshotVisualEvents(events, now, eventTimes) {

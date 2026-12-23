@@ -81,12 +81,10 @@ export async function createRifleman3dExperiment(panzerfaust = false) {
       const moving = !entrenched && !mounted && !windup && !launch && !firing && (context.frameStripMoving ?? entity.state === "move");
       if (moving) {
         instance.shot = null;
-        instance.raised = false;
       }
       if (firing) {
         const shot = now - 420 * (context.recoilPhase ?? 0);
         if (instance.shot == null || shot > instance.shot + 150) {
-          instance.raised = instance.shot != null && now - instance.shot < 1500;
           instance.shot = shot;
         }
       }
@@ -104,7 +102,8 @@ export async function createRifleman3dExperiment(panzerfaust = false) {
           ? context.recoilPhase
           : context.setupVisual.frameProgress ?? context.setupVisual.prongFactor
         : aiming
-          ? Math.min(0.94, Math.max(instance.raised ? 0.305 : 0, age))
+          // MuzzleFire first becomes visible 350 ms into the rifle clip.
+          ? Math.min(0.94, age + 0.35)
           : (now / 1000 + entity.id * 0.283) % action.duration;
       const progress = windup ? entity.panzerfaustWindupProgress : 0;
       const release = launch ? (context.recoilPhase ?? 0) : 0;

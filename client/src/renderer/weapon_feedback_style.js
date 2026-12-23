@@ -4,7 +4,6 @@ import { muzzleFlashRadius } from "./shared.js";
 const TANK_COAX_FLASH_RADIUS = 6;
 const TANK_COAX_TRACER_COLOR = 0xfff0a6;
 const TANK_COAX_TRACER_CORE_COLOR = 0xffffff;
-const RIFLE_TRACER_WIDTH_SCALE = 0.3;
 const MACHINE_GUN_TRACER_WIDTH_SCALE = 0.5;
 
 export function muzzleFeedbackStyle(feedbackKind, weaponKind) {
@@ -37,7 +36,7 @@ export function muzzleFeedbackStyle(feedbackKind, weaponKind) {
 
 function tracerWidthScale(feedbackKind, weaponKind) {
   if (weaponKind === WEAPON_KIND.RIFLEMAN_RIFLE || feedbackKind === KIND.RIFLEMAN) {
-    return RIFLE_TRACER_WIDTH_SCALE;
+    return 0;
   }
   if (
     weaponKind === WEAPON_KIND.MACHINE_GUNNER_MG ||
