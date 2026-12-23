@@ -8,6 +8,7 @@ import { updateSwordDiscipleReadyTargets } from './rigs/sword_disciple_ready_pos
 import { ensureGraphicsModeAssets, modelReplacesSprite } from "./graphics_mode_assets.js";
 import { destroySandLayer } from "./sand.js";
 import { experimentalTankTrapReady } from "./rigs/building_png.js";
+import { VehicleExhaust } from "./vehicle_exhaust.js";
 import {uprightWorldPoint as rocketUprightWorldPoint} from './upright_unit_sprite.js';
 import { frameStripShadowOverrides } from "./frame_strip_shadow_overrides.js";
 import { presentBattlefield } from "./map_tilt.js";
@@ -293,6 +294,7 @@ export class Renderer {
       trackAsset: (id, promise, metadata) => this._trackVisualAsset(id, promise, metadata),
     });
     this._missToastPool = new Map();
+    this._vehicleExhaust = new VehicleExhaust(PIXI, this.layers.smokes);
     this._smokeGfx = new PIXI.Graphics();
     this.layers.smokes.addChild(this._smokeGfx);
     this._abilityObjectGfx = new PIXI.Graphics();
@@ -862,8 +864,11 @@ export class Renderer {
       this._drawSafely("mortarTargets", () => this._drawMortarTargets(feedbackView));
       this._drawSafely("mortarLaunches", () => this._drawMortarLaunches(feedbackView));
       this._drawSafely("mortarShells", () => this._drawMortarShells(feedbackView));
+      const projectPoint = (anchor, point) => rocketUprightWorldPoint(this, anchor, point);
+      const shells = feedbackView.liveMortarShells();
+      this._drawSafely("vehicleExhaust", () => this._vehicleExhaust.update(regularEntities, shells, this.visualNow(), projectPoint));
       this._drawSafely("rocketTruckVisuals", () => this._rocketTruckVisuals.update(
-        regularEntities.filter(entity => !visualFrameStripOverrideMap.get(entity.kind)?.strip?.suppressRocketRack), feedbackView.liveMortarShells(), colorByOwner, this.visualNow(), this._feedbackGfx, {directionalRacks:true,projectPoint:(anchor,point)=>rocketUprightWorldPoint(this,anchor,point)},
+        regularEntities.filter(entity => !visualFrameStripOverrideMap.get(entity.kind)?.strip?.suppressRocketRack), shells, colorByOwner, this.visualNow(), this._feedbackGfx, { directionalRacks: true, projectPoint },
       ));
       this._drawSafely("mortarImpacts", () => this._drawMortarImpacts(feedbackView));
       this._drawSafely("artilleryLaunches", () => this._drawArtilleryLaunches(feedbackView));
@@ -1329,6 +1334,7 @@ export class Renderer {
     this._lineProjectileTrails.clear();
 
     this._fogGfx.destroy();
+    this._vehicleExhaust?.destroy();
     this._rocketTruckVisuals?.destroy();
     this._throwSwordVisuals?.destroy();
     this._resourceModels?.destroy();
