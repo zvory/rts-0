@@ -49,6 +49,7 @@ export function createTreeModel(pixi, key) {
       cards.push({
         index,
         horizontal: true,
+        leaves: new Uint8Array(64 * 64),
         width: W,
         height: W,
         center: [(random() - 0.5) * 6, h, (random() - 0.5) * 6],
@@ -85,6 +86,7 @@ export function createTreeModel(pixi, key) {
             );
             ctx.fillStyle = colors[shade];
             ctx.fillRect(x + 32, y + 32, 1, 1);
+            cards[index].leaves[(y + 32) * 64 + x + 32] = 1;
           }
       }
     }
