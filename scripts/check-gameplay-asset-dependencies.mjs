@@ -68,7 +68,7 @@ for (const kind of Object.values(KIND)) {
 
 const ignore = fs.readFileSync(path.join(root, '.dockerignore'), 'utf8');
 if (!ignore.includes('\nclient/assets/rigs/**/*.*\n')) throw new Error('Update audit for new rig ignore policy');
-const included = new Set(ignore.split('\n').filter(line => line.startsWith('!client/assets/rigs/') && !line.endsWith('/'))
+const included = new Set(ignore.split('\n').filter(line => line.startsWith('!client/assets/rigs/'))
   .map(line => './' + line.slice(1)));
 for (const asset of runtimeSpriteAssets) {
   if (asset.startsWith('./client/assets/rigs/') && !included.delete(asset)) {
