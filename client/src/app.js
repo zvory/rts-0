@@ -70,7 +70,6 @@ import { createMapHandoff, consumeMapHandoff } from "./map_editor_handoff.js";
 import { createPreferredColorSettings } from "./preferred_color_settings.js";
 import { SettingsContainer } from "./settings_container.js";
 import { mountLobbySettings } from "./lobby_settings_context.js";
-import { resolveVisualProfileLaunch } from "./visual_profiles.js";
 import { InteractBridge, interactLaunchEnabled } from "./interact_bridge.js";
 import {
   InteractGameBridge, interactAutoSpectatorEnabled, interactGameLaunchEnabled,
@@ -176,7 +175,7 @@ export class App {
     this.labCatalogLaunch = mapPreviewLaunch ? null : labCatalogRouteConfig();
     this.labHandoffLaunch = mapPreviewLaunch || labHandoffLaunchConfig();
     this.labLaunch = mapPreviewLaunch ? null : labLaunchConfig();
-    this.labVisualProfileState = resolveVisualProfileLaunch(this.labLaunch || this.labCatalogLaunch);
+    this.labVisualProfileState = { profile: null, error: null };
     this.replayLaunch = mapPreviewLaunch ? null : replayLaunchConfig();
     this.matchLaunch = mapPreviewLaunch ? null : matchLaunchConfig();
     this.rendererBackendBundle = rendererBackendBundle;
@@ -303,6 +302,11 @@ export class App {
   }
 
   async start() {
+    const launch = this.labLaunch || this.labCatalogLaunch;
+    if (launch?.visualProfileId || launch?.visualProfileError) {
+      const { resolveVisualProfileLaunch } = await import("./visual_profiles.js");
+      this.labVisualProfileState = resolveVisualProfileLaunch(launch);
+    }
     this.stressTestRunner?.mount();
     this.net.on(S.START, this.onStart);
     this.net.on(S.MATCH_COUNTDOWN, this.onMatchCountdown);
@@ -626,7 +630,6 @@ export class App {
           }),
           visualProfileError: this.labCatalogLaunch?.visualProfileError || null,
         };
-        this.labVisualProfileState = resolveVisualProfileLaunch(this.labLaunch);
         replaceLabCatalogRoute(this.labLaunch);
         this.maybeAutoJoinLab();
       },

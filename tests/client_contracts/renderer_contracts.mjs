@@ -1,3 +1,4 @@
+import { createLiveFrameStrips } from "../../client/src/renderer/rigs/frame_strip_routing.js";
 import { assert } from "./assertions.mjs";
 import { FrameProfiler } from "../../client/src/frame_profiler.js";
 import { COLORS } from "../../client/src/config.js";
@@ -257,14 +258,15 @@ assert(
     const adjustedTexture = PIXI.Texture.from("adjusted-atlas");
     adjustedTexture.rtsRendererOwnedTexture = true;
     const rawTexture = PIXI.Texture.from("raw-strip");
-    renderer._livePngRigAtlasTextures.set(KIND.TANK, adjustedTexture);
+    renderer._buildingPngRigAtlasTextures.set(KIND.TANK, adjustedTexture);
+    renderer._liveFrameStripsByKind = createLiveFrameStrips();
     renderer._liveFrameStripTextures.set(KIND.RIFLEMAN, rawTexture);
     renderer._visualFrameStripTextures.set("rifleman:test", adjustedTexture);
     renderer._visualFrameStripTextureLoads.set("rifleman:test", Promise.resolve(adjustedTexture));
 
     renderer.destroy();
 
-    assert(renderer._livePngRigAtlasTextures.size === 0, "renderer teardown clears live PNG atlas textures");
+    assert(renderer._buildingPngRigAtlasTextures.size === 0, "renderer teardown clears building PNG atlas textures");
     assert(renderer._liveFrameStripTextures.size === 0, "renderer teardown clears live frame-strip textures");
     assert(renderer._visualFrameStripTextures.size === 0, "renderer teardown clears visual frame-strip textures");
     assert(renderer._visualFrameStripTextureLoads.size === 0, "renderer teardown clears pending visual strip loads");
@@ -273,8 +275,8 @@ assert(
 
     const lateTexture = PIXI.Texture.from("late-adjusted");
     lateTexture.rtsRendererOwnedTexture = true;
-    renderer._storeLoadedTexture(renderer._livePngRigAtlasTextures, KIND.TANK, lateTexture);
-    assert(renderer._livePngRigAtlasTextures.size === 0, "late texture loads are not cached after teardown");
+    renderer._storeLoadedTexture(renderer._buildingPngRigAtlasTextures, KIND.TANK, lateTexture);
+    assert(renderer._buildingPngRigAtlasTextures.size === 0, "late texture loads are not cached after teardown");
     assert(lateTexture.destroyed, "late renderer-owned texture loads are destroyed after teardown");
   } finally {
     restorePixi();
@@ -843,6 +845,7 @@ assert(
     };
     const renderer = await Renderer.create(parent);
     renderer._map = { tileSize: 32 };
+    renderer._liveFrameStripsByKind = createLiveFrameStrips();
     renderer._liveFrameStripTextures.set(KIND.RIFLEMAN, PIXI.Texture.from("rifleman-strip-test-texture"));
     const entity = {
       id: 506,
@@ -966,7 +969,7 @@ assert(
     };
     const renderer = await Renderer.create(parent);
     renderer._map = { tileSize: 32 };
-    renderer._livePngRigAtlasTextures.set(KIND.ARTILLERY, PIXI.Texture.from("artillery-atlas-test-texture"));
+
     const entity = {
       id: 507,
       owner: 1,
@@ -984,19 +987,14 @@ assert(
       resources: {},
     };
 
+    let drawn;
+    renderer._kjExperiment = {
+      supports: kind => kind === KIND.ARTILLERY,
+      render: (_, unit) => { drawn = unit; },
+    };
     renderer._drawUnit(entity, colorByOwner, state);
-
-    const unitRig = renderer._liveRigPools.liveUnitRigs.get(entity.id);
-    const shadowRig = renderer._liveRigPools.liveUnitRigShadows.get(entity.id);
-    assert(unitRig?.container.zIndex === entity.y, "PNG atlas unit bodies use world-Y depth");
-    assert(
-      unitRig?.container.scaleX === 0.75 && unitRig.container.scaleY === 0.75,
-      "artillery unit rig renders 25% smaller",
-    );
-    assert(
-      shadowRig?.container.scaleX === 0.75 && shadowRig.container.scaleY === 0.75,
-      "artillery shadow scales with its smaller visual",
-    );
+    assert(drawn === entity, "artillery draws through the required model");
+    assert(!renderer._livePngRigAtlasTextures, "no unit PNG atlas cache");
   } finally {
     restorePixi();
   }

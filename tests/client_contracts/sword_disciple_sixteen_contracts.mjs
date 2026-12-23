@@ -35,7 +35,7 @@ try {
   renderer._frameStripMovementVisual=()=>{samples++;return{moving,activity:Number(moving)};};
   renderer._rigRenderContextFor=()=>({now:0});
   for(const order of[STATE.IDLE,STATE.ATTACK,STATE.MOVE])for(moving of[true,false]){
-   samples=0;renderer._drawUnit({...actor,state:order},new Map(),state);
+   samples=0;renderer._drawUnit({...actor,state:order},new Map(),state,{visualFrameStrip:{directionalPages:STRIPS.map(strip=>({strip,texture:PIXI.Texture.from(strip.image)}))}});
    const instance=renderer._liveRigPools.liveUnitRigs.get(actor.id);
    assert.ok(instance.strip===STRIPS[moving?0:1],'page follows actual movement rather than public order');
    assert.equal(instance._frameIndex,moving?10:0,'pose and atlas page share movement while preserving the unit phase');

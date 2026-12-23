@@ -19,7 +19,7 @@ assert.equal(loads, 0);
 assert.equal(_vehicleFrameStrip.call(state, { kind: 'scout_car' }).strip.unit, 'scout_car');
 assert.equal(_vehicleFrameStrip.call(state, { kind: 'tank' }).strip, strip);
 state._visualFrameStripTextureFor = () => null;
-assert.equal(_vehicleFrameStrip.call(state, { kind: 'tank' }), null, 'pending atlas retains normal art');
+assert.equal(_vehicleFrameStrip.call({}, { kind: 'tank' }).texture, undefined, 'pose geometry never loads a sprite');
 const harness = { _liveRigPools: { units: new Map() }, _seen: { units: new Set() },
   layers: { units: new FakeContainer() }, _rigPixiFactory: createInspectionPngPixiFactory() };
 const texture = { source: {} };

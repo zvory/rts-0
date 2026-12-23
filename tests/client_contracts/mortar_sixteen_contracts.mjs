@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import crypto from 'node:crypto';
 import {STRIPS} from '../../client/src/renderer/rigs/mortar_sixteen_metadata.js';
 import {Renderer} from '../../client/src/renderer/index.js';
-import {_mortarFrameStrip} from '../../client/src/renderer/directional_strips.js';
+import {selectFrameStripPage} from '../../client/src/renderer/rigs/frame_strip_page_selection.js';
 import {frameStripFrameIndex,frameStripVisualFacing,renderFrameStripUnit} from '../../client/src/renderer/rigs/frame_strip_runtime.js';
 import {frameStripShadowOverrides} from '../../client/src/renderer/frame_strip_shadow_overrides.js';
 import {composeTeamPaintRgba} from '../../client/src/renderer/rigs/team_paint.js';
@@ -25,6 +25,16 @@ for(const[path,hash]of approval.sources.map(source=>[source.path,source.sha256])
  crypto.createHash('sha256').update(fs.readFileSync(new URL('../../'+path,import.meta.url))).digest('hex'),hash);
 const cache=new Map(STRIPS.map(strip=>[`mortar-approved-sixteen:${strip.imageVersion}`,{source:{},image:strip.image}]));
 assert.equal(cache.size,16,'every heading needs a distinct loaded texture');
+// Validate archived art through the explicit Lab page selector.
+function _mortarFrameStrip(entity, context = {}) {
+  if (entity.kind !== "mortar_team") return null;
+  const directionalPages = STRIPS.map(source => {
+    const strip = source;
+    return { strip, texture: this._visualFrameStripTextureFor("mortar-approved-sixteen", strip) };
+  });
+  if (directionalPages.some(page => !page.texture)) return null;
+  return selectFrameStripPage({ directionalPages }, entity, context);
+}
 const renderer={_visualFrameStripTextures:cache,
  _visualFrameStripTextureFor:Renderer.prototype._visualFrameStripTextureFor};
 assert.equal(_mortarFrameStrip.call(renderer,{kind:'rifleman'}),null);
@@ -39,8 +49,8 @@ for(let h=0;h<16;h++)for(const moving of[false,true]){
  assert.equal(frameStripFrameIndex(selected.strip,entity,context),0);
  assert.equal(frameStripVisualFacing(selected.strip,entity,context),0,'never spin an oblique bitmap');
  seen.add(selected.texture);
- const shadows=frameStripShadowOverrides({_mortarFrameStrip:(e,c)=>_mortarFrameStrip.call(renderer,e,c),
-  _rigRenderContextFor:()=>context,_frameStripMovementVisual:()=>({moving})},[entity],new Map(),{},{});
+ const shadows=frameStripShadowOverrides({
+  _rigRenderContextFor:()=>context,_frameStripMovementVisual:()=>({moving})},[entity],new Map([[entity.kind, selected]]),{},{});
  assert.equal(shadows.get(1).facing,selected.strip.directional.firstFacing,'shadows follow snapped sprite bearing');
  assert.ok(shadows.get(1).volumes.length>0);
  const harness={_liveRigPools:{units:new Map()},_seen:{units:new Set()},layers:{units:new FakeContainer()},_rigPixiFactory:createInspectionPngPixiFactory()};

@@ -114,7 +114,7 @@ src/
   lab_panel_window.js # draggable/resizable chrome helper for the app-owned LabPanel
   lab_control_policy.js # Lab control collaborator placeholder injected into Match
   control_policy_projection.js # frozen read-only ownership/command-surface projection
-  visual_profiles.js # Lab-scoped visual experimentation profile registry and resolver
+  visual_profiles.js # Loaded on demand for Lab launches with a visual profile or validation error
   settings_container.js # Reusable settings shell: opener, tabs, focus, teardown
   settings_panels.js # Portable settings tab panel descriptors
   minimap_size_control.js # Persisted Game-tab minimap size preference; CSS fits both viewport axes

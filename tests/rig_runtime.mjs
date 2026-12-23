@@ -1407,14 +1407,14 @@ test("missing live rig definitions fail closed instead of drawing procedural fal
   assert.equal(renderer._liveRigPools.liveUnitRigs.size, 0);
 });
 
-test("raster definitions fail closed when their production PNG route is absent", () => {
+test("raster definitions fail closed when their required model is absent", () => {
   const renderer = makeRigRenderer();
   renderer._liveRigDefinitionsByKind = new Map([[KIND.TANK, createLiveRigDefinitions().get(KIND.TANK)]]);
   const entity = { id: 51, kind: KIND.TANK, owner: 1, x: 32, y: 44, facing: 0, state: STATE.IDLE };
 
   assert.throws(
     () => renderer._drawUnit(entity, new Map([[1, 0x336699]]), { resources: {}, weaponRecoil: () => 0 }),
-    /missing production PNG route/,
+    /missing required model/,
   );
   assert.equal(renderer._liveRigPools.liveUnitRigs.size, 0);
 });

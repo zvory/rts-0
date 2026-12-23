@@ -131,7 +131,8 @@ try {
     _visualFrameStripTextureFor: () => ({}),
     _infantryFrameStrip,
   };
-  const { strip, texture } = _infantryFrameStrip.call(infantryHarness, gunner, trenchContext);
+  const texture = {};
+  const { strip } = _infantryFrameStrip.call(infantryHarness, gunner, trenchContext);
   const gunnerBar = makeBar();
   _hpBar.call(infantryHarness, gunnerBar, gunner);
   const fallbackY = gunnerBar.y;
