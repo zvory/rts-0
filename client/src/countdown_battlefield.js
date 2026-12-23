@@ -16,7 +16,7 @@ import { isUnit, isResource } from './protocol.js';
 
 export function battlefieldPreferences(options) {
   return JSON.stringify([
-    options.projectedUnitShadowsEnabled !== false, options.unitRangesEnabled !== false,
+    options.unitRangesEnabled !== false,
     !!options.healthBarsAlwaysEnabled]);
 }
 
@@ -38,7 +38,6 @@ export async function prepareCountdownBattlefield(preparation, { start, snapshot
   const renderClock = new RenderClock(0, { rate: 0 });
   const state = new GameState(start, { renderClock });
   Object.assign(state, {
-    showProjectedUnitShadowsEnabled: options.projectedUnitShadowsEnabled !== false,
     showUnitRangesEnabled: options.unitRangesEnabled !== false,
     showHealthBarsAlwaysEnabled: !!options.healthBarsAlwaysEnabled,
   });
@@ -72,7 +71,6 @@ export async function prepareCountdownBattlefield(preparation, { start, snapshot
   preparation.mount?.(surface);
   const renderer = preparation.renderer;
   renderer.resize(viewportSize.width, viewportSize.height);
-  renderer.setProjectedUnitShadowsEnabled(state.showProjectedUnitShadowsEnabled);
   const entities = state.entitiesInterpolated(1);
   const iconRequests = entities.filter(entity => isUnit(entity.kind)).map(entity => ({
     kind: entity.kind, daoMaster: entity.daoMaster, color: state.players.find(player => player.id === entity.owner)?.color || '#ffffff',

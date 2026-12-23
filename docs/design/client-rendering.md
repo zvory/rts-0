@@ -254,7 +254,7 @@ in both hands through setup and uses the trench clip for recoil. The tripod
 appears only on open ground. Setup timing still comes from the simulation.
 Both model renderers light bodies from the effective map sun. The light compensates
 for the model camera's ground foreshortening so shadows align with world projections.
-With detailed shadows enabled, live 3D units project solid mesh parts into
+Live 3D units project solid mesh parts into
 the terrain shadow mask at every sun angle. The Tiger uses a dedicated
 564-triangle caster for terrain and flash masks. The wheel and
 shoe assemblies use two rounded belts. Hull, turret and barrel casters attach
@@ -276,7 +276,7 @@ Only vehicle self-shading uses a separate directional shadow map, limited to dis
 unit height of at most 1.05 on each axis to prevent shadows crossing tiles.
 Sprite fallbacks retain their existing shadow volumes.
 
-With detailed shadows enabled, compact impacts project nearby casters away from
+Compact impacts project nearby casters away from
 the two strongest local flashes. Flash shadows peak at 55% opacity and fade over
 245 ms. Their reach scales with impact radius. A separate camera-sized mask shares mesh buffers
 and palette rows with the sunlight pass. Projection assumes locally flat ground.
@@ -537,7 +537,7 @@ an explicit ready-Tank-atlas flag, so loading fallbacks retain the older
 55×34×33 proxy. Collision geometry is unchanged. These are silhouette approximations rather
 than the generation model's wheel, hatch and tube meshes.
 The contact-shadow ellipse also uses that hull footprint and its snapped heading, including
-maps without authored sunlight and the detailed-shadow-disabled path. Its geometry is reused
+maps without authored sunlight. Its geometry is reused
 while turning. Hull scale is calibrated from upper-deck corner area to the modeled deck's
 projected area, instead of fitting the complete silhouette's principal extent. Turret scale
 uses painted body area so barrel extent cannot resize the turret. The packer preserves
@@ -865,12 +865,10 @@ Its payload lifetimes are explicit:
 - durable update: monotonic ground-decal revision plus its detached records;
 - revisioned data: transferred visible/explored copies only when each revision changes;
 - frame: dynamic layers, plain projection, visual time, ids, and grid revision references;
-- control: resize, capture/flush, presentation preferences, generation reset, perspective-decal
+- control: resize, capture/flush, generation reset, perspective-decal
   reset/empty-repair completion, and destroy. Perspective-decal reset retains the currently visible
   surface while a hidden replacement consumes bounded durable batches across normal frames, then
-  swaps atomically. The
-  presentation-preference payload currently carries the configurable detailed-unit-shadow boolean so
-  disabling it stops worker-side model projection instead of merely hiding the result.
+  swaps atomically.
 
 The worker initializes models before loading required sprites. For unavailable model
 families it prepares directional Rifleman and Tank textures alongside other assets before
@@ -910,8 +908,7 @@ camera, or map-world pixel size and never rebuilds during entity/camera frames. 
 the non-dominant axis follows the authored light ray with at most one cache texel (one quarter tile)
 of angular rasterization error; sub-texel blockers can soften rather than widening with distance.
 `warmth` applies a matching static world tint. Flat maps skip terrain relief while retaining
-atmosphere and directional unit shadows. Players may disable detailed unit shadows, retaining
-lightweight native unit shadows and sunlight.
+atmosphere and directional unit shadows.
 
 The renderer attaches renderer-owned `visualCliffHeight` data
 `{width,height,step,data}` (world-pixel heights) to the static renderer map. The existing directional
@@ -932,12 +929,12 @@ and map replacement, editor terrain patches, and teardown rebuild or release the
 Sprite Scout Plane shadows use the aircraft frame strip's alpha silhouette as a flat plane three tiles
 above the ground. They retain the sprite's scale and facing, offset away from the shared sun by
 `3 * tileSize / tan(sunElevation)`, with 25% black opacity and a soft blur. They replace the native
-ellipse on the normal unit-shadow layer independently of the detailed 3D unit-shadow preference;
+ellipse on the normal unit-shadow layer;
 maps without authored sunlight use the shared default sun (north, 45°). This is a presentation-only
 height and does not alter simulation flight or sight. The silhouette translates over terrain without
 height-field deformation; each retained instance releases its blur filter during teardown.
 
-Detailed unit shadows are enabled by default and use the same authored azimuth and
+Detailed unit shadows use the same authored azimuth and
 elevation as static shadows. The worker draws sprite proxy boxes in one instanced
 mesh, then adds live 3D parts to the same mask in batches after posing the units.
 Each dynamic vertex starts at bilinearly
@@ -1214,7 +1211,7 @@ multiplied by the owner team color. The 2x2 plot contains a slender tower approx
 Its packed anchor and uniform doubled scale retain the approved SW view. Physical render height is
 presentation only. Six conservative shadow boxes (four legs, platform, canvas) derive from the
 same source model; the unified sun pass uses the fixed SW heading. Four small model-derived foot
-contact patches remain when detailed shadows are disabled. HP anchors sit above the tower; ground
+contact patches sit beneath the tower. HP anchors sit above the tower; ground
 selection and collision remain the 2x2 footprint. `scripts/art/observation-post-pipeline.mjs` rebuilds
 the atlas and coarse shadow geometry; `--check` verifies their exact bytes.
 
@@ -1397,5 +1394,4 @@ the selection circle and authoritative position do not move. The GPU pass projec
 using authored map sunlight, including terrain receivers, with no per-foot circles or
 replacement blob. The playable Bow practice scenario explicitly uses Classic
 lighting (`azimuthDegrees: 315`, `elevationDegrees: 35`, `warmth: 25`); its previous sunless embedded
-map disabled this pass. Sunless maps and the detailed-shadow opt-out retain the existing
-policy of disabling directional GPU unit shadows.
+map disabled this pass.

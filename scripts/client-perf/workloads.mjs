@@ -5,12 +5,11 @@ export function buildClientPerfWorkloads(env = process.env) {
     ? path.resolve(env.RTS_CLIENT_PERF_INCIDENT_REPLAY)
     : null;
   const requestedShadowMode = String(env.RTS_CLIENT_PERF_SHADOW_MODE || "").toLowerCase();
-  const validShadowModes = ["none", "terrain", "full"];
+  const validShadowModes = ["none", "full"];
   if (requestedShadowMode && !validShadowModes.includes(requestedShadowMode)) {
     throw new Error(`RTS_CLIENT_PERF_SHADOW_MODE must be one of ${validShadowModes.join(", ")}.`);
   }
-  const shadowMode = requestedShadowMode
-    || (env.RTS_CLIENT_PERF_DETAILED_SHADOWS === "1" ? "full" : "terrain");
+  const shadowMode = requestedShadowMode || "full";
   const uncappedPresentationsEnabled = env.RTS_CLIENT_PERF_UNCAPPED === "1";
   const gpuCompletePresentationsEnabled = env.RTS_CLIENT_PERF_GPU_COMPLETE === "1";
   if (gpuCompletePresentationsEnabled && !uncappedPresentationsEnabled) {
@@ -48,7 +47,6 @@ export function buildClientPerfWorkloads(env = process.env) {
         snapshotStreamVisibilityTileCount: 126 * 126,
         shadowMode,
         castShadowsEnabled: shadowMode !== "none",
-        projectedUnitShadowsEnabled: shadowMode === "full",
         gpuShadowTimingEnabled: env.RTS_CLIENT_PERF_GPU_TIMING === "1",
         uncappedPresentationsEnabled,
         gpuCompletePresentationsEnabled,

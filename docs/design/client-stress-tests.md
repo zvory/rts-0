@@ -83,9 +83,9 @@ display refresh but remains a pipelined WebGL capacity measurement. Set
 A diagnostic that needs actual completion must use a GPU sync fence and wait for it to signal;
 that deliberately removes normal CPU/GPU overlap and must be reported separately.
 
-For exact shadow-cost comparisons, `RTS_CLIENT_PERF_SHADOW_MODE=none|terrain|full` selects no cast
-shadows, the once-per-map terrain cache only, or cached terrain plus dynamic projected unit shadows.
-All three modes retain the same current ridge map, authored sun, elevation relief, entity stream,
+For exact shadow-cost comparisons, `RTS_CLIENT_PERF_SHADOW_MODE=none|full` selects no cast
+shadows or the standard terrain and detailed unit shadows. The harness defaults to `full`.
+Both modes retain the same current ridge map, authored sun, elevation relief, entity stream,
 viewport, and presentation cadence. Historical pre-shadow fixtures were flat and are not a causal
 comparison for the current shadow workload.
 If reset occurs while a worker frame is already in flight, that job retains its prior-window epoch.
@@ -101,10 +101,6 @@ and measured callbacks through independent tasks, so a diagnostic sample count d
 host display's rAF ceiling. It is a diagnostic building block: each renderer experiment still owns
 the exact draw callback and must report its GPU interval separately from worker CPU update/present
 and end-to-end display age.
-Set `RTS_CLIENT_PERF_DETAILED_SHADOWS=1` when invoking the performance harness or deterministic
-parity runner to enable the production detailed-unit-shadow preference in both the workload and
-its render worker. The action is recorded in the workload artifact so detailed-shadow results
-cannot be mistaken for the default-off path.
 Set `RTS_CLIENT_PERF_GPU_TIMING=1` on the performance harness to opt into bounded asynchronous GPU
 queries before renderer startup. Harness diagnostic resets also reset pending worker queries and
 samples; each presented acknowledgment returns the current bounded summary, which is persisted as

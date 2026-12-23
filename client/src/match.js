@@ -256,9 +256,6 @@ export class Match {
     );
     if (!options.rendererInstance) throw new TypeError("Match.create() must prepare the renderer.");
     this.renderer = options.rendererInstance;
-    this.renderer.setProjectedUnitShadowsEnabled?.(
-      this.state.showProjectedUnitShadowsEnabled,
-    );
     this.camera.setMapTilt?.(matchMapTilt(this));
     this.fog = this._timeInit(
       "match.fog",

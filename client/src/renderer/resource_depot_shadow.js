@@ -12,7 +12,7 @@ export function resourceDepotShadowPolygons(entity, sun) {
   }, [light.directionX, light.directionY], light.slope));
 }
 
-// Entity-owned flat ground-plane shadow, independent of the moving-unit preference.
+// Entity-owned flat ground-plane shadow.
 // Separate from upright body art so the open yard can receive projected coverage.
 export function drawResourceDepotShadow(renderer, entity) {
   const sun = renderer._map?.sun;

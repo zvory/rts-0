@@ -9,12 +9,12 @@ export function assertReplayDisplayPreferences(ReplayViewer, Match) {
     Object.setPrototypeOf(ReplayViewer, MatchOptionsProbe);
     try {
       const options = {
-        projectedUnitShadowsEnabled: false,
+        unitRangesEnabled: false,
         preferredColor: "blue",
         replayViewer: false,
       };
       const viewer = new ReplayViewer(null, {}, null, false, null, null, null, options);
-      assert(viewer.options.projectedUnitShadowsEnabled === false && viewer.options.preferredColor === "blue",
+      assert(viewer.options.unitRangesEnabled === false && viewer.options.preferredColor === "blue",
         "replays inherit shared display preferences without a separate allowlist");
       assert(viewer.options.replayViewer === true, "shared options cannot disable replay mode");
     } finally {

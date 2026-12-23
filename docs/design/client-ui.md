@@ -34,7 +34,6 @@ src/
   prediction_settings.js # localStorage-backed prediction toggle
   unit_range_settings.js # localStorage-backed selected-unit range overlay toggle
   health_bar_settings.js # localStorage-backed always-show HP-bar toggle (damaged-only by default)
-  unit_shadow_settings.js # localStorage-backed detailed-unit-shadow toggle (on by default)
   sim_wasm_adapter.js # optional WASM prediction adapter
   state.js        # GameState: holds prev+current snapshot, selection, control groups, display overlays
   state_runtime_reset.js # shared clearing of state derived from one authoritative timeline
@@ -1430,7 +1429,7 @@ context, conflict resolution prefers that command's grid key before falling back
 The long-lived `SettingsContainer` is constructed by `App` with `#settings-button` and the
 `#settings-menu` mount point. `App` mounts the lobby context; `Match`/`ReplayViewer` remount live,
 spectator, and replay contexts through dependency-injected collaborators. The stable rendered ids
-inside the settings mount point are `#pointer-lock-toggle`, `#projected-unit-shadows-toggle`,
+inside the settings mount point are `#pointer-lock-toggle`,
 `#unit-range-toggle`, `#always-show-health-bars-toggle`, `#debug-path-toggle`, and `#give-up-open` plus live-match action
 `#live-pause-open`; they may not exist until their owning
 tab/action is visible. Live controllable matches mount a separate `#tab-menu-button` hamburger and
@@ -2569,7 +2568,7 @@ selection rings):
 **Battlefield graphics.** Matches, Lab, spectators and replays share one renderer.
 The camera looks down from 55 degrees above ground. Rifleman sprites stay upright and
 their click bounds, muzzle origins and health bars follow the body. Detailed shadows
-remain independently configurable.
+are always on for supported units.
 
 `rifleman_sixteen_metadata.js` supplies the approved directional sprite poses in this order
 S, SSW, SW, WSW, W, WNW, NW, NNW, N, NNE, NE, ENE, E, ESE, SE, SSE,
@@ -2733,11 +2732,7 @@ presentation, ownership, capture, backend, parity-gate, and benchmark contracts 
   remain visible across camera scales and display resolutions; every seventh existing divider uses
   a heavier 1.5-world-pixel mark to identify approximately 105 HP without adding another mark.
   Construction and deconstruction keep their existing status colors on the shared bar layer.
-  Detailed Unit Shadows are a default-enabled Game setting with a persistent opt-out. The v2
-  preference key resets legacy opt-outs once so existing players also receive the enabled default;
-  subsequent opt-outs persist. Matches without an explicit preference also default on. When disabled, the render
-  worker skips every per-unit model projection and units retain their lightweight native rig
-  shadows. When enabled on any map, simple presentation-only box
+  Detailed unit shadows are part of every match. Simple presentation-only box
   models for supported units rotate with each unit and project along the authored sun vector into
   one GPU coverage layer. Their cuboid faces are a retained instanced mesh: each frame streams one
   compact transform record per model box instead of rebuilding Pixi Graphics polygons. The R8

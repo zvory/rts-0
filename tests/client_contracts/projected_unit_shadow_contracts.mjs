@@ -181,10 +181,7 @@ layer.renderer = { render() {} };
 const gpuLabels = [];
 layer.gpuTimer = { measure(label, draw) { gpuLabels.push(label); return draw(); } };
 const camera = { x: 100, y: 200, zoom: 1, viewportWidth: 800, viewportHeight: 600 };
-assert.equal(layer.update(entities), 0, "detailed unit shadows default off and skip projection work");
-assert.equal(layer.hasShadowFor(entities[0].id), false, "disabled projection retains lightweight rig shadows");
-layer.setUnitShadowsEnabled(true);
-assert.equal(layer.update(entities, camera), 2);
+assert.equal(layer.update(entities, camera), 2, "the first frame projects shadows without a settings message");
 assert.equal(layer.staticBuildCount, 1, "entity and camera updates never rebuild static terrain visibility");
 assert.deepEqual(layer.staticTerrainSummary(), {
   buildCount: 1,
@@ -234,13 +231,6 @@ assert.deepEqual(
   { minX: 0, minY: 0, widthPx: 352, heightPx: 202, widthWorld: 704, heightWorld: 404 },
   "overscroll is clipped to the exact visible map interval before the filter gutter is added",
 );
-
-layer.setUnitShadowsEnabled(false);
-assert.equal(layer.update(prototypePairs, camera), 0, "turning detailed unit shadows off bypasses every model instance");
-assert(prototypePairs.every((entity) => !layer.hasShadowFor(entity.id)));
-assert.equal(layer.unitGeometry.instanceCount, 0,
-  "turning detailed unit shadows off clears the retained instanced draw instead of redrawing stale boxes");
-layer.setUnitShadowsEnabled(true);
 
 const trap = {id: 21, kind: KIND.TANK_TRAP, x: 100, y: 200};
 assert.equal(layer.update([trap], camera), 0, "pending trap atlas does not select the model shadow");

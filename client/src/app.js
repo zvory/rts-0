@@ -34,7 +34,6 @@ import { Match } from "./match.js";
 import { MatchHistory, requestReplayRoom } from "./match_history.js";
 import {
   applyMatchHealthBars,
-  applyMatchProjectedUnitShadows,
   applyMatchUnitRanges,
 } from "./match_settings_toggles.js";
 import { readPredictionEnabled, writePredictionEnabled } from "./prediction_settings.js";
@@ -43,10 +42,6 @@ import {
   readAlwaysShowHealthBarsEnabled,
   writeAlwaysShowHealthBarsEnabled,
 } from "./health_bar_settings.js";
-import {
-  readProjectedUnitShadowsEnabled,
-  writeProjectedUnitShadowsEnabled,
-} from "./unit_shadow_settings.js";
 import {
   applyExclusiveFullscreen,
   exclusiveFullscreenSupported,
@@ -296,7 +291,6 @@ export class App {
     this.predictionEnabled = readPredictionEnabled();
     this.unitRangesEnabled = readUnitRangesEnabled();
     this.healthBarsAlwaysEnabled = readAlwaysShowHealthBarsEnabled();
-    this.projectedUnitShadowsEnabled = readProjectedUnitShadowsEnabled();
     this.exclusiveFullscreenEnabled = exclusiveFullscreenSupported() &&
       readExclusiveFullscreenEnabled();
     this.observerAnalysisOverlayPreferences = createObserverAnalysisOverlayPreferences();
@@ -876,14 +870,11 @@ export class App {
         predictionEnabled: this.predictionEnabled,
         unitRangesEnabled: this.unitRangesEnabled,
         healthBarsAlwaysEnabled: this.healthBarsAlwaysEnabled,
-        projectedUnitShadowsEnabled: this.projectedUnitShadowsEnabled,
         exclusiveFullscreenEnabled: this.exclusiveFullscreenEnabled,
         autoSpectatorEnabled: interactAutoSpectatorEnabled(),
         onPredictionEnabledChange: (enabled) => this.setPredictionEnabled(enabled),
         onUnitRangesEnabledChange: (enabled) => this.setUnitRangesEnabled(enabled),
         onHealthBarsAlwaysEnabledChange: (enabled) => this.setHealthBarsAlwaysEnabled(enabled),
-        onProjectedUnitShadowsEnabledChange: (enabled) =>
-          this.setProjectedUnitShadowsEnabled(enabled),
         onExclusiveFullscreenEnabledChange: (enabled) =>
           this.setExclusiveFullscreenEnabled(enabled),
         onAutoSpectatorEnabledChange: (enabled) => this.setAutoSpectatorEnabled(enabled),
@@ -1261,14 +1252,6 @@ export class App {
         this.settings.open({ focus: false });
       }
     }
-  }
-
-  setProjectedUnitShadowsEnabled(enabled) {
-    this.projectedUnitShadowsEnabled = !!enabled;
-    writeProjectedUnitShadowsEnabled(this.projectedUnitShadowsEnabled);
-    applyMatchProjectedUnitShadows(this.match, this.projectedUnitShadowsEnabled);
-    refreshAppCountdown(this, dom);
-    this.refreshSettingsAfterPreferenceChange();
   }
 
   async setExclusiveFullscreenEnabled(enabled, {
