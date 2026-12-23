@@ -1,3 +1,4 @@
+import { buildCliffGroundMap } from "../../client/src/renderer/cliff_ground.js";
 import { roadField } from "../../client/src/renderer/road.js";
 import { assert } from "./assertions.mjs";
 import { TERRAIN } from "../../client/src/protocol.js";
@@ -84,3 +85,13 @@ assert(field.cells[5] === 0 && field.cells[9] === 2 && field.cells[13] === 0,
   "only the marked tile carries paint orientation");
 assert(!roadField({ width: 1, height: 1, tileSize: 32, terrain: [TERRAIN.GRASS] }).positions.length,
   "roadless maps need no road mesh");
+
+const cliffRoad = {
+  width: 4, height: 1, tileSize: 32,
+  terrain: [TERRAIN.ROAD_HORIZONTAL, TERRAIN.ROCK, TERRAIN.ROAD_DIAGONAL_NW_SE, TERRAIN.ROAD_DIAGONAL_NE_SW],
+};
+const underlay = roadField({ ...cliffRoad, cliffGroundMap: buildCliffGroundMap(cliffRoad) });
+assert(underlay.cells[4] === 255 && underlay.cells[5] === 0,
+  "cliff underlay continues the pavement without inventing lane markings");
+assert(underlay.cells[1] === 1 && underlay.cells[9] === 3 && underlay.cells[13] === 4,
+  "horizontal and diagonal markings retain their authored directions");

@@ -110,8 +110,6 @@ export class SandLayer {
     const positions = sandPositions(map);
     if (!positions.length) return;
     this.mask = rasterTexture(pixi, map.width, map.height, maskPixels(map), "nearest");
-    this.lighting = rasterTexture(pixi, lighting?.width || 1, lighting?.height || 1,
-      lighting?.pixels || new Uint8ClampedArray([128,128,128,255]), "linear");
     this.geometry = new pixi.Geometry({ attributes: { aPosition: {
       buffer: new Float32Array(positions), format: "float32x2",
     } } });
@@ -123,7 +121,7 @@ export class SandLayer {
     });
     this.shader = pixi.Shader.from({
       gl: { vertex: VERTEX, fragment: FRAGMENT, name: "sandy-soil" },
-      resources: { sandUniforms: this.uniforms, uMask: this.mask.source, uLighting: this.lighting.source },
+      resources: { sandUniforms: this.uniforms, uMask: this.mask.source, uLighting: lighting.texture.source },
     });
     this.mesh = new pixi.Mesh({ geometry: this.geometry, shader: this.shader });
     layer.addChild(this.mesh);
@@ -135,7 +133,6 @@ export class SandLayer {
     this.geometry?.destroy(true);
     this.shader?.destroy();
     this.mask?.destroy(true);
-    this.lighting?.destroy(true);
   }
 }
 
@@ -160,13 +157,4 @@ function maskPixels(map) {
     pixels.set([v,v,v,255], i * 4);
   }
   return pixels;
-}
-export function destroySandLayer(renderer) {
-  renderer._sandLayer?.destroy();
-  renderer._sandLayer = null;
-}
-export function rebuildSandLayer(renderer) {
-  destroySandLayer(renderer);
-  if (renderer._map) renderer._sandLayer = new SandLayer(PIXI, renderer.layers.terrain,
-    renderer._map.cliffGroundMap || renderer._map, renderer.world.tint, renderer._grassLightingField);
 }

@@ -102,18 +102,20 @@ void main(){
 const axes = { horizontal: 1, vertical: 2, diagonalNwSe: 3, diagonalNeSw: 4 };
 
 // Filter red for the verge, but read the paint orientation in green per tile.
-export function roadField({ width, height, terrain, tileSize }) {
+export function roadField({ width, height, terrain, tileSize, cliffGroundMap }) {
+  // Continue pavement beneath clipped rock without copying stripes onto it.
+  const ground = cliffGroundMap?.terrain ?? terrain;
   const cells = new Uint8ClampedArray(width * height * 4);
   const visible = new Uint8Array(width * height);
   const positions = [];
   for (let i = 0; i < visible.length; i++) {
     cells[i * 4 + 3] = 255;
-    if (!isRoadTerrain(terrain[i])) continue;
+    if (!isRoadTerrain(ground[i])) continue;
     const x = i % width;
     cells[i * 4] = 255;
     for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
       const j = i + dy * width + dx;
-      if (x + dx >= 0 && x + dx < width && PASSABLE[terrain[j]]) visible[j] = 1;
+      if (x + dx >= 0 && x + dx < width && PASSABLE[ground[j]]) visible[j] = 1;
     }
     cells[i * 4 + 1] = axes[roadMarkingOrientation(terrain[i])] ?? 0;
   }
@@ -132,8 +134,6 @@ export class RoadLayer {
     const { positions, cells } = roadField(map);
     if (!positions.length) return;
     this.mask = rasterTexture(pixi, map.width, map.height, cells, "linear");
-    this.lighting = rasterTexture(pixi, lighting?.width || 1, lighting?.height || 1,
-      lighting?.pixels || new Uint8ClampedArray([128,128,128,255]), "linear");
     this.geometry = new pixi.Geometry({ attributes: { aPosition: {
       buffer: new Float32Array(positions), format: "float32x2",
     } } });
@@ -143,7 +143,7 @@ export class RoadLayer {
     });
     this.shader = pixi.Shader.from({
       gl: { vertex: VERTEX, fragment: FRAGMENT, name: "asphalt" },
-      resources: { roadUniforms: this.uniforms, uRoad: this.mask.source, uLighting: this.lighting.source },
+      resources: { roadUniforms: this.uniforms, uRoad: this.mask.source, uLighting: lighting.texture.source },
     });
     this.mesh = new pixi.Mesh({ geometry: this.geometry, shader: this.shader });
     layer.addChild(this.mesh);
@@ -154,15 +154,5 @@ export class RoadLayer {
     this.geometry?.destroy(true);
     this.shader?.destroy();
     this.mask?.destroy(true);
-    this.lighting?.destroy(true);
   }
-}
-export function destroyRoadLayer(renderer) {
-  renderer._roadLayer?.destroy();
-  renderer._roadLayer = null;
-}
-export function rebuildRoadLayer(renderer) {
-  destroyRoadLayer(renderer);
-  if (renderer._map) renderer._roadLayer = new RoadLayer(PIXI, renderer.layers.terrain,
-    renderer._map.cliffGroundMap || renderer._map, renderer.world.tint, renderer._grassLightingField);
 }

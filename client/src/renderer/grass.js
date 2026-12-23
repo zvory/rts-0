@@ -2,7 +2,6 @@ import { GRASS_LIGHTING_GLSL } from "./grass_lighting.js";
 import { createGrassGroundMaterial } from "./grass_ground.js";
 import { createGrassCarpetMaterial } from "./grass_carpet.js";
 import { createGrassBakedCarpetMaterial } from "./grass_baked_carpet.js";
-import { createWorkerSafeCanvas } from "./raster_primitives.js";
 import { GrassMattingMask } from "./grass_matting.js";
 import { TERRAIN } from "../protocol.js";
 
@@ -118,18 +117,12 @@ export class GrassLayer {
     };
     this.geometry = new pixi.Geometry({ attributes: { aPosition: { buffer: new Float32Array(positions), format: "float32x2" } } });
     this.material = technique === DEFAULT_GRASS_TECHNIQUE
-      ? createGrassBakedCarpetMaterial(pixi, !!lighting)
+      ? createGrassBakedCarpetMaterial(pixi, !!lighting?.hasRelief)
       : technique >= 9
       ? createGrassGroundMaterial(pixi, technique === 12 ? 9 : technique)
       : technique >= 6 ? createGrassCarpetMaterial(pixi, technique) : null;
-    if (lighting && (!this.material?.fragment || technique === DEFAULT_GRASS_TECHNIQUE)) {
-      const canvas = createWorkerSafeCanvas(lighting.width, lighting.height);
-      const ctx = canvas.getContext("2d");
-      const image = ctx.createImageData(lighting.width, lighting.height);
-      image.data.set(lighting.pixels);
-      ctx.putImageData(image, 0, 0);
-      this.lightingTexture = pixi.Texture.from(canvas);
-      this.lightingTexture.source.scaleMode = "linear";
+    if (lighting?.hasRelief && (!this.material?.fragment || technique === DEFAULT_GRASS_TECHNIQUE)) {
+      this.lightingTexture = lighting.texture;
       uniforms.uMapWorldSize = { value: new Float32Array([map.width * ts, map.height * ts]), type: "vec2<f32>" };
     }
     if (technique === 12) {
@@ -174,15 +167,13 @@ export class GrassLayer {
     this.shader?.destroy();
     this.material?.destroy();
     this.matting?.destroy();
-    this.lightingTexture?.destroy(true);
   }
 }
 
-export function destroyGrassLayer(renderer, { releaseLighting = false } = {}) {
+export function destroyGrassLayer(renderer) {
   renderer._grassLayer?.destroy();
   renderer._grassLayer = null;
   renderer._grassTechnique = 0;
-  if (releaseLighting) renderer._grassLightingField = null;
 }
 
 export function reconcileGrassLayer(renderer, requestedTechnique = 0) {
@@ -196,7 +187,7 @@ export function reconcileGrassLayer(renderer, requestedTechnique = 0) {
     destroyGrassLayer(renderer);
     renderer._grassTechnique = technique;
     renderer._grassLayer = new GrassLayer(PIXI, layer, renderer._map, technique,
-      renderer.world.tint, renderer._grassLightingField, childIndex);
+      renderer.world.tint, renderer._terrainLighting, childIndex);
   }
 }
 

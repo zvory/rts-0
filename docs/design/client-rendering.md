@@ -927,9 +927,10 @@ perspective/height alignment remain prototype limitations.
 
 Roads render above grass and sand and below shoreline and cliff art. A world-space asphalt
 material samples a filtered road mask for gravel shoulders and unfiltered tile data for paint
-orientation. The shoulders overlap adjacent passable terrain visually. Movement bonuses,
-map data and minimap outlines still use the authored cells. The material shares terrain
-lighting and sun tint and rebuilds with the static map.
+orientation. Cliff underlays extend pavement without copying lane markings. Shoulders
+overlap adjacent passable terrain visually. Movement bonuses, map data and minimap
+outlines still use the authored cells. Grass, sand and roads share the world sun tint
+and one lighting texture that the renderer releases when it replaces the static map.
 
 Dry ochre dirt (`DIRT_C`, map character `5`) renders as warm golden sandy soil with
 small pale grit and sparse sage tufts. A separate map-masked material uses the same static
