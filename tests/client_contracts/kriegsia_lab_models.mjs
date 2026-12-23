@@ -5,16 +5,12 @@ import { isDiscipleKind, KIND, WEAPON_KIND } from "../../client/src/protocol.js"
 import { createRigRenderContext } from "../../client/src/renderer/rigs/animation.js";
 import { modelMotion } from "../../client/src/renderer/kj_motion.js";
 import { sampleWeaponRecoilCycle } from "../../client/src/weapon_recoil_cycle.js";
-import { modelScale, modelViewport } from "../../client/src/renderer/lab_model_render.js";
+import { modelScale } from "../../client/src/renderer/lab_model_render.js";
 import { FACTION_CATALOGS } from "../../client/src/config/factions.js";
 
 for (const kind of FACTION_CATALOGS.kriegsia.units) {
   const infantry = [KIND.RIFLEMAN, KIND.MACHINE_GUNNER, KIND.PANZERFAUST].includes(kind);
   if (!infantry) assert.ok(modelScale[kind] > 0, kind + " has a calibrated stage");
-  const size = infantry ? 384 : 640;
-  assert.equal(modelViewport(size, kind, "1"), size);
-  assert.equal(modelViewport(size, kind, "4"), size / 4);
-  assert.equal(modelViewport(size, kind, null), size / 2);
 }
 
 // A scratch model alternates two entities, one stopping as the other
@@ -46,6 +42,39 @@ for (const kind of Object.keys(modelScale).filter(kind => kind !== KIND.TANK)) {
     shared.update({ ...pose, wheelsState: states[id] });
     dedicated[id].update(pose);
     assert.deepEqual(snapshot(shared), snapshot(dedicated[id]), kind + " isolates each entity's pose");
+  }
+}
+
+{
+  const { build } = await import("../../client/src/renderer/kj_tank.js");
+  const tank = build(T, KIND.TANK);
+  const turret = tank.muzzle.parent.parent;
+  const hull = turret.parent;
+  const chassis = hull.parent;
+  for (const aim of [0, Math.PI / 4, Math.PI / 2, Math.PI]) {
+    const axis = new T.Vector3(Math.sin(aim), 0, Math.cos(aim));
+    tank.update({ aim });
+    const rest = turret.position.clone();
+    tank.update({ aim, shotAge: 0.0325, turretKick: 1 });
+    assert(chassis.position.distanceTo(axis.clone().multiplyScalar(-4.5 * 0.75)) < 1e-9,
+      "chassis covers three quarters of its kick halfway through the 65 ms impulse");
+    const pitch = [0, 0.08, 0.28, 0.48, 0.65].map(shotAge => {
+      const turretKick = 1 - shotAge / 0.65;
+      tank.update({ aim, shotAge, turretKick });
+      const rollback = shotAge === 0 ? 0 : 4.5 * turretKick;
+      assert(chassis.position.distanceTo(axis.clone().multiplyScalar(-rollback)) < 1e-9);
+      assert.equal(chassis.position.y, 0);
+      assert(Math.abs(tank.muzzle.parent.position.z * chassis.scale.x + 8 * turretKick) < 1e-9);
+      assert.equal(chassis.quaternion.w, 1, "tracks stay grounded");
+      if (shotAge === 0) {
+        assert.deepEqual(turret.position, rest);
+        assert.equal(tank.muzzle.parent.position.z * chassis.scale.x, -8);
+      }
+      return axis.clone().applyQuaternion(hull.quaternion).y;
+    });
+    assert.equal(pitch[0], 0);
+    assert(pitch[1] > -pitch[2] && -pitch[2] > pitch[3] && pitch[3] > 0);
+    assert.equal(pitch[4], 0);
   }
 }
 

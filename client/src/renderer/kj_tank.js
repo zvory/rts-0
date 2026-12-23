@@ -134,64 +134,68 @@ export function build(T, kind) {
     for (const [width, y, height, depth, color] of pads) box(shoe, color, s * 1.426, y, 0, width, height, depth);
   }
 
-  plate(hull, shade, [0.64, 2.52, 5.25, 0.23], [1, 2.79, 5.87, 0.18]);
-  plate(hull, team, [0.99, 2.81, 5.88, 0.19], [1.45, 2.63, 5.15, 0.16, -0.15], [1.49, 2.56, 5.08, 0.16, -0.15]);
+  // Tiger I candidate. Keep the running gear, ring and bore on the original rig.
+  plate(hull, shade, [0.59, 2.27, 5.12, 0.08], [1.04, 2.39, 5.87, 0.08]);
+  plate(hull, team, [0.99, 3.32, 5.78, 0.055], [1.49, 3.32, 5.65, 0.055, -0.045]);
   for (const s of sides) {
-    box(hull, shade, s * 1.458, 1.016, 0, 0.691, 0.12, 5.68);
-    for (let i = -2; i <= 2; i++) {
-      box(hull, team, s * 1.5, 1.092, i * 1.13, 0.61, 0.079, 1.11);
-      for (const j of sides) cyl(hull, edge, s * 1.745, 1.139, i * 1.13 + j * 0.449, 0.036, 0.021);
+    // Four skirt panels and separate front mudguards.
+    for (let i = 0; i < 4; i++)
+      box(hull, team, s * 1.74, 1.14, (i - 1.5) * 1.24, 0.09, 0.39, 1.21, 0, 0, -s * 0.37);
+    box(hull, shade, s * 1.43, 1.03, 2.72, 0.78, 0.12, 0.66, 0.21);
+    box(hull, team, s * 1.43, 1.095, 2.72, 0.76, 0.05, 0.64, 0.21);
+    lamp(s * 1.36, 1.32, 2.79, 0.124);
+    // Paired radiator grilles flanking a central engine cover.
+    for (const z of [-2.42, -1.63]) {
+      box(hull, black, s * 1.055, 1.5, z, 0.96, 0.05, 0.71);
+      for (let i = -2; i <= 2; i++)
+        box(hull, steel, s * 1.055, 1.535, z + i * 0.129, 0.87, 0.045, 0.066, -0.3);
     }
-    box(hull, black, s * 0.624, 1.5, -2.043, 0.98, 0.044, 0.958);
-    for (let i = -4; i <= 4; i++)
-      box(hull, steel, s * 0.624, 1.535, -2.043 + i * 0.096, 0.86, 0.043, 0.046, -0.27);
-    box(hull, shade, s * 0.84, 1.5, 1.898, 0.563, 0.056, 0.61);
-    box(hull, team, s * 0.84, 1.54, 1.898, 0.519, 0.058, 0.555);
-    box(hull, black, s * 0.84, 1.583, 2.056, 0.321, 0.086, 0.138);
-    lamp(s * 1.454, 1.28, 2.49, 0.154);
-    cyl(hull, 0x62493a, s * 0.751, 1.056, -2.873, 0.174, 0.978, "x");
-    cyl(hull, black, s * 1.126, 1.056, -3.036, 0.091, 0.265, "z");
+    cyl(hull, shade, s * 0.83, 1.51, 2.09, 0.355, 0.06);
+    cyl(hull, team, s * 0.83, 1.55, 2.09, 0.31, 0.05);
+    box(hull, black, s * 0.83, 1.605, 2.21, 0.29, 0.085, 0.12);
+    cyl(hull, shade, s * 0.67, 1.01, -2.94, 0.211, 0.92);
+    cyl(hull, steel, s * 0.67, 1.49, -2.94, 0.15, 0.16);
+    cyl(hull, black, s * 0.67, 1.575, -2.94, 0.105, 0.02);
+    box(hull, 0xad3328, s * 1.41, 1.25, -2.88, 0.21, 0.1, 0.05);
   }
+  box(hull, shade, 0, 1.5, -2.31, 0.91, 0.04, 0.94);
+  box(hull, team, 0, 1.53, -2.31, 0.84, 0.04, 0.88);
+  box(hull, black, -0.69, 1.3, 2.83, 0.53, 0.13, 0.09);
+  box(hull, steel, -0.69, 1.39, 2.85, 0.58, 0.07, 0.15);
+  cyl(hull, shade, 0.69, 1.27, 2.82, 0.206, 0.19, "z");
+  cyl(hull, black, 0.69, 1.27, 3, 0.055, 0.33, "z");
+
+  // Curved turret shell with a flat front, rear bustle bin and drum cupola.
   cyl(hull, black, 0, 1.513, 0.25, 1.225, 0.104, "y", 24);
   cyl(turret, shade, 0, 0.051, 0, 1.2, 0.127, "y", 24);
-  plate(
-    turret,
-    team,
-    [0.091, 2.33, 3, 0.61],
-    [0.249, 2.44, 3.127, 0.66],
-    [0.72, 2.093, 2.78, 0.626, -0.028],
-    [0.773, 1.94, 2.63, 0.617, -0.028],
-  );
-  cyl(turret, shade, -0.435, 0.83, -0.224, 0.496, 0.159);
-  cyl(turret, team, -0.435, 0.936, -0.224, 0.429, 0.099);
-  cyl(turret, rim, -0.435, 0.993, -0.224, 0.33, 0.039);
-  box(turret, steel, -0.435, 1.047, -0.224, 0.296, 0.077, 0.07);
-  box(turret, shade, 0.51, 0.811, -0.103, 0.661, 0.101, 0.703);
-  box(turret, rim, 0.51, 0.885, -0.103, 0.58, 0.081, 0.61);
+  cyl(turret, team, 0, 0.475, -0.095, 1.25, 0.77, "y", 24);
+  plate(turret, team, [0.095, 2.36, 1.42, 0.26, 0.53], [0.864, 2.36, 1.42, 0.26, 0.53]);
+  plate(turret, shade, [0.22, 1.94, 0.68, 0.15, -1.33], [0.72, 1.94, 0.68, 0.15, -1.33]);
+  plate(turret, team, [0.72, 1.99, 0.72, 0.15, -1.33], [0.8, 1.99, 0.72, 0.15, -1.33]);
+  cyl(turret, shade, -0.51, 0.96, -0.39, 0.443, 0.24);
+  cyl(turret, black, -0.51, 1.081, -0.39, 0.425, 0.09);
+  cyl(turret, team, -0.51, 1.158, -0.39, 0.445, 0.092);
+  cyl(turret, rim, -0.51, 1.22, -0.39, 0.33, 0.045);
+  box(turret, steel, -0.51, 1.26, -0.39, 0.24, 0.05, 0.065);
+  cyl(turret, shade, 0.545, 0.89, -0.23, 0.367, 0.075);
+  cyl(turret, team, 0.545, 0.946, -0.23, 0.321, 0.055);
+  box(turret, steel, 0.545, 0.988, -0.23, 0.23, 0.05, 0.065);
   for (const s of sides) {
-    box(turret, steel, 0.51 + s * 0.171, 0.92, -0.404, 0.09, 0.07, 0.155);
-    box(turret, black, s * 0.508, 0.796, 0.834, 0.371, 0.095, 0.136);
-    box(turret, edge, s * 0.508, 0.856, 0.834, 0.374, 0.034, 0.146);
-    box(turret, shade, s * 1.168, 0.37, -0.238, 0.065, 0.28, 0.761, 0, 0, s * 0.33);
-    box(turret, 0xf9f2d6, s * 1.21, 0.37, -0.238, 0.035, 0.209, 0.054, 0, 0, s * 0.33);
-    box(turret, 0xf9f2d6, s * 1.21, 0.37, -0.238, 0.035, 0.054, 0.39, 0, 0, s * 0.33);
+    box(turret, black, s * 0.56, 0.9, 0.71, 0.35, 0.096, 0.15);
+    box(turret, edge, s * 0.56, 0.96, 0.71, 0.36, 0.034, 0.16);
   }
-  cyl(turret, shade, 0, 0.39, 1.47, 0.358, 1.04, "x");
-  cyl(turret, black, 0, 0.39, 1.782, 0.258, 0.35, "z");
-  cyl(gun, steel, 0, 0.39, 2.024, 0.202, 0.856, "z", 16, 0.158);
-  cyl(gun, 0x343a41, 0, 0.39, 3.22, 0.144, 2.797, "z", 16, 0.103);
+  // Wide cast mantlet, stepped sleeve and twin baffles at the original muzzle.
+  box(turret, shade, 0, 0.45, 1.27, 1.95, 0.79, 0.32);
+  cyl(turret, team, 0, 0.45, 1.33, 0.386, 1.86, "x", 12);
+  cyl(turret, shade, 0, 0.39, 1.746, 0.276, 0.34, "z");
+  cyl(gun, steel, 0, 0.39, 2.14, 0.195, 0.65, "z", 16, 0.153);
+  cyl(gun, 0x404852, 0, 0.39, 3.45, 0.131, 2.1, "z", 16, 0.099);
   cyl(gun, edge, 0, 0.39, 2.433, 0.166, 0.09, "z");
-  cyl(gun, steel, 0, 0.39, 4.569, 0.175, 0.416, "z");
-  cyl(gun, black, 0, 0.39, 4.78, 0.122, 0.044, "z");
-  for (const s of sides) box(gun, black, s * 0.161, 0.39, 4.557, 0.04, 0.108, 0.177);
-  // Secured canvas roll behind the commander's hatch.
-  cyl(turret, 0x897652, 0, 0.892, -1.026, 0.157, 1.377, "x");
-  for (const s of sides) {
-    cyl(turret, 0x49372d, s * 0.422, 0.892, -1.026, 0.171, 0.103, "x");
-    cyl(turret, 0x63543c, s * 0.691, 0.892, -1.026, 0.106, 0.021, "x");
-    box(hull, 0xad3328, s * 1.495, 1.036, -2.85, 0.215, 0.099, 0.052);
-    box(hull, edge, s * 1.46, 1.444, 2.49, 0.35, 0.04, 0.264);
-  }
+  cyl(gun, black, 0, 0.39, 4.53, 0.135, 0.49, "z");
+  for (const z of [4.33, 4.54, 4.735])
+    cyl(gun, steel, 0, 0.39, z, 0.184, 0.098, "z", 12);
+  box(gun, steel, 0, 0.39, 4.53, 0.144, 0.345, 0.42);
+  cyl(gun, black, 0, 0.39, 4.79, 0.113, 0.021, "z");
   for (const [part, group] of batches) {
     for (const [mat, { positions, colors }] of group) {
       const geo = new T.BufferGeometry();

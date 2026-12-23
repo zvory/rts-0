@@ -1,7 +1,7 @@
-import { gfxCircle, gfxEllipse, gfxFill, gfxPoly, gfxRect, gfxReset } from "./native_graphics.js";
+import { gfxCircle, gfxEllipse, gfxFill, gfxRect, gfxReset } from "./native_graphics.js";
 import { uprightWorldPoint } from "./upright_unit_sprite.js";
 import { modelViewport } from "./lab_model_render.js";
-import { MODEL_CAMERA_ELEVATION, VEHICLE_TILE_SPAN } from "./model_lighting.js";
+import { MODEL_CAMERA_ELEVATION, VEHICLE_MODEL_SPAN } from "./model_lighting.js";
 import {
   MORTAR_PITCH, MORTAR_PIVOT, MORTAR_REST, MORTAR_LENGTH, MORTAR_VISUAL_SCALE,
 } from "./mortar_geometry.js";
@@ -36,19 +36,19 @@ export function mortarFlight(renderer, shell) {
 }
 
 const pixels = globalThis.location?.href && new URL(globalThis.location.href).searchParams.get("modelPixels");
-const texel = VEHICLE_TILE_SPAN * MORTAR_VISUAL_SCALE / modelViewport(640, "mortar_team", pixels);
+const texel = VEHICLE_MODEL_SPAN * MORTAR_VISUAL_SCALE / modelViewport(640, "mortar_team", pixels);
 
 // Rasterize each convex face on the carriage's texel grid. Keep the grid
 // local to the shell so its center can move smoothly along the arc.
 function drawPixelFace(g, point, vertices) {
-  const ys = [vertices[1], vertices[3], vertices[5], vertices[7]];
+  const ys = vertices.filter((_, i) => i % 2 === 1);
   const first = Math.ceil(Math.min(...ys) / texel - 0.5);
   const end = Math.ceil(Math.max(...ys) / texel - 0.5);
   for (let row = first; row < end; row++) {
     const y = (row + 0.5) * texel;
     let left = Infinity, right = -Infinity;
-    for (let i = 0; i < 4; i++) {
-      const j = (i + 1) % 4;
+    for (let i = 0; i < ys.length; i++) {
+      const j = (i + 1) % ys.length;
       if ((ys[i] > y) === (ys[j] > y)) continue;
       const t = (y - ys[i]) / (ys[j] - ys[i]);
       const x = vertices[2 * i] * (1 - t) + vertices[2 * j] * t;
@@ -136,28 +136,33 @@ export function drawMortarDust(renderer, launch, t) {
   const spread = 1 - (1 - t) ** 3;
   const opacity = Math.min(1, t * 14) * (1 - t) ** 1.5;
   gfxReset(g);
+  const heading = launch.facing ?? Math.atan2(launch.toY - launch.y, launch.toX - launch.x);
+  const c = Math.cos(heading), s = Math.sin(heading);
   const puffs = [];
   for (let i = 0; i < 9; i++) {
-    const rotation = (launch.seed ?? 0) % 17;
-    const phase = rotation + i * 17;
-    const angle = i * 2 * Math.PI / 9 + rotation + 0.17 * Math.cos(phase);
+    const phase = (launch.seed ?? 0) % 17 + i * 17;
     const size = 0.8 + 0.2 * Math.sin(phase);
-    const distance = 5 + spread * (7 + size * 9 + 4 * Math.cos(phase * 3));
-    const x = launch.x + distance * Math.cos(angle);
-    const y = launch.y + distance * Math.sin(angle);
+    // Start at the rear of the carriage and fan out perpendicular to the shot.
+    const back = 12 + spread * (12 + size * 9 + 6 * Math.cos(phase * 3));
+    const side = (i - 4 + 0.4 * Math.cos(phase)) * (2 + spread * 4);
+    const x = launch.x - back * c - side * s;
+    const y = launch.y - back * s + side * c;
     const z = size * (5 * spread + 15 * t);
     const radius = size * (3 + spread * 10);
     puffs.push({ x, y, z, radius });
   }
   for (const { x, y, z, radius } of puffs.sort((a, b) => a.y - b.y)) {
     const p = uprightWorldPoint(renderer, { x, y }, { x, y: y - z * lift });
+    // Snap both layers to one grid so overlapping puffs share pixel boundaries.
+    const snap = value => Math.round(value / texel) * texel;
+    const center = { x: launch.x + snap(p.x - launch.x), y: launch.y + snap(p.y - launch.y) };
     gfxFill(g, 0x624c33, 0.26 * opacity);
-    gfxEllipse(g, x, y, radius, radius * 0.55);
+    drawPixelFace(g, launch, dustFacets.flatMap(face =>
+      [x - launch.x + radius * face.x, y - launch.y + radius * face.y * 0.55]));
     for (const face of dustFacets) {
       gfxFill(g, face.shade, 0.72 * opacity);
-      gfxPoly(g, [p.x - radius * 0.21, p.y - radius * 0.29,
-        p.x + radius * face.x, p.y + radius * face.y,
-        p.x + radius * face.u, p.y + radius * face.v]);
+      drawPixelFace(g, center, [-radius * 0.21, -radius * 0.29,
+        radius * face.x, radius * face.y, radius * face.u, radius * face.v]);
     }
   }
   gfxReset(g);

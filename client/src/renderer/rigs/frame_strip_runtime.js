@@ -357,7 +357,7 @@ function createDefaultFrameStripPixiFactory(pixi = globalThis.PIXI) {
     createTexture: (source, rectangle) => new pixi.Texture({ source, frame: rectangle }),
     createSprite: (spriteTexture) => new pixi.Sprite(spriteTexture),
     createGraphics: () => new pixi.Graphics(),
-    createShadowBlur: () => new pixi.BlurFilter({ strength: 2, quality: 4, resolution: 2 }),
+    createShadowBlur: () => new pixi.BlurFilter({ strength: 2, quality: 4, resolution: 2, clipToViewport: false }),
   };
 }
 

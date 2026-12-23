@@ -20,8 +20,8 @@ for (const batch of [
 }
 
 const calls = [];
-const pose = { owner: 1, kind: KIND.WORKER, alpha: 1, draw: (_r, _i, p, t) => calls.push([p.frame, t]), frame: 2 };
-const instance = { lastPose: pose, container: { visible: true }, sprite: {} };
+const pose = { owner: 1, kind: KIND.WORKER, alpha: 1, draw: (_r, body, p, t) => calls.push([p.frame, t, body.container.alpha]), frame: 2 };
+const instance = { lastPose: pose, container: { visible: true } };
 const liveUnitRigs = new Map([[12, instance]]);
 const renderer = {
   _liveRigPools: { liveUnitRigs },
@@ -47,20 +47,21 @@ renderer._seen.liveUnitRigs.add(12);
 instance.lastPose = { ...pose, frame: 3 };
 falls.draw(110);
 assert.equal(calls.length, 0);
-for (const t of [120, 620, 830]) {
+for (const t of [120, 620, 735, 830]) {
   renderer._seen.liveUnitRigs.clear();
   falls.draw(t);
 }
 assert.deepEqual(calls, [
-  [3, 0],
-  [3, 500],
+  [3, 0, 1],
+  [3, 500, 1],
+  [3, 615, 0.5], // Submit opacity before choosing direct or isolated coverage.
 ]);
 assert(!renderer._seen.liveUnitRigs.has(12));
 instance.lastPose = pose;
 assert(falls.start(mark));
 falls.reset();
 falls.draw(200);
-assert.equal(calls.length, 2);
+assert.equal(calls.length, 3);
 assert(!falls.start(mark));
 
 for (const kind of ["worker", "warrior", "bow_novice", "wind_adept", "magic_adept", "war_adept"]) {
@@ -99,6 +100,7 @@ for (const kind of [KIND.WIND_ADEPT, KIND.MAGIC_ADEPT, KIND.WAR_ADEPT]) {
     get: (_target, key) => () => { commands.push(key); return graphics; },
   });
   instance.lastPose = { owner: 1, kind, master: true };
+  instance.sprite = {}; // Masters still dissolve as sprites.
   instance.dissolve = graphics;
   renderer._experimentalGraphicsEnabled = false;
   assert(falls.start({ ...mark, kind }));

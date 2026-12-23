@@ -207,7 +207,9 @@ export class VisualEffectBuffers {
     this.pendingMortarTargets = this.pendingMortarTargets.filter(
       (p) => Math.hypot(p.x - ev.toX, p.y - ev.toY) > 2,
     );
+    const shooter = typeof entityById === "function" ? entityById(ev.from) : null;
     this.mortarLaunches.push({
+      facing: shooter?.facing,
       x: ev.fromX,
       y: ev.fromY,
       toX: ev.toX,
@@ -216,7 +218,6 @@ export class VisualEffectBuffers {
       createdAt: now,
       rocket: ev.rocket === true,
     });
-    const shooter = typeof entityById === "function" ? entityById(ev.from) : null;
     this.mortarShells.push({
       from: ev.from,
       owner: shooter?.owner,
