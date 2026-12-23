@@ -116,7 +116,8 @@ for (const kind of ["tank", "scout_car", "command_car", "artillery", "mortar_tea
   models.reset();
   assert.equal(rig.count, 0);
   for (let i=0;i<129;i++) {
-    model.update({wheelsState:moving,time:i/30,moving:true,gpuTracks:true});
+    model.update({wheelsState:moving,time:i/30,moving:true,gpuTracks:true,
+      aim:i * 0.1, turretKick:0.33, shotAge:0.065});
     models.push(stage,kind,{model},false,{layer,x:i,y:10,scale:1,soil:0});
   }
   const [first,last]=layer.modelBatches.rigs.get(rig);
@@ -127,10 +128,27 @@ for (const kind of ["tank", "scout_car", "command_car", "artillery", "mortar_tea
   model.root.traverse(node=>{
     if(node.castShadow && node.isMesh) expectedCount += (node.geometry.index?.count ?? node.geometry.attributes.position.count) * (node.isInstancedMesh ? node.count : 1);
   });
-  assert.equal(first.mesh.geometry.indexBuffer.length,expectedCount);
+  if (kind === "tank") {
+    const geometry = first.mesh.geometry;
+    assert.ok(geometry.indexBuffer.length < expectedCount / 10);
+    const tags = geometry.attributes.aJoint.buffer;
+    const joints = new Set();
+    for (let k = 0; k < tags.length; k += 2) {
+      joints.add(rig.joints[tags[k]].node);
+      assert.equal(tags[k+1], -1, "terrain silhouette is independent of shoe phase");
+    }
+    const gun = model.muzzle.parent, turret = gun.parent, hull = turret.parent;
+    assert.equal(joints.size, 4);
+    for (const node of [gun, turret, hull, hull.parent]) assert.ok(joints.has(node));
+    assert.equal(geometry.indexBuffer.length, 692 * 3);
+    assert.ok(geometry.attributes.aCorner.buffer.every(Number.isFinite));
+    assert.ok(geometry.indexBuffer.every(index => index < tags.length / 2));
+  } else assert.equal(first.mesh.geometry.indexBuffer.length,expectedCount);
   assert.ok(first.mesh.geometry.indexBuffer.length>0);
   for(const joint of rig.joints) {
-    if(joint.belt) assert.equal(last.palette[16*joint.index+3],Math.fround(joint.belt.travel));
+    if (!joint.visible) continue;
+    const offset = 16 * joint.index;
+    assert.deepEqual(last.palette.slice(offset, offset + 16), new Float32Array(joint.node.matrixWorld.elements));
   }
   layer.modelBatches.flush({render(){}},null);
   assert.equal(first.mesh.geometry.instanceCount,128);

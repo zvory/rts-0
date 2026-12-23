@@ -1,4 +1,5 @@
 import { machineGun } from "./kj_machine_gun.js";
+import { tankShadowMesh } from "./tank_shadow_mesh.js";
 import { tankBelt } from "./tank_tracks.js";
 import { tankRockAngle } from "./tank_recoil.js";
 
@@ -395,5 +396,6 @@ export function build(T, kind) {
     if (moving) hull.rotateX(0.009 * Math.cos(time * 17));
     if (wrecked) wreck(wreckMs, wreckVariant, aim);
   }
-  return { root, update, muzzle: flash, pintleMuzzle: mg.flash };
+  const projectedCasters = () => tankShadowMesh(T, chassis, hull, turret, gun);
+  return { root, update, projectedCasters, muzzle: flash, pintleMuzzle: mg.flash };
 }

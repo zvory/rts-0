@@ -914,6 +914,28 @@ Exact pixel parity fails as expected. At 12 deterministic 4K frames with visual 
 Fine edges look sharper and can alias. Check moving foliage and viewport-edge
 filters separately before shipping. Shader hooks depend on Pixi 8.19.0 internals.
 
+## Dedicated Tiger shadow geometry
+
+The projected terrain and flash masks share a 692-triangle Tiger proxy. Keep
+its four parts attached to the chassis, hull, turret and recoiling gun. Keep
+the visible model, picking and vehicle self-shadow geometry independent.
+Other projected rig meshes weld coincident positions within each part at
+compilation. The timing experiment measures these changes together.
+
+On main `72c2d46d1` with the pintle gun, 12 fixed 4K Hellhole captures
+(visual time 1379 ms, full shadows) differed intentionally in 0.1624% of
+pixels. Mean absolute RGB error was 0.009/255. The largest aggregate crop
+difference was near tanks in frame 829. A separate flat-ground silhouette
+check across 12 light/pose combinations averaged 97.1% intersection over union.
+
+In one uncapped 27-second 4K run on M5 Pro, alternate old/new/new/old in
+60-frame blocks, exclude the first pair and incomplete pairs, and discard 12
+frames after each switch. The new masks won 13 of 21 pairs by worker start
+interval, with median throughput gain 5.2%. P99 worker start interval fell
+from 23.1 to 14.8 ms. Fences can cross block boundaries. Earlier runs on
+`1d34990c6` ranged from +0.9% under CPU contention to +23.4% with a longer
+GPU queue. Use paired timings and report background load when repeating.
+
 ## Do not repeat these mistakes
 
 - Do not treat full SVG source parts or bindings as live PNG-route work.

@@ -1,5 +1,3 @@
-import { tracksGLSL } from "./tank_tracks.js";
-
 export function rigVertex(mode) {
   const clip = mode === "clip";
   return `
@@ -26,9 +24,6 @@ export function rigProject(mode, flash = false) {
     pos.y -= aInfo.w;` : `
     mat4 vehiclePose = pose(${flash ? "int(aFlash.w)" : "gl_InstanceID"});
     if (vehiclePose[3].w == 0.) {gl_Position = vec4(2.,2.,2.,1.); return;}
-    if (aJoint.y >= 0.) {
-      ${tracksGLSL("aJoint.y")}
-    }
     vec3 pos = (vehiclePose * vec4(aCorner,1.)).xyz;`}
   vec2 world = aGround.xy + pos.xz * aGround.zw;
   vHeight = pos.y * aGround.z;
@@ -36,25 +31,39 @@ export function rigProject(mode, flash = false) {
 `;
 }
 
-// Compile once. Only the original shadow casters contribute to the mask.
+// A model can supply temporary mask geometry in its animated joints’ local spaces.
 function merge(rig) {
   const vertices = [], joints = [], indices = [];
   function append(source, joint, mask) {
     const pos = source.attributes.position;
-    const base = vertices.length / 3;
-    for (let i=0; i<pos.count; i++) {
-      vertices.push(pos.getX(i),pos.getY(i),pos.getZ(i));
-      joints.push(joint,mask);
+    // Color seams and flat normals duplicate positions. The mask consumes
+    // only vertex position, joint and visibility, so weld within this part.
+    const seen = new Map();
+    for (let n = 0; n < (source.index?.count ?? pos.count); n++) {
+      const i = source.index?.array[n] ?? n;
+      const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+      const key = [x,y,z].join(",");
+      let v = seen.get(key);
+      if (v === undefined) {
+        v = vertices.length / 3;
+        seen.set(key, v);
+        vertices.push(x,y,z);
+        joints.push(joint,mask);
+      }
+      indices.push(v);
     }
-    if (source.index) for (const i of source.index.array) indices.push(base+i);
-    else for (let i=0; i<pos.count; i++) indices.push(base+i);
   }
   if (rig.parts) {
     for (const {node,part,mask} of rig.parts) if (node.castShadow) append(node.geometry,part,mask);
   } else {
-    for (const {index,casters,belt} of rig.joints) {
-      for (const geom of casters) append(geom,index,-1);
-      if (belt) for (let i=0; i<belt.count; i++) append(belt.geometry,index,i);
+    const projected = rig.projectedCasters?.();
+    for (const {index, node, casters} of rig.joints) {
+      const sources = projected ? projected.get(node) : casters;
+      if (!sources) continue;
+      for (const geometry of sources) {
+        append(geometry, index, -1);
+        if (projected) geometry.dispose();
+      }
     }
   }
   return { vertices: new Float32Array(vertices), joints: new Float32Array(joints), indices: new Uint32Array(indices) };
