@@ -110,7 +110,7 @@ for (const [fileName, [width, height, contentDigest, authoredHash]] of bundledMa
 const bundledScenarioContracts = new Map([
   ["lategame.json", [9, "62f5e3ae24627171", "7918f89f6178e9c9"]],
   ["render-preview.json", [7, "9e6169128d81ed61", "f82d4bf8967c50c9"]],
-  ["fixed-roster-hellhole.json", [10, "37a3b26a9765b6f6", "dcca1927f8cc94ad"]],
+  ["fixed-roster-hellhole.json", [10, "37a3b26a9765b6f6", "e631503cff1dbedd"]],
   ["tank-trap-cluster-clear.json", [7, "9e6169128d81ed61", "7918f89f6178e9c9"]],
 ]);
 

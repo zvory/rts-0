@@ -6,7 +6,9 @@ import {
   initializeWorkloadSetup,
   validateSnapshotStreamSample,
 } from "../../scripts/client-perf/workload_setup.mjs";
-import { COMPACT_SNAPSHOT_VERSION, S } from "../../client/src/protocol.js";
+import { MORTAR_OUTER_RADIUS_TILES, ROCKET_BARRAGE_ROCKETS } from "../../client/src/config.js";
+import { ABILITY, COMPACT_SNAPSHOT_VERSION, EVENT, KIND, S, STATE, isUnit } from "../../client/src/protocol.js";
+import { stressTestLaunchConfig } from "../../client/src/stress_test_launch.js";
 import { GameState } from "../../client/src/state.js";
 import {
   SnapshotStreamNet,
@@ -57,6 +59,63 @@ function snapshotFrame(tick) {
   });
 }
 
+// Keep only coverage flags while the normal transport decodes all 900 frames.
+function hellholeCoverage({ entities, events, smokes, groundDecalDelta }, tileSize, mortarCharges) {
+  // A spent charge persists after warmup. Require a new use by a launching mortar.
+  let mortarSmoke = false;
+  for (const unit of entities) {
+    if (unit.kind !== KIND.MORTAR_TEAM) continue;
+    const uses = unit.abilities?.find((a) => a.ability === ABILITY.SMOKE)?.remainingUses;
+    if (uses == null) continue;
+    if (uses < mortarCharges.get(unit.id)) {
+      mortarSmoke ||= events.some((event) => event.e === EVENT.MORTAR_LAUNCH && event.from === unit.id);
+    }
+    mortarCharges.set(unit.id, uses);
+  }
+  const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+  return {
+    attacks: events.some(({ e }) => e === EVENT.ATTACK),
+    deaths: events.some(({ e }) => e === EVENT.DEATH),
+    panzerfausts: events.some(({ e }) => e === EVENT.PANZERFAUST_LAUNCH),
+    tankTrails: groundDecalDelta?.tankTrails?.length > 0,
+    commanderFacing: entities.some((unit) => unit.kind === KIND.TANK && Number.isFinite(unit.commanderFacing)),
+    wire: entities.some(({ kind }) => kind === KIND.BARBED_WIRE),
+    trainingCentre: entities.some(({ kind }) => kind === KIND.TRAINING_CENTRE),
+    planes: entities.filter(({ kind }) => kind === KIND.SCOUT_PLANE).length >= 2,
+    rockets: events.filter(({ e, rocket }) => e === EVENT.MORTAR_LAUNCH && rocket).length,
+    rocketImpact: events.some(({ e, rocket }) => e === EVENT.MORTAR_IMPACT && rocket),
+    mortarAim: events.some(({ e, tentative }) => e === EVENT.MORTAR_WARNING && tentative),
+    mortarWarning: events.some(({ e, tentative }) => e === EVENT.MORTAR_WARNING && !tentative),
+    mortarLaunch: events.some(({ e, rocket }) => e === EVENT.MORTAR_LAUNCH && !rocket),
+    // Tank HE reuses mortarImpact, and mortar smoke reuses mortarLaunch.
+    mortarImpact: events.some(({ e, rocket, radiusTiles }) =>
+      e === EVENT.MORTAR_IMPACT && !rocket && radiusTiles === MORTAR_OUTER_RADIUS_TILES),
+    mortarSmoke,
+    scoutSmoke: events.some(({ e }) => e === EVENT.SMOKE_LAUNCH),
+    overlappingSmoke: smokes.some((a, i) => smokes.some((b, j) =>
+      j < i && distance(a, b) < (a.radiusTiles + b.radiusTiles) * tileSize)),
+    breakthroughInSmoke: entities.some((unit) => unit.breakthroughTicks > 0 && unit.state === STATE.MOVE &&
+      smokes.some((cloud) => distance(unit, cloud) < cloud.radiusTiles * tileSize)),
+  };
+}
+
+function assertHellholeCoverage(frames, tickRateHz) {
+  const { warmupSeconds, durationSeconds } = stressTestLaunchConfig({ pathname: "/stress-test" });
+  const start = warmupSeconds * tickRateHz;
+  const end = start + durationSeconds * tickRateHz;
+  const measured = frames.slice(start, end);
+  assert(measured.length === end - start, "Hellhole covers the default stress test window");
+  for (const key of Object.keys(frames[0])) {
+    assert(measured.some((frame) => frame[key]), `Hellhole missing ${key} during ticks ${start + 1}–${end}`);
+  }
+  assert(measured.reduce((total, frame) => total + frame.rockets, 0) >= ROCKET_BARRAGE_ROCKETS,
+    "Hellhole shows at least one barrage worth of rocket launches during measurement");
+  const lastFiveSeconds = frames.slice(-5 * tickRateHz);
+  for (const key of ["overlappingSmoke", "mortarImpact", "rocketImpact", "deaths"]) {
+    assert(lastFiveSeconds.some((frame) => frame[key]), `Hellhole missing ${key} in the last five seconds`);
+  }
+}
+
 const EXPECTED_PLAYER_STREAM = Object.freeze({
   id: "fixture",
   frameCount: 2,
@@ -103,11 +162,12 @@ const PLAYER_STREAM_SAMPLE = Object.freeze({
   )));
   const checkedArtifact = parseSnapshotStream(checkedArtifactBytes);
   assert(
-    checkedArtifact.header.frameCount === 900 && checkedArtifact.frames.length === 900,
+    checkedArtifact.header.tickRateHz === 30 && checkedArtifact.header.frameCount === 900 &&
+      checkedArtifact.frames.length === 900,
     "checked-in Hellhole snapshot stream contains the expected 30 seconds at 30 Hz",
   );
   assert(
-    checkedArtifact.header.initialEntityCount === 388 &&
+    checkedArtifact.header.initialEntityCount === 395 &&
       checkedArtifact.header.start?.playerId === 1 &&
       checkedArtifact.header.start?.spectator === false &&
       checkedArtifact.header.start?.players?.length === 4 &&
@@ -137,17 +197,37 @@ const PLAYER_STREAM_SAMPLE = Object.freeze({
     },
   });
   const checkedState = new GameState(checkedArtifact.header.start);
-  let appliedFrameCount = 0;
+  const coverage = [];
+  const mortarCharges = new Map();
+  let observationPost = false;
+  let initialSnapshot;
   checkedNet.on(S.SNAPSHOT, (snapshot) => {
+    initialSnapshot ??= snapshot;
+    observationPost ||= snapshot.entities.some((entity) => entity.observationPost);
     checkedState.applySnapshot(snapshot);
-    appliedFrameCount += 1;
+    coverage.push({ tick: snapshot.tick, features: hellholeCoverage(snapshot, checkedState.tileSize, mortarCharges) });
   });
   for (const frame of checkedArtifact.frames) checkedNet._onMessage({ data: frame });
   assert(
     diagnostics.every((label) => label !== "server.recv.malformed") &&
-      appliedFrameCount === checkedArtifact.frames.length,
+      coverage.length === checkedArtifact.frames.length,
     "current client decodes and applies every checked-in Hellhole snapshot frame",
   );
+  // The allied shuttle army is visible and invulnerable. The two central armies can lose
+  // units on the very first tick and enemy projections are filtered through fog.
+  const ally = initialSnapshot.entities.filter((entity) => entity.owner === 3 && isUnit(entity.kind));
+  assert(ally.length === 77, "Hellhole retains the 77-unit allied army");
+  for (const [kind, count] of [
+    [KIND.WORKER, 2], [KIND.RIFLEMAN, 13], [KIND.MACHINE_GUNNER, 8], [KIND.PANZERFAUST, 8],
+    [KIND.MORTAR_TEAM, 8], [KIND.ROCKET_LAUNCHER, 4], [KIND.SCOUT_CAR, 9],
+    [KIND.TANK, 16], [KIND.COMMAND_CAR, 9],
+  ]) {
+    assert(ally.filter((unit) => unit.kind === kind).length === count,
+      `Hellhole allied roster includes ${count} ${kind} units`);
+  }
+  assert(observationPost, "Hellhole includes a completed Observation Post upgrade");
+  assert(coverage.every(({ tick }, index) => tick === index + 1), "Hellhole stream ticks are consecutive");
+  assertHellholeCoverage(coverage.map((frame) => frame.features), checkedArtifact.header.tickRateHz);
   assert(
     checkedState.tick > 0 && checkedState.entitiesInterpolated(1).length > 0,
     "checked-in Hellhole snapshots produce a non-empty current game state",
@@ -256,8 +336,8 @@ const PLAYER_STREAM_SAMPLE = Object.freeze({
     scenarioId: "fixed-roster-hellhole",
     mapWidth: 126,
     mapHeight: 126,
-    projectedEntityCount: 468,
-    minimumProjectedEntityCount: 461,
+    projectedEntityCount: 484,
+    minimumProjectedEntityCount: 469,
   };
   globalThis.WebSocket = { OPEN: 1 };
   globalThis.window = {

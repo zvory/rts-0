@@ -6,6 +6,7 @@ use rts_protocol::{
     LabScenarioLabMetadata, LabScenarioPayload, LabVisionMode, MapSun, DEFAULT_FACTION_ID,
 };
 use rts_rules::balance::building_stats;
+use rts_rules::faction::catalog_for;
 use rts_rules::terrain::{MAP_TERRAIN_GRASS, MAP_TERRAIN_ROCK};
 use rts_server::tools::hellhole_spec::{
     fixed_roster_composition, respawn_candidates, CENTER, SCATTERED_TANK_TRAP_COUNT, SEED,
@@ -17,7 +18,6 @@ use rts_sim::game::lab::{
     LabSetPlayerResources, LabSpawnEntity,
 };
 use rts_sim::game::map::Map;
-use rts_sim::game::upgrade;
 use rts_sim::game::{Game, PlayerInit};
 
 const OUT: &str = concat!(
@@ -37,7 +37,7 @@ const SUN_AZIMUTH_DEGREES: u16 = 330;
 const SUN_ELEVATION_DEGREES: u8 = 12;
 const SUN_WARMTH: u8 = 78;
 const BUILDING_CLUSTERS: [(u32, u32, u32); 4] = [(1, 4, 54), (2, 94, 54), (3, 54, 4), (4, 54, 104)];
-const BUILDING_LAYOUT: [(EntityKind, u32, u32); 10] = [
+const BUILDING_LAYOUT: [(EntityKind, u32, u32); 11] = [
     (EntityKind::ResourceDepot, 0, 0),
     (EntityKind::Barracks, 4, 0),
     (EntityKind::Factory, 8, 0),
@@ -48,6 +48,7 @@ const BUILDING_LAYOUT: [(EntityKind, u32, u32); 10] = [
     (EntityKind::Depot, 6, 4),
     (EntityKind::Depot, 9, 4),
     (EntityKind::Depot, 12, 4),
+    (EntityKind::TrainingCentre, 16, 4),
 ];
 
 fn main() {
@@ -67,9 +68,15 @@ fn run(out: PathBuf) -> Result<(), String> {
     clear_default_entities(&mut game)?;
     grant_lab_state(&mut game)?;
 
-    let mut units_by_player = BTreeMap::<u32, Vec<(u32, EntityKind)>>::new();
+    let mut units_by_player = BTreeMap::<u32, Vec<u32>>::new();
     spawn_building_rings(&mut game)?;
     spawn_scattered_tank_traps(&mut game, &composition)?;
+    for (x, y) in wire_positions() {
+        spawn(&mut game, 1, EntityKind::BarbedWire, x, y, true)?;
+    }
+    for (owner, kind, (x, y)) in support_positions(&composition) {
+        spawn(&mut game, owner, kind, x, y, true)?;
+    }
     spawn_dense_central_scrum(&mut game, &composition, &mut units_by_player)?;
     for player_id in [3, 4] {
         for (kind, (x, y)) in composition
@@ -77,16 +84,12 @@ fn run(out: PathBuf) -> Result<(), String> {
             .copied()
             .zip(shuttle_positions_for_player(player_id, composition.len()))
         {
-            let id = spawn(&mut game, player_id, kind, x, y, true).map_err(|err| {
+            spawn(&mut game, player_id, kind, x, y, true).map_err(|err| {
                 format!("failed to spawn player {player_id} {kind} at ({x}, {y}): {err}")
             })?;
-            units_by_player
-                .entry(player_id)
-                .or_default()
-                .push((id, kind));
         }
     }
-    seed_initial_orders(&mut game, &units_by_player)?;
+    seed_initial_orders(&mut game, units_by_player)?;
 
     let sim_scenario = game
         .export_lab_checkpoint_scenario(SCENARIO_NAME.to_string(), BUILD_SHA)
@@ -196,7 +199,19 @@ fn populate_sparse_rock_occluders(
     map: &mut Map,
     composition: &[EntityKind],
 ) -> Result<usize, String> {
-    let occupied = occupied_spawn_tiles(map.width, map.height, composition)?;
+    let mut occupied = occupied_spawn_tiles(map.width, map.height, composition)?;
+    // Game::new_lab creates and validates starting formations before we can remove them.
+    for &(x, y) in &map.starts {
+        reserve_rect(
+            &mut occupied,
+            map.width,
+            map.height,
+            x as i32 - 7,
+            y as i32 - 7,
+            x as i32 + 7,
+            y as i32 + 7,
+        );
+    }
     let mut candidates = Vec::new();
     for cell_y in (0..map.height).step_by(ROCK_CELL_TILES as usize) {
         for cell_x in (0..map.width).step_by(ROCK_CELL_TILES as usize) {
@@ -237,6 +252,12 @@ fn occupied_spawn_tiles(
         }
     }
 
+    for (_, _, position) in support_positions(composition) {
+        reserve_world_point(&mut occupied, map_width, map_height, position);
+    }
+    for position in wire_positions() {
+        reserve_world_point(&mut occupied, map_width, map_height, position);
+    }
     for (_, origin_x, origin_y) in BUILDING_CLUSTERS {
         for (kind, dx, dy) in BUILDING_LAYOUT {
             let stats = building_stats(kind).ok_or_else(|| format!("{kind} is not a building"))?;
@@ -303,6 +324,7 @@ fn clear_default_entities(game: &mut Game) -> Result<(), String> {
 }
 
 fn grant_lab_state(game: &mut Game) -> Result<(), String> {
+    let catalog = catalog_for(DEFAULT_FACTION_ID).ok_or("missing default faction")?;
     for player_id in 1..=4 {
         apply(
             game,
@@ -312,16 +334,12 @@ fn grant_lab_state(game: &mut Game) -> Result<(), String> {
                 oil: 99_999,
             }),
         )?;
-        for &upgrade in upgrade::ALL {
-            // This retired marker is granted by owning an Engineering Complex, not research.
-            if upgrade == upgrade::UpgradeKind::AntiTankGunUnlock {
-                continue;
-            }
+        for upgrade in catalog.upgrades {
             apply(
                 game,
                 LabOp::SetCompletedResearch(LabSetCompletedResearch {
                     player_id,
-                    upgrade,
+                    upgrade: upgrade.kind,
                     completed: true,
                 }),
             )?;
@@ -339,14 +357,45 @@ fn grant_lab_state(game: &mut Game) -> Result<(), String> {
     Ok(())
 }
 
+fn wire_positions() -> impl Iterator<Item = (f32, f32)> {
+    [-6.5, 6.5].into_iter().flat_map(|dy| {
+        [-4.5, -3.5, 3.5, 4.5]
+            .into_iter()
+            .map(move |dx| (CENTER.0 + dx * TILE, CENTER.1 + dy * TILE))
+    })
+}
+
+// These batteries start idle outside minimum range. Only the forward troops attack-move.
+const BATTERIES: [(EntityKind, f32); 2] = [
+    (EntityKind::MortarTeam, 12.0),
+    (EntityKind::RocketLauncher, 17.0),
+];
+
+fn support_positions(composition: &[EntityKind]) -> Vec<(u32, EntityKind, (f32, f32))> {
+    let mut positions = Vec::new();
+    for (owner, side) in [(1, -1.0), (2, 1.0)] {
+        for (kind, distance) in BATTERIES {
+            let count = composition.iter().filter(|&&unit| unit == kind).count();
+            let origin = (CENTER.0 + side * distance * TILE, CENTER.1);
+            for position in grid_positions(origin, count, 1, TILE) {
+                positions.push((owner, kind, position));
+            }
+        }
+    }
+    positions
+}
+
 fn spawn_dense_central_scrum(
     game: &mut Game,
     composition: &[EntityKind],
-    units_by_player: &mut BTreeMap<u32, Vec<(u32, EntityKind)>>,
+    units_by_player: &mut BTreeMap<u32, Vec<u32>>,
 ) -> Result<(), String> {
     let candidates = respawn_candidates();
     let mut next_candidate = 0usize;
     for &kind in composition {
+        if BATTERIES.iter().any(|&(support, _)| support == kind) {
+            continue;
+        }
         for player_id in [1, 2] {
             let mut spawned = None;
             while let Some(&(x, y)) = candidates.get(next_candidate) {
@@ -365,10 +414,7 @@ fn spawn_dense_central_scrum(
                     candidates.len()
                 )
             })?;
-            units_by_player
-                .entry(player_id)
-                .or_default()
-                .push((id, kind));
+            units_by_player.entry(player_id).or_default().push(id);
         }
     }
     Ok(())
@@ -479,7 +525,17 @@ fn spawn_building_rings(game: &mut Game) -> Result<(), String> {
     for (player_id, origin_x, origin_y) in BUILDING_CLUSTERS {
         for (kind, dx, dy) in BUILDING_LAYOUT {
             let (x, y) = building_center(kind, origin_x + dx, origin_y + dy)?;
-            spawn(game, player_id, kind, x, y, true)?;
+            let building = spawn(game, player_id, kind, x, y, true)?;
+            if kind == EntityKind::ResourceDepot {
+                issue(
+                    game,
+                    player_id,
+                    Command::Train {
+                        building,
+                        unit: "observation_post".to_string(),
+                    },
+                )?;
+            }
         }
     }
     Ok(())
@@ -521,63 +577,21 @@ fn spawn(
 
 fn seed_initial_orders(
     game: &mut Game,
-    units_by_player: &BTreeMap<u32, Vec<(u32, EntityKind)>>,
+    units_by_player: BTreeMap<u32, Vec<u32>>,
 ) -> Result<(), String> {
-    issue(
-        game,
-        1,
-        Command::AttackMove {
-            units: unit_ids(units_by_player, 1),
-            x: CENTER.0 + 170.0,
-            y: CENTER.1,
-            queued: false,
-        },
-    )?;
-    issue(
-        game,
-        2,
-        Command::AttackMove {
-            units: unit_ids(units_by_player, 2),
-            x: CENTER.0 - 170.0,
-            y: CENTER.1,
-            queued: false,
-        },
-    )?;
-    for player_id in [1, 2] {
-        let supports: Vec<u32> = units_by_player
-            .get(&player_id)
-            .into_iter()
-            .flatten()
-            .filter(|(_, kind)| matches!(kind, EntityKind::AntiTankGun | EntityKind::Artillery))
-            .map(|(id, _)| *id)
-            .collect();
-        if !supports.is_empty() {
-            issue(
-                game,
-                player_id,
-                Command::SetupAntiTankGuns {
-                    units: supports,
-                    x: if player_id == 1 {
-                        CENTER.0 + 200.0
-                    } else {
-                        CENTER.0 - 200.0
-                    },
-                    y: CENTER.1,
-                    queued: false,
-                },
-            )?;
-        }
+    for (player_id, units) in units_by_player {
+        issue(
+            game,
+            player_id,
+            Command::AttackMove {
+                units,
+                x: CENTER.0 + if player_id == 1 { 170.0 } else { -170.0 },
+                y: CENTER.1,
+                queued: false,
+            },
+        )?;
     }
     Ok(())
-}
-
-fn unit_ids(units_by_player: &BTreeMap<u32, Vec<(u32, EntityKind)>>, player_id: u32) -> Vec<u32> {
-    units_by_player
-        .get(&player_id)
-        .into_iter()
-        .flatten()
-        .map(|(id, _)| *id)
-        .collect()
 }
 
 fn issue(game: &mut Game, player_id: u32, command: Command) -> Result<(), String> {
