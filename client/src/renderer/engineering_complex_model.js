@@ -1,3 +1,4 @@
+import { productionActive } from "./production_activity.js";
 import { createIndustrialModel } from "./industrial_model.js";
 
 // Engineering Complex geometry from industrial-buildings-v1/references.
@@ -324,7 +325,7 @@ export function build(T) {
       axis = new V(0, 1, 0);
     return (time, e) => {
       // Research is the only production action at this building.
-      const active = e?.prodProgress > 0 && e.prodProgress < 1 && !e.prodWaiting;
+      const active = productionActive(e);
       lights.visible = active;
       ball.rotation.y = active ? time * 2.1 : 0;
       for (const { material, idle } of panes) material.color.copy(idle);

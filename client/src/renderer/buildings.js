@@ -122,7 +122,8 @@ export function _drawBuilding(e, colorByOwner, state) {
         // Unit production progress bar along the roof line.
         const bw = tournamentFilling ? Math.min(w * 0.9, 56) : w * 0.78;
         const bx = e.x - bw / 2;
-        const by = tournamentFilling ? y0 : y0 + 6;
+        // Keep the firing range visible below its research bar.
+        const by = e.kind === KIND.TRAINING_CENTRE ? y0 - 17 : tournamentFilling ? y0 : y0 + 6;
         gfxFill(overlay, COLORS.hpBack, 0.9);
         gfxRect(overlay, bx, by, bw, 5);
         gfxNoFill(overlay);
