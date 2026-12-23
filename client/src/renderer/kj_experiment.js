@@ -117,7 +117,7 @@ export function createKjExperiment() {
       const fits = lighting.sync(renderer._map?.sun);
       sun.castShadow = groups.selfShadow =
         renderer._castShadowsEnabled && fits;
-      groups.push(renderer, stage, modelKind, instance, false, null, 0);
+      groups.push(renderer, stage, modelKind, instance, false, null, null);
     },
     render(renderer, entity, options) {
       const selfShadow = lighting.sync(renderer._map?.sun);
@@ -227,7 +227,7 @@ export function createKjExperiment() {
         ...params, moving: false, fire: 0, pintleFire: 0, shotAge: Infinity, turretKick: 0,
         wreckMs: age, wreckVariant: pose.variant, quietWreck,
       });
-      groups.push(renderer, stage, kind, instance, false, shadow);
+      groups.push(renderer, stage, kind, instance, false, shadow, null);
       if (!quietWreck) drawWreckEffect(instance, kind, pose.variant, age);
       return;
     }
@@ -236,7 +236,7 @@ export function createKjExperiment() {
     try {
       model.update(params);
       collapse(THREE, kind, model, age);
-      groups.push(renderer, stage, kind, instance, false, shadow);
+      groups.push(renderer, stage, kind, instance, false, shadow, null);
     } finally {
       restore();
     }

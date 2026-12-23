@@ -55,7 +55,11 @@ function checkOutlineReuse(models, model, kind) {
   models.outline.add = () => assert.fail(kind + " resampled a cached shape");
   assert.deepEqual(capture(0), parts);
   assert.equal(instance.modelBounds, bounds);
+  assert.deepEqual(capture(null), parts, "unpickable models still cast all shadows");
+  assert.equal(instance.modelBounds, null);
   delete models.outline.add;
+  capture(0);
+  assert.deepEqual(instance.modelBounds, bounds, "resuming picking samples a fresh outline");
   capture(1);
   assert.notEqual(instance.modelBounds, bounds);
 }
