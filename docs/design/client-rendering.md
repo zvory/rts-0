@@ -588,6 +588,13 @@ Back-to-front layer ids are exact:
 
 Each descriptor is `{id, order, space, visibilityPolicy, depthPolicy}`. Later work may add optional
 namespaced metadata but cannot rename/reorder layers or weaken visibility policy.
+
+Pixi splits admitted `tacticalFeedback` records by visual depth. The ground pass sits above
+resource nodes and below buildings, units and fog. It holds range rings, live and remembered
+AT cones, order paths, targeting previews, impact warnings and the mortar shell’s dotted
+ground track and shadow. The shell itself, blasts, muzzle flashes and miss labels stay above
+the battlefield. This split does not change frame admission or reveal hidden entities.
+
 The bundled forest placements are baked from `forestSpans` using the current normalized canopy
 bounds. Regeneration changes saved tree species/root positions, while retaining the forest gameplay
 mask and independent doodads. Classic's legacy generated ids were replaced during the rebake to

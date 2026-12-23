@@ -151,9 +151,7 @@ function drawBuildPlacementPreview(g, view, p, ts) {
 }
 
 export function _drawCommandFeedback(view) {
-  const g = this._feedbackGfx;
-  this._recordRenderDiagnostic?.("renderer.graphics.clear.feedback");
-  gfxReset(g.clear());
+  const g = this._groundFeedbackGfx;
   if (!view || typeof view.liveCommandFeedback !== "function") return;
 
   const now = rendererVisualNow(this);
@@ -212,7 +210,7 @@ export function _drawCommandFeedback(view) {
 export function _drawAttackTargetPreview(view) {
   const p = view?.attackTargetPreview;
   if (!p || !finiteNumber(p.x) || !finiteNumber(p.y)) return;
-  const g = this._feedbackGfx;
+  const g = this._groundFeedbackGfx;
   const targets = Array.isArray(p.targets) && p.targets.length ? p.targets : [p];
   if (finiteNumber(p.radiusTiles) && p.radiusTiles > 0) {
     const tileSize = view?.map?.tileSize || 32;
@@ -244,7 +242,7 @@ export function _drawAttackTargetPreview(view) {
 
 export function _drawOrderPlan(state) {
   if (!state || typeof state.selectedEntities !== "function") return;
-  const g = this._feedbackGfx;
+  const g = this._groundFeedbackGfx;
   const moveColor = COLORS.selectOwn;
   const attackColor = COLORS.selectEnemy;
 
@@ -285,7 +283,7 @@ export function _drawOrderPlan(state) {
 export function _drawDebugPathOverlay(state, entities = null) {
   if (!state || typeof state.selectedEntities !== "function") return;
   if (!state.debugPathOverlaysEnabled) return;
-  const g = this._feedbackGfx;
+  const g = this._groundFeedbackGfx;
   const pathColor = 0x33d6ff;
   const currentColor = 0xffe066;
   const goalColor = 0xff8a4c;
@@ -333,7 +331,7 @@ export function _drawDebugPathOverlay(state, entities = null) {
 
 export function _drawAntiTankGunSetupPreview(view) {
   if (!view || typeof view.selectedEntities !== "function") return;
-  const g = this._feedbackGfx;
+  const g = this._groundFeedbackGfx;
   const tileSize = (this._map && this._map.tileSize) || 32;
   const artilleryFirePreview = isArtilleryFirePreview(view.abilityTargetPreview)
     ? view.abilityTargetPreview
@@ -390,7 +388,7 @@ export function _drawAntiTankGunSetupPreview(view) {
 export function _drawAbilityTargetPreview(view) {
   const preview = view?.abilityTargetPreview;
   if (!preview || !Array.isArray(preview.carriers)) return;
-  const g = this._feedbackGfx;
+  const g = this._groundFeedbackGfx;
   if (isArtilleryFirePreview(preview) && drawArtilleryFireTargetPreview(g, preview, this._map)) {
     return;
   }
@@ -725,7 +723,7 @@ export function _drawMortarLaunches(state) {
 }
 
 export function _drawMortarTargets(state) {
-  const g = this._feedbackGfx;
+  const g = this._groundFeedbackGfx;
   if (!state || typeof state.liveMortarTargets !== "function") return;
   const now = rendererVisualNow(this);
   const targets = state.liveMortarTargets(now);
@@ -814,7 +812,7 @@ export function _drawMortarImpacts(state) {
 }
 
 export function _drawArtilleryTargets(state) {
-  const g = this._feedbackGfx;
+  const g = this._groundFeedbackGfx;
   if (!state || typeof state.liveArtilleryTargets !== "function") return;
   const now = rendererVisualNow(this);
   const targets = state.liveArtilleryTargets(now);
@@ -836,11 +834,12 @@ export function _drawArtilleryTargets(state) {
     ], 2, 0xfff2d0, 0.78 * fade);
     drawDashedCircle(g, target.x, target.y,
       radius * (0.34 + 0.08 * Math.sin(t * Math.PI)), 12, 1.5, 0x2a2119, 0.6 * fade);
-    gfxStrokeLine(g, shellX - 12, shellY - 18, shellX, shellY, 2, 0x2a2119, 0.58 * fade);
-    gfxStroke(g, 0, 0x000000, 0);
-    gfxFill(g, 0xfff2d0, 0.9 * fade);
-    gfxCircle(g, shellX, shellY, 3.5 + descend * 1.5);
-    gfxNoFill(g);
+    const air = this._feedbackGfx;
+    gfxStrokeLine(air, shellX - 12, shellY - 18, shellX, shellY, 2, 0x2a2119, 0.58 * fade);
+    gfxStroke(air, 0, 0x000000, 0);
+    gfxFill(air, 0xfff2d0, 0.9 * fade);
+    gfxCircle(air, shellX, shellY, 3.5 + descend * 1.5);
+    gfxNoFill(air);
     gfxFill(g, 0x2a2119, 0.2 * fade);
     gfxCircle(g, target.x, target.y, 3 + descend * 8);
     gfxNoFill(g);
@@ -949,7 +948,7 @@ function drawShrapnel(g, cx, cy, innerRadius, outerRadius, seed, alpha = 0.56) {
 
 export function _drawRallyPoints(state) {
   if (!state || typeof state.selectedEntities !== "function") return;
-  const g = this._feedbackGfx;
+  const g = this._groundFeedbackGfx;
   for (const e of state.selectedEntities()) {
     if (!isBuilding(e.kind) || !isProducerBuilding(e.kind)) continue;
     const color = e.optimisticRally ? 0x7ee7ff : COLORS.selectOwn;
@@ -1061,7 +1060,7 @@ function drawDashedCircle(g, x, y, radius, segments, width, color, alpha) {
 export function _drawResourceMiningPreview(view) {
   const preview = view?.shopDeliveryPreview;
   for (const delivery of (preview?.lines || (preview ? [preview] : []))) {
-    const g = this._feedbackGfx;
+    const g = this._groundFeedbackGfx;
     const dx = delivery.targetX - delivery.x, dy = delivery.targetY - delivery.y;
     const length = Math.hypot(dx, dy);
     gfxStroke(g, 0);
@@ -1072,7 +1071,7 @@ export function _drawResourceMiningPreview(view) {
     gfxNoFill(g);
   }
   if (!view || !view.resourceMiningPreview) return;
-  const g = this._feedbackGfx;
+  const g = this._groundFeedbackGfx;
   const p = view.resourceMiningPreview;
   const anchorStat = STATS[KIND.RESOURCE_DEPOT] || {};
   const ts = (this._map && this._map.tileSize) || 32;

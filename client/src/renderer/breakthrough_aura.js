@@ -14,9 +14,7 @@ export function _drawBreakthroughAuras(view, entities = []) {
   for (const entity of entities) {
     if (entity.kind !== KIND.COMMAND_CAR || auraExpiresIn(entity) <= 0) continue;
     if (!finiteNumber(entity.x) || !finiteNumber(entity.y)) continue;
-    // Active auras are projected world state. Keep them below fog so team-intel
-    // (`visionOnly`) entities do not promote their effects to tactical feedback.
-    drawBreakthroughAura(this._abilityObjectGfx, entity.x, entity.y, radiusPx, 0.78);
+    drawBreakthroughAura(this._groundFeedbackGfx, entity.x, entity.y, radiusPx, 0.78);
     drawnIds.add(entity.id);
   }
 
@@ -25,7 +23,7 @@ export function _drawBreakthroughAuras(view, entities = []) {
     if (!finiteNumber(entity.x) || !finiteNumber(entity.y)) continue;
     const active = auraExpiresIn(entity) > 0;
     drawBreakthroughAura(
-      active ? this._abilityObjectGfx : this._feedbackGfx,
+      this._groundFeedbackGfx,
       entity.x,
       entity.y,
       radiusPx,

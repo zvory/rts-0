@@ -32,6 +32,8 @@ import {
   _drawCommandFeedback,
   _drawDebugPathOverlay,
   _drawMortarImpacts,
+  _drawMortarTargets,
+  _drawArtilleryTargets,
   _drawMortarShells,
   _drawMuzzleFlashes,
   _drawOrderPlan,
@@ -109,14 +111,14 @@ import { RecordingGraphics, installFakePixi } from "./pixi_fakes.mjs";
   });
   const rallyGfx = new RecordingGraphics();
 
-  _drawRallyPoints.call({ _feedbackGfx: rallyGfx }, feedbackView);
+  _drawRallyPoints.call({ _groundFeedbackGfx: rallyGfx }, feedbackView);
 
   assert(
     rallyGfx.calls.some((call) => call[0] === "drawPolygon"),
     "passive omniscient spectators draw server-projected rally plans",
   );
   const orderGfx = new RecordingGraphics();
-  _drawOrderPlan.call({ _feedbackGfx: orderGfx }, feedbackView);
+  _drawOrderPlan.call({ _groundFeedbackGfx: orderGfx }, feedbackView);
   assert(
     orderGfx.calls.some((call) => call[0] === "lineTo"),
     "passive omniscient spectators draw server-projected unit order plans",
@@ -195,7 +197,7 @@ function nearPoint(call, point, epsilon = 0.001) {
 
   const threatGfx = new RecordingGraphics();
   _drawSelectedUnitRanges.call(
-    { _feedbackGfx: threatGfx, _map: { tileSize: 32 } },
+    { _groundFeedbackGfx: threatGfx, _map: { tileSize: 32 } },
     feedbackView,
   );
   assert(
@@ -233,7 +235,7 @@ function nearPoint(call, point, epsilon = 0.001) {
   });
   const staleGfx = new RecordingGraphics();
   _drawSelectedUnitRanges.call(
-    { _feedbackGfx: staleGfx, _map: { tileSize: 32 } },
+    { _groundFeedbackGfx: staleGfx, _map: { tileSize: 32 } },
     staleFeedbackView,
   );
   assert(
@@ -273,7 +275,7 @@ function nearPoint(call, point, epsilon = 0.001) {
 
   const spectatorGfx = new RecordingGraphics();
   _drawSelectedUnitRanges.call(
-    { _feedbackGfx: spectatorGfx, _map: { tileSize: 32 } },
+    { _groundFeedbackGfx: spectatorGfx, _map: { tileSize: 32 } },
     spectatorFeedbackView,
   );
   assert(
@@ -294,7 +296,7 @@ function nearPoint(call, point, epsilon = 0.001) {
 
   const friendlyGfx = new RecordingGraphics();
   _drawSelectedUnitRanges.call(
-    { _feedbackGfx: friendlyGfx, _map: { tileSize: 32 } },
+    { _groundFeedbackGfx: friendlyGfx, _map: { tileSize: 32 } },
     {
       playerId: 1,
       showUnitRangesEnabled: false,
@@ -379,8 +381,23 @@ function nearPoint(call, point, epsilon = 0.001) {
 }
 
 {
+  const ground = new RecordingGraphics();
+  const air = new RecordingGraphics();
+  const renderer = { _groundFeedbackGfx: ground, _feedbackGfx: air, visualNow: () => 100 };
+  const target = { x: 200, y: 200, createdAt: 0, durationMs: 1000 };
+  _drawMortarTargets.call(renderer, { liveMortarTargets: () => [target] });
+  assert(ground.calls.some(([op]) => op === "lineTo") && !air.calls.length,
+    "mortar impact warnings only draw on the ground");
+  ground.calls.length = 0;
+  _drawArtilleryTargets.call(renderer, { liveArtilleryTargets: () => [target] });
+  assert(ground.calls.some(([op]) => op === "lineTo") &&
+    air.calls.some(([op, x, y]) => op === "drawCircle" && y < target.y),
+    "artillery warnings stay beneath units while the shell descends above them");
+}
+
+{
   const auraGfx = new RecordingGraphics();
-  const auraWorldGfx = new RecordingGraphics();
+  const auraOverlay = new RecordingGraphics();
   const selectedCommandCar = {
     id: 2,
     owner: 1,
@@ -390,7 +407,7 @@ function nearPoint(call, point, epsilon = 0.001) {
     abilities: [],
   };
   _drawBreakthroughAuras.call(
-    { _feedbackGfx: auraGfx, _abilityObjectGfx: auraWorldGfx, _map: { tileSize: 32 } },
+    { _groundFeedbackGfx: auraGfx, _feedbackGfx: auraOverlay, _map: { tileSize: 32 } },
     { playerId: 1, selectedEntities: () => [selectedCommandCar] },
   );
 
@@ -405,16 +422,16 @@ function nearPoint(call, point, epsilon = 0.001) {
     "a selected Command Car draws its faint speed aura",
   );
   assert(
-    !auraWorldGfx.calls.some((call) => call[0] === "drawCircle"),
-    "an inactive selected Command Car does not draw a world-state aura",
+    !auraOverlay.calls.some((call) => call[0] === "drawCircle"),
+    "an inactive selected Command Car keeps its ring below the overlay",
   );
 
   const activeAuraGfx = new RecordingGraphics();
-  const activeAuraWorldGfx = new RecordingGraphics();
+  const activeAuraOverlay = new RecordingGraphics();
   _drawBreakthroughAuras.call(
     {
-      _feedbackGfx: activeAuraGfx,
-      _abilityObjectGfx: activeAuraWorldGfx,
+      _groundFeedbackGfx: activeAuraGfx,
+      _feedbackGfx: activeAuraOverlay,
       _map: { tileSize: 32 },
     },
     {
@@ -426,22 +443,22 @@ function nearPoint(call, point, epsilon = 0.001) {
     },
   );
   assert(
-    activeAuraWorldGfx.calls.some(
+    activeAuraGfx.calls.some(
       (call) => call[0] === "lineStyle" && call[1] === 2.5 && call[3] === 0.78,
     ),
     "an active selected Command Car draws its bright aura below fog",
   );
   assert(
-    !activeAuraGfx.calls.some((call) => call[0] === "drawCircle"),
+    !activeAuraOverlay.calls.some((call) => call[0] === "drawCircle"),
     "an active selected Command Car does not duplicate its aura above fog",
   );
 
   const unselectedAuraGfx = new RecordingGraphics();
-  const unselectedAuraWorldGfx = new RecordingGraphics();
+  const unselectedAuraOverlay = new RecordingGraphics();
   _drawBreakthroughAuras.call(
     {
-      _feedbackGfx: unselectedAuraGfx,
-      _abilityObjectGfx: unselectedAuraWorldGfx,
+      _groundFeedbackGfx: unselectedAuraGfx,
+      _feedbackGfx: unselectedAuraOverlay,
       _map: { tileSize: 32 },
     },
     { playerId: 1, selectedEntities: () => [] },
@@ -449,16 +466,16 @@ function nearPoint(call, point, epsilon = 0.001) {
   );
   assert(
     !unselectedAuraGfx.calls.some((call) => call[0] === "drawCircle") &&
-      !unselectedAuraWorldGfx.calls.some((call) => call[0] === "drawCircle"),
+      !unselectedAuraOverlay.calls.some((call) => call[0] === "drawCircle"),
     "unselected inactive Command Cars do not draw their speed aura",
   );
 
   const unselectedActiveAuraGfx = new RecordingGraphics();
-  const unselectedActiveAuraWorldGfx = new RecordingGraphics();
+  const unselectedActiveAuraOverlay = new RecordingGraphics();
   _drawBreakthroughAuras.call(
     {
-      _feedbackGfx: unselectedActiveAuraGfx,
-      _abilityObjectGfx: unselectedActiveAuraWorldGfx,
+      _groundFeedbackGfx: unselectedActiveAuraGfx,
+      _feedbackGfx: unselectedActiveAuraOverlay,
       _map: { tileSize: 32 },
     },
     { playerId: 1, selectedEntities: () => [] },
@@ -469,22 +486,22 @@ function nearPoint(call, point, epsilon = 0.001) {
     }],
   );
   assert(
-    unselectedActiveAuraWorldGfx.calls.some(
+    unselectedActiveAuraGfx.calls.some(
       (call) => call[0] === "lineStyle" && call[1] === 2.5 && call[3] === 0.78,
     ),
     "a vision-only Command Car with active Breakthrough draws its bright aura below fog",
   );
   assert(
-    !unselectedActiveAuraGfx.calls.some((call) => call[0] === "drawCircle"),
+    !unselectedActiveAuraOverlay.calls.some((call) => call[0] === "drawCircle"),
     "an unselected active aura does not bypass fog on the tactical-feedback layer",
   );
 
   const buffedNonCasterAuraGfx = new RecordingGraphics();
-  const buffedNonCasterAuraWorldGfx = new RecordingGraphics();
+  const buffedNonCasterAuraOverlay = new RecordingGraphics();
   _drawBreakthroughAuras.call(
     {
-      _feedbackGfx: buffedNonCasterAuraGfx,
-      _abilityObjectGfx: buffedNonCasterAuraWorldGfx,
+      _groundFeedbackGfx: buffedNonCasterAuraGfx,
+      _feedbackGfx: buffedNonCasterAuraOverlay,
       _map: { tileSize: 32 },
     },
     { playerId: 1, selectedEntities: () => [] },
@@ -496,7 +513,7 @@ function nearPoint(call, point, epsilon = 0.001) {
   );
   assert(
     !buffedNonCasterAuraGfx.calls.some((call) => call[0] === "drawCircle") &&
-      !buffedNonCasterAuraWorldGfx.calls.some((call) => call[0] === "drawCircle"),
+      !buffedNonCasterAuraOverlay.calls.some((call) => call[0] === "drawCircle"),
     "an unselected buffed Command Car that did not cast Breakthrough does not draw an aura",
   );
 
@@ -514,24 +531,22 @@ function nearPoint(call, point, epsilon = 0.001) {
     "selected renderer overlays use the frame-interpolated entity record",
   );
   const interpolatedAuraGfx = new RecordingGraphics();
-  const interpolatedAuraWorldGfx = new RecordingGraphics();
   _drawBreakthroughAuras.call(
     {
-      _feedbackGfx: interpolatedAuraGfx,
-      _abilityObjectGfx: interpolatedAuraWorldGfx,
+      _groundFeedbackGfx: interpolatedAuraGfx,
       _map: { tileSize: 32 },
     },
     interpolatedView,
     [interpolatedCommandCar],
   );
   assert(
-    interpolatedAuraWorldGfx.calls.some(
+    interpolatedAuraGfx.calls.some(
       (call) => call[0] === "drawCircle" && call[1] === interpolatedCommandCar.x,
     ),
     "the selected Command Car aura stays centered on its interpolated render position",
   );
   assert(
-    interpolatedAuraWorldGfx.calls.filter((call) => call[0] === "drawCircle").length === 1,
+    interpolatedAuraGfx.calls.filter((call) => call[0] === "drawCircle").length === 1,
     "an active selected Command Car draws only one aura",
   );
 }
@@ -725,10 +740,12 @@ function nearPoint(call, point, epsilon = 0.001) {
 
   const placementGfx = new RecordingGraphics();
   const feedbackGfx = new RecordingGraphics();
+  const groundGfx = new RecordingGraphics();
   const abilityObjectGfx = new RecordingGraphics();
   const renderer = {
     _placementGfx: placementGfx,
     _feedbackGfx: feedbackGfx,
+    _groundFeedbackGfx: groundGfx,
     _abilityObjectGfx: abilityObjectGfx,
     _lineProjectileTrails: new Map(),
     _map: { tileSize: 32 },
@@ -746,17 +763,17 @@ function nearPoint(call, point, epsilon = 0.001) {
   _drawPanzerfaustImpacts.call(renderer, feedbackView);
 
   assert(placementGfx.calls.some((call) => call[0] === "drawRoundedRect"), "renderer feedback reads placement through the feedback view");
-  assert(feedbackGfx.calls.some((call) => call[0] === "drawCircle"), "renderer feedback reads command/preview state through the feedback view");
+  assert(groundGfx.calls.some((call) => call[0] === "drawCircle"), "renderer feedback reads command/preview state through the feedback view");
   assert(
-    feedbackGfx.calls.some((call) => call[0] === "drawEllipse" && call[1] === 144 && call[2] === 165 && call[3] === 18),
+    groundGfx.calls.some((call) => call[0] === "drawEllipse" && call[1] === 144 && call[2] === 165 && call[3] === 18),
     "renderer feedback draws attack target hover rings through the feedback view",
   );
   assert(
-    feedbackGfx.calls.some((call) => call[0] === "drawEllipse" && call[1] === 208 && call[2] === 165) &&
-      feedbackGfx.calls.some((call) => call[0] === "moveTo" && call[1] === 272 && call[2] === 160),
+    groundGfx.calls.some((call) => call[0] === "drawEllipse" && call[1] === 208 && call[2] === 165) &&
+      groundGfx.calls.some((call) => call[0] === "moveTo" && call[1] === 272 && call[2] === 160),
     "Tank Trap cluster preview rings every captured trap and draws its four-tile boundary",
   );
-  assert(feedbackGfx.calls.some((call) => call[0] === "lineTo"), "renderer feedback reads resource mining preview through the feedback view");
+  assert(groundGfx.calls.some((call) => call[0] === "lineTo"), "renderer feedback reads resource mining preview through the feedback view");
   assert(feedbackGfx.calls.some((call) => call[0] === "drawPolygon"), "renderer feedback draws live mortar impacts without missing helper references");
   assert(feedbackGfx.calls.some((call) => call[0] === "drawRect" || call[0] === "drawPolygon"), "renderer feedback draws Panzerfaust shot and impact cues");
   assert(abilityObjectGfx.calls.some((call) => call[0] === "drawCircle"), "renderer feedback reads ability objects through the feedback view");
@@ -864,14 +881,14 @@ function nearPoint(call, point, epsilon = 0.001) {
   assert(feedbackView.showSelectedFieldOfFireEnabled, "lab renderer feedback enables selected support-weapon field-of-fire inspection");
 
   const commandGfx = new RecordingGraphics();
-  _drawCommandFeedback.call({ _feedbackGfx: commandGfx }, feedbackView);
+  _drawCommandFeedback.call({ _groundFeedbackGfx: commandGfx }, feedbackView);
   assert(
     commandGfx.calls.filter((call) => call[0] === "drawCircle").length === 1,
     "lab command feedback filters markers to the controlled owner",
   );
 
   const rangeGfx = new RecordingGraphics();
-  _drawSelectedUnitRanges.call({ _feedbackGfx: rangeGfx, _map: { tileSize: 32 } }, feedbackView);
+  _drawSelectedUnitRanges.call({ _groundFeedbackGfx: rangeGfx, _map: { tileSize: 32 } }, feedbackView);
   assert(rangeGfx.calls.some((call) => call[0] === "lineTo"), "lab P2 selected units draw range rings");
   assert(
     !rangeGfx.calls.some((call) => call[0] === "arc"),
@@ -892,7 +909,7 @@ function nearPoint(call, point, epsilon = 0.001) {
 
   const minRangeGfx = new RecordingGraphics();
   _drawSelectedUnitRanges.call(
-    { _feedbackGfx: minRangeGfx, _map: { tileSize: 32 } },
+    { _groundFeedbackGfx: minRangeGfx, _map: { tileSize: 32 } },
     {
       playerId: 2,
       showUnitRangesEnabled: true,
@@ -914,7 +931,7 @@ function nearPoint(call, point, epsilon = 0.001) {
 
   const mortarRangeGfx = new RecordingGraphics();
   _drawSelectedUnitRanges.call(
-    { _feedbackGfx: mortarRangeGfx, _map: { tileSize: 32 } },
+    { _groundFeedbackGfx: mortarRangeGfx, _map: { tileSize: 32 } },
     {
       playerId: 2,
       showUnitRangesEnabled: true,
@@ -946,7 +963,7 @@ function nearPoint(call, point, epsilon = 0.001) {
 
   const workerRangeGfx = new RecordingGraphics();
   _drawSelectedUnitRanges.call(
-    { _feedbackGfx: workerRangeGfx, _map: { tileSize: 32 } },
+    { _groundFeedbackGfx: workerRangeGfx, _map: { tileSize: 32 } },
     {
       playerId: 2,
       showUnitRangesEnabled: true,
@@ -970,7 +987,7 @@ function nearPoint(call, point, epsilon = 0.001) {
 
   const spectatorRangeGfx = new RecordingGraphics();
   _drawSelectedUnitRanges.call(
-    { _feedbackGfx: spectatorRangeGfx, _map: { tileSize: 32 } },
+    { _groundFeedbackGfx: spectatorRangeGfx, _map: { tileSize: 32 } },
     {
       playerId: 99,
       showUnitRangesEnabled: false,
@@ -991,7 +1008,7 @@ function nearPoint(call, point, epsilon = 0.001) {
 
   const disabledRangeGfx = new RecordingGraphics();
   _drawSelectedUnitRanges.call(
-    { _feedbackGfx: disabledRangeGfx, _map: { tileSize: 32 } },
+    { _groundFeedbackGfx: disabledRangeGfx, _map: { tileSize: 32 } },
     { ...feedbackView, showUnitRangesEnabled: false },
   );
   assert(
@@ -1002,7 +1019,7 @@ function nearPoint(call, point, epsilon = 0.001) {
 
   const setupGfx = new RecordingGraphics();
   _drawAntiTankGunSetupPreview.call(
-    { _feedbackGfx: setupGfx, _map: { tileSize: 32 } },
+    { _groundFeedbackGfx: setupGfx, _map: { tileSize: 32 } },
     {
       ...feedbackView,
       antiTankGunSetupPreview: {
@@ -1020,15 +1037,15 @@ function nearPoint(call, point, epsilon = 0.001) {
   );
 
   const orderGfx = new RecordingGraphics();
-  _drawOrderPlan.call({ _feedbackGfx: orderGfx }, feedbackView);
+  _drawOrderPlan.call({ _groundFeedbackGfx: orderGfx }, feedbackView);
   assert(orderGfx.calls.some((call) => call[0] === "lineTo"), "lab P2 selected units draw accepted order plans");
 
   const debugGfx = new RecordingGraphics();
-  _drawDebugPathOverlay.call({ _feedbackGfx: debugGfx }, feedbackView);
+  _drawDebugPathOverlay.call({ _groundFeedbackGfx: debugGfx }, feedbackView);
   assert(debugGfx.calls.some((call) => call[0] === "drawCircle"), "lab P2 selected units draw debug path overlays");
 
   const rallyGfx = new RecordingGraphics();
-  _drawRallyPoints.call({ _feedbackGfx: rallyGfx }, feedbackView);
+  _drawRallyPoints.call({ _groundFeedbackGfx: rallyGfx }, feedbackView);
   assert(rallyGfx.calls.some((call) => call[0] === "drawPolygon"), "lab P2 selected producers draw rally lines");
 
   const ringGfx = new RecordingGraphics();
@@ -1127,14 +1144,14 @@ function nearPoint(call, point, epsilon = 0.001) {
   assert(feedbackView.showSelectedFieldOfFireEnabled, "mixed-owner lab support weapons keep inspection cones enabled");
 
   const rallyGfx = new RecordingGraphics();
-  _drawRallyPoints.call({ _feedbackGfx: rallyGfx }, feedbackView);
+  _drawRallyPoints.call({ _groundFeedbackGfx: rallyGfx }, feedbackView);
   assert(
     rallyGfx.calls.filter((call) => call[0] === "drawPolygon").length === 2,
     "mixed-owner lab selections draw rally flags for every selected owner",
   );
 
   const rangeGfx = new RecordingGraphics();
-  _drawSelectedUnitRanges.call({ _feedbackGfx: rangeGfx, _map: { tileSize: 32 } }, feedbackView);
+  _drawSelectedUnitRanges.call({ _groundFeedbackGfx: rangeGfx, _map: { tileSize: 32 } }, feedbackView);
   assert(
     rangeGfx.calls.filter((call) => call[0] === "arc").length >= 2,
     "mixed-owner lab selections draw field-of-fire wedges for every selected owner",
@@ -1327,10 +1344,11 @@ function nearPoint(call, point, epsilon = 0.001) {
     createdAt: 1500,
   };
   const feedbackGfx = new RecordingGraphics();
+  const groundGfx = new RecordingGraphics();
 
   performance.now = () => fixedNow;
   try {
-    _drawMortarShells.call({ _feedbackGfx: feedbackGfx }, {
+    _drawMortarShells.call({ _groundFeedbackGfx: groundGfx, _feedbackGfx: feedbackGfx }, {
       liveMortarShells(now) {
         assertApprox(now, fixedNow, 0.001, "mortar shell renderer samples current frame time");
         return [shell];
@@ -1346,7 +1364,7 @@ function nearPoint(call, point, epsilon = 0.001) {
   assert(start.slope > 0 && end.slope < 0, "nose turns down over the crest");
   assert(end.z === 0 && nearPoint([null, end.x, end.y], { x: shell.toX, y: shell.toY }),
     "shot reaches the target on the ground");
-  const shadow = feedbackGfx.calls.find((call) => call[0] === "drawEllipse");
+  const shadow = groundGfx.calls.find((call) => call[0] === "drawEllipse");
   assert(shadow && nearPoint(shadow, current.ground), "shadow follows the ground track");
   const rows = feedbackGfx.calls.filter(call => call[0] === "drawRect");
   const texel = 192 * 1.2 / 320;
@@ -1355,9 +1373,9 @@ function nearPoint(call, point, epsilon = 0.001) {
     onGrid(x - current.x) && onGrid(y - current.y) && onGrid(w) && h === texel &&
     Math.hypot(x + w / 2 - current.x, y + h / 2 - current.y) < 8 && y < shadow[2]),
     "shell pixels match the mortar model resolution around the elevated flight point");
-  const dots = feedbackGfx.calls.filter(call => call[0] === "drawCircle");
-  assert(dots.length > 10 && dots.every((dot, i) => nearPoint(dot, sample((i + 1) / (dots.length + 1)))),
-    "every warning dot lies on the shell trajectory");
+  const dots = groundGfx.calls.filter(call => call[0] === "drawCircle");
+  assert(dots.length > 10 && dots.every((dot, i) => nearPoint(dot, sample((i + 1) / (dots.length + 1)).ground)),
+    "every warning dot follows the ground beneath the shell");
 }
 
 {

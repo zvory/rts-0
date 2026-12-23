@@ -144,7 +144,7 @@ assertDeepEqual(mixedDashPreview.rangeOrigins.map((origin) => origin.rangePx), [
   "Mixed Dash selection preserves each carrier's authoritative range");
 const mixedDashGfx = new RecordingGraphics();
 _drawAbilityTargetPreview.call(
-  { _feedbackGfx: mixedDashGfx },
+  { _groundFeedbackGfx: mixedDashGfx },
   { abilityTargetPreview: mixedDashPreview },
 );
 assert(mixedDashGfx.calls.some((call) => call[0] === "moveTo" && call[1] === 360 && call[2] === 220),

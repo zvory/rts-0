@@ -49,13 +49,19 @@ try {
     !renderer._pools.aboveFogHpBars.has(visualOnlyGhost.id),
     "event-only shot-reveal ghosts never draw an HP bar",
   );
+  const groundIndex = renderer.world.children.indexOf(renderer.layers.groundFeedback);
+  assert(renderer.layers.groundFeedback.children.includes(renderer._groundFeedbackGfx) &&
+    renderer.world.children.indexOf(renderer.layers.terrain) < groundIndex &&
+    groundIndex < renderer.world.children.indexOf(renderer.layers.buildings) &&
+    groundIndex < renderer.world.children.indexOf(renderer.layers.units),
+    "ground markings sit above terrain and beneath buildings and troops");
   const fogIndex = renderer.world.children.indexOf(renderer.layers.fog);
   const revealIndex = renderer.world.children.indexOf(renderer.layers.shotReveals);
   const hpIndex = renderer.world.children.indexOf(renderer.layers.aboveFogHpBars);
   const feedbackIndex = renderer.world.children.indexOf(renderer.layers.feedback);
   assert(
     fogIndex < revealIndex && revealIndex < hpIndex && hpIndex < feedbackIndex,
-    "actionable reveal HP bars render above fog and revealed units but below tactical feedback",
+    "actionable reveal HP bars render above fog and revealed units but below airborne effects",
   );
 } finally {
   restorePixi();

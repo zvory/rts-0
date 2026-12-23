@@ -9,6 +9,7 @@ export const LAYERS = [
   "visualSamples",
   "doodadUnderstory",
   "resources",
+  "groundFeedback",
   "buildingShadows",
   "buildings",
   "buildingEffects",
