@@ -1,9 +1,23 @@
 import { VEHICLE_HULLS } from "./config.js";
-import { KIND } from "./protocol.js";
+import { KIND, SETUP, STATE } from "./protocol.js";
 
 // Contact effects draw six pixels above the ground plane.
 export const CONTACT_LIFT = 6;
 const MAX_PENDING = 24;
+
+// Deployed support weapons rotate the entire model with the gun. Use the
+// snapshot pose here, leaving the short setup animation to the render worker.
+export function hullFacing(target) {
+  const facing = target.facing || 0;
+  const aim = target.weaponFacing ?? facing;
+  if (target.kind === KIND.MORTAR_TEAM && target.state !== STATE.MOVE) {
+    return aim + VEHICLE_HULLS[target.kind].deployedYaw;
+  }
+  if ((target.kind === KIND.ANTI_TANK_GUN || target.kind === KIND.ARTILLERY) &&
+      (target.setupState === SETUP.DEPLOYED || target.setupState === SETUP.TEARING_DOWN)) return aim;
+  return facing;
+}
+
 // Choose the face before rounding, so neighboring hits at a corner
 // cannot jump from the flank to the bow. Faces are -X, +X, -Z, +Z.
 function contactCell(side, front) {
@@ -43,7 +57,8 @@ export class VehicleHits {
     if (!visible(target) || !contact || !Number.isFinite(at)) return;
     const hull = VEHICLE_HULLS[target.kind];
     const dx = contact.x - target.x, dy = contact.y + CONTACT_LIFT - target.y;
-    const c = Math.cos(target.facing || 0), s = Math.sin(target.facing || 0);
+    const facing = hullFacing(target);
+    const c = Math.cos(facing), s = Math.sin(facing);
     const cell = contactCell((dx * s - dy * c) / hull.width, (dx * c + dy * s) / hull.length);
     const code = cell + (explosive ? 64 : 0);
     if (!Number.isFinite(code)) return;

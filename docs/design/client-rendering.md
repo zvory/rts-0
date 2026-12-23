@@ -212,7 +212,10 @@ on the hull. Only the outer soot can spill onto the adjacent roof edge.
 Area blasts approximate the side from the visible blast center and require an
 observed HP drop within the blast radius. On the Anti-Tank Gun, Mortar Team
 and Artillery, side hits mark the wheels, rear hits mark the split trails and
-front hits mark the mount. These unpowered carriages show bent wheels and
+front hits mark the mount. Contacts follow the gun bearing when deployed
+and the travel bearing when packed. During setup and teardown the client
+uses the starting bearing of the transition while the worker animates it.
+These unpowered carriages show bent wheels and
 twisted supports without engine smoke.
 
 At 55% HP or below, the Tank loses a skirt panel, the Scout Car and Rocket

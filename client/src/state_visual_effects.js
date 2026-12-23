@@ -1,4 +1,4 @@
-import { CONTACT_LIFT, VehicleHits } from "./state_vehicle_hits.js";
+import { CONTACT_LIFT, hullFacing, VehicleHits } from "./state_vehicle_hits.js";
 import { VEHICLE_HULLS as modelHull, TICK_HZ, STATS, ESCAPE_TRAIL_DURATION_MS, ARTILLERY_OUTER_RADIUS_TILES, MORTAR_OUTER_RADIUS_TILES, MORTAR_IMPACT_DURATION_MS } from "./config.js";
 import { EVENT, KIND, STATE, WEAPON_KIND, daoForKind, isBuilding, isUnit } from "./protocol.js";
 import { sampleWeaponRecoilCycle } from "./weapon_recoil_cycle.js";
@@ -17,7 +17,7 @@ function hullContact(shot, target, tileSize) {
     ? { length: stats?.footW * tileSize, width: stats?.footH * tileSize }
     : modelHull[target?.kind] || stats?.body;
   if (!body) return null;
-  const a = building ? 0 : target.facing || 0, c = Math.cos(a), s = Math.sin(a);
+  const a = building ? 0 : hullFacing(target), c = Math.cos(a), s = Math.sin(a);
   const dx = shot.fromX - target.x, dy = shot.fromY - target.y;
   const forward = (dx * c + dy * s) * 2 / body.length;
   const side = (dy * c - dx * s) * 2 / body.width;
@@ -41,7 +41,8 @@ function recordBulletContact(ev, end, entityById, hits, createdAt) {
   const source = ev.shotOrigin ? null : ev.reveal ?? entityById?.(ev.from);
   const dx = (ev.shotOrigin?.[0] ?? source?.x) - end.x;
   const dy = (ev.shotOrigin?.[1] ?? source?.y) - end.y;
-  const c = Math.cos(target.facing || 0), s = Math.sin(target.facing || 0);
+  const facing = hullFacing(target);
+  const c = Math.cos(facing), s = Math.sin(facing);
   const x = end.x - target.x, y = end.y - target.y;
   const u = x * c + y * s, v = y * c - x * s;
   const du = dx * c + dy * s, dv = dy * c - dx * s;

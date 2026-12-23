@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
+import { VEHICLE_HULLS } from "../../client/src/config.js";
 import { GameState } from "../../client/src/state.js";
 import * as T from "../../client/assets/experiments/rifleman-live-3d/three/three.module.js";
-import { EVENT, KIND, WEAPON_KIND } from "../../client/src/protocol.js";
+import { EVENT, KIND, SETUP, STATE, WEAPON_KIND } from "../../client/src/protocol.js";
 import { VisualEffectBuffers } from "../../client/src/state_visual_effects.js";
 import { VehicleHits } from "../../client/src/state_vehicle_hits.js";
 import { damageTier } from "../../client/src/renderer/vehicle_damage.js";
@@ -46,6 +47,27 @@ assert.equal(rocket.vehicleHits.sample(victim, 500) & 127, 64 + 6, "near side hi
   assert.equal(impacts.sample(tank, 100), front);
   assert.ok((impacts.sample(tank, 101) & 63) <= 48);
   assert.equal(impacts.sample(tank, 102) & 63, 6);
+}
+// The wheels and trails turn with the deployed gun, independently of travel.
+for (const kind of [KIND.ANTI_TANK_GUN, KIND.ARTILLERY, KIND.MORTAR_TEAM]) {
+  const target = { ...victim, kind, state: STATE.IDLE, setupState: SETUP.DEPLOYED,
+    weaponFacing: Math.PI / 2 - (kind === KIND.MORTAR_TEAM ? .03 * Math.PI : 0) };
+  const effects = new VisualEffectBuffers();
+  const lookup = id => id === gun.id ? gun : target;
+  effects.applySnapshotEvents([attack], 0, lookup);
+  const shell = effects.muzzleFlashes[0].cannon;
+  effects.applySnapshotEvents([{ ...attack, weaponKind: WEAPON_KIND.RIFLEMAN_RIFLE }], 100, lookup);
+  const bullet = effects.muzzleFlashes[1].bulletContact;
+  assert.equal(shell.toX, target.x - VEHICLE_HULLS[kind].width / 2);
+  assert.equal(shell.toX, bullet.x);
+  assert.equal(effects.vehicleHits.sample(target, 90) & 127, 64 + 6, kind + " shell on wheel");
+  assert.equal(effects.vehicleHits.sample(target, 200) & 127, 6, kind + " bullet on wheel");
+  const previous = new Map([[target.id, { ...target, hp: target.hp + 1 }]]);
+  effects.vehicleHits.blast({ x: 140, y: 132, radiusTiles: 2, createdAt: 300 }, [target], previous, 32);
+  assert.equal(effects.vehicleHits.sample(target, 300) & 127, 64 + 39, kind + " blast on mount");
+  const packed = { ...target, state: STATE.MOVE, setupState: SETUP.PACKED };
+  effects.applySnapshotEvents([attack], 400, id => id === gun.id ? gun : packed);
+  assert.equal(effects.vehicleHits.sample(packed, 500) & 127, 64 + 28, kind + " packed rear");
 }
 const bullets = new VisualEffectBuffers();
 bullets.applySnapshotEvents([{ ...attack, weaponKind: WEAPON_KIND.SCOUT_CAR_MG,
@@ -149,7 +171,6 @@ for (const [build, kind] of [[tank, KIND.TANK], [scout, KIND.SCOUT_CAR]]) {
 
 // Cover the same vehicle set as the simulation's ground selection bodies.
 {
-  const { VEHICLE_HULLS } = await import("../../client/src/config.js");
   const { isVehicleBodyKind } = await import("../../client/src/input/placement.js");
   const { mergeGeometries } = await import("../../client/assets/experiments/rifleman-live-3d/three/utils/BufferGeometryUtils.js");
   assert.deepEqual(new Set(Object.keys(VEHICLE_HULLS)), new Set(Object.values(KIND).filter(isVehicleBodyKind)));

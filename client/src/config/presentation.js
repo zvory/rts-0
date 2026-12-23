@@ -13,7 +13,7 @@ export const VEHICLE_HULLS = Object.freeze({
   [KIND.ROCKET_LAUNCHER]: { length: 55, width: 26.4 },
   [KIND.ANTI_TANK_GUN]: { length: 42, width: 24 },
   [KIND.ARTILLERY]: { length: 38, width: 22 },
-  [KIND.MORTAR_TEAM]: { length: 50.4, width: 28.8 },
+  [KIND.MORTAR_TEAM]: { length: 50.4, width: 28.8, deployedYaw: Math.PI / 4 - Math.PI * .22 },
 });
 
 // Approved readability enlargement; physical radii are mirrored separately in STATS.

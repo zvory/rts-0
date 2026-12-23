@@ -1,6 +1,6 @@
 import { MORTAR_VISUAL_SCALE } from "../mortar_geometry.js";
 import { unitRecoilProgress } from "./unit_animation_timing.js";
-import { HARVEST_TICKS, STATS, TICK_HZ, INFANTRY_TRENCH } from "../../config.js";
+import { VEHICLE_HULLS, HARVEST_TICKS, STATS, TICK_HZ, INFANTRY_TRENCH } from "../../config.js";
 import { ABILITY, KIND, SETUP, STATE, WEAPON_KIND } from "../../protocol.js";
 import { weaponRecoilDurationMs } from "../../weapon_recoil_cycle.js";
 import { angleLerp, clamp01, hexToInt, polar, recoilVector, smoothstep01, tankBodyVisual, weaponRecoilOffset } from "../shared.js";
@@ -427,7 +427,7 @@ function visualWeaponFacing(kind, facing, weaponFacing, deploy) {
   if (kind === KIND.RIFLEMAN || kind === KIND.PANZERFAUST) return facing - 0.2;
   if (kind === KIND.MACHINE_GUNNER) return angleLerp(facing + 0.86, weaponFacing, t);
   if (kind === KIND.ANTI_TANK_GUN) return angleLerp(facing, weaponFacing, t);
-  if (kind === KIND.MORTAR_TEAM) return angleLerp(facing, weaponFacing + Math.PI / 4 - Math.PI * 0.22, t);
+  if (kind === KIND.MORTAR_TEAM) return angleLerp(facing, weaponFacing + VEHICLE_HULLS[kind].deployedYaw, t);
   return weaponFacing;
 }
 
