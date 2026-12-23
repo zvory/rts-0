@@ -1,3 +1,7 @@
+import { prepareGunnerDeployment } from "../../client/src/renderer/gunner_deployment.js";
+import { watchPose, stepProgress, strideAngle, strideTicks } from "../../client/src/renderer/infantry_watch.js";
+import { equipGestures } from "../../client/src/renderer/infantry_gestures.js";
+import { bakeClips } from "../../client/src/renderer/infantry_clip.js";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import * as T from "../../client/assets/experiments/rifleman-live-3d/three/three.module.js";
@@ -24,7 +28,7 @@ for (const name of ["rifleman", "machine-gunner", "panzerfaust"]) {
   const bytes = await readFile(url);
   const gltf = await new GLTFLoader().parseAsync(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.length), "");
   const { scene } = gltf;
-  if (name === "panzerfaust") equipPanzerfaust(T, scene);
+  const kit = name === "panzerfaust" ? equipPanzerfaust(T, scene) : null;
   const before = stats(scene);
   const attachments = ["shoe_l", "shoe_r", "MuzzleFire"].map(id => scene.getObjectByName(id));
   mergeHuman(T, scene, gltf, mergeGeometries);
@@ -35,6 +39,99 @@ for (const name of ["rifleman", "machine-gunner", "panzerfaust"]) {
   assert.ok(before.bounds.min.distanceTo(after.bounds.min) < 1e-5);
   assert.ok(before.bounds.max.distanceTo(after.bounds.max) < 1e-5);
   for (const part of attachments) assert.equal(scene.getObjectById(part.id), part);
+  if (name === "machine-gunner") prepareGunnerDeployment(T, scene, gltf.animations);
+  const props = equipGestures(T, scene);
+  const baked = bakeClips(T, scene, gltf.animations, attachments.slice(0, 2), attachments[2],
+    kit, name === "machine-gunner", props);
+  assert.ok(baked.texture.image.height <= 8192);
+  const { actions } = baked;
+  const idle = actions.get("idle");
+  const side = kit ? "l" : "r";
+  const arm = scene.getObjectByName("arm_" + side), sleeve = scene.getObjectByName("sleeve_" + side);
+  assert.equal(actions.get("smoke").duration, 60);
+  let exhales = 0, exhaling = false;
+  for (let frame = 0; frame <= 1800; frame++) {
+    const t = frame / 30;
+    idle.sample(t % idle.duration);
+    const upper = arm.scale.y, lower = sleeve.scale.y;
+    actions.get("smoke").sample(t);
+    assert.ok(Math.abs(arm.scale.y - upper) < 1e-5 && Math.abs(sleeve.scale.y - lower) < 1e-5);
+    const puff = props.mist.some(p => p.scale.x > .08);
+    if (puff && !exhaling) exhales++;
+    exhaling = puff;
+    if (t >= 1.2 && t <= 58.5) assert.equal(props.paper.scale.x, 1);
+    if ([0, 9, 20, 32, 41, 53].some(start => t >= start + 2.14 && t <= start + 3.38)) {
+      const head = scene.getObjectByName("Helmet");
+      const lips = new T.Vector3(0, 0, .14).multiply(head.scale).applyQuaternion(head.quaternion).add(head.position);
+      const filter = new T.Vector3(0, -.075, 0).applyQuaternion(props.paper.quaternion).add(props.paper.position);
+      assert.ok(filter.distanceTo(lips) < 1e-5);
+    }
+  }
+  assert.equal(exhales, 6);
+  assert.equal(props.paper.scale.x, 0);
+  for (const sign of [1, -1]) {
+    const step = actions.get(sign > 0 ? "stepRight" : "stepLeft");
+    const up = new T.Vector3(0, 1, 0);
+    const planted = sign > 0 ? [0, 1] : [1, 0];
+    for (const half of [0, 1]) {
+      const foot = attachments[planted[half]];
+      idle.sample(0);
+      const start = foot.position.clone().applyAxisAngle(up, -half * sign * strideAngle);
+      for (let i = 0; i <= strideTicks; i++) {
+        const u = (half + i / strideTicks) / 2;
+        step.sample(u * step.duration);
+        const position = foot.position.clone().applyAxisAngle(up, -sign * strideAngle * stepProgress(u));
+        assert.ok(position.distanceTo(start) < 1e-5, name + " planted boot");
+        if (i === strideTicks / 2) {
+          const lift = attachments[planted[1 - half]].position.y - start.y;
+          assert.ok(lift > .01 && lift < .035, name + " low pivot");
+        }
+      }
+    }
+  }
+  actions.get("smoke").sample(4.6);
+  assert.ok(props.mist.some(p => p.scale.x > .08));
+  if (name === "machine-gunner") {
+    assert.ok(!actions.has("cycle"));
+    actions.get("setup").sample(1);
+    scene.updateMatrixWorld(true);
+    const fixed = ["MG42", "Cradle", "Pad0", "Pad1", "Pad2", "hand_l", "shoe_l", "shoe_r"]
+      .map(key => scene.getObjectByName(key));
+    const reference = fixed.map(part => part.matrixWorld.clone());
+    const lengths = [arm.scale.y, sleeve.scale.y];
+    for (let i = 0; i <= 900; i++) {
+      actions.get("mountedSmoke").sample(i / 15);
+      scene.updateMatrixWorld(true);
+      assert.ok(fixed.every((part, j) => part.matrixWorld.equals(reference[j])), "gun remains planted");
+      assert.ok(Math.abs(arm.scale.y - lengths[0]) < 1e-5 && Math.abs(sleeve.scale.y - lengths[1]) < 1e-5);
+    }
+  } else {
+    const cycle = actions.get("cycle");
+    const hand = scene.getObjectByName("hand_r");
+    const shoulder = scene.getObjectByName("arm_r"), elbow = scene.getObjectByName("sleeve_r");
+    for (let i = 0; i <= cycle.steps; i++) {
+      const t = i * cycle.duration / cycle.steps;
+      actions.get("shoot").sample(Math.min(.94, .35 + t));
+      const lengths = [shoulder.scale.y, elbow.scale.y];
+      cycle.sample(t);
+      assert.ok(Math.abs(shoulder.scale.y - lengths[0]) < 1e-5 && Math.abs(elbow.scale.y - lengths[1]) < 1e-5,
+        name + " bolt reach at " + t);
+      if (t >= .31 && t <= .8) {
+        const grip = props.handle.getWorldPosition(new T.Vector3());
+        assert.ok(hand.getWorldPosition(new T.Vector3()).distanceTo(grip) < 1e-5);
+      }
+    }
+    cycle.sample(0);
+    const grip = hand.position.clone();
+    cycle.sample(.56);
+    assert.ok(props.bolt.position.x < 0 && hand.position.distanceTo(grip) > .16);
+    idle.sample(0);
+    assert.equal(props.bolt.position.x, .09);
+    assert.equal(props.bolt.rotation.x, 0);
+    cycle.sample(.95);
+    assert.ok(props.bolt.position.x > 0 && hand.position.distanceTo(grip) < .01);
+  }
+  baked.texture.dispose();
 }
 
 // The shared paint uniform changes per player. Local shading stays in the
@@ -54,3 +151,93 @@ const merged = group.children.find(child => child.material.vertexColors);
 assert.equal(merged.material.userData.teamPaint, 1);
 assert.deepEqual(new Set(merged.geometry.attributes.color.array), new Set([0.25, 0.5]));
 console.log("Infantry batching preserves geometry, paint and attachments");
+
+let totalWait = 0;
+for (let id = 1; id <= 10000; id++) {
+  const unit = { id, kind: "rifleman", state: "idle", owner: 1, x: 50, y: 0 };
+  const instance = {};
+  const units = [unit, { ...unit, x: 0 }, { ...unit, owner: 2, x: 60 }];
+  const at = tick => watchPose(instance, unit, { tick, units }, true, Math.PI);
+  assert.equal(at(0), null);
+  assert.equal(at(1799), null);
+  const start = instance.watch.start;
+  totalWait += start - 1800;
+  assert.equal(at(start - 1), null);
+  assert.ok(Math.abs(at(start + 90).yaw) > 3);
+  unit.targetId = 7;
+  assert.equal(at(start + 91), null);
+  unit.targetId = null;
+  assert.equal(at(start + 92), null);
+  assert.ok(instance.watch.start >= start + 92 + 1800);
+}
+assert.ok(Math.abs(totalWait / 10000 - 1800) < 60);
+
+// Both gestures occupy their full interval between the outward and return pivots.
+for (const [id, clip, ticks] of [[211, "smoke", 1800], [212, "smoke", 1800], [1, "scan", 210]]) {
+  const unit = { id, kind: "rifleman", state: "idle", owner: 1, x: 0, y: 0 };
+  const instance = {};
+  const at = tick => watchPose(instance, unit, { tick, units: [unit] }, true, 0);
+  at(id === 1 ? 0 : 120);
+  const start = instance.watch.start;
+  assert.match(at(start).clip, /^step/);
+  const settled = start + 2 * strideTicks;
+  assert.equal(at(settled).clip, clip);
+  assert.equal(at(settled + ticks - 1).clip, clip);
+  assert.match(at(settled + ticks).clip, /^step/);
+  assert.equal(at(settled + ticks + 2 * strideTicks), null);
+}
+
+const gunner = { id: 211, kind: "machine_gunner", owner: 1, state: "idle", setupState: "packed", x: 0, y: 0 };
+const rig = {};
+const observe = tick => watchPose(rig, gunner, { tick, units: [gunner] }, true, 0);
+assert.equal(observe(120), null);
+gunner.setupState = "setting_up";
+assert.equal(observe(121), null);
+gunner.setupState = "deployed";
+assert.equal(observe(152), null);
+assert.deepEqual(observe(rig.watch.start), { clip: "mountedSmoke", t: 0, yaw: 0 });
+gunner.targetId = 12;
+assert.equal(observe(rig.watch.start + 150), null);
+
+// A change of stance interrupts rest, even across skipped setup snapshots.
+gunner.targetId = null;
+gunner.setupState = "packed";
+observe(5000);
+const pivot = rig.watch.start;
+assert.match(observe(pivot).clip, /^step/);
+gunner.setupState = "deployed";
+assert.equal(observe(pivot + 90), null);
+assert.ok(rig.watch.start >= pivot + 90 + 1800);
+const rest = rig.watch.start;
+assert.match(observe(rest).clip, /^mounted/);
+gunner.setupState = "tearing_down";
+assert.equal(observe(rest + 1), null);
+assert.equal(rig.watch, null);
+
+// Enemy contact interrupts an active drag on the very same frame, before
+// target acquisition. Neither allied troops nor below-fog intel count.
+for (const kind of ["rifleman", "machine_gunner", "panzerfaust"]) {
+  const unit = { id: 211, kind, owner: 1, teamId: 4, hp: 45, state: "idle", x: 15 * 32, y: 32 };
+  if (kind === "machine_gunner") unit.setupState = "deployed";
+  const map = { tileSize: 32, width: 40, elevation: new Uint8Array(80) };
+  const contact = { ...unit, id: 321, owner: 2, teamId: 2, x: 26 * 32 };
+  const current = {};
+  const view = (tick, ...contacts) => watchPose(current, unit, { tick, units: [unit, ...contacts], map }, true, 0);
+  view(120);
+  const drag = current.watch.start + 100;
+  assert.ok(view(drag, { ...contact, teamId: 4 }, { ...contact, owner: 0 },
+    { ...contact, visionOnly: true }, { ...contact, shotReveal: true },
+    { ...contact, aboveFogReveal: true }, { ...contact, x: 27 * 32 }));
+  assert.equal(view(drag, contact), null);
+  assert.equal(current.watch, null);
+  assert.equal(view(drag + 1), null);
+  assert.ok(current.watch.start >= drag + 1801);
+  map.elevation[55] = 2;
+  assert.equal(view(current.watch.start + 100, { ...contact, x: 27 * 32 }), null);
+  assert.equal(current.watch, null);
+  view(drag + 2);
+  const next = current.watch.start + 100;
+  assert.ok(view(next));
+  unit.hp--;
+  assert.equal(view(next + 1), null);
+}
