@@ -42,6 +42,8 @@ export function exitFixedCapture(match) {
   match.renderClock.setLivePaused(match.livePauseState?.paused === true);
   match.state.setRenderClock(match.renderClock);
   match.renderer.exitFixedCapture(match.renderClock);
+  // Offline capture also advances the coordinator, outside the live badge clock.
+  match.health?.resetPresentationRates();
   match.captureClock = null;
   match.lastFrame = performance.now();
   match.captureRafWasRunning = false;
