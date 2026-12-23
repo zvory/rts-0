@@ -21,7 +21,7 @@ assert.equal(supportsUnifiedGpuShadowPass({...map,sun:null}),false);
 import { buildCliffLandform, CLIFF_FIELD_STEP } from "../../client/src/renderer/cliff_field.js";
 
 const savedPixi=globalThis.PIXI;
-const live={texture:0,geometry:0,shader:0},renders=[];
+const live={texture:0,geometry:0,shader:0};
 class Display {
  constructor(){this.children=[];this.parent=null;this.position={set:(x,y)=>{this.x=x;this.y=y;}};}
  addChild(child){child.parent=this;this.children.push(child);return child;}
@@ -40,35 +40,37 @@ class Geometry {
  constructor(options){this.options=options;live.geometry++;}
  destroy(){live.geometry--;}
 }
-class Matrix {translate(x,y){this.x=x;this.y=y;return this;}}
 globalThis.PIXI={
- Container:Display,Sprite,Geometry,Matrix,Texture,
- BufferImageSource:class{constructor(options){Object.assign(this,options);}},
- UniformGroup:class{constructor(options){this.uniforms=Object.fromEntries(Object.entries(options).map(([k,v])=>[k,v.value]));}},
- Mesh:class extends Display{constructor(options){super();Object.assign(this,options);}},
- RenderTexture:{create:options=>new Texture({source:{...options}})},
- Shader:{from:options=>{live.shader++;return {...options,destroy(){live.shader--;}};}},
+ Container:Display,Sprite,Texture,
+ BufferImageSource:class{constructor(options){Object.assign(this,options);} destroy(){}},
 };
 const terrain=Array(24*16).fill(0);
 for(let y=4;y<8;y++){for(let x=4;x<8;x++)terrain[y*24+x]=1;terrain[y*24+13]=1;}
 for(let y=11;y<14;y++)for(let x=2;x<22;x++)terrain[y*24+x]=1;
 const scene={width:24,height:16,tileSize:32,terrain,sun:map.sun};
 const originalTerrain=[...terrain];
-const renderer={layers:{terrain:new Display()},app:{renderer:{render:record=>{
- const positions=record.container.geometry.options.attributes.aPosition.buffer;
- const target=record.target.source;
- assert(target.width<=512&&target.height<=512,"bounded render targets for large connected formations");
- assert.equal(target.resolution,1,"one texel per world pixel, independent of viewport/DPR");
- for(let i=0;i<positions.length;i+=6){
-  const x=(positions[i]+positions[i+2]+positions[i+4])/3;
-  const y=(positions[i+1]+positions[i+3]+positions[i+5])/3;
-  assert.equal(scene.terrain[Math.floor(y/32)*24+Math.floor(x/32)],1,"only authoritative ROCK quads are ray marched");
+const renderer={layers:{terrain:new Display()}};
+const sprites=()=>renderer.layers.terrain.children[0].children;
+function inspectPixels(){
+ const bytes=[];
+ for(const sprite of sprites()){
+  const {resource,width,height,scaleMode}=sprite.texture.source;
+  assert.equal(scaleMode,"nearest");
+  assert.equal(sprite.width,width*2);
+  assert.equal(sprite.height,height*2);
+  assert(sprite.width<=512 && sprite.height<=512);
+  assert.equal(resource.length,width*height*4);
+  for(let i=0;i<width*height;i++){
+   if(!resource[i*4+3])continue;
+   const x=Math.floor((sprite.x+i%width*2)/32);
+   const y=Math.floor((sprite.y+Math.floor(i/width)*2)/32);
+   assert.equal(scene.terrain[y*24+x],1,"projected rocks stay inside collision tiles");
+   bytes.push(resource[i*4]);
+  }
  }
- const source=record.container.shader.resources.uHeightField;
- assert.equal(source.alphaMode,"no-premultiply-alpha","packed height/depth bytes may not be premultiplied");
- assert.equal(source.resource.length,source.width*source.height*4);
- renders.push({light:[...record.container.shader.resources.cliffUniforms.uniforms.uSun],positions});
-}}}};
+ assert(bytes.length>0);
+ return bytes;
+}
 try {
  rebuildCliffs(renderer,scene);
  assert(scene.visualCliffHeight.data.some(v=>v>0));
@@ -76,11 +78,11 @@ try {
  assert.equal(scene.visualCliffHeight.step,CLIFF_FIELD_STEP);
  assert.deepEqual(scene.terrain,originalTerrain,"visual geometry never changes collision terrain");
  assert.deepEqual({geometry:live.geometry,shader:live.shader},{geometry:0,shader:0},"temporary GPU resources released after bake");
- const firstHeight=scene.visualCliffHeight.data.slice(),firstLight=renders[0].light;
- const count=renders.length;
+ const firstHeight=scene.visualCliffHeight.data.slice(),firstLight=inspectPixels();
+ const count=sprites().length;
  rebuildCliffs(renderer,{...scene,sun:{...scene.sun,azimuthDegrees:270}});
- assert.equal(renders.length,count*2,"sun changes rebake all cliff chunks");
- assert.notDeepEqual(renders.at(-1).light,firstLight);
+ assert.equal(sprites().length,count,"sun changes rebake all cliff chunks");
+ assert.notDeepEqual(inspectPixels(),firstLight);
  assert.equal(live.texture,count,"replacement releases old targets and retains only the new targets");
  const generated=buildCliffLandform(scene);
  assert.deepEqual(generated.heightData,firstHeight,"same terrain produces deterministic shadow heights");
@@ -94,33 +96,22 @@ try {
  rebuildCliffs(renderer,{...scene,terrain:Array(24*16).fill(0)});
  assert.equal(renderer._cliffs,null,"no-rock map clears old cliff art");
  assert.equal(renderer.layers.terrain.children.length,0,"no-rock maps must not acquire a terrain-wide review grid");
- for(const [owner,key] of [[PIXI.Shader,'from'],[PIXI.RenderTexture,'create']]){
-  const original=owner[key];
-  owner[key]=()=>{throw new Error('injected allocation failure');};
-  try {
-   assert.throws(()=>rebuildCliffs(renderer,scene),/injected allocation failure/);
-   assert.equal(renderer._cliffs,null);
-   assert.equal(scene.visualCliffHeight,null);
-   assert.deepEqual(live,{texture:0,geometry:0,shader:0},'allocation failure releases previously allocated resources');
-  } finally {owner[key]=original;}
+ for(const failAt of [1,2]){
+  let allocations=0;
+  PIXI.Texture=class extends Texture {
+   constructor(options){
+    if(++allocations===failAt)throw new Error("injected allocation failure");
+    super(options);
+   }
+  };
+  assert.throws(()=>rebuildCliffs(renderer,scene),/injected allocation failure/);
+  assert.equal(renderer._cliffs,null);
+  assert.equal(scene.visualCliffHeight,null);
+  assert.equal(live.texture,0,"failed generation releases completed chunks");
+  PIXI.Texture=Texture;
  }
- const createTarget=PIXI.RenderTexture.create;
- let allocations=0;
- PIXI.RenderTexture.create=options=>{
-  if(++allocations===2)throw new Error('injected later chunk failure');
-  return createTarget(options);
- };
- try {
-  assert.throws(()=>rebuildCliffs(renderer,scene),/injected later chunk failure/);
-  assert.deepEqual(live,{texture:0,geometry:0,shader:0},'later chunk failure also releases completed chunks');
- } finally {PIXI.RenderTexture.create=createTarget;}
- renderer.app.renderer.render=()=>{throw new Error("injected GPU failure");};
- assert.throws(()=>rebuildCliffs(renderer,scene),/injected GPU failure/);
- assert.equal(renderer._cliffs,null);
- assert.equal(scene.visualCliffHeight,null);
- assert.deepEqual(live,{texture:0,geometry:0,shader:0},"failed generation releases targets and temporary resources");
 } finally {if(savedPixi===undefined)delete globalThis.PIXI;else globalThis.PIXI=savedPixi;}
-console.log("Procedural cliff contracts: footprint, bounds, deterministic heights, light invalidation, and GPU cleanup passed");
+console.log("Cliff model contracts: footprint, bounds, deterministic heights, light invalidation, and GPU cleanup passed");
 
 {
   const savedFetch = globalThis.fetch;
