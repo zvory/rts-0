@@ -2502,7 +2502,9 @@ between terrain and trenches):
   shades on a four-world-pixel grid. Facing and hull size orient vehicle burns. Building footprints
   set the scale, with uneven edges that can extend beyond the foundation. Each mark includes
   small fragments in the projected owner's color on the finer two-world-pixel grid. Buildings
-  leave five, tanks three and other scorch records two. The record seed fixes the pattern across
+  leave five, tanks three and other scorch records two. New soot fills in behind existing ground
+  marks, then fresh fragments scatter on top with varied shapes, angles and distances from the
+  center. Overlapping kills leave more visible fragments. The record seed fixes the pattern across
   refreshes and replay seeks. Fragments share the ground texture and have no separate models,
   collision or expiry timer.
 - Mortar impacts stamp a compact, air-burst-style starburst with a small dark center; artillery
