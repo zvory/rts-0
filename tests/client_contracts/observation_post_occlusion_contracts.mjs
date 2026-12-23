@@ -59,6 +59,8 @@ let occluders = observationPostOccluders(renderer, [post, entity]);
 assert.equal(occluders.length, 1);
 assert.equal(observationPostsOccludeUnit(renderer, entity, occluders), true,
   "a current-frame rifleman behind the opaque tarp receives readability admission");
+assert.equal(observationPostsOccludeUnit(renderer, { ...entity, kind: KIND.SCOUT_PLANE }, occluders), false,
+  "a plane above the same tarp needs no tower outline even north of its anchor");
 const ordinaryStrip = createLiveFrameStrips().get(KIND.RIFLEMAN);
 const ordinaryBounds = UNIT_OCCLUSION_FRAME_BOUNDS[ordinaryStrip.image.split("?")[0]].bounds[0];
 assert.ok(ordinaryBounds && ordinaryBounds.width < ordinaryStrip.frameWidth);

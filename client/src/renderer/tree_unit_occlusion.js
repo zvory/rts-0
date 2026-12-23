@@ -1,3 +1,4 @@
+import { applyWorldYDepth } from "./world_y_depth.js";
 import { observationPostOccluders, observationPostsOccludeUnit } from "./observation_post_occlusion.js";
 import { isUnit } from "../protocol.js";
 import { _tintFor } from "./entities.js";
@@ -116,7 +117,7 @@ export function _attachForestUnitOutline(entity, colorByOwner) {
     this._forestUnitOutlineGroups.set(entity.id, entry);
   }
   entry.group.visible = true;
-  entry.group.zIndex = Number.isFinite(entity.y) ? entity.y : 0;
+  applyWorldYDepth(entry.group, entity);
   for (const poolName of FOREST_OUTLINE_POOL_NAMES) {
     const container = this._liveRigPools?.[poolName]?.get?.(entity.id)?.container;
     if (!container || container.parent === entry.group) continue;
