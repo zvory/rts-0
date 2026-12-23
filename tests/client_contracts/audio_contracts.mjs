@@ -313,7 +313,8 @@ assert(
     for (const { id } of entries) audio.buffers.set(id, { duration: 1 });
     let time = 0;
     const entities = [KIND.RIFLEMAN, KIND.TANK, KIND.RIFLEMAN, KIND.COMMAND_CAR,
-      KIND.WORKER, KIND.ROCKET_LAUNCHER, KIND.TANK].map((kind, id) => ({ kind, id, owner: id === 6 ? 2 : 1 }));
+      KIND.WORKER, KIND.ROCKET_LAUNCHER, KIND.TANK, KIND.ARTILLERY, KIND.ARTILLERY]
+      .map((kind, id) => ({ kind, id, owner: id === 6 ? 2 : 1 }));
     const state = Object.assign(Object.create(GameState.prototype), {
       playerId: 1, selection: new Set(), _curById: new Map(entities.map((e) => [e.id, e])),
       entityById: (id) => entities[id], controlGroups: [[1, 0, 2, 3]],
@@ -352,6 +353,8 @@ assert(
     select(5);
     select(6);
     assert(!audio.voices.length, "same members, shift, programmatic, unvoiced and foreign selections stay silent");
+    select(7, 8, 0);
+    assert(!audio.voices.length, "a rifleman does not speak for an artillery majority");
     _handleControlGroupHotkey.call(input, { preventDefault() {} });
     end("command-car");
     for (const id of [0, 2]) {
@@ -376,6 +379,16 @@ assert(
     }
     release();
     assert(!audio.voices.length && !state.onUserSelection, "selection voice teardown");
+    const releasePartial = bindSelectionAudio(state, audio, null, () => time);
+    audio.buffers.delete("select-rifleman-3");
+    const partial = [];
+    for (const id of [2, 0, 2]) {
+      time += 6000;
+      select(id);
+      partial.push(end("rifleman"));
+    }
+    assert(partial[0] !== partial[1] && partial[0] === partial[2], "rotate available takes after a decode failure");
+    releasePartial();
     audio.lastPlay.clear();
   }
 

@@ -1965,7 +1965,7 @@ after command-budget admission (click, box, HUD portrait or group recall). Shift
 automatic changes, inspection by spectators and replay selection are silent. Only controlled
 units speak. A Command Car leads, otherwise the most numerous combat type speaks.
 Ties favor tank, rocket truck, scout car, anti-tank gun, mortar, machine gunner,
-Panzerfaust, then rifleman. Workers and rocket trucks have no recordings.
+Panzerfaust, rifleman, then artillery. Workers, artillery and rocket trucks have no recordings.
 
 Selection lines play centered on Voices at Breakthrough loudness without pitch jitter or
 combat ducking. Successful starts impose 2.5 seconds of global silence between starts and

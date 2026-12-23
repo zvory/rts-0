@@ -223,6 +223,10 @@ export class Audio {
     return !!this.ctx && this.ctx.state === "running";
   }
 
+  hasBuffer(id) {
+    return this.buffers.has(id);
+  }
+
   /**
    * Subscribe to unlock state changes.
    * @param {() => void} fn

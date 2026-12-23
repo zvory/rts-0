@@ -9,7 +9,7 @@ const KIND_MS = 6000;
 const TIE_ORDER = [
   KIND.TANK, KIND.ROCKET_LAUNCHER, KIND.SCOUT_CAR,
   KIND.ANTI_TANK_GUN, KIND.MORTAR_TEAM, KIND.MACHINE_GUNNER, KIND.PANZERFAUST,
-  KIND.RIFLEMAN,
+  KIND.RIFLEMAN, KIND.ARTILLERY,
 ];
 
 function speaker(entities, state, policy) {
@@ -40,13 +40,15 @@ export function bindSelectionAudio(state, audio, policy, now = () => performance
     if (!takes) return;
     const bag = bags.get(kind) || { remaining: [], last: null, next: 0 };
     if (time < bag.next) return;
-    if (!bag.remaining.length) bag.remaining = [...takes];
-    const id = audio.pickVariant(bag.remaining.filter((take) => take !== bag.last));
+    // A failed decode must not strand the rotation on an unavailable take.
+    const remaining = bag.remaining.length ? bag.remaining : takes.filter((take) => audio.hasBuffer(take));
+    const id = audio.pickVariant(remaining.filter((take) => take !== bag.last));
+    if (!id) return;
     if (!audio.play(id, { category: "unit_voice", key: SELECTION_VOICE_KEY, pitchVariance: 0 })) return;
     nextAllowed = time + GLOBAL_MS;
     bag.next = time + KIND_MS;
     bag.last = id;
-    bag.remaining.splice(bag.remaining.indexOf(id), 1);
+    bag.remaining = remaining.filter((take) => take !== id);
     bags.set(kind, bag);
   };
   return () => {
