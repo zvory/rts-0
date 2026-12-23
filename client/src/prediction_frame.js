@@ -1,3 +1,5 @@
+import { STATE, isUnit } from "./protocol.js";
+
 /**
  * Reduce an untrusted predictor record to the display fields the local model
  * explicitly supports. Returning a fresh object prevents future predictor
@@ -10,6 +12,25 @@ export function normalizePredictionPatch(candidate) {
   const patch = { id: candidate.id, x: candidate.x, y: candidate.y };
   if (candidate.motion === "move" || candidate.motion === "idle") patch.motion = candidate.motion;
   return patch;
+}
+
+export function predictionPatches(entities, playerId, currentById, previousById) {
+  const patches = new Map();
+  for (const candidate of entities || []) {
+    const authoritative = currentById.get(candidate?.id);
+    if (!authoritative || authoritative.owner !== playerId || !isUnit(authoritative.kind)) continue;
+    const patch = normalizePredictionPatch(candidate);
+    if (!patch) continue;
+    // Arrived attack-moves can retain a destination off the unit's actual
+    // position. Only extrapolate an existing move after observed travel.
+    // Explicit motion belongs to a pending local command and can lead.
+    if (patch.motion == null && authoritative.state === STATE.MOVE) {
+      const previous = previousById.get(patch.id);
+      if (!previous || (previous.x === authoritative.x && previous.y === authoritative.y)) continue;
+    }
+    patches.set(patch.id, patch);
+  }
+  return patches;
 }
 
 export function normalizeProgressPatch(candidate) {

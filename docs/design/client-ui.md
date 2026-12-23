@@ -295,6 +295,10 @@ claim preserves the authoritative gameplay `state`; a motion claim is admitted o
 pending local command owns that presentation transition. The compositor maps that claim onto the
 frame-local display entity's `move`/`idle` state for existing renderer and HUD consumers; it never
 mutates the buffered authoritative entity, and no baseline-derived activity may produce the claim.
+For units in the authoritative `move` state, position-only prediction requires
+a change in position between the last two server samples. This prevents a retained
+attack-move marker from repeatedly pulling a stationary unit toward its old goal.
+A pending local command with an explicit motion claim can still respond immediately.
 An owned worker with active `build` intent and a scaffold `targetId` is construction-locked in the
 prediction baseline. Non-Shift movement and Hold Position replace its predicted future queue but
 cannot claim movement or idle presentation until an authoritative snapshot releases construction.
