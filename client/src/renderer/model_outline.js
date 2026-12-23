@@ -24,15 +24,18 @@ export function supportVertices(geometry) {
 export class ModelOutline {
   constructor(T, camera, soilY) {
     this.view = new T.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+    this.depthScale = 1 / ((camera.right - camera.left) * camera.projectionMatrix.elements[10]);
+    this.originZ = this.view.elements[14];
     this.transform = new T.Matrix4();
     this.soilY = soilY;
   }
 
-  // Cache only the last model-local shape on its owning instance. The model
-  // camera is fixed. Foot registration, position and scale are sampled anew
-  // for every admitted entity, even when the body stays in the same pose.
+  // A cached pose is reusable only from the same perspective. The lens
+  // object is mutable, so keep the last sampled coefficients by value.
   begin(instance, entrenched, pose) {
+    const p = instance.perspective;
     if (pose !== undefined && instance.outlinePose === pose &&
+        instance.outlineX === p?.x && instance.outlineY === p?.y && instance.outlineScale === p?.scale &&
         instance.outlineTrench === entrenched && instance.modelBounds) {
       this.bounds = instance.modelBounds;
       this.sampling = false;
@@ -41,10 +44,14 @@ export class ModelOutline {
     instance.modelBounds = null;
     instance.outlinePose = pose;
     instance.outlineTrench = entrenched;
-    this.reset(entrenched);
+    instance.outlineX = p?.x;
+    instance.outlineY = p?.y;
+    instance.outlineScale = p?.scale;
+    this.reset(entrenched, p);
   }
 
-  reset(entrenched) {
+  reset(entrenched, perspective) {
+    this.perspective = perspective;
     this.sampling = true;
     this.clip = entrenched ? this.soilY : -Infinity;
     this.bounds = [Infinity, -Infinity, Infinity, -Infinity, Infinity, -Infinity, Infinity, -Infinity];
@@ -57,8 +64,17 @@ export class ModelOutline {
     for (let i = 0; i < points.length; i += 3) {
       const x = points[i], y = points[i+1], z = points[i+2];
       if (w[1]*x + w[5]*y + w[9]*z + w[13] < this.clip) continue;
-      const u = (1 + m[0]*x + m[4]*y + m[8]*z + m[12]) / 2;
-      const v = (1 - m[1]*x - m[5]*y - m[9]*z - m[13]) / 2;
+      let u = (m[0]*x + m[4]*y + m[8]*z + m[12]) / 2;
+      let v = -(m[1]*x + m[5]*y + m[9]*z + m[13]) / 2;
+      const p = this.perspective;
+      if (p) {
+        const depth = (m[2]*x + m[6]*y + m[10]*z + m[14] - this.originZ) * this.depthScale;
+        const divisor = Math.max(.01, 1 - depth * p.scale);
+        u = (u + p.x * depth) / divisor;
+        v = (v + p.y * depth) / divisor;
+      }
+      u += .5;
+      v += .5;
       b[0] = Math.min(b[0], u);
       b[1] = Math.max(b[1], u);
       b[2] = Math.min(b[2], v);

@@ -1,3 +1,4 @@
+import { modelMuzzle } from "./model_perspective.js";
 import { drawInfantryPose, gunnerStances } from "./infantry_fall.js";
 import { gunnerTurn, gunnerDeploymentAnchor, infantrySoleBase, prepareGunnerDeployment } from "./gunner_deployment.js";
 import { bakeClips } from "./infantry_clip.js";
@@ -143,9 +144,8 @@ export async function createRifleman3dExperiment(panzerfaust = false) {
         };
       }
       groups.push(renderer, human, entity.kind, instance, entrenched, shadow, pose);
-      tip.setFromMatrixPosition((kit && (windup || launch) ? kit.tip : muzzle).matrixWorld).project(camera);
-      const unit = modelSize * instance.container.scale.x;
-      instance.muzzle = { x: anchor.x + (tip.x * unit) / 2, y: anchor.y + ((1 - tip.y) / 2 - base) * unit };
+      tip.setFromMatrixPosition((kit && (windup || launch) ? kit.tip : muzzle).matrixWorld);
+      instance.muzzle = modelMuzzle(tip, camera, instance);
       instance.launchMuzzle = launch || windup ? instance.muzzle : null;
       recordModelOutline(renderer, entity, instance);
       return instance;

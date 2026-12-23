@@ -1,3 +1,4 @@
+import { updateModelPerspective } from "./model_perspective.js";
 import { MODEL_BATCH_CAPACITY } from "./model_batches.js";
 import { DirectModels } from "./direct_models.js";
 
@@ -39,6 +40,7 @@ export class ModelGroups {
   push(renderer, root, kind, instance, entrenched, shadow, pose, articulated) {
     const direct = renderer._directModels ??= new DirectModels(renderer);
     const { container } = instance;
+    updateModelPerspective(renderer, instance);
     // Compositing an entire fading body or filtering its silhouette requires
     // its own alpha coverage. Keep it in Pixi's normal painter order.
     if (container.parent !== renderer.layers.units || container.alpha !== 1 || instance.radiant) {
