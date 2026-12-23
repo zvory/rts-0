@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { MODEL_FRAMES } from "../client/src/minimap_model_frames.js";
 import { Minimap } from "../client/src/minimap.js";
-import { KIND, TERRAIN } from "../client/src/protocol.js";
+import { createRegularMinimap } from "../scripts/minimap-webm/regular-minimap.mjs";
+import { EVENT, KIND, TERRAIN } from "../client/src/protocol.js";
 
 export async function runMinimapArtilleryContracts({ installWindowStub, fakeRenderableCanvas, staticCanvasFactory }) {
   installWindowStub();
@@ -40,34 +41,42 @@ export async function runMinimapArtilleryContracts({ installWindowStub, fakeRend
       return false;
     },
   };
-  const minimap = new Minimap(canvas, state, { x: 0, y: 0, zoom: 1, viewW: 4, viewH: 4 }, fog, { issueCommand() {} }, null, {
-    artilleryIconImage: { label: "artillery-icon" },
-    staticCanvasFactory: staticCanvasFactory(layers),
+  const [x, y, side] = MODEL_FRAMES["artillery-idle"];
+  const markerArgs = [x, y, side, side, -15, -12, 30, 24];
+  let canvasId = 0;
+  const view = await createRegularMinimap({ sampleSchema: 2, start: state, tickRate: 30 }, {
+    createCanvas: (width, height) => ({ ...fakeRenderableCanvas({ width, height }), label: `canvas-${canvasId++}` }),
+    loadImage: async () => ({ label: "artillery-icon", width: 1024, height: 1024 }),
   });
-  minimap.markArtilleryFiring({ owner: 2, x: 2, y: 2, facing: 0.5 });
-  minimap.render();
-  const fogDrawIndex = canvas.context.calls.findIndex((call) =>
-    call.op === "drawImage" && call.source === "static-1",
-  );
-  const iconDrawIndex = canvas.context.calls.findIndex((call) =>
-    call.op === "drawImage" && call.source === "artillery-icon",
-  );
-  assert(fogDrawIndex >= 0, "minimap draws cached fog before artillery markers");
-  assert(iconDrawIndex > fogDrawIndex, "artillery firing icon draws over fog for every player");
-  assert(
-    canvas.context.calls[iconDrawIndex].args[2] === 30 &&
-      canvas.context.calls[iconDrawIndex].args[3] === 24,
-    "artillery firing icon uses the doubled minimap dimensions",
-  );
-  assert(
-    !canvas.context.calls.some((call) => call.op === "arc"),
-    "artillery firing icon image does not draw an extra surrounding circle",
-  );
-  assert(
-    canvas.context.calls.some((call) => call.op === "rotate" && Math.abs(call.args[0] - 0.5) < 0.001),
-    "artillery firing icon uses the event facing",
-  );
-  minimap.destroy();
+  try {
+    const event = { e: EVENT.ARTILLERY_FIRING, owner: 2, x: 2, y: 2, facing: 0.5 };
+    const row = {
+      tick: 1, snapshot: { tick: 1, entities: [], events: [event] },
+      timedEvents: [{ tick: 1, event }], visibleBits: "AAA=", exploredBits: "AAA=",
+    };
+    await view.prepare(row);
+    view.render(row);
+    const fogDrawIndex = view.canvas.context.calls.findIndex((call) =>
+      call.op === "drawImage" && call.source === view.minimap._fogLayer.label,
+    );
+    const iconDrawIndex = view.canvas.context.calls.findIndex((call) =>
+      call.op === "drawImage" && call.source === "artillery-icon",
+    );
+    assert(fogDrawIndex >= 0, "minimap draws cached fog before artillery markers");
+    assert(iconDrawIndex > fogDrawIndex, "artillery firing icon draws over fog for every player");
+    assert.deepEqual(view.canvas.context.calls[iconDrawIndex].args, markerArgs,
+      "export draws the artillery frame at the established size on first sight");
+    assert(
+      !view.canvas.context.calls.some((call) => call.op === "arc"),
+      "artillery firing icon image does not draw an extra surrounding circle",
+    );
+    assert(
+      view.canvas.context.calls.some((call) => call.op === "rotate" && Math.abs(call.args[0] - 0.5) < 0.001),
+      "artillery firing icon uses the event facing",
+    );
+  } finally {
+    view.destroy();
+  }
 
   const paths = [];
   const live = new Minimap(canvas, state, null, fog, null, null, {
@@ -85,9 +94,8 @@ export async function runMinimapArtilleryContracts({ installWindowStub, fakeRend
   live._drawArtilleryFiringMarkers(performance.now());
   assert(paths.length === 1 && paths[0] === "/assets/minimap-models-d55e00.webp",
     "artillery through fog shares the firing owner's unit sheet");
-  const [x, y, side] = MODEL_FRAMES["artillery-idle"];
   const draw = canvas.context.calls.findLast(call => call.op === "drawImage" && call.source === "model-sheet");
-  assert(draw?.args.join() === [x, y, side, side, -15, -12, 30, 24].join(),
+  assert.deepEqual(draw?.args, markerArgs,
     "live artillery marker draws the artillery frame at the established marker size");
   live.destroy();
 }

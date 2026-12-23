@@ -1586,7 +1586,7 @@ queries only for direct module tests or event handlers outside the frame. Static
 no remaining resources are omitted from frame-local entity views and minimap blips. Minimap
 artillery firing indicators use the firing owner's overhead model sheet at 30×24 without an extra
 surrounding ring. Live matches request the sheet on first use and share it with visible units.
-The offline export can provide its own marker image.
+Replay export prepares that same sheet before drawing the first firing event, even through fog.
 Selected worker units do not draw weapon range indicators, even when their frame-local view exposes
 weapon range metadata. Entrenched units render as smaller, trench-tinted rig instances without a
 separate occupied-infantry trench ring in the selection layer. Trench ground decals render at half

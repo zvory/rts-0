@@ -192,7 +192,6 @@ export class Minimap {
     this._pings = [];
     this._artilleryMarkers = [];
     this._borderPulseUntil = 0;
-    this._artilleryIconImage = options.artilleryIconImage || null;
 
     // Bound handlers retained so destroy() can remove the exact references.
     this._onContextMenu = (ev) => {
@@ -887,15 +886,7 @@ export class Minimap {
     ctx.scale(scale, scale);
     ctx.globalAlpha = alpha;
     ctx.rotate(Number.isFinite(facing) ? facing : 0);
-    if (this._artilleryIconImage) {
-      ctx.drawImage(
-        this._artilleryIconImage,
-        -ARTILLERY_MINIMAP_ICON_W / 2,
-        -ARTILLERY_MINIMAP_ICON_H / 2,
-        ARTILLERY_MINIMAP_ICON_W,
-        ARTILLERY_MINIMAP_ICON_H,
-      );
-    } else if (!this._unitIcons.drawArtilleryMarker?.(ctx, color, ARTILLERY_MINIMAP_ICON_W, ARTILLERY_MINIMAP_ICON_H)) {
+    if (!this._unitIcons.drawArtilleryMarker?.(ctx, color, ARTILLERY_MINIMAP_ICON_W, ARTILLERY_MINIMAP_ICON_H)) {
       this._drawFallbackArtilleryIcon(ctx, color);
     }
     ctx.restore();
@@ -975,7 +966,6 @@ export class Minimap {
     c.removeEventListener("pointerup", this._onCanvasPointerUp);
     c.removeEventListener("pointercancel", this._onCanvasPointerCancel);
     window.removeEventListener("blur", this._onWindowBlur);
-    this._artilleryIconImage = null;
     this._clearMinimapSetupPreview();
     this._terrainLayer = null;
     this._terrainLayerCtx = null;
