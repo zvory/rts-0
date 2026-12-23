@@ -1,3 +1,4 @@
+import { addScorches, scorchTexture } from "./vehicle_damage.js";
 import { sync } from "./resident_stream.js";
 
 // Remove light-camera separation and project each pose into its own Pixi
@@ -23,8 +24,9 @@ const project = `
 function install(batch, T, uniforms) {
   const material = batch.material;
   const key = material.customProgramCacheKey();
+  const hull = !!batch.geometry.attributes.hullPoint;
   const compile = material.onBeforeCompile;
-  material.customProgramCacheKey = () => key + "-battlefield";
+  material.customProgramCacheKey = () => key + (hull ? "-battlefield-hull" : "-battlefield");
   material.onBeforeCompile = function(shader, renderer) {
     compile.call(this, shader, renderer);
     Object.assign(shader.uniforms, uniforms);
@@ -43,6 +45,7 @@ function install(batch, T, uniforms) {
         if (any(lessThan(gl_FragCoord.xy, tileBounds.xy)) ||
             any(greaterThanEqual(gl_FragCoord.xy, tileBounds.zw))) discard;
       `);
+    if (hull) addScorches(shader);
   };
   if (batch.streamOwner) {
     const display = batch.streamOwner.display;
@@ -79,7 +82,7 @@ function update(group, uniforms, views) {
       const p = body.perspective;
       lens.setXYZ(i, p?.x ?? 0, p?.y ?? 0, p?.scale ?? 0);
       const offset = group.offsets?.[slot];
-      depth.setXYZ(i, offset?.[0] ?? 0, offset?.[1] ?? 0, 0);
+      depth.setXYZ(i, offset?.[0] ?? 0, offset?.[1] ?? 0, body.damageWord ?? 0);
     }
     const count = batch.count / batch.directCopies;
     sync(box, count);
@@ -111,7 +114,7 @@ export class DirectGpu {
     const set = gpu.state.setMaterial;
     gpu.state.setMaterial = (material, cw) =>
       set(material, gpu.getRenderTarget() === this.target ? !cw : cw);
-    this.uniforms = { directSheet: { value: new T.Vector2() } };
+    this.uniforms = { scorchMap: { value: scorchTexture(T) }, directSheet: { value: new T.Vector2() } };
   }
 
   draw(group, views) {
@@ -152,6 +155,7 @@ export class DirectGpu {
   }
 
   destroy() {
+    this.uniforms?.scorchMap.value.dispose();
     this.target?.dispose();
     this.gpu?.dispose();
   }

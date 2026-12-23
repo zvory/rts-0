@@ -1,4 +1,5 @@
-import { TICK_HZ, STATS, ESCAPE_TRAIL_DURATION_MS, ARTILLERY_OUTER_RADIUS_TILES, MORTAR_OUTER_RADIUS_TILES, MORTAR_IMPACT_DURATION_MS } from "./config.js";
+import { CONTACT_LIFT, hullFacing, VehicleHits } from "./state_vehicle_hits.js";
+import { VEHICLE_HULLS as modelHull, MORTAR_BODY, TICK_HZ, STATS, ESCAPE_TRAIL_DURATION_MS, ARTILLERY_OUTER_RADIUS_TILES, MORTAR_OUTER_RADIUS_TILES, MORTAR_IMPACT_DURATION_MS } from "./config.js";
 import { EVENT, KIND, STATE, WEAPON_KIND, daoForKind, isBuilding, isUnit } from "./protocol.js";
 import { sampleWeaponRecoilCycle } from "./weapon_recoil_cycle.js";
 
@@ -9,12 +10,6 @@ const WEAPON_KINDS = new Set(Object.values(WEAPON_KIND));
 const DISCIPLE_PROJECTILE_KINDS = new Set([WEAPON_KIND.DISCIPLE_ARROW, WEAPON_KIND.DISCIPLE_ORB]);
 
 // Intersect the incoming line with the near face of the visible hull.
-// Model hulls extend past the pathing footprint. Exclude barrels and turrets.
-const modelHull = {
-  [KIND.TANK]: { length: 65, width: 38 },
-  [KIND.SCOUT_CAR]: { length: 44, width: 23 },
-};
-
 function hullContact(shot, target, tileSize) {
   const stats = STATS[target?.kind];
   const building = tileSize && isBuilding(target?.kind);
@@ -22,7 +17,7 @@ function hullContact(shot, target, tileSize) {
     ? { length: stats?.footW * tileSize, width: stats?.footH * tileSize }
     : modelHull[target?.kind] || stats?.body;
   if (!body) return null;
-  const a = building ? 0 : target.facing || 0, c = Math.cos(a), s = Math.sin(a);
+  const a = building ? 0 : hullFacing(target), c = Math.cos(a), s = Math.sin(a);
   const dx = shot.fromX - target.x, dy = shot.fromY - target.y;
   const forward = (dx * c + dy * s) * 2 / body.length;
   const side = (dy * c - dx * s) * 2 / body.width;
@@ -31,34 +26,65 @@ function hullContact(shot, target, tileSize) {
   const normal = Math.abs(forward) > Math.abs(side)
     ? a + (forward < 0 ? Math.PI : 0)
     : a + Math.sign(side) * Math.PI / 2;
-  return { x: target.x + dx / distance, y: target.y + dy / distance - 6, normal };
+  return { x: target.x + dx / distance, y: target.y + dy / distance - CONTACT_LIFT, normal };
 }
 
-// MG endpoints lie on the smaller simulation body. Walk back along the
-// actual scattered ray to the first model face, once when the event arrives.
-function bulletContact(ev, end, entityById) {
+// MG rays stop at the simulation body, including collision clearance.
+// A deployed gun may also face across its travel footprint.
+function withinHitBounds(target, x, y) {
+  const body = target.kind === KIND.MORTAR_TEAM ? MORTAR_BODY : STATS[target.kind].body;
+  const pad = body.clearance + .01; // Allow for world-coordinate rounding.
+  if (target.kind === KIND.MORTAR_TEAM || target.kind === KIND.ANTI_TANK_GUN) {
+    return Math.hypot(x, y) <= body.width / 2 + pad;
+  }
+  const c = Math.cos(target.facing || 0), s = Math.sin(target.facing || 0);
+  const along = Math.abs(x * c + y * s), across = Math.abs(y * c - x * s);
+  if (target.kind === KIND.TANK || target.kind === KIND.ARTILLERY) {
+    return along <= body.length / 2 + pad && across <= body.width / 2 + pad;
+  }
+  // Cars and trucks have rounded ends.
+  return Math.hypot(Math.max(0, along - (body.length - body.width) / 2), across) <= body.width / 2 + pad;
+}
+
+function recordBulletContact(ev, end, entityById, hits, createdAt) {
   if (!end || !ev.to || (ev.weaponKind !== WEAPON_KIND.MACHINE_GUNNER_MG
       && ev.weaponKind !== WEAPON_KIND.SCOUT_CAR_MG && ev.weaponKind !== WEAPON_KIND.TANK_COAX
       && ev.weaponKind !== WEAPON_KIND.RIFLEMAN_RIFLE)) return;
   const target = entityById?.(ev.to);
   const body = modelHull[target?.kind];
-  if (!body || target.shotReveal || target.aboveFogReveal) return;
+  if (!body || target.shotReveal || target.aboveFogReveal || target.visionOnly) return;
   const source = ev.shotOrigin ? null : ev.reveal ?? entityById?.(ev.from);
   const dx = (ev.shotOrigin?.[0] ?? source?.x) - end.x;
   const dy = (ev.shotOrigin?.[1] ?? source?.y) - end.y;
-  const c = Math.cos(target.facing || 0), s = Math.sin(target.facing || 0);
+  const facing = hullFacing(target);
+  const c = Math.cos(facing), s = Math.sin(facing);
   const x = end.x - target.x, y = end.y - target.y;
   const u = x * c + y * s, v = y * c - x * s;
   const du = dx * c + dy * s, dv = dy * c - dx * s;
   const halfL = body.length / 2, halfW = body.width / 2;
-  // The snapshot may already have moved past the shot.
-  if (Math.abs(u) > halfL || Math.abs(v) > halfW) return;
+  // Extend a confirmed MG ray beyond its endpoint only while that point
+  // still lies on the vehicle. Never chase a target that has moved away.
+  const outside = Math.abs(u) > halfL || Math.abs(v) > halfW;
+  if (outside && (!ev.shotOrigin || ev.weaponKind === WEAPON_KIND.RIFLEMAN_RIFLE ||
+      !withinHitBounds(target, x, y))) return;
   const t = Math.min(du ? (Math.sign(du) * halfL - u) / du : Infinity,
                      dv ? (Math.sign(dv) * halfW - v) / dv : Infinity);
-  if (t >= 0 && t < 1) return { x: end.x + dx * t, y: end.y + dy * t - 6 };
+  if (!(t < 1)) return;
+  // The line may graze the collision padding without crossing the model.
+  if (outside && (Math.abs(u + du * t) > halfL + 1e-6 || Math.abs(v + dv * t) > halfW + 1e-6)) return;
+  // Rifles use simulation ticks between centers. MG tracers travel only
+  // to the visible strike, even when drawn from an animated muzzle.
+  const durationMs = ev.weaponKind === WEAPON_KIND.RIFLEMAN_RIFLE
+    ? Math.max(1, Math.ceil(Math.hypot(dx, dy) * TICK_HZ / 2700)) * 1000 / TICK_HZ
+    : ev.shotOrigin ? Math.hypot(dx * (1 - t), dy * (1 - t) + CONTACT_LIFT) / 2.7 : 0;
+  const contact = { x: end.x + dx * t, y: end.y + dy * t - CONTACT_LIFT, durationMs };
+  hits.add(target, contact, createdAt + durationMs, false);
+  return contact;
 }
 
 export class VisualEffectBuffers {
+  vehicleHits = new VehicleHits();
+
   constructor() {
     /** @type {Array<{fromX:number,fromY:number,toX:number,toY:number,seed:number,createdAt:number}>} */
     this.escapeTrails = [];
@@ -148,10 +174,13 @@ export class VisualEffectBuffers {
     }
   }
 
-  applySnapshotEvents(events, snapshotTime, entityById, eventTimes, entities = [], tileSize) {
+  applySnapshotEvents(events, snapshotTime, entityById, eventTimes, entities = [], tileSize, previous) {
     for (const shot of this.panzerfaustShots) {
       const target = shot.targetId != null && entityById?.(shot.targetId);
-      if (target && !target.shotReveal && !target.aboveFogReveal) shot.contact = hullContact(shot, target);
+      if (target && !target.shotReveal && !target.aboveFogReveal) {
+        const contact = hullContact(shot, target);
+        shot.contact = shot.launchContact?.turret ? this.vehicleHits.turretContact(target, contact, true) : contact;
+      }
     }
     const burstIndices = new Map();
     // Sampled replays combine several ticks. Only shots on the same tick share a burst.
@@ -173,9 +202,10 @@ export class VisualEffectBuffers {
             const range = Math.hypot(end.x - source.x, end.y - source.y);
             const durationMs = Math.max(1, Math.ceil(range * TICK_HZ / 2100)) * 1000 / TICK_HZ;
             const contact = !missed && target && !target.shotReveal && !target.aboveFogReveal
-              ? hullContact({ fromX: source.x, fromY: source.y }, target, tileSize)
+              ? this.vehicleHits.turretContact(target, hullContact({ fromX: source.x, fromY: source.y }, target, tileSize))
               : null;
             cannon = { x: source.x, y: source.y, toX: contact?.x ?? end.x, toY: contact?.y ?? end.y, durationMs };
+            this.vehicleHits.add(target, contact, now + durationMs, true);
             if (contact) this.addDirectImpact(target, now + durationMs, contact,
               Math.atan2(source.y - target.y, source.x - target.x));
           }
@@ -194,22 +224,23 @@ export class VisualEffectBuffers {
               });
             }
           }
+          const createdAt = now + (ev.shotOrigin ? (burstIndices.get(ev.from) || 0) * 20 : 0);
+          const contact = !missed
+            ? recordBulletContact(ev, targetPos, entityById, this.vehicleHits, createdAt) : undefined;
           this.muzzleFlashes.push({
             from: ev.from,
             to: ev.to,
             targetPos: targetPos || (daoTarget ? { x: daoTarget.x, y: daoTarget.y } : null),
             cannon,
             missed,
-            bulletContact: !missed
-              ? bulletContact(ev, targetPos, entityById) : undefined,
+            bulletContact: contact,
             daoOwner: daoShooter?.owner ?? null,
             daoOrigin: daoShooter ? { x: daoShooter.x, y: daoShooter.y } : null,
             weaponKind: normalizedWeaponKind(ev.weaponKind),
             shotOrigin: ev.shotOrigin ?? (ev.weaponKind === WEAPON_KIND.RIFLEMAN_RIFLE
               && Number.isFinite(ev.reveal?.x) && Number.isFinite(ev.reveal?.y)
               ? [ev.reveal.x, ev.reveal.y] : undefined),
-            createdAt: now
-              + (ev.shotOrigin ? (burstIndices.get(ev.from) || 0) * 20 : 0),
+            createdAt,
           });
         }
         if (ev.shotOrigin) burstIndices.set(ev.from, (burstIndices.get(ev.from) || 0) + 1);
@@ -235,13 +266,13 @@ export class VisualEffectBuffers {
           createdAt: now,
         });
       } else if (ev && ev.e === EVENT.MORTAR_IMPACT) {
-        this.addMortarImpact(ev, now);
+        this.vehicleHits.blast(this.addMortarImpact(ev, now), entities, previous, tileSize);
       } else if (ev && ev.e === EVENT.ARTILLERY_TARGET) {
         this.addArtilleryTarget(ev, now, entityById);
       } else if (ev && ev.e === EVENT.ARTILLERY_IMPACT) {
-        this.addArtilleryImpact(ev, now);
+        this.vehicleHits.blast(this.addArtilleryImpact(ev, now), entities, previous, tileSize);
       } else if (ev && ev.e === EVENT.PANZERFAUST_LAUNCH) {
-        const target = entities.find(e => STATS[e.kind]?.body && !e.shotReveal && !e.aboveFogReveal
+        const target = entities.find(e => (modelHull[e.kind] || STATS[e.kind]?.body) && !e.shotReveal && !e.aboveFogReveal
           && Math.hypot(e.x - ev.toX, e.y - ev.toY) <= 2);
         this.addPanzerfaustShot(ev, now, target);
       } else if (ev && ev.e === EVENT.PANZERFAUST_IMPACT) {
@@ -349,6 +380,7 @@ export class VisualEffectBuffers {
       createdAt: impactAt,
       rocket,
     });
+    return this.mortarImpacts.at(-1);
   }
 
   addArtilleryTarget(ev, now = performance.now(), entityById = null) {
@@ -394,6 +426,7 @@ export class VisualEffectBuffers {
       seed: Math.floor(ev.x * 19 + ev.y * 23 + now) >>> 0,
       createdAt: now,
     });
+    return this.artilleryImpacts.at(-1);
   }
 
   addPanzerfaustShot(ev, now = performance.now(), target) {
@@ -410,7 +443,7 @@ export class VisualEffectBuffers {
     if (typeof ev.from === "number") {
       this.weaponRecoilById.set(ev.from, recoilRecord(now, WEAPON_KIND.PANZERFAUST_LOADED_SHOT));
     }
-    const contact = hullContact(ev, target);
+    const contact = this.vehicleHits.turretContact(target, hullContact(ev, target));
     this.panzerfaustShots.push({
       targetId: target?.id, contact, launchContact: contact,
       from: typeof ev.from === "number" ? ev.from : undefined,
@@ -431,7 +464,8 @@ export class VisualEffectBuffers {
     for (const [i, shot] of this.panzerfaustShots.entries()) {
       const target = shot.targetId != null && entityById?.(shot.targetId);
       if (target && !target.shotReveal && !target.aboveFogReveal && Math.hypot(target.x - ev.x, target.y - ev.y) <= 2) {
-        contact = hullContact(shot, target);
+        contact = shot.contact ?? hullContact(shot, target);
+        this.vehicleHits.add(target, contact, now, true);
       } else if (Math.hypot(shot.toX - ev.x, shot.toY - ev.y) <= 2) {
         contact = shot.launchContact;
       } else continue;
@@ -643,7 +677,7 @@ export class VisualEffectBackedState {
 
   applySnapshotVisualEvents(events, now, eventTimes) {
     this.visualEffects.applySnapshotEvents(events, now, (id) => this.entityById(id),
-      eventTimes, this._cur?.entities, this.map?.tileSize);
+      eventTimes, this._cur?.entities, this.map?.tileSize, this._prevById);
   }
 
   get smokeCanisters() { return this.visualEffects.smokeCanisters; }

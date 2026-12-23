@@ -143,7 +143,7 @@ export function _drawMuzzleFlashes(state, colorByOwner) {
         const center = f.targetPos || target;
         const range = Math.hypot(center.x - x, center.y - y);
         const ticks = Math.max(1, Math.ceil(range * TICK_HZ / 2700));
-        const duration = ticks * 1000 / TICK_HZ;
+        const duration = contact?.durationMs ?? ticks * 1000 / TICK_HZ;
         if (vehicleHit) drawBulletSparks(g, f, end, x, y, age - duration);
         if (age < duration && !rifles.has(f.from)) rifles.set(f.from, {
           x: mx, y: my, dx: end.x - mx, dy: end.y - my,
@@ -155,9 +155,10 @@ export function _drawMuzzleFlashes(state, colorByOwner) {
       const sx = useMuzzle ? mx : f.shotOrigin[0], sy = useMuzzle ? my : f.shotOrigin[1];
       const dx = targetPos.x - sx, dy = targetPos.y - sy;
       const distance = Math.hypot(dx, dy);
-      const head = Math.min(distance, age * 2.7);
-      if (vehicleHit) drawBulletSparks(g, f, targetPos, sx, sy, age - distance / 2.7);
-      if (age * 2.7 < distance + 7.5) drawBullet(g, sx, sy, dx, dy, distance, head, 12);
+      const duration = contact?.durationMs ?? distance / 2.7;
+      const head = duration > 0 ? distance * Math.min(1, age / duration) : distance;
+      if (vehicleHit) drawBulletSparks(g, f, targetPos, sx, sy, age - duration);
+      if (age < duration + 7.5 / 2.7) drawBullet(g, sx, sy, dx, dy, distance, head, 12);
     } else if (targetPos) {
       if (vehicleHit) drawBulletSparks(g, f, targetPos, mx, my, age);
       gfxStrokeLine(g, mx, my, targetPos.x, targetPos.y,

@@ -5,6 +5,7 @@
 // latest resources/events, and the local selection set. Selection is a
 // client-only concept; the server never sees it directly.
 
+import { VEHICLE_HULLS } from "./config.js";
 import { admitSelectionIds } from "./command_budget.js";
 import {
   composePredictionPatch,
@@ -319,6 +320,7 @@ export class GameState extends VisualEffectBackedState {
     this._curRecvTime = receivedAt;
     this._curById = new Map();
     for (const e of entities) this._curById.set(e.id, e);
+    this.visualEffects.vehicleHits.prune(this._curById, this._prevById);
     this.visualEffects.pruneRecoilForSnapshot(this._curById);
     this.resources = {
       steel: msg.steel ?? 0,
@@ -591,7 +593,9 @@ export class GameState extends VisualEffectBackedState {
   }
 
   _applyDisplayEntity(entity, now) {
-    return this._applyOptimisticEntity(this._applyPredictedProgress(entity));
+    const display = this._applyOptimisticEntity(this._applyPredictedProgress(entity));
+    const vehicleHits = VEHICLE_HULLS[display.kind] && this.visualEffects.vehicleHits.sample(display, now);
+    return vehicleHits ? { ...display, vehicleHits } : display;
   }
 
   _applyPredictedProgress(entity) {

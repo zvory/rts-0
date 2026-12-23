@@ -1,3 +1,4 @@
+import { hullCoordinates } from "./vehicle_damage.js";
 import { carWheels, poseCar } from "./kj_car_suspension.js";
 import { machineGun } from "./kj_machine_gun.js";
 import { progress, arc, scorch } from "./kj_car_wreck.js";
@@ -30,6 +31,10 @@ export function build(T, kind) {
   body.scale.setScalar(scale);
   const chassis = make(body);
   const hull = make(chassis);
+  const glass = make(hull);
+  const grille = make(hull, 0, .986, 2.158);
+  const guards = [make(hull), make(hull)];
+  for (const panel of [glass, grille, ...guards]) panel.userData.hullPanel = true;
   const mount = make(body);
   mount.visible = !assembly;
   const turret = make(mount, 0, 2.12, -1.2);
@@ -145,7 +150,7 @@ export function build(T, kind) {
     }
   }
   box(hull, black, 0, 0.984, 2.114, 1.56, 0.525, 0.071);
-  for (let i = -2; i <= 2; i++) box(hull, steel, i * 0.28, 0.986, 2.158, 0.09, 0.461, 0.052);
+  for (let i = -2; i <= 2; i++) box(grille, steel, i * 0.28, 0, 0, 0.09, 0.461, 0.052);
   for (const s of sides) {
     box(hull, steel, 0, 0.617, s * 2.207, 2.185, 0.171, 0.143);
     box(hull, team, s * 0.856, 1.067, -0.707, 0.14, 0.548, 2.743);
@@ -156,7 +161,7 @@ export function build(T, kind) {
       if (kind === "stands" && z > 0) continue;
       for (let i = -3; i <= 3; i++) {
         const a = i * 0.349;
-        box(hull, team, s * 0.997, 0.51 + 0.643 * Math.cos(a), z + 0.643 * Math.sin(a), 0.521, 0.103, 0.239, a);
+        box(z > 0 ? guards[s > 0 ? 1 : 0] : hull, team, s * 0.997, 0.51 + 0.643 * Math.cos(a), z + 0.643 * Math.sin(a), 0.521, 0.103, 0.239, a);
       }
     }
     lamp(s * 0.725, 1.148, 2.124, 0.178);
@@ -176,9 +181,9 @@ export function build(T, kind) {
     );
     box(hull, seat, s * 0.397, 1.299, -0.281, 0.697, 0.647, 0.163, -0.117);
     box(hull, 0x563022, s * 0.397, 1.355, -0.38, 0.557, 0.418, 0.036, -0.117);
-    box(hull, 0x37505f, s * 0.398, 1.622, 0.506, 0.759, 0.582, 0.045, -0.19);
-    box(hull, 0x7895a1, s * 0.398, 1.724, 0.509, 0.735, 0.313, 0.035, -0.19);
-    box(hull, 0xcde6e9, s * 0.398, 1.842, 0.49, 0.735, 0.05, 0.042, -0.19);
+    box(glass, 0x37505f, s * 0.398, 1.622, 0.506, 0.759, 0.582, 0.045, -0.19);
+    box(glass, 0x7895a1, s * 0.398, 1.724, 0.509, 0.735, 0.313, 0.035, -0.19);
+    box(glass, 0xcde6e9, s * 0.398, 1.842, 0.49, 0.735, 0.05, 0.042, -0.19);
     box(hull, steel, s * 0.817, 1.619, 0.506, 0.072, 0.733, 0.097, -0.19);
   }
   box(hull, steel, 0, 1.619, 0.506, 0.055, 0.698, 0.086, -0.19);
@@ -210,12 +215,25 @@ export function build(T, kind) {
       geometry.setAttribute("position", new T.Float32BufferAttribute(positions, 3));
       geometry.setAttribute("color", new T.Float32BufferAttribute(colors, 3));
       geometry.computeVertexNormals();
+      hullCoordinates(T, geometry, part, hull, 1.18, 2.2, 1.02);
       part.add(new T.Mesh(geometry, material));
     }
   }
   batches.clear();
+  let lastDamage = null;
   function update(params) {
     const { wreckMs, time = 0, fire = 0, aim = 0, color = 0x497bad } = params;
+    const { wear = 0, hitSide = 1 } = params;
+    const damage = wear < 2 ? 0 : wear * hitSide;
+    if (damage !== lastDamage) {
+      glass.visible = wear < 2;
+      guards[0].visible = wear < 3 || hitSide > 0;
+      guards[1].visible = wear < 3 || hitSide < 0;
+      const bend = Math.max(0, wear - 1);
+      grille.rotation.set(.23 * bend, hitSide * .16 * bend, -.18 * hitSide * bend);
+      grille.position.z = 2.158 + .12 * bend;
+      lastDamage = damage;
+    }
     const ms = wreckMs ?? 0;
     fixed.color.setScalar(scorch(paints, color, ms));
     poseCar(hull, wheels, scale, params);

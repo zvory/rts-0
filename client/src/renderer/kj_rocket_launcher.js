@@ -1,3 +1,4 @@
+import { hullCoordinates } from "./vehicle_damage.js";
 import { frontWheelYaw } from "./wheel_steering.js";
 import { progress, arc, scorch } from "./kj_car_wreck.js";
 
@@ -205,6 +206,17 @@ export function build(T, kind, mergeGeometries) {
     }
   }
   consolidate(chassis);
+  // Only the cab and chassis carry impacts. Shared wheels, launcher rails
+  // and ammunition retain their compact indexed geometry and firing poses.
+  let windshield;
+  for (const part of chassis.children) {
+    if (!part.isMesh) continue;
+    if (part.material === windows) windshield = part;
+    const source = part.geometry;
+    part.geometry = source.toNonIndexed();
+    source.dispose();
+    hullCoordinates(T, part.geometry, chassis, chassis, 10, 24, 9.5);
+  }
   consolidate(turn);
   consolidate(rack);
   const flash = group(rack, 0, 2.35, 15);
@@ -215,9 +227,10 @@ export function build(T, kind, mergeGeometries) {
   flash.visible = false;
   function update({
     wreckMs, wheelTravel = 0, curvature = 0, ridePitch = 0, rideRoll = 0,
-    aim = 0, fire = 0, color = 0x6d89b8, rocketRackCount,
+    aim = 0, fire = 0, color = 0x6d89b8, rocketRackCount, wear = 0, hitSide = 1,
   }) {
     const ms = wreckMs ?? 0;
+    windshield.visible = wear < 2;
     const brightness = scorch(paint, color, ms);
     fixed.color.setScalar(brightness);
     metal.color.setScalar(brightness);
@@ -235,7 +248,8 @@ export function build(T, kind, mergeGeometries) {
       w.position.set(s * (7.75 + 18 * t), 4.2 + 12 * arc(t) - 2.3 * t, z - (8 + 6 * s) * t);
       // Use the midpoint of the tandem rear axles as the steering reference.
       const yaw = z > 0 ? frontWheelYaw(curvature, w.position.x, z + 13.3) : 0;
-      w.rotation.set(wheelTravel / 4.2 - 6 * t, yaw + s * t, s * half * t, "YZX");
+      const bend = s === hitSide && z > 0 ? Math.max(0, wear - 1) * .23 : 0;
+      w.rotation.set(wheelTravel / 4.2 - 6 * t, yaw + s * t, s * (half * t + bend), "YZX");
     }
     turn.rotation.y = aim;
     // The entire rack tumbles clear of the cradle and slams down inverted.

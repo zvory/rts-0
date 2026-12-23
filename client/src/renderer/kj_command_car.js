@@ -1,3 +1,4 @@
+import { hullCoordinates } from "./vehicle_damage.js";
 import { unitTeamColor } from "./rigs/unit_team_color.js";
 import { carWheels, poseCar } from "./kj_car_suspension.js";
 import { progress, arc, scorch } from "./kj_car_wreck.js";
@@ -220,6 +221,7 @@ export function build(T, kind) {
       geometry.setAttribute("position", new T.Float32BufferAttribute(positions, 3));
       geometry.setAttribute("color", new T.Float32BufferAttribute(colors, 3));
       geometry.computeVertexNormals();
+      hullCoordinates(T, geometry, part, hull, 1.18, 2.2, 1.02);
       const mesh = new T.Mesh(geometry, material);
       mesh.castShadow = mesh.receiveShadow = true;
       part.add(mesh);
@@ -248,7 +250,9 @@ export function build(T, kind) {
       part.rotation.set(part.rotation.x + s * 7 * drift, 0.6 * drift, s * pi / 2 * drift ** 4, "YZX");
     }
     whips.forEach(({ whip, tip }, i) => {
-      const fold = progress(ms, 285, 55 + i * 125);
+      const bent = params.hitSide === (i ? 1 : -1) && params.wear >= 2;
+      const fold = bent ? (params.wear === 3 ? .83 : .45) : progress(ms, 285, 55 + i * 125);
+      tip.visible = !bent || params.wear < 3;
       // The taller mast flexes further. Concentrate the bend above the spring base.
       const flex = live * (i ? 0.82 : 1);
       whip.rotation.x = -0.6 * flex * whipPitch - (1.7 + 0.12 * i) * fold;

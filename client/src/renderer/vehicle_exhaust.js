@@ -1,3 +1,4 @@
+import { damageTier } from "./vehicle_damage.js";
 import { KIND } from "../protocol.js";
 import { createWorkerSafeCanvas } from "./raster_primitives.js";
 import { rocketMount } from "./rocket_truck_flight.js";
@@ -70,6 +71,8 @@ export class VehicleExhaust {
         trail.y = e.y;
       }
       const moving = now - trail.moved < 100;
+      const tier = damageTier(e);
+      if (tier >= 2) this.engineSmoke(e, tier, now, engine.scale, project);
       if (now >= trail.next) {
         const angle = e.facing || 0;
         const c = Math.cos(angle), s = Math.sin(angle);
@@ -107,6 +110,28 @@ export class VehicleExhaust {
       }
     }
     for (let i = this.used; i < previouslyVisible; i++) this.pool[i].visible = false;
+  }
+
+  // Bounded independently of fire rate. Reuse exhaust sprites and its
+  // texture, with a short rising plume distinct from tactical smoke.
+  engineSmoke(e, tier, now, scale, project) {
+    const critical = tier === 3;
+    const facing = e.facing || 0;
+    const offset = e.kind === KIND.TANK ? -23 : e.kind === KIND.ROCKET_LAUNCHER ? 21 : 14;
+    const origin = project(e, {
+      x: e.x + offset * Math.cos(facing),
+      y: e.y + offset * Math.sin(facing) - 11,
+    });
+    const count = critical ? 5 : 4;
+    const phase = now / 1150 + e.id * .37;
+    for (let i = 0; i < count; i++) {
+      const age = (phase + i / count) % 1;
+      const rise = age * scale;
+      const drift = 10 + 6 * Math.sin(phase * 3 + i);
+      this.puff(origin.x + drift * rise, origin.y - rise * (critical ? 63 : 52),
+        scale * (6 + age * (critical ? 19 : 15)), critical ? 0x201d1b : 0x2c2927,
+        Math.min(1, age * 9) * (1 - age) * (critical ? 1 : .92));
+    }
   }
 
   destroy() {
