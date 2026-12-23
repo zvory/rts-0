@@ -33,7 +33,10 @@ import { build as bow_novice } from "./kj_bow_novice.js";
 import { build as resourceDepot } from "./resource_depot_model.js";
 import { build as barracks } from "./barracks_model.js";
 import { build as trainingCentre } from "./training_centre_model.js";
+import { factory, steelworks } from "./works_model.js";
 const buildingBuilders = {
+  [KIND.FACTORY]: factory,
+  [KIND.STEELWORKS]: steelworks,
   [KIND.RESOURCE_DEPOT]: resourceDepot,
   depot_lookout: (T) => resourceDepot(T, true),
   [KIND.BARRACKS]: barracks,

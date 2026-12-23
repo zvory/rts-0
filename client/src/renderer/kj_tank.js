@@ -31,6 +31,7 @@ export function build(T, kind) {
   chassis.scale.setScalar(scale);
   const hull = make(chassis);
   const turret = make(hull, 0, 1.56, 0.25);
+  turret.visible = kind !== "assembly";
   turret.userData.excludeFromPicking = true;
   const gun = make(turret);
   const batches = new Map();
@@ -173,6 +174,15 @@ export function build(T, kind) {
 
   // Curved turret shell with a flat front, rear bustle bin and drum cupola.
   cyl(hull, black, 0, 1.513, 0.25, 1.225, 0.104, "y", 24);
+  if (kind === "assembly") {
+    cyl(hull, steel, 0, 1.57, 0.25, 1.17, 0.08, "y", 32);
+    cyl(hull, black, 0, 1.616, 0.25, 0.95, 0.025, "y", 32);
+    for (let i = 0; i < 12; i++) {
+      const a = (i * Math.PI) / 6;
+      cyl(hull, edge, Math.sin(a) * 1.06, 1.634, 0.25 + Math.cos(a) * 1.06, 0.052, 0.055, "y", 6);
+    }
+    box(hull, steel, 0, 1.645, 0.25, 0.12, 0.055, 1.86);
+  }
   cyl(turret, shade, 0, 0.051, 0, 1.2, 0.127, "y", 24);
   cyl(turret, team, 0, 0.475, -0.095, 1.25, 0.77, "y", 24);
   plate(turret, team, [0.095, 2.36, 1.42, 0.26, 0.53], [0.864, 2.36, 1.42, 0.26, 0.53]);

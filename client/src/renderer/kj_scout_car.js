@@ -4,6 +4,7 @@ import { progress, arc, scorch } from "./kj_car_wreck.js";
 // Scout car candidate, authored in metres. Each rigid part batches its painted
 // and unpainted triangles separately so livery changes need no geometry rebuild.
 export function build(T, kind) {
+  const assembly = kind === "engine" || kind === "stands";
   const scale = 8.453543;
   const root = new T.Group();
   const paints = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.63 });
@@ -30,6 +31,7 @@ export function build(T, kind) {
   const chassis = make(body);
   const hull = make(chassis);
   const mount = make(body);
+  mount.visible = !assembly;
   const turret = make(mount, 0, 2.12, -1.2);
   const batches = new Map();
   function add(part, c, geo, x, y, z, rx = 0, ry = 0, rz = 0) {
@@ -127,13 +129,41 @@ export function build(T, kind) {
   for (const z of [-1.32, 1.34]) axle(z, 0.489, 1, 0.51, 0.411);
   box(chassis, black, 0, 0.548, 0, 1.79, 0.36, 4.13);
   plate(hull, shade, [0.625, 1.779, 4.175, 0.123], [0.839, 1.838, 4.205, 0.097]);
-  plate(
+  if (!assembly) plate(
     hull,
     team,
     [0.78, 1.75, 1.63, 0.119, 1.297],
     [1.263, 1.677, 1.573, 0.143, 1.297],
     [1.326, 1.51, 1.464, 0.117, 1.297],
   );
+  if (assembly) {
+    box(hull, black, 0, 0.85, 1.3, 1.62, 0.08, 1.49);
+    for (const side of [-1, 1]) {
+      box(hull, team, side * 0.79, 1, 1.29, 0.12, 0.43, 1.58);
+      box(hull, steel, side * 0.79, 1.24, 1.29, 0.12, 0.05, 1.58);
+    }
+    if (kind === "engine") {
+      box(hull, steel, 0, 1.12, 1.32, 0.89, 0.55, 1.13);
+      for (let i = 0; i < 5; i++) box(hull, black, 0, 1.412, 0.91 + i * 0.205, 0.76, 0.06, 0.08);
+      cyl(hull, 0x936039, 0.53, 1.24, 1.5, 0.15, 0.62, "z");
+      box(hull, edge, -0.48, 1.36, 1.31, 0.12, 0.09, 1.02);
+    } else {
+      wheels[1].part.visible = false;
+      for (const z of [0.85, 1.72]) box(hull, steel, 0, 0.95, z, 1.38, 0.16, 0.14);
+      for (const side of sides) {
+        box(hull, edge, side * 0.48, 1.05, 1.32, 0.15, 0.18, 1.48);
+        box(chassis, 0xb08c42, side * 0.82, 0.04, -1.32, 0.28, 0.57, 0.31);
+        box(chassis, black, side * 0.82, -0.23, -1.32, 0.47, 0.1, 0.52);
+      }
+      cyl(hull, 0x967750, 0, 1.12, 1.32, 0.13, 1.26, "z");
+      cyl(chassis, steel, 0, 0.51, 1.34, 0.106, 2.27, "x");
+      for (const side of [-1, 1]) {
+        cyl(chassis, 0x94643e, side * 1.08, 0.51, 1.34, 0.253, 0.14, "x");
+        box(chassis, 0xb08c42, side * 0.82, 0.04, 1.36, 0.28, 0.57, 0.31);
+        box(chassis, black, side * 0.82, -0.23, 1.36, 0.47, 0.1, 0.52);
+      }
+    }
+  }
   box(hull, black, 0, 0.984, 2.114, 1.56, 0.525, 0.071);
   for (let i = -4; i <= 4; i++) box(hull, steel, i * 0.14, 0.986, 2.158, 0.052, 0.461, 0.052);
   for (const s of sides) {
@@ -143,6 +173,7 @@ export function build(T, kind) {
     box(hull, shade, s * 0.94, 0.734, 0, 0.36, 0.092, 1.33);
     box(hull, steel, s * 0.941, 1.206, -0.266, 0.08, 0.063, 0.32);
     for (const z of [-1.32, 1.34]) {
+      if (kind === "stands" && z > 0) continue;
       for (let i = -3; i <= 3; i++) {
         const a = i * 0.349;
         box(hull, team, s * 0.997, 0.51 + 0.643 * Math.cos(a), z + 0.643 * Math.sin(a), 0.521, 0.103, 0.239, a);
@@ -178,13 +209,13 @@ export function build(T, kind) {
   cyl(hull, steel, -0.39, 1.328, 0.408, 0.043, 0.344, "z");
   box(hull, black, 0, 0.96, -1.2, 0.8, 0.098, 0.8);
   cyl(hull, steel, 0, 1.091, -1.2, 0.274, 0.172);
-  cyl(hull, black, 0, 1.57, -1.2, 0.101, 0.975);
+  if (!assembly) cyl(hull, black, 0, 1.57, -1.2, 0.101, 0.975);
   const { gun, flash } = machineGun(T, turret, { make, box, cyl, black, steel });
 
   // Hood recognition mark, bonnet catches and canvas rolls.
   for (const s of sides) {
-    box(hull, 0xfff2ce, s * 0.201, 1.337, 1.49, 0.531, 0.018, 0.109, 0, s * 0.64);
-    box(hull, steel, s * 0.671, 1.339, 1.042, 0.078, 0.03, 0.254);
+    if (!assembly) box(hull, 0xfff2ce, s * 0.201, 1.337, 1.49, 0.531, 0.018, 0.109, 0, s * 0.64);
+    if (!assembly) box(hull, steel, s * 0.671, 1.339, 1.042, 0.078, 0.03, 0.254);
     cyl(hull, 0x887555, s * 0.563, 1.093, -1.57, 0.192, 0.708, "z");
     for (const z of [-1.79, -1.35]) cyl(hull, 0x423427, s * 0.563, 1.093, z, 0.201, 0.068, "z");
   }
