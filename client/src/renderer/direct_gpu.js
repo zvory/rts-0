@@ -104,7 +104,7 @@ export class DirectGpu {
     this.pixels = new ModelPixels(T);
     const set = gpu.state.setMaterial;
     gpu.state.setMaterial = (material, cw) =>
-      set(material, this.flipped && gpu.getRenderTarget() === this.modelTarget ? !cw : cw);
+      set(material, this.flippedTarget && gpu.getRenderTarget() === this.flippedTarget ? !cw : cw);
     this.uniforms = {
       directTint: { value: new T.Vector3() },
       directStep: { value: 0 },
@@ -127,13 +127,14 @@ export class DirectGpu {
       if (!this.gpu) this.init(gl, groups[0].T);
       const { gpu, target, uniforms } = this;
       const screen = !isolated && this.owner._worldProjection?.degrees;
-      this.flipped = isolated || (!!degrees && !screen);
+      // Shadow cameras and the fullscreen copy retain their normal winding.
+      this.flippedTarget = isolated ? target : degrees && !screen ? this.pixels.target : null;
       const tilt = degrees * Math.PI / 180;
       const crop = !isolated && !screen && degrees && this.owner._mapTiltPresentation.sheet.crop;
       const cx = crop ? pixi.screen.width - crop.x : pixi.screen.width / 2;
       const cy = crop ? pixi.screen.height - crop.y : pixi.screen.height / 2;
       const sx = 2 * pixi.resolution / width, sy = 2 * pixi.resolution / height;
-      const sign = this.flipped ? 1 : -1;
+      const sign = this.flippedTarget ? 1 : -1;
       const tint = isolated ? 0xffffff : world.tint;
       uniforms.directTint.value.set((tint >> 16 & 255) / 255, (tint >> 8 & 255) / 255, (tint & 255) / 255);
       if (isolated) {
@@ -148,7 +149,6 @@ export class DirectGpu {
       gpu.resetState();
       target.viewport.set(x, y, width, height);
       gpu.setRenderTargetFramebuffer(target, fb);
-      this.modelTarget = isolated ? target : this.pixels.target;
       gpu.setRenderTarget(target);
       gl.depthRange(0, 1);
       gl.depthMask(true);

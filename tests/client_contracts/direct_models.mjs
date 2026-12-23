@@ -31,7 +31,7 @@ const disposed = [];
 globalThis.PIXI = {
   Container,
   RenderContainer: class extends Container { constructor({render}) { super(); this.render = render; } },
-  RenderTexture: { create: () => ({ destroy() { disposed.push(this); } }) },
+  RenderTexture: { create: options => ({ ...options, destroy() { disposed.push(this); } }) },
   Sprite: class { anchor = { set() {} }; scale = { set() {} }; },
 };
 try {
@@ -61,6 +61,7 @@ try {
   family.push(renderer, {}, "rifleman", faded);
   assert.deepEqual(events, [[1, 1, true], "end"]);
   assert.equal(family.effect.targets.length, 0);
+  assert.equal(faded.sprite.texture.scaleMode, "nearest");
   new Container(units).y = 1.6;
   new Container(units).y = 80.5;
   direct.prepare();

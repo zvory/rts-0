@@ -17,15 +17,23 @@ const gl = {
 };
 class WebGLRenderer {
   shadowMap = {};
-  state = { setMaterial() {} };
+  state = { setMaterial: (_, cw) => { this.clockwise = cw; } };
   resetState() { gl.fb = null; }
-  setRenderTargetFramebuffer(_, fb) { this.fb = fb; }
-  setRenderTarget(target) { this.current = target; gl.fb = this.fb; }
-  clear(...args) { assert.deepEqual(args, [true, true, false]); }
+  setRenderTargetFramebuffer(target, fb) { this.borrowed = target; this.fb = fb; }
+  getRenderTarget() { return this.current; }
+  setRenderTarget(target) {
+    this.current = target;
+    gl.fb = target === this.borrowed ? this.fb : target;
+  }
+  clear(...args) {
+    assert.equal(gl.fb, direct.pixels.target);
+    assert.deepEqual(args, [true, true, false]);
+  }
   draws = [];
   render(scene) {
     if (this.fail) throw new Error("draw failed");
-    this.draws.push([scene, this.current]);
+    this.state.setMaterial(scene.material ?? scene.children[0].material, false);
+    this.draws.push([scene, gl.fb, this.clockwise]);
   }
   dispose() { this.disposed = true; }
 }
@@ -60,10 +68,12 @@ const group = {
 direct.draw([group], 2);
 const { target: pixels, quad } = direct.pixels;
 assert.deepEqual([pixels.width, pixels.height], [240, 160]);
+assert.equal(pixels.texture.internalFormat, "RGBA8");
+assert.equal(quad.material.uniforms.colorMap.value, pixels.texture);
 assert.equal(pixels.texture.magFilter, T.NearestFilter);
 assert.equal(pixels.depthTexture.magFilter, T.NearestFilter);
 assert.equal(quad.material.uniforms.depthMap.value, pixels.depthTexture);
-assert.deepEqual(direct.gpu.draws, [[group.scene, pixels], [quad, direct.target]]);
+assert.deepEqual(direct.gpu.draws, [[group.scene, pixels, true], [quad, surface, false]]);
 const { screenBox, modelDepth } = batch.geometry.attributes;
 assert.equal(screenBox.meshPerAttribute, 2);
 assert.deepEqual([...screenBox.array.slice(0, 4)], [-194, -91, 24, -12]);
@@ -74,7 +84,7 @@ assert.deepEqual(calls.slice(-2), [[.4, .4], [0, 1]]);
 assert.equal(gl.fb, surface);
 direct.draw([group], 1, true);
 assert.equal(direct.gpu.draws.length, 3);
-assert.equal(direct.gpu.draws[2][1], direct.target);
+assert.deepEqual(direct.gpu.draws[2], [group.scene, surface, true]);
 assert.deepEqual([...screenBox.array.slice(0, 4)], [0, 0, 1, 0]);
 assert.deepEqual(direct.uniforms.directTint.value.toArray(), [1, 1, 1]);
 direct.finish();
@@ -83,6 +93,7 @@ target.isRoot = true;
 owner._worldProjection = { degrees: 35 };
 direct.draw([group], 2);
 assert.deepEqual([...screenBox.array.slice(0, 4)], [-90, -34, 24, -12]);
+assert.deepEqual(direct.gpu.draws.slice(-2), [[group.scene, pixels, false], [quad, null, false]]);
 const angle = 35 * Math.PI / 180;
 assert.equal(direct.uniforms.directTilt.value.z, Math.sin(angle) / 480);
 assert.equal(direct.uniforms.directTilt.value.w, Math.cos(angle));
