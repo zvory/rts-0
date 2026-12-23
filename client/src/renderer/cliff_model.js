@@ -122,6 +122,9 @@ export function bakeCliffModel(
       }
   }
 
+  const inRock = (x, y) =>
+    field.rock(Math.floor(x / tileSize), Math.floor(y / tileSize));
+
   // Anchor the staggered rows in world space, including models projecting
   // into this chunk from the south and across either side.
   for (
@@ -138,6 +141,8 @@ export function bakeCliffModel(
         turn = hash2(row + 91, col) * 6.28;
       const x = col * 15 + (row & 1) * 7 + seed * 5,
         y = row * 12 + hash2(col + 13, row) * 5;
+      // Height sampling clamps at map edges and can bleed into adjacent cells.
+      if (!inRock(x, y)) continue;
       const z = field.heightAt(x, y);
       if (z < 1) continue;
       const scale = 0.94 + hash2(col, row + 71) * 0.4;
@@ -168,10 +173,7 @@ export function bakeCliffModel(
   }
   // Probe the footprint in world space so a chunk boundary never creates a rim.
   function exposed(x, y) {
-    return (
-      !field.rock(Math.floor(x / tileSize), Math.floor(y / tileSize)) ||
-      field.depthAt(x, y) < -0.04
-    );
+    return !inRock(x, y) || field.depthAt(x, y) < -0.04;
   }
 
   // Round the back and side corners and expose the underlying mesh there.
@@ -180,18 +182,23 @@ export function bakeCliffModel(
     if (!z) continue;
     const x = left + ((i % w) + 0.5) * pixel,
       y = top + (Math.floor(i / w) + 0.5) * pixel;
+    // Clip projected faces to the authoritative footprint.
+    if (!inRock(x, y) || z < 1.8) {
+      pixels.fill(0, i * 4, i * 4 + 4);
+      continue;
+    }
     // Outside the footprint depth samples are zero. Extend the last
     // interior sample instead of interpolating back up to zero.
     const edge = field.depthAt(
-      field.rock(Math.floor((x + step) / tileSize), Math.floor(y / tileSize))
+      inRock(x + step, y)
         ? x
         : x - (x % tileSize) + tileSize - step,
-      field.rock(Math.floor(x / tileSize), Math.floor((y + step) / tileSize))
+      inRock(x, y + step)
         ? y
         : y - (y % tileSize) + tileSize - step,
     );
     const grain = hash2(x, y);
-    if (edge < -0.055 + grain * 0.03 || z < 1.8) {
+    if (edge < -0.055 + grain * 0.03) {
       pixels.fill(0, i * 4, i * 4 + 4);
       continue;
     }

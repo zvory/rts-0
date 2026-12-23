@@ -42,7 +42,27 @@ import { bakeCliffModel } from "../../client/src/renderer/cliff_model.js";
  assert(rim>cap*1.25,"far rim reads against the shaded plateau");
 }
 
+// At this world position erosion used to erase every visible texel of a
+// single passability blocker. Bake the surrounding grass as well.
+{
+ const width=112,height=85,x=109,y=82;
+ const terrain=Array(width*height).fill(0);
+ terrain[y*width+x]=1;
+ const isolated=buildCliffLandform({width,height,tileSize:32,terrain});
+ const pixels=bakeCliffModel(isolated,{directionX:1,directionY:0,slope:1},
+   (x-1)*32,(y-1)*32,96,96,2,32);
+ let visible=0;
+ for(let i=0;i<48*48;i++){
+  if(!pixels[i*4+3])continue;
+  assert(i%48>=16 && i%48<32 && i>=16*48 && i<32*48,"grass stays clear");
+  visible++;
+ }
+ assert(visible>=64,"an isolated blocker covers at least a quarter of its tile");
+ assert(isolated.heightAt(x*32+16,y*32+16)>0,"the outcrop also casts a shadow");
+}
+
 const savedPixi=globalThis.PIXI;
+const sources=new Set();
 const live={texture:0,geometry:0,shader:0};
 class Display {
  constructor(){this.children=[];this.parent=null;this.position={set:(x,y)=>{this.x=x;this.y=y;}};}
@@ -52,11 +72,16 @@ class Display {
 }
 class Texture {
  constructor({source}){this.source=source;this.destroyed=false;live.texture++;}
- destroy(){assert(!this.destroyed,"texture released exactly once");this.destroyed=true;live.texture--;}
+ destroy(destroySource){
+  assert(!this.destroyed,"texture released exactly once");
+  this.destroyed=true;
+  if(destroySource)this.source.destroy?.();
+  live.texture--;
+ }
 }
 class Sprite extends Display {
  constructor(texture){super();this.texture=texture;}
- destroy(options){super.destroy(options);if(options.texture)this.texture.destroy();}
+ destroy(options){super.destroy(options);if(options.texture)this.texture.destroy(options.textureSource);}
 }
 class Geometry {
  constructor(options){this.options=options;live.geometry++;}
@@ -64,7 +89,10 @@ class Geometry {
 }
 globalThis.PIXI={
  Container:Display,Sprite,Texture,
- BufferImageSource:class{constructor(options){Object.assign(this,options);} destroy(){}},
+ BufferImageSource:class{
+  constructor(options){Object.assign(this,options);sources.add(this);}
+  destroy(){assert(sources.delete(this),"buffer released exactly once");}
+ },
 };
 const terrain=Array(24*16).fill(0);
 for(let y=4;y<8;y++){for(let x=4;x<8;x++)terrain[y*24+x]=1;terrain[y*24+13]=1;}
@@ -99,7 +127,7 @@ try {
  assert.equal(renderer.layers.terrain.children.length,1,"cliff generation adds only its volume container, without a review grid or boundary strokes");
  assert.equal(scene.visualCliffHeight.step,CLIFF_FIELD_STEP);
  assert.deepEqual(scene.terrain,originalTerrain,"visual geometry never changes collision terrain");
- assert.deepEqual({geometry:live.geometry,shader:live.shader},{geometry:0,shader:0},"temporary GPU resources released after bake");
+ assert.equal(sources.size,sprites().length,"one pixel buffer per sprite");
  const firstHeight=scene.visualCliffHeight.data.slice(),firstLight=inspectPixels();
  const count=sprites().length;
  rebuildCliffs(renderer,{...scene,sun:{...scene.sun,azimuthDegrees:270}});
@@ -114,6 +142,7 @@ try {
   if(!generated.rock(Math.floor(x*CLIFF_FIELD_STEP/32),Math.floor(y*CLIFF_FIELD_STEP/32)))assert.equal(height,0);
  }
  rebuildCliffs(renderer,null);
+ assert.equal(sources.size,0,"disabling cliffs releases all pixel buffers");
  assert.deepEqual(live,{texture:0,geometry:0,shader:0},"graphics disable releases all GPU allocations");
  rebuildCliffs(renderer,{...scene,terrain:Array(24*16).fill(0)});
  assert.equal(renderer._cliffs,null,"no-rock map clears old cliff art");
@@ -130,6 +159,7 @@ try {
   assert.equal(renderer._cliffs,null);
   assert.equal(scene.visualCliffHeight,null);
   assert.equal(live.texture,0,"failed generation releases completed chunks");
+  assert.equal(sources.size,0,"failed generation releases attached and unattached buffers");
   PIXI.Texture=Texture;
  }
 } finally {if(savedPixi===undefined)delete globalThis.PIXI;else globalThis.PIXI=savedPixi;}

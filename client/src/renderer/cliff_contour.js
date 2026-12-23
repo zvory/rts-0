@@ -47,15 +47,6 @@ export function rebuildCliffs(renderer, map) {
         PIXEL,
         ts,
       );
-      // Mask projected faces at tile boundaries so passable cells stay clear.
-      for (let y = 0; y < height; y += ts)
-        for (let x = 0; x < width; x += ts) {
-          if (field.rock((minX + x) / ts, (minY + y) / ts)) continue;
-          for (let dy = 0; dy < ts; dy += PIXEL) {
-            const start = (4 * (((y + dy) * width) / PIXEL + x)) / PIXEL;
-            resource.fill(0, start, start + (4 * ts) / PIXEL);
-          }
-        }
       const source = new PIXI.BufferImageSource({
         resource,
         width: width / PIXEL,
