@@ -9,7 +9,7 @@ import { admitSelectionIds } from "./command_budget.js";
 import {
   composePredictionPatch,
   composeProgressPatch,
-  normalizePredictionPatch,
+  predictionPatches,
   normalizeProgressPatch,
   progressPatchMatches,
 } from "./prediction_frame.js";
@@ -526,15 +526,9 @@ export class GameState extends VisualEffectBackedState {
   }
 
   _applyPredictionFrameOverlay(frame, diagnostics = null, { smoothCorrections = false, includePose = true } = {}) {
-    const patches = new Map();
-    if (includePose) {
-      for (const candidate of frame?.entities || []) {
-        const authoritative = this._curById.get(candidate?.id);
-        if (!authoritative || authoritative.owner !== this.playerId || !isUnit(authoritative.kind)) continue;
-        const patch = normalizePredictionPatch(candidate);
-        if (patch) patches.set(patch.id, patch);
-      }
-    }
+    const patches = includePose
+      ? predictionPatches(frame?.entities, this.playerId, this._curById, this._prevById)
+      : new Map();
     const progress = new Map();
     for (const candidate of frame?.progress || []) {
       const authoritative = this._curById.get(candidate?.id);
