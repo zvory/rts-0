@@ -577,8 +577,12 @@ export class GroundDecalLayer {
   destroy()
 }
 ```
-`GroundDecalLayer` normally owns one downsampled OffscreenCanvas-backed Pixi texture and one sprite
-on the `decals` world layer. Its persistent canvas is clipped to non-water tiles at map reset,
+`GroundDecalLayer` normally owns one container on the `decals` world layer. Its base sprite uses a
+downsampled OffscreenCanvas-backed Pixi texture. Blast marks retain the original soot. On impacted
+eight-by-eight tile patches, `renderer/crater.js` adds a nearest-sampled texture at one sample per
+world pixel. Mortars and rockets use the same small bowl and artillery uses a larger bowl.
+Nearby impacts add to a shared height field before shading so they form one continuous depression.
+The field affects only rendering. The client masks water when writing crater pixels. Its persistent canvas is clipped to non-water tiles at map reset,
 so ground marks (including shoreline blast footprints) never paint water. During an observer-perspective repair it temporarily retains the old
 visible surface and hydrates a hidden replacement in batches of at most 48 durable records per
 presented frame. Completion atomically adopts the replacement and destroys the old surface; a
@@ -2517,10 +2521,10 @@ between terrain and trenches):
   a skipped network range beyond the bounded tail leaves a revision mismatch that the reliable
   repair path resolves. The client never infers hidden deaths or impacts.
 - The renderer stamps each new-decal batch into one downsampled texture, updates that texture once
-  per stamped batch, and draws the accumulated marks as one sprite. Old decals are not iterated or
-  redrawn during normal frames.
+  per stamped batch, and updates each affected crater texture once per batch. Ordinary frames
+  reuse the accumulated marks without iterating historical decals.
 - `Renderer.groundDecalDiagnostics()` exposes the permanent layer's stamped count, pending count,
-  texture update count, texture dimensions/downsample, layer child count, and
+  texture update count, texture dimensions/downsample, layer child count, crater chunk count, and
   tread tile/segment/upload counts for contract tests and local profiling.
 - `Renderer.destroy()` clears the decal and tread-tile textures/canvases
   so rematches start with a fresh blank decal layer.
