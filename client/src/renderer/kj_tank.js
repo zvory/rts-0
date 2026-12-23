@@ -237,9 +237,11 @@ export function build(T, kind) {
   const step = new T.Matrix4();
   tracks.boundary = new Uint8Array(count);
   function moveTracks(distance, boundaryOnly = false) {
+    // Wrap reverse travel like GLSL mod so CPU contacts match the rendered belt.
     tracks.travel = distance % (2 * half);
+    if (tracks.travel < 0) tracks.travel += 2 * half;
     for (let i = 0; i < count; i++) {
-      const d = (distance + (i * 2 * half) / count) % (2 * half);
+      const d = (tracks.travel + (i * 2 * half) / count) % (2 * half);
       const side = d < half ? 1 : -1;
       const u = d % half;
       // Straight shoes have identical rotations. Only the two end shoes
@@ -276,7 +278,6 @@ export function build(T, kind) {
   }
   flash.visible = false;
   const axis = new T.Vector3();
-  const local = {};
   // A single rig feeds many palette rows. Sample from rest even when time
   // jumps backwards or two consecutive rows use different wreck variants.
   let wrecked = false;
@@ -383,7 +384,9 @@ export function build(T, kind) {
   const inverseHull = new T.Quaternion();
   function update({
     time = 0,
-    wheelsState = local,
+    wheelTravel = 0,
+    ridePitch = 0,
+    rideRoll = 0,
     gpuTracks = false,
     moving = false,
     fire = 0,
@@ -420,15 +423,14 @@ export function build(T, kind) {
     chassis.position.set(-x * rollback, 0, -z * rollback);
     flash.visible = fire > 0.84;
     flash.scale.setScalar(0.55 + Math.max(0, fire - 0.84) * 4);
-    const dt = Math.max(0, time - (wheelsState.lastTime ?? 0));
-    wheelsState.lastTime = time;
-    wheelsState.travel ??= 0;
-    if (moving) wheelsState.travel += dt * 4.8;
-    moveTracks(wheelsState.travel, gpuTracks);
+    moveTracks(wheelTravel / scale, gpuTracks);
     // Rotate only the sprung body, leaving both belts and wheels grounded.
     hull.position.y = moving ? 0.016 * Math.sin(time * 25) : 0;
     hull.quaternion.setFromAxisAngle(axis.set(-z, 0, x), tankRockAngle(age));
-    if (moving) hull.rotateX(0.009 * Math.cos(time * 17));
+    if (!wrecked) {
+      if (ridePitch) hull.rotateX(-ridePitch);
+      if (rideRoll) hull.rotateZ(-rideRoll);
+    }
     if (wrecked && quietWreck) settle(wreckMs, wreckVariant);
     else if (wrecked) wreck(wreckMs, wreckVariant, aim);
   }

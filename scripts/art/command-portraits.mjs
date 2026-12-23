@@ -71,7 +71,7 @@ async function render(kinds, colors) {
       const model = build(T, kind, mergeGeometries);
       root = model.root;
       paint = color => model.update({
-        wheelsState: {}, time: .1, shotAge: kind === "warrior" ? .195 : Infinity, moveBlend: 0, distance: 0, fire: 0,
+        time: .1, shotAge: kind === "warrior" ? .195 : Infinity, moveBlend: 0, distance: 0, fire: 0,
         aim: 0, turretKick: 0, color, setupProgress: 1, rocketRackCount: 6,
       });
     }

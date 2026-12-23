@@ -133,7 +133,6 @@ export function createKjExperiment() {
       sun.castShadow = groups.selfShadow =
         renderer._castShadowsEnabled && renderer._projectedUnitShadows?.unitShadowsEnabled === true && selfShadow;
       const params = {
-        wheelsState: instance.wheelsState,
         gpuTracks: true,
         time: context.now / 1000,
         ...motion,
@@ -256,7 +255,6 @@ export function createKjExperiment() {
     const instance = {
       kjKind: kind,
       model: rig.model,
-      wheelsState: {},
       container,
       modelSize: span,
       modelAnchor: (1 - ground.y) / 2,

@@ -1,3 +1,4 @@
+import { carWheels, poseCar } from "./kj_car_suspension.js";
 import { machineGun } from "./kj_machine_gun.js";
 import { progress, arc, scorch } from "./kj_car_wreck.js";
 
@@ -19,7 +20,6 @@ export function build(T, kind) {
     rim = "rim";
   const sides = [-1, 1],
     pi = Math.PI;
-  const wheels = [];
   const make = (parent, x = 0, y = 0, z = 0) => {
     const part = new T.Group();
     parent.add(part);
@@ -101,32 +101,12 @@ export function build(T, kind) {
       0,
     );
   }
-  function axle(z, r, x, y, width) {
-    const part = make(chassis, 0, y, z);
-    wheels.push({ part, r });
-    for (const s of sides) {
-      const face = x + width / 2;
-      cyl(part, black, s * x, 0, 0, r * 0.94, width, "x", 20);
-      cyl(part, tire, s * x, 0, 0, r, width * 0.8, "x", 20);
-      cyl(part, steel, s * face, 0, 0, r * 0.74, 0.055, "x");
-      cyl(part, black, s * (face + 0.03), 0, 0, r * 0.56, 0.02, "x");
-      cyl(part, edge, s * (face + 0.05), 0, 0, r * 0.33, 0.06, "x", 8);
-      for (let i = 0; i < 5; i++) {
-        const a = (i * 2 * pi) / 5;
-        cyl(part, steel, s * (face + 0.05), Math.cos(a) * r * 0.46, Math.sin(a) * r * 0.46, 0.026, 0.035, "x", 6);
-      }
-      for (let i = 0; i < 18; i++) {
-        const a = (i * pi) / 9;
-        box(part, 0x33333a, x * s, 0.49 * Math.cos(a), 0.49 * Math.sin(a), width, 0.04, 0.088, a);
-      }
-    }
-  }
   function lamp(x, y, z, r) {
     cyl(hull, black, x, y, z, r, 0.145, "z");
     cyl(hull, edge, x, y, z + 0.077, r * 0.84, 0.04, "z");
     cyl(hull, 0xffedac, x, y, z + 0.1, r * 0.68, 0.04, "z", 12, r * 0.52);
   }
-  for (const z of [-1.32, 1.34]) axle(z, 0.489, 1, 0.51, 0.411);
+  const wheels = carWheels(chassis, { make, cyl, box, black, tire, steel, edge });
   box(chassis, black, 0, 0.548, 0, 1.79, 0.36, 4.13);
   plate(hull, shade, [0.625, 1.779, 4.175, 0.123], [0.839, 1.838, 4.205, 0.097]);
   if (!assembly) plate(
@@ -148,7 +128,7 @@ export function build(T, kind) {
       cyl(hull, 0x936039, 0.53, 1.24, 1.5, 0.15, 0.62, "z");
       box(hull, edge, -0.48, 1.36, 1.31, 0.12, 0.09, 1.02);
     } else {
-      wheels[1].part.visible = false;
+      for (const { part, z } of wheels) if (z > 0) part.visible = false;
       for (const z of [0.85, 1.72]) box(hull, steel, 0, 0.95, z, 1.38, 0.16, 0.14);
       for (const side of sides) {
         box(hull, edge, side * 0.48, 1.05, 1.32, 0.15, 0.18, 1.48);
@@ -234,27 +214,18 @@ export function build(T, kind) {
     }
   }
   batches.clear();
-  const local = {};
-  function update({ wreckMs, time = 0, moving = false, fire = 0, aim = 0, color = 0x497bad, wheelsState = wreckMs == null ? local : {} }) {
+  function update(params) {
+    const { wreckMs, time = 0, fire = 0, aim = 0, color = 0x497bad } = params;
     const ms = wreckMs ?? 0;
     fixed.color.setScalar(scorch(paints, color, ms));
-    const dt = Math.max(0, time - (wheelsState.previous ?? time));
-    wheelsState.previous = time;
-    const angles = wheelsState.angles ??= new Float64Array(wheels.length);
-    for (let i = 0; i < wheels.length; i++) {
-      const { part, r } = wheels[i];
-      if (moving) angles[i] = (angles[i] + (dt * 8) / r) % (2 * pi);
-      part.rotation.x = angles[i];
-    }
-    hull.position.y = moving ? 0.022 * Math.sin(time * 18) : 0;
-    hull.rotation.x = (moving ? 0.014 * Math.sin(time * 13) : 0) - 0.009 * fire;
+    poseCar(hull, wheels, scale, params);
     // Roll onto the left fenders while the gun tears off to the right.
     const roll = progress(ms, 485);
     const bounce = arc(progress(ms, 175, 485));
     chassis.position.set(-0.48 * roll, 1.26 * roll + 1.05 * arc(roll) + 0.17 * bounce, 0);
     chassis.rotation.set(0.17 * arc(roll), -0.32 * roll, pi / 2 * roll - 0.14 * bounce);
-    mount.position.y = hull.position.y;
-    mount.rotation.x = hull.rotation.x;
+    mount.position.copy(hull.position);
+    mount.quaternion.copy(hull.quaternion);
     const toss = progress(ms, 645);
     turret.position.set(2.6 * toss, 2.12 - 1.70 * toss + 1.74 * arc(toss) +
       0.24 * arc(progress(ms, 210, 645)), -1.2 - 0.55 * toss);

@@ -43,6 +43,7 @@ await import("./client_contracts/presentation_coordinator_contracts.mjs");
 await import("./client_contracts/pixi_presentation_adapter_contracts.mjs");
 await import("./client_contracts/frame_strip_runtime_contracts.mjs");
 await import("./client_contracts/kriegsia_lab_models.mjs");
+await import("./client_contracts/vehicle_suspension.mjs");
 await import("./client_contracts/panzerfaust_carry.mjs");
 await import("./client_contracts/infantry_batches.mjs");
 await import("./client_contracts/model_batches.mjs");
