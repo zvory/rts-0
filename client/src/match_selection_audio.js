@@ -1,11 +1,11 @@
-import { KIND } from "./protocol.js";
+import { DEFAULT_FACTION_ID, KIND } from "./protocol.js";
 import { SELECTION_TAKES } from "./sound_manifest.js";
 import { SELECTION_VOICE_KEY } from "./audio.js";
 
 const GLOBAL_MS = 2500;
 const KIND_MS = 6000;
 
-// A silent majority (e.g. rocket trucks) should not be voiced by a lone rifleman.
+// Count unvoiced artillery too so a lone rifleman cannot speak for its whole battery.
 const TIE_ORDER = [
   KIND.TANK, KIND.ROCKET_LAUNCHER, KIND.SCOUT_CAR,
   KIND.ANTI_TANK_GUN, KIND.MORTAR_TEAM, KIND.MACHINE_GUNNER, KIND.PANZERFAUST,
@@ -19,7 +19,13 @@ function speaker(entities, state, policy) {
     const own = policy?.kind === "lab"
       ? policy.canControlOwner(entity.owner, state)
       : state.isOwnOwner(entity.owner);
-    if (own) counts.set(entity.kind, (counts.get(entity.kind) || 0) + 1);
+    if (!own) continue;
+    counts.set(entity.kind, (counts.get(entity.kind) || 0) + 1);
+  }
+  // Cultivator Serfs share the Worker kind. Check the entire admitted selection.
+  if (counts.get(KIND.WORKER) === entities.length &&
+      entities.every((entity) => state.playerById(entity.owner)?.factionId === DEFAULT_FACTION_ID)) {
+    return KIND.WORKER;
   }
   if (counts.has(KIND.COMMAND_CAR)) return KIND.COMMAND_CAR;
   let best = null;

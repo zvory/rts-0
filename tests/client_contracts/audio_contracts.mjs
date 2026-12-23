@@ -32,6 +32,7 @@ import {
 import {
   ABILITY,
   ABILITY_OBJECT_KIND,
+  DEFAULT_FACTION_ID,
   EVENT,
   KIND,
   SETUP,
@@ -309,14 +310,14 @@ assert(
 
   {
     const entries = SOUND_MANIFEST.filter(({ id }) => id.startsWith("select-"));
-    assert(entries.length === 24 && entries.every((e) => e.category === "unit_voice"), "selection preload");
+    assert(entries.length === 30 && entries.every((e) => e.category === "unit_voice"), "selection preload");
     for (const { id } of entries) audio.buffers.set(id, { duration: 1 });
     let time = 0;
     const entities = [KIND.RIFLEMAN, KIND.TANK, KIND.RIFLEMAN, KIND.COMMAND_CAR,
-      KIND.WORKER, KIND.ROCKET_LAUNCHER, KIND.TANK, KIND.ARTILLERY, KIND.ARTILLERY]
+      KIND.WORKER, KIND.ROCKET_LAUNCHER, KIND.TANK, KIND.ARTILLERY, KIND.ARTILLERY, KIND.WORKER]
       .map((kind, id) => ({ kind, id, owner: id === 6 ? 2 : 1 }));
     const state = Object.assign(Object.create(GameState.prototype), {
-      playerId: 1, selection: new Set(), _curById: new Map(entities.map((e) => [e.id, e])),
+      playerId: 1, players: [{ id: 1, factionId: DEFAULT_FACTION_ID }], selection: new Set(), _curById: new Map(entities.map((e) => [e.id, e])),
       entityById: (id) => entities[id], controlGroups: [[1, 0, 2, 3]],
     });
     const input = {
@@ -349,14 +350,29 @@ assert(
     select(2, 1, 0);
     _commitClickSelection.call(input, 3, true, false);
     state.setSelection([1]);
+    state.players[0].factionId = "cultivators";
     select(4);
-    select(5);
+    state.players[0].factionId = DEFAULT_FACTION_ID;
     select(6);
     assert(!audio.voices.length, "same members, shift, programmatic, unvoiced and foreign selections stay silent");
+    select(4, 6);
+    assert(!audio.voices.length, "a Worker cannot speak for a mixed-owner selection");
     select(7, 8, 0);
     assert(!audio.voices.length, "a rifleman does not speak for an artillery majority");
     _handleControlGroupHotkey.call(input, { preventDefault() {} });
     end("command-car");
+    time += 6000;
+    _commitClickSelection.call(input, 4, false, false);
+    end("worker");
+    time += 6000;
+    select(4, 9, 5);
+    end("rocket-truck");
+    time += 6000;
+    select(5);
+    end("rocket-truck");
+    time += 6000;
+    select(4, 9);
+    end("worker");
     for (const id of [0, 2]) {
       time += 6000;
       select(id);
