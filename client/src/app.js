@@ -754,6 +754,7 @@ export class App {
       this.matchLaunchFailed = true;
       diagnostics.mark("app.onStart.failed", { message: error?.message || String(error) });
       console.error("[rts-app] match start failed", error);
+      this.stressTestRunner?.fail("The match renderer could not start.");
       this.showToast("The match renderer could not start.");
     });
   }
@@ -904,6 +905,8 @@ export class App {
     if (!nextMatch) return;
     if (!this.completeMatchStart(nextMatch, generation)) return;
     if (this.stressTestRunner) {
+      // Apply tick one before this Match can submit even its first animation frame.
+      this.net.primeOpeningFrame();
       void this.stressTestRunner.run({ match: this.match, net: this.net });
     }
     if (labMetadata) {
