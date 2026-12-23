@@ -941,6 +941,13 @@ entire graph locally. The host posts each packet synchronously, and `postMessage
 worker-isolating structured clone. Static-map, durable-decal and transferred grid copies retain their
 existing lifetimes. Pending and capture frames keep their original immutable source snapshots.
 
+At dispatch, the host samples current and previous positions, weapon recoil and coax recoil
+into a frame-owned transferable Float64Array. Each row contains current XY, previous XY,
+primary amplitude and phase, then coax amplitude and phase. NaN indicates a missing position
+or coax phase. Parallel id and weapon-kind arrays preserve string and numeric ids. The worker
+adapter reconstructs frozen poses and recoil lookups once for that frame. The buffer belongs
+to the same frame and is never reused for another submission.
+
 Worker diagnostics retain counters and bounded timing histories on every event, but compute
 summaries only when `diagnostics()`, the control snapshot, or the published diagnostic getter is read.
 The diagnostic `statsEpoch` increments on each counter reset so summary consumers can detect a reset

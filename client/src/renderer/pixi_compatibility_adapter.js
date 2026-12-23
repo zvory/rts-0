@@ -1,3 +1,4 @@
+import { compatibilityState, poseFacade } from "./worker_rehydration.js";
 import { KIND, WEAPON_KIND, isResource } from "../protocol.js";
 import { PRESENTATION_OUTCOME, immediatePresentationSubmission } from "../presentation/submission.js";
 import { copyGridSnapshotInto } from "../presentation/grid_snapshot.js";
@@ -271,7 +272,7 @@ export class PixiPresentationAdapter {
     const profiler = this._sources?.profiler?.() || null;
     const visualProfile = this._sources?.visualProfile?.() || null;
     const legacy = frame.pixiCompatibility
-      ? materializeLegacySnapshot(frame.pixiCompatibility)
+      ? compatibilityState(frame.pixiCompatibility)
       : snapshotLegacyState(sourceState, entities, frame.visualTimeMs, profiler);
     const map = this._renderer._map;
     const state = buildStateFacade(frame, entities, rememberedBuildings, trenches, feedback, legacy, map);
@@ -435,19 +436,12 @@ function buildStateFacade(frame, entities, rememberedBuildings, trenches, feedba
   return {
     playerId: feedback.playerId,
     players,
-    resources: { oil: legacy.oil },
+    ...legacy,
     selection,
     rememberedBuildings,
     trenches,
     map,
     tick: frame.diagnosticsContext.sourceTick,
-    _curById: legacy.currentById,
-    _prevById: legacy.previousById,
-    weaponRecoil: (id, kind, now, weaponKind) =>
-      (weaponKind === WEAPON_KIND.TANK_COAX ? legacy.coaxRecoilById : legacy.recoilById).get(id) ?? 0,
-    weaponRecoilPhase: (id, kind, now, weaponKind) => weaponKind === WEAPON_KIND.TANK_COAX
-      ? legacy.coaxRecoilPhaseById.get(id) : legacy.recoilPhaseById.get(id) ?? 0,
-    weaponRecoilKind: (id) => legacy.recoilKindById.get(id),
     isFeedbackOwner: feedback.isFeedbackOwner,
     isOwnOwner: (owner) => relationship(owner) === "own" || feedback.isFeedbackOwner(owner),
     isAllyOwner: (owner) => relationship(owner) === "ally",
@@ -489,7 +483,7 @@ function snapshotLegacyState(state, entities, now, profiler) {
       profiler?.recordDiagnosticCounter?.("pixiCompatibility.legacyRead.failed", 1);
     }
   }
-  return {
+  return poseFacade({
     oil: Number.isFinite(state?.resources?.oil) ? state.resources.oil : null,
     currentById,
     previousById,
@@ -498,36 +492,7 @@ function snapshotLegacyState(state, entities, now, profiler) {
     coaxRecoilPhaseById,
     recoilPhaseById,
     recoilKindById,
-  };
-}
-
-function materializeLegacySnapshot(record) {
-  const currentById = new Map();
-  const previousById = new Map();
-  const recoilById = new Map();
-  const coaxRecoilById = new Map();
-  const coaxRecoilPhaseById = new Map();
-  const recoilPhaseById = new Map();
-  const recoilKindById = new Map();
-  for (const pose of record?.poses || []) {
-    copyPose(currentById, pose.id, pose.current);
-    copyPose(previousById, pose.id, pose.previous);
-    if (Number.isFinite(pose.recoil)) recoilById.set(pose.id, pose.recoil);
-    if (Number.isFinite(pose.coaxRecoil)) coaxRecoilById.set(pose.id, pose.coaxRecoil);
-    if (Number.isFinite(pose.coaxRecoilPhase)) coaxRecoilPhaseById.set(pose.id, pose.coaxRecoilPhase);
-    if (Number.isFinite(pose.recoilPhase)) recoilPhaseById.set(pose.id, pose.recoilPhase);
-    if (pose.recoilKind) recoilKindById.set(pose.id, pose.recoilKind);
-  }
-  return {
-    oil: Number.isFinite(record?.oil) ? record.oil : null,
-    currentById,
-    previousById,
-    recoilById,
-    coaxRecoilById,
-    coaxRecoilPhaseById,
-    recoilPhaseById,
-    recoilKindById,
-  };
+  });
 }
 
 function copyPose(target, id, pose) {
