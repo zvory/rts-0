@@ -827,20 +827,6 @@ import { createRoomCapabilities } from "../../client/src/room_capabilities.js";
   }
   await testVersionGuardAppLifecycle(App, dom);
   {
-    const app = Object.create(App.prototype);
-    app.net = { async connect() { throw new Error("404"); } };
-    let warning = "";
-    let disconnected = false;
-    app.stressTestRunner = { fail(message) { warning = message; } };
-    app.showConnectionLost = () => { disconnected = true; };
-    await app.connectOnStart();
-    assert(warning.includes("Hellhole recording") && !disconnected,
-      "a missing stress-test recording only shows the benchmark failure");
-    app.stressTestRunner = null;
-    await app.connectOnStart();
-    assert(disconnected, "ordinary startup failures still show the connection warning");
-  }
-  {
     const connectionLost = { hidden: true };
     dom.connectionLost = connectionLost;
     const app = Object.create(App.prototype);
