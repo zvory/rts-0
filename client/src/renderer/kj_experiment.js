@@ -1,3 +1,5 @@
+import { stageBuilding } from "./building_construction.js";
+import { isConstructionScaffold } from "./entity_state.js";
 import { drawWreckEffect, wreckKinds } from "./wreck_effect.js";
 import { collapse, savePose } from "./articulated_fall.js";
 import { isDiscipleKind, KIND } from "../protocol.js";
@@ -39,7 +41,7 @@ const buildingBuilders = {
   [KIND.ENGINEERING_COMPLEX]: engineeringComplex,
   [KIND.FACTORY]: factory,
   [KIND.STEELWORKS]: steelworks,
-  [KIND.RESOURCE_DEPOT]: resourceDepot,
+  [KIND.RESOURCE_DEPOT]: (T, stage) => resourceDepot(T, false, stage),
   depot_lookout: (T) => resourceDepot(T, true),
   [KIND.BARRACKS]: barracks,
   [KIND.TRAINING_CENTRE]: trainingCentre,
@@ -80,12 +82,14 @@ export function createKjExperiment() {
     supports: (kind, entity) => !entity?.daoMaster && Object.hasOwn(builders, kind),
     groups,
     renderBuilding(renderer, entity, color, time) {
-      const modelKind = entity.kind === KIND.RESOURCE_DEPOT && entity.observationPost ? "depot_lookout" : entity.kind;
+      const constructing = isConstructionScaffold(entity);
+      const modelKind = constructing ? "construction:" + entity.kind
+        : entity.kind === KIND.RESOURCE_DEPOT && entity.observationPost ? "depot_lookout" : entity.kind;
       const pool = renderer._liveRigPools.liveUnitRigs;
       let instance = pool.get(entity.id);
       if (instance?.kjKind !== modelKind) {
         instance?.destroy();
-        instance = createInstance(modelKind);
+        instance = createInstance(modelKind, constructing ? entity.kind : null);
         pool.set(entity.id, instance);
       }
       renderer._seen.liveUnitRigs.add(entity.id);
@@ -99,6 +103,7 @@ export function createKjExperiment() {
       stage.position.y = stage.rotation.y = 0;
       stage.scale.setScalar(1);
       model.update(time, hexToInt(color), entity);
+      model.assemble?.(entity.buildProgress);
       const fits = lighting.sync(renderer._map?.sun);
       sun.castShadow = groups.selfShadow =
         renderer._castShadowsEnabled && renderer._projectedUnitShadows?.unitShadowsEnabled === true && fits;
@@ -223,10 +228,10 @@ export function createKjExperiment() {
     groups.destroy();
     sun.shadow.dispose();
   }
-  function buildRig(kind) {
-    const model = buildingBuilders[kind]
-      ? buildingBuilders[kind](THREE)
-      : builders[kind](THREE, kind, mergeGeometries);
+  function buildRig(kind, constructionKind) {
+    const model = constructionKind
+      ? buildingBuilders[constructionKind](THREE, (root, combine) => stageBuilding(THREE, root, constructionKind, combine))
+      : buildingBuilders[kind]?.(THREE) ?? builders[kind](THREE, kind, mergeGeometries);
     const assets = new Set();
     model.root.traverse((part) => {
       // Muzzle flashes emit light and should never cast shadows.
@@ -246,11 +251,11 @@ export function createKjExperiment() {
       },
     };
   }
-  function createInstance(kind) {
+  function createInstance(kind, constructionKind) {
     const container = new PIXI.Container();
     // The batch captures each pose before we reuse the scratch rig.
     // Wheel and tread travel live on the entity, outside the shared scratch rig.
-    const rig = shared.get(kind) ?? buildRig(kind);
+    const rig = shared.get(kind) ?? buildRig(kind, constructionKind);
     shared.set(kind, rig);
     const instance = {
       kjKind: kind,

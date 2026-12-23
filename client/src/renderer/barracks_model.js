@@ -1,5 +1,5 @@
 import { fieldBuilding } from "./field_building.js";
-export function build(T) {
+export function build(T, stage) {
   const pi = Math.PI,
     root = new T.Group();
   const { mats, mesh, box, rod, post, combine, rand, texture, finish } =
@@ -145,10 +145,12 @@ export function build(T) {
     }
     box(s * 2.32, 0.24, 4.6, 1.18, 0.12, 0.11, "dark");
   }
-  combine(root);
+  if (!stage) combine(root);
+  const assemble = stage?.(root, combine);
   root.scale.setScalar(7.45);
   return {
     root,
+    assemble,
     update(time, color) {
       mats.blue.color.setHex(color);
     },

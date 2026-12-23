@@ -181,18 +181,16 @@ function drawBuildingBody(e, colorByOwner, state, ts, w, h, underConstruction, b
   const pngShadowParts = pngAtlas?.routes?.shadow;
   const usePngSilhouetteShadow = usePngRig && pngShadowParts.length > 0;
   if (useExperimentalTrap && usePngRig) drawTankTrapContactPatches(this, e, bodyAlpha);
-  if (usePngRig && !underConstruction && ([KIND.BARRACKS, KIND.TRAINING_CENTRE, KIND.FACTORY,
+  const hasSoil = usePngRig && ([KIND.BARRACKS, KIND.TRAINING_CENTRE, KIND.FACTORY,
     KIND.STEELWORKS, KIND.ENGINEERING_COMPLEX].includes(e.kind)
-    || (e.kind === KIND.RESOURCE_DEPOT && e.factionId !== "cultivators"))) {
-    drawBuildingSoil(this, e, bodyAlpha);
-  }
-  if (usePngRig && e.kind === KIND.RESOURCE_DEPOT && e.factionId !== "cultivators" && !underConstruction) {
+    || (e.kind === KIND.RESOURCE_DEPOT && e.factionId !== "cultivators"));
+  const directBuilding = hasSoil && e.factionId !== "cultivators"
+    && this._experimentalGraphicsEnabled && this._kjExperiment;
+  if (hasSoil && (!underConstruction || directBuilding)) drawBuildingSoil(this, e, 1);
+  if (hasSoil && e.kind === KIND.RESOURCE_DEPOT && !underConstruction) {
     drawResourceDepotGrounding(this, e, bodyAlpha);
   }
-  if (usePngRig && !underConstruction && e.factionId !== "cultivators"
-      && (e.kind === KIND.RESOURCE_DEPOT || e.kind === KIND.BARRACKS || e.kind === KIND.TRAINING_CENTRE
-        || e.kind === KIND.FACTORY || e.kind === KIND.STEELWORKS || e.kind === KIND.ENGINEERING_COMPLEX)
-      && this._experimentalGraphicsEnabled && this._kjExperiment) {
+  if (directBuilding) {
     this._kjExperiment.renderBuilding(this, e, this._tintFor(e.owner, colorByOwner), rendererVisualNow(this) / 1000);
     return;
   }
