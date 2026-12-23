@@ -1020,8 +1020,11 @@ machine gun retains its own tracer and muzzle flash.
 The 3D Tank mounts the Scout Car gun on the cupola at 0.66 local scale
 (about 75% of its rendered Scout Car size). The post rides with the turret.
 The pintle cancels turret yaw to follow commanderFacing through a full circle.
-The legacy TANK_COAX weapon ID drives only the pintle slide and flash. The
-projected tip follows the slide and supplies the MG feedback origin.
+Visible TANK_COAX shots tilt the gun down toward the target’s torso or hull
+(up to 30 degrees), using the shot endpoint if the target is gone. The angle
+holds for 500 ms between shots, then eases level over 200 ms. The slide and
+flash follow the tilted bore and the tracer runs from its projected tip to
+the same target height. Cannon aim and recoil remain independent.
 
 The raster Tank keeps its raster hull, turret, and cannon. The Scout Car gun/commander sprite is reused
 at 70% of its Scout Car dimensions, packed into the Tank atlas at load time from the existing

@@ -5,6 +5,7 @@ import { cultivatorItemTier, updateItemRadiance, destroyItemRadiance } from "./i
 import { createModelLighting, MODEL_CAMERA_ELEVATION, VEHICLE_MODEL_SPAN as span } from "./model_lighting.js";
 import { outlineDirection, recordModelOutline } from "./model_outline.js";
 import { VehicleBatches } from "./vehicle_batches.js";
+import { pintlePitch } from "./pintle.js";
 import { modelMuzzle } from "./model_perspective.js";
 import { ModelGroups } from "./model_groups.js";
 import { modelScale } from "./lab_model_render.js";
@@ -105,6 +106,9 @@ export function createKjExperiment() {
       const context = options.renderContext;
       const disciple = isDiscipleKind(kind);
       const motion = modelMotion(instance, entity, context);
+      if (kind === KIND.TANK) {
+        motion.pintlePitch = pintlePitch(instance, entity, context, renderer._pintleShots?.get(entity.id));
+      }
       const facing = disciple && Number.isFinite(entity.weaponFacing) &&
         (motion.shotAge < 0.8 || (!context.frameStripMoving && entity.targetId != null))
         ? entity.weaponFacing : context.carriageVisualFacing;

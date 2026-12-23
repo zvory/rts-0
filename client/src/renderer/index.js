@@ -41,6 +41,7 @@ import { gfxNoFill, gfxRect, gfxReset, gfxFill, gfxStroke } from "./native_graph
 
 import { COLORS } from "../config.js";
 import { setExperimentalGraphicsEnabled, _experimentalRiflemanFrameStrip, _experimentalTankFrameStrip, _experimentalMortarFrameStrip, _experimentalAntiTankFrameStrip } from "./experimental_graphics.js";
+import { collectPintleShots } from "./pintle.js";
 import { KIND, isUnit, isBuilding, isResource } from "../protocol.js";
 import { _drawBuilding } from "./buildings.js";
 import {
@@ -678,6 +679,7 @@ export class Renderer {
         now: this.visualNow(),
       }),
     );
+    collectPintleShots(this._pintleShots ??= new Map(), feedbackView, this.visualNow());
     time("renderer.groundDecals", () => {
       let stagedGroundDecals = false;
       this._drawSafely(
@@ -1305,6 +1307,7 @@ export class Renderer {
     this._tankMotion.clear();
     this._unitRenderContexts.clear();
     this._swordReadyTargets?.clear();
+    this._pintleShots?.clear();
     if (this._liveRigPools) {
       for (const pool of Object.values(this._liveRigPools)) {
         for (const instance of pool.values()) instance.destroy();

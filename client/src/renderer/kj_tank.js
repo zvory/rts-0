@@ -359,6 +359,7 @@ export function build(T, kind) {
     turretKick = 0,
     aim = 0,
     pintleAim = aim,
+    pintlePitch = 0,
     pintleFire = 0,
     color = 0xffffff,
     wreckMs,
@@ -369,7 +370,8 @@ export function build(T, kind) {
     paints.color.setHex(color);
     turret.rotation.y = aim;
     // Both angles are hull-relative. Cancel the parent turret's yaw.
-    pintle.rotation.y = pintleAim - aim;
+    // Tilt around the fork's local axle so recoil stays on the bore.
+    pintle.rotation.set(pintlePitch, pintleAim - aim, 0, "YXZ");
     mg.gun.position.z = -0.21 * pintleFire;
     mg.flash.visible = pintleFire > 0.65;
     mg.flash.rotation.z = time * 28;
@@ -397,5 +399,6 @@ export function build(T, kind) {
     if (wrecked) wreck(wreckMs, wreckVariant, aim);
   }
   const projectedCasters = () => tankShadowMesh(T, chassis, hull, turret, gun);
-  return { root, update, projectedCasters, muzzle: flash, pintleMuzzle: mg.flash };
+  const pintleHeight = scale * (turret.position.y + pintle.position.y + mg.flash.position.y * pintle.scale.y);
+  return { root, update, projectedCasters, muzzle: flash, pintleMuzzle: mg.flash, pintleHeight };
 }
