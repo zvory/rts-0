@@ -207,6 +207,10 @@ rocks along the shot axis with a damped rebound, while the barrel slides
 back 8 world pixels through the mantlet. The turret stays on its ring.
 The flat sprite has a combined turret and gun layer, so that layer travels
 4.5 world pixels. Both versions settle within 650 ms.
+Rocket Trucks instance repeated boxes and cylinders of the same dimensions
+and material together. Each visible copy keeps its own pose, color and
+destination tile. Terrain shadow batches retain each part's identity and
+order because overlapping impact flashes can write different mask strengths.
 Other procedural models still use a flat parent-first list of visible parts.
 
 At load time each infantry rig samples its authored tracks at roughly 480 Hz,
