@@ -119,7 +119,7 @@ export function bakeClips(T, human, clips, shoes, muzzle, kit, gunner) {
     node.matrixWorld.multiplyMatrices(matrix, local);
     return local;
   }
-  const batches = {};
+  const groups = new WeakMap();
   const shadowRig = { parts, texture, stride };
   return {
     texture, actions,
@@ -152,16 +152,17 @@ export function bakeClips(T, human, clips, shoes, muzzle, kit, gunner) {
         }
       }
     },
-    push(atlas, kind, entrenched, shadow, dx, dz) {
-      const list = batches[entrenched] ??= compile(atlas, kind, parts, texture, entrenched);
+    push(models, kind, entrenched, shadow) {
+      let batches = groups.get(models);
+      if (!batches) groups.set(models, batches = {});
+      const list = batches[entrenched] ??= compile(models, kind, parts, texture, entrenched);
       for (const batch of list) {
         if (!(batch.mask & visible)) continue;
         const index = batch.count++;
+        models.register(batch, index);
         const { matrix, row, weight } = transform(batch.mask);
         batch.setMatrixAt(index, matrix);
         const a = batch.instanceMatrix.array;
-        a[index*16+12] += dx;
-        a[index*16+14] += dz;
         a[index*16+3] = row;
         a[index*16+7] = weight;
         batch.setColorAt(index, batch.paint);
@@ -180,24 +181,24 @@ export function bakeClips(T, human, clips, shoes, muzzle, kit, gunner) {
         shadow.layer.addRig(shadowRig, shadow, body.matrix, body.row, body.weight, mask);
         shadow = null;
       }
-      if (!atlas.outline.sampling && !shadow) return;
+      if (!models.outline.sampling && !shadow) return;
       // The same texture backing data drives selection and detailed shadows.
       // Reuse the sparse support vertices instead of baking every vertex
       // into every frame of every clip.
       for (const item of parts) {
         const mesh = item.node;
         if (!(item.mask & visible)) continue;
-        if (!(atlas.outline.sampling && item.support) && !(shadow && mesh.castShadow)) continue;
+        if (!(models.outline.sampling && item.support) && !(shadow && mesh.castShadow)) continue;
         project(mesh, item.part, item.mask);
-        if (atlas.outline.sampling && item.support) atlas.outline.add(item.support, mesh.matrixWorld);
+        if (models.outline.sampling && item.support) models.outline.add(item.support, mesh.matrixWorld);
         if (shadow && mesh.castShadow) shadow.layer.addModelPart(mesh.geometry, mesh.matrixWorld.elements, shadow);
       }
     },
   };
 }
 
-function compile(atlas, kind, parts, texture, entrenched) {
-  const T = atlas.T;
+function compile(models, kind, parts, texture, entrenched) {
+  const T = models.T;
   const groups = new Map();
   for (const item of parts) {
     const m = item.node.material;
@@ -208,7 +209,7 @@ function compile(atlas, kind, parts, texture, entrenched) {
   }
   const batches = [];
   for (const [key, group] of groups) {
-    const geometry = atlas.mergeGeometries(group.map(item => {
+    const geometry = models.mergeGeometries(group.map(item => {
       const mesh = item.node;
       const source = mesh.geometry;
       const g = new T.BufferGeometry();
@@ -253,14 +254,14 @@ function compile(atlas, kind, parts, texture, entrenched) {
           #define instanceMatrix posed
       `);
     };
-    const batch = new T.InstancedMesh(geometry, material, atlas.side ** 2);
+    const batch = new T.InstancedMesh(geometry, material, models.capacity);
     batch.count = 0;
     batch.frustumCulled = false;
     batch.mask = group[0].mask;
     batch.paint = original.userData.teamPaint ? original.color : new T.Color(0xffffff);
     batches.push(batch);
-    atlas.scene.add(batch);
-    atlas.batches.set(kind + ":clip:" + entrenched + ":" + key, batch);
+    models.scene.add(batch);
+    models.batches.set(kind + ":clip:" + entrenched + ":" + key, batch);
   }
   return batches;
 }

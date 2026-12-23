@@ -1,0 +1,93 @@
+import assert from "node:assert/strict";
+import * as Three from "../../client/assets/experiments/rifleman-live-3d/three/three.module.js";
+import { DirectGpu } from "../../client/src/renderer/direct_gpu.js";
+
+// Model state and Pixi's borrowed framebuffer have different owners. Simulate
+// both renderer resets, including the case where submission throws.
+const calls = [];
+const gl = {
+  DEPTH_BUFFER_BIT: 256,
+  pixelStorei(_, value) { assert.equal(value, false); },
+  depthRange: (...args) => calls.push(args),
+  clear: bits => assert.equal(bits, 256),
+  bindFramebuffer(_, fb) { this.fb = fb; },
+  viewport(...args) { this.view = args; },
+  bindVertexArray() {}, clearDepth() {}, enable() {}, disable() {}, depthMask() {},
+  useProgram() {}, depthFunc() {}, invalidateFramebuffer() {},
+};
+class WebGLRenderer {
+  shadowMap = {};
+  state = { setMaterial() {} };
+  resetState() { gl.fb = null; }
+  setRenderTargetFramebuffer(_, fb) { this.fb = fb; }
+  setRenderTarget() { gl.fb = this.fb; }
+  render() { if (this.fail) throw new Error("draw failed"); }
+  dispose() { this.disposed = true; }
+}
+const T = { ...Three, WebGLRenderer };
+const surface = {};
+const target = { isRoot: false };
+const system = {
+  renderSurface: surface, renderTarget: target, viewport: { width: 480, height: 320 },
+  ensureDepthStencil() { assert.equal(target.isRoot, false); },
+  getGpuRenderTarget() { return { framebuffer: target.isRoot ? null : surface }; },
+};
+const renderer = {
+  gl, renderTarget: system, screen: { width: 240, height: 160 }, resolution: 2,
+  resetState() { system.renderSurface = system.renderTarget = null; },
+};
+const owner = {
+  app: { renderer }, world: { scale: { x: 2 }, x: 20, y: 30, tint: 0xabcdef },
+  _mapTiltDegrees: 35, _mapTiltPresentation: { sheet: { crop: { x: 16, y: 23 } } },
+};
+const direct = new DirectGpu(owner);
+const batch = new T.InstancedMesh(new T.BoxGeometry(), new T.MeshBasicMaterial(), 4);
+batch.directSlots = [1, 0];
+batch.directCopies = 2;
+const body = {
+  container: { x: 5, y: 8, scale: { x: 1 } }, modelSize: 24, modelAnchor: .75, directDepth: .5,
+};
+const group = {
+  T, scene: { children: [batch] }, targets: [body, { ...body, directDepth: -.5 }],
+  offsets: [[11, 21], [31, 41]], prepareBatches() {},
+};
+
+direct.draw([group], 2);
+const { screenBox, modelDepth } = batch.geometry.attributes;
+assert.equal(screenBox.meshPerAttribute, 2);
+assert.deepEqual([...screenBox.array.slice(0, 4)], [-194, -91, 24, -12]);
+assert.deepEqual([...modelDepth.array], [31, 41, -.5, 11, 21, .5]);
+direct.marker(.4);
+direct.finish();
+assert.deepEqual(calls.slice(-2), [[.4, .4], [0, 1]]);
+assert.equal(gl.fb, surface);
+direct.draw([group], 1, true);
+assert.deepEqual([...screenBox.array.slice(0, 4)], [0, 0, 1, 0]);
+assert.deepEqual(direct.uniforms.directTint.value.toArray(), [1, 1, 1]);
+direct.finish();
+
+target.isRoot = true;
+owner._worldProjection = { degrees: 35 };
+direct.draw([group], 2);
+assert.deepEqual([...screenBox.array.slice(0, 4)], [-90, -34, 24, -12]);
+const angle = 35 * Math.PI / 180;
+assert.equal(direct.uniforms.directTilt.value.z, Math.sin(angle) / 480);
+assert.equal(direct.uniforms.directTilt.value.w, Math.cos(angle));
+assert.equal(direct.uniforms.directSheet.value.y, -2 / 160);
+direct.finish();
+owner._worldProjection.degrees = 0;
+owner._mapTiltDegrees = 0;
+direct.draw([group], 2);
+assert.deepEqual([...screenBox.array.slice(0, 4)], [-90, -34, 24, -12]);
+assert.equal(gl.fb, null);
+direct.finish();
+target.isRoot = false;
+direct.gpu.fail = true;
+assert.throws(() => direct.draw([group], 2), /draw failed/);
+assert.equal(system.renderSurface, surface);
+assert.equal(system.renderTarget, target);
+assert.equal(gl.fb, surface);
+assert.deepEqual(gl.view, [0, 0, 480, 320]);
+direct.destroy();
+assert.equal(direct.gpu.disposed, true);
+console.log("Direct GPU projection, depth markers, isolation and framebuffer restoration passed");

@@ -1,3 +1,4 @@
+import { drawWorld } from "./world_projection.js";
 // Experimental full-battlefield plane; the HUD and marquee stay in screen space.
 // Overscan prevents missing terrain at the far corners after perspective projection.
 import { tiltScreen } from "../camera_tilt.js";
@@ -94,14 +95,49 @@ export class MapTiltPresentation {
   }
 }
 
+// Pixi normally clips filter inputs to the unprojected framebuffer. On a
+// tilted map, visible ground extends beyond it. Bound the shared reveal
+// filter to the visible sheet so distant units cannot allocate a map-sized
+// texture. The outline layer has the same local coordinates as the world.
+function drawProjectedWorld(renderer) {
+  const layer = renderer.layers.concealmentUnitOutlines;
+  const filter = renderer._concealmentUnitOutlineFilter;
+  const bounds = layer.getLocalBounds();
+  if (!(bounds.minX < bounds.maxX && bounds.minY < bounds.maxY)) return drawWorld(renderer);
+  const { screen, resolution } = renderer.app.renderer;
+  const crop = visibleSheet(screen.width, screen.height, renderer._mapTiltDegrees, resolution);
+  const { x, y, scale } = renderer.world;
+  const left = Math.max(bounds.minX, (crop.x - x) / scale.x);
+  const top = Math.max(bounds.minY, (crop.y - y) / scale.y);
+  const right = Math.min(bounds.maxX, (crop.x + crop.width - x) / scale.x);
+  const bottom = Math.min(bounds.maxY, (crop.y + crop.height - y) / scale.y);
+  if (right <= left || bottom <= top) return drawWorld(renderer);
+  const previousArea = layer.filterArea;
+  const previousClip = filter.clipToViewport;
+  try {
+    layer.filterArea = new PIXI.Rectangle(left, top, right - left, bottom - top);
+    filter.clipToViewport = false;
+    return drawWorld(renderer);
+  } finally {
+    layer.filterArea = previousArea;
+    filter.clipToViewport = previousClip;
+  }
+}
+
 export function presentBattlefield(renderer) {
-  if (renderer._mapTiltDegrees) {
-    renderer._mapTiltPresentation ||= new MapTiltPresentation(renderer.app);
-    renderer._mapTiltPresentation.present(renderer.world, renderer._mapTiltDegrees);
-  } else {
-    // Retain the source until renderer teardown, including preference off/on cycles.
-    if (renderer._mapTiltPresentation?.mesh) renderer._mapTiltPresentation.mesh.visible = false;
-    renderer.world.visible = true;
-    renderer.app.render();
+  try {
+    if (renderer._mapTiltDegrees) {
+      if (renderer._worldProjection) return drawProjectedWorld(renderer);
+      renderer._mapTiltPresentation ||= new MapTiltPresentation(renderer.app);
+      renderer._mapTiltPresentation.present(renderer.world, renderer._mapTiltDegrees);
+    } else {
+      // Retain the source until renderer teardown, including preference off/on cycles.
+      if (renderer._mapTiltPresentation?.mesh) renderer._mapTiltPresentation.mesh.visible = false;
+      renderer.world.visible = true;
+      renderer.app.render();
+    }
+  } finally {
+    // A failed Pixi instruction can bypass the last unit marker.
+    renderer._directModels?.gpu.finish();
   }
 }

@@ -274,7 +274,7 @@ function renderedBoundedFrameStrip(renderer, entity) {
     ? renderer._liveRigPools?.liveShotRevealRigs : renderer._liveRigPools?.liveUnitRigs;
   const instance = pool?.get?.(entity.id);
   return isDirectionalInfantryStrip(instance?.strip) || instance?.strip?.directional?.setupFrames > 0
-    || (instance?.strip?.uprightBillboard && Number.isFinite(instance.visualTopY)) ? instance : null;
+    || ((instance?.modelSize || instance?.strip?.uprightBillboard) && Number.isFinite(instance.visualTopY)) ? instance : null;
 }
 
 export function _ringRadius(e) {

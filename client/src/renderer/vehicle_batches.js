@@ -1,6 +1,5 @@
-import { VehicleTiles } from "./vehicle_tiles.js";
 import { tankBelt, tracksGLSL } from "./tank_tracks.js";
-import { ModelAtlas } from "./model_atlas.js";
+import { ModelBatches } from "./model_batches.js";
 import { supportVertices } from "./model_outline.js";
 
 const families = new Set(["tank", "scout_car", "command_car", "anti_tank_gun", "mortar_team", "artillery"]);
@@ -28,8 +27,8 @@ function paletteMaterial(source, texture, tracks) {
   return material;
 }
 
-function compile(atlas, stage) {
-  const { T } = atlas;
+function compile(group, stage) {
+  const { T } = group;
   const joints = [];
   const groups = new Map();
   function visit(node, parent, excluded) {
@@ -61,13 +60,13 @@ function compile(atlas, stage) {
   }
   visit(stage, null, false);
 
-  const capacity = atlas.side ** 2;
+  const capacity = group.capacity;
   const stride = joints.length * 16;
   const data = new Float32Array(stride * capacity);
   const texture = new T.DataTexture(data, stride / 4, capacity, T.RGBAFormat, T.FloatType);
   const batches = [];
   for (const {source, tracks, geometries} of groups.values()) {
-    const geometry = atlas.mergeGeometries(geometries);
+    const geometry = group.mergeGeometries(geometries);
     const material = paletteMaterial(source, texture, tracks);
     const copies = tracks ? tankBelt.count : 1;
     const mesh = new T.InstancedMesh(geometry, material, capacity * copies);
@@ -83,33 +82,19 @@ function compile(atlas, stage) {
     mesh.visible = false;
     if (!tracks) mesh.setColorAt(0, source.color);
     batches.push({mesh, source, copies});
-    atlas.scene.add(mesh);
+    group.scene.add(mesh);
     for (const g of geometries) g.dispose();
   }
   return { joints, batches, texture, data, stride, count: 0 };
 }
 
-export class VehicleAtlas extends ModelAtlas {
+export class VehicleBatches extends ModelBatches {
   rigs = new Map();
 
   push(stage, kind, instance, entrenched = false, shadow = null, pose) {
-    if (this.targets.length === this.side ** 2) this.renderPage();
-    if (!this.targets.length) {
-      // A directional shadow map assumes the original separation between
-      // neighbors. Terrain shadows use a separate, world-space mask.
-      this.layout = this.size === 320 && this.gpu.shadowMap?.enabled === false
-        ? (this.tiles ??= new VehicleTiles(this.side * this.size)) : null;
-    }
-    if (this.layout && !this.layout.place(kind, instance)) {
-      this.renderPage();
-      this.layout.place(kind, instance);
-    }
     if (!families.has(kind))
       return super.push(stage, kind, instance, entrenched, shadow, pose);
-    this.positionTile(instance);
-    this.targets.push(instance);
-    this.outline.begin(instance, entrenched, pose);
-    if (shadow) shadow.groundScale = this.groundScale;
+    const separation = this.begin(instance, entrenched, pose, shadow);
     let rig = this.rigs.get(kind);
     if (!rig) this.rigs.set(kind, rig = compile(this, stage));
     const caster = shadow?.layer.addRig?.(rig, shadow);
@@ -131,7 +116,7 @@ export class VehicleAtlas extends ModelAtlas {
       if (parent) m.multiplyMatrices(parent.node.matrixWorld, node.matrix);
       else m.copy(node.matrix);
       if (this.outline.sampling) for (const points of joint.support) this.outline.add(points, m);
-      // Project into the independent terrain pass before adding tile offsets.
+      // Project into the independent terrain pass before adding directional light offsets.
       if (shadow) for (const geometry of joint.casters) shadow.layer.addModelPart(geometry, m.elements, shadow);
       if (caster) {
         const j = offset + joint.index * 16;
@@ -139,8 +124,10 @@ export class VehicleAtlas extends ModelAtlas {
         if (belt) caster.palette[j+3] = belt.travel;
       }
       m.toArray(data, i);
-      data[i+12] = m.elements[12] + this.tileDx;
-      data[i+14] = m.elements[14] + this.tileDz;
+      if (separation) {
+        data[i+12] = m.elements[12] + separation[0];
+        data[i+14] = m.elements[14] + separation[1];
+      }
       if (belt) {
         data[i+3] = belt.travel;
         if (!shadow && !this.outline.sampling) continue;
@@ -153,11 +140,14 @@ export class VehicleAtlas extends ModelAtlas {
         }
       }
     }
-    for (const { mesh, source } of rig.batches) if (mesh.instanceColor) mesh.setColorAt(row, source.color);
+    for (const { mesh, source, copies } of rig.batches) {
+      this.register(mesh, row, copies);
+      if (mesh.instanceColor) mesh.setColorAt(row, source.color);
+    }
     instance.modelBounds = this.outline.bounds;
   }
 
-  renderPage(final = false) {
+  prepareBatches() {
     for (const rig of this.rigs.values()) {
       if (rig.count) rig.texture.needsUpdate = true;
       for (const { mesh, copies } of rig.batches) {
@@ -166,12 +156,11 @@ export class VehicleAtlas extends ModelAtlas {
         if (mesh.visible && mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
       }
     }
-    super.renderPage(final);
+    super.prepareBatches();
   }
 
-  resetPage() {
-    super.resetPage();
-    this.layout?.reset();
+  reset() {
+    super.reset();
     for (const rig of this.rigs.values()) rig.count = 0;
   }
 

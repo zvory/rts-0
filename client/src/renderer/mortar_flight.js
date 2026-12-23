@@ -1,7 +1,7 @@
 import { gfxCircle, gfxEllipse, gfxFill, gfxRect, gfxReset } from "./native_graphics.js";
 import { uprightWorldPoint } from "./upright_unit_sprite.js";
 import { modelViewport } from "./lab_model_render.js";
-import { MODEL_CAMERA_ELEVATION, VEHICLE_TILE_SPAN } from "./model_lighting.js";
+import { MODEL_CAMERA_ELEVATION, VEHICLE_MODEL_SPAN } from "./model_lighting.js";
 import {
   MORTAR_PITCH, MORTAR_PIVOT, MORTAR_REST, MORTAR_LENGTH, MORTAR_VISUAL_SCALE,
 } from "./mortar_geometry.js";
@@ -36,7 +36,7 @@ export function mortarFlight(renderer, shell) {
 }
 
 const pixels = globalThis.location?.href && new URL(globalThis.location.href).searchParams.get("modelPixels");
-const texel = VEHICLE_TILE_SPAN * MORTAR_VISUAL_SCALE / modelViewport(640, "mortar_team", pixels);
+const texel = VEHICLE_MODEL_SPAN * MORTAR_VISUAL_SCALE / modelViewport(640, "mortar_team", pixels);
 
 // Rasterize each convex face on the carriage's texel grid. Keep the grid
 // local to the shell so its center can move smoothly along the arc.

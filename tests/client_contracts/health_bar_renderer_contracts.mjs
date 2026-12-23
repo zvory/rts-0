@@ -76,6 +76,15 @@ try {
     batch.destroy();
     assert(batch.mesh.destroyed && batch.mesh.geometry.destroyed && batch.mesh.shader.destroyed, "batch teardown");
   }
+  const directDisciple = {id: 4, x: 60, y: 100, kind: KIND.WARRIOR, hp: 50, maxHp: 100};
+  const directDiscipleBar = makeBar();
+  const model = { modelSize: 192, visualTopY: 50 };
+  const scene = { _liveRigPools: { liveUnitRigs: new Map([[4, model]]) } };
+  _hpBar.call(scene, directDiscipleBar, directDisciple);
+  assert(directDiscipleBar.y === 44, "direct models retain the authored disciple clearance");
+  model.strip = { uprightBillboard: true };
+  _hpBar.call(scene, directDiscipleBar, directDisciple);
+  assert(directDiscipleBar.y === 44, "item glow preserves the same HP height");
   const bar = makeBar();
   const towerBar = makeBar();
   _hpBar.call({ _map: { tileSize: 32 } }, towerBar, {
