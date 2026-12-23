@@ -21,17 +21,18 @@ export function equipGestures(T, human) {
   for (const puff of mist) puff.visible = false;
   const rifle = human.getObjectByName("Rifle");
   const bolt = rifle && prop(rifle, new T.BoxGeometry(.2, .035, .035), { color: 0x89929c });
+  let handle;
   if (bolt) {
     bolt.userData.gesture = false;
     bolt.position.set(.09, .069, 0);
-    const handle = prop(bolt, new T.BoxGeometry(.035, .035, .12), { color: 0x485264 });
+    handle = prop(bolt, new T.BoxGeometry(.035, .035, .12), { color: 0x485264 });
     handle.position.set(-.07, 0, .06);
     handle.userData.gesture = false;
   }
-  return { paper, mist, bolt };
+  return { paper, mist, bolt, handle };
 }
 
-export function addGestures(T, human, actions, { paper, mist, bolt }, kit) {
+export function addGestures(T, human, actions, { paper, mist, bolt, handle }, kit) {
   const node = name => human.getObjectByName(name);
   const head = node("Helmet"), coat = node("Coat"), hand = node("hand_r");
   const arm = node("arm_r"), sleeve = node("sleeve_r");
@@ -42,14 +43,35 @@ export function addGestures(T, human, actions, { paper, mist, bolt }, kit) {
     segment.scale.y = d.length();
     segment.quaternion.setFromUnitVectors(up, d.normalize());
   }
-  function reach(target, elbow, weight) {
-    hand.position.lerp(target, weight);
-    sleeve.position.lerp(elbow, weight);
-    link(arm, sleeve.position);
-    link(sleeve, hand.position);
+  function reach(shoulder, forearm, fingers, target, bendDirection, weight) {
+    if (!weight) return;
+    const a = shoulder.position, b = forearm.position, c = fingers.position;
+    const upperLength = shoulder.scale.y, lowerLength = forearm.scale.y;
+    const pole = b.clone().sub(a).normalize().lerp(bendDirection, weight);
+    c.lerp(target, weight);
+    const axis = c.clone().sub(a);
+    const distance = axis.length();
+    axis.normalize();
+    // Intersect the upper arm and forearm spheres in the elbow plane.
+    const along = (upperLength ** 2 - lowerLength ** 2 + distance ** 2) / (2 * distance);
+    const bend = Math.sqrt(Math.max(0, upperLength ** 2 - along ** 2));
+    pole.addScaledVector(axis, -pole.dot(axis)).normalize();
+    b.copy(a).addScaledVector(axis, along).addScaledVector(pole, bend);
+    link(shoulder, b);
+    link(forearm, c);
   }
   const ease = T.MathUtils.smoothstep;
   if (bolt) {
+    // Falls resample successive soldiers on one rig. Authored tracks do
+    // not include the added bolt, so restore it before each base pose.
+    for (const action of actions.values()) {
+      const sample = action.sample;
+      action.sample = t => {
+        bolt.rotation.x = 0;
+        bolt.position.x = .09;
+        sample(t);
+      };
+    }
     const shoot = actions.get("shoot");
     actions.set("cycle", { duration: .95, steps: 114, once: true, sample(t) {
       shoot.sample(Math.min(.94, .35 + t));
@@ -60,9 +82,10 @@ export function addGestures(T, human, actions, { paper, mist, bolt }, kit) {
       head.rotation.x += .22 * grip;
       bolt.rotation.x = -1.2 * lift;
       bolt.position.x = .09 - .18 * pull;
-      const target = V(bolt.position.x - .07, .065 + .12 * lift, .117 - .06 * lift)
+      const target = handle.position.clone().applyQuaternion(bolt.quaternion).add(bolt.position)
+        .multiply(bolt.parent.scale)
         .applyQuaternion(bolt.parent.quaternion).add(bolt.parent.position);
-      reach(target, V(-.49, 1.23 + .12 * lift, .08 - .21 * pull), grip);
+      reach(arm, sleeve, hand, target, V(-.65, -1, -.21 * pull), grip);
       hand.rotateX(-lift);
     } });
   }
@@ -110,22 +133,10 @@ export function addGestures(T, human, actions, { paper, mist, bolt }, kit) {
   const sign = kit ? 1 : -1;
   const shoulder = node("arm_" + side), forearm = node("sleeve_" + side), fingers = node("hand_" + side);
   function takeDrag(mouth, out, hold, draw) {
-    const a = shoulder.position, b = forearm.position, c = fingers.position;
-    const upperLength = a.distanceTo(b), lowerLength = b.distanceTo(c);
+    const a = shoulder.position, c = fingers.position;
     const rest = a.clone().add(V(sign * .17, -.26, .39));
     const target = rest.lerp(mouth.clone().addScaledVector(out, .075), draw);
-    const pole = b.clone().sub(a).normalize().lerp(V(sign * .65, -1, .34), hold);
-    c.lerp(target, hold);
-    const axis = c.clone().sub(a);
-    const distance = axis.length();
-    axis.normalize();
-    // Intersect the upper arm and forearm spheres in the elbow plane.
-    const along = (upperLength ** 2 - lowerLength ** 2 + distance ** 2) / (2 * distance);
-    const bend = Math.sqrt(Math.max(0, upperLength ** 2 - along ** 2));
-    pole.addScaledVector(axis, -pole.dot(axis)).normalize();
-    b.copy(a).addScaledVector(axis, along).addScaledVector(pole, bend);
-    link(shoulder, b);
-    link(forearm, c);
+    reach(shoulder, forearm, fingers, target, V(sign * .65, -1, .34), hold);
     fingers.quaternion.slerp(new T.Quaternion().setFromUnitVectors(up, out), hold);
     paper.position.copy(c);
     paper.quaternion.setFromUnitVectors(up, out);

@@ -88,7 +88,7 @@ export async function createRifleman3dExperiment(panzerfaust = false) {
       const bearing = (moving ? entity.facing : entity.weaponFacing) ?? entity.facing ?? 0;
       const watch = watchPose(instance, entity, renderer._infantryFrame,
         options.poolName === "liveUnitRigs" && !moving && !burst && !aiming && !firing, bearing);
-      const cycling = !gunner && !windup && !launch && age >= 0 && age < .95;
+      const cycling = !gunner && !windup && !launch && age >= 0 && age < actions.get("cycle").duration;
       const clip = watch ? watch.clip : cycling ? "cycle" : heldGun ? "trench" : mounted ? (burst ? "shoot" : "setup") : moving ? "run" : aiming ? "shoot" : "idle";
       const color = hexToInt(context.teamColor);
       for (const m of paint) m.color.setHex(color).multiplyScalar(m.userData.teamPaint);

@@ -108,10 +108,26 @@ for (const name of ["rifleman", "machine-gunner", "panzerfaust"]) {
   } else {
     const cycle = actions.get("cycle");
     const hand = scene.getObjectByName("hand_r");
+    const shoulder = scene.getObjectByName("arm_r"), elbow = scene.getObjectByName("sleeve_r");
+    for (let i = 0; i <= cycle.steps; i++) {
+      const t = i * cycle.duration / cycle.steps;
+      actions.get("shoot").sample(Math.min(.94, .35 + t));
+      const lengths = [shoulder.scale.y, elbow.scale.y];
+      cycle.sample(t);
+      assert.ok(Math.abs(shoulder.scale.y - lengths[0]) < 1e-5 && Math.abs(elbow.scale.y - lengths[1]) < 1e-5,
+        name + " bolt reach at " + t);
+      if (t >= .31 && t <= .8) {
+        const grip = props.handle.getWorldPosition(new T.Vector3());
+        assert.ok(hand.getWorldPosition(new T.Vector3()).distanceTo(grip) < 1e-5);
+      }
+    }
     cycle.sample(0);
     const grip = hand.position.clone();
     cycle.sample(.56);
     assert.ok(props.bolt.position.x < 0 && hand.position.distanceTo(grip) > .16);
+    idle.sample(0);
+    assert.equal(props.bolt.position.x, .09);
+    assert.equal(props.bolt.rotation.x, 0);
     cycle.sample(.95);
     assert.ok(props.bolt.position.x > 0 && hand.position.distanceTo(grip) < .01);
   }
@@ -182,6 +198,21 @@ assert.equal(observe(152), null);
 assert.deepEqual(observe(rig.watch.start), { clip: "mountedSmoke", t: 0, yaw: 0 });
 gunner.targetId = 12;
 assert.equal(observe(rig.watch.start + 150), null);
+
+// A change of stance interrupts rest, even across skipped setup snapshots.
+gunner.targetId = null;
+gunner.setupState = "packed";
+observe(5000);
+const pivot = rig.watch.start;
+assert.match(observe(pivot).clip, /^step/);
+gunner.setupState = "deployed";
+assert.equal(observe(pivot + 90), null);
+assert.ok(rig.watch.start >= pivot + 90 + 1800);
+const rest = rig.watch.start;
+assert.match(observe(rest).clip, /^mounted/);
+gunner.setupState = "tearing_down";
+assert.equal(observe(rest + 1), null);
+assert.equal(rig.watch, null);
 
 // Enemy contact interrupts an active drag on the very same frame, before
 // target acquisition. Neither allied troops nor below-fog intel count.

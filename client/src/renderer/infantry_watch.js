@@ -29,10 +29,14 @@ function schedule(unit, tick, sequence) {
 const cellTiles = 16;
 const sideOf = entity => entity.teamId > 0 ? entity.teamId : -entity.owner;
 
+function revealOnly(unit) {
+  return unit.visionOnly || unit.shotReveal || unit.aboveFogReveal;
+}
+
 function visibleContacts(units, tileSize, columns) {
   const teams = new Map();
   for (const other of units) {
-    if (!(other.owner > 0 && other.hp > 0) || other.visionOnly || other.shotReveal || other.aboveFogReveal
+    if (!(other.owner > 0 && other.hp > 0) || revealOnly(other)
         || (!isUnit(other.kind) && !isBuilding(other.kind))) continue;
     const side = sideOf(other);
     let cells = teams.get(side);
@@ -81,7 +85,7 @@ function enemyInSight(unit, frame) {
 function outward(unit, units, facing, side) {
   let x = 0, y = 0;
   for (const other of units) {
-    if (other.owner !== unit.owner || !infantry.has(other.kind)) continue;
+    if (other.owner !== unit.owner || revealOnly(other) || !infantry.has(other.kind)) continue;
     const dx = unit.x - other.x, dy = unit.y - other.y;
     const d = Math.hypot(dx, dy);
     if (d > 0 && d < 140) {
@@ -97,11 +101,15 @@ function outward(unit, units, facing, side) {
 export function watchPose(instance, unit, frame, idle, facing) {
   const tick = frame?.tick;
   if (!idle || unit.state !== STATE.IDLE || unit.targetId != null || !Number.isFinite(tick)
-      || unit.visionOnly || unit.shotReveal || unit.aboveFogReveal
+      || revealOnly(unit) || unit.setupState === SETUP.TEARING_DOWN
       || unit.hp < instance.watch?.hp || enemyInSight(unit, frame)) {
     instance.watch = null;
     return null;
   }
+  const mounted = unit.setupState === SETUP.DEPLOYED;
+  // A pivot belongs to the packed stance. Never carry it across deployment,
+  // even if intermediate setup snapshots were skipped.
+  if (instance.watch?.steps != null && instance.watch.mounted !== mounted) instance.watch = null;
   if (!instance.watch || tick < instance.watch.last || unit.x !== instance.watch.x || unit.y !== instance.watch.y) {
     instance.watch = { ...schedule(unit, tick + minute, tick), x: unit.x, y: unit.y };
   }
@@ -111,8 +119,8 @@ export function watchPose(instance, unit, frame, idle, facing) {
   if (tick < w.start) return null;
   // Automatic setup happens during the initial quiet minute. A deployed
   // operator can look around but must keep the weapon on its bearing.
-  const mounted = unit.setupState === SETUP.DEPLOYED;
   if (unit.setupState && unit.setupState !== SETUP.PACKED && !mounted) return null;
+  w.mounted = mounted;
   w.steps ??= mounted ? 0 : Math.round(outward(unit, frame.units, facing, w.side) / strideAngle);
   const age = tick - w.start;
   const turning = Math.abs(w.steps) * strideTicks;
