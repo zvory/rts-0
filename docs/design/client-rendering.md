@@ -583,7 +583,9 @@ The marquee is the actual CSS-pixel screen rectangle. A render failure leaves th
 successfully presented selection scene active. Input never queries meshes, GPU ids, shadows
 or mutable renderer state.
 
-The renderer sorts the units layer by its existing world-Y order. Each opaque
+The renderer sorts the units layer by world Y, placing Scout Plane sprites and
+3D models above all ground bodies and canopies. Planes retain world-Y order
+relative to each other. Their shadows stay on the ground. Each opaque
 model receives a disjoint depth interval. A Pixi render instruction on the
 first body draws all model groups. At each gap, a marker places the intervening
 Pixi draws at the boundary between adjacent models with depth writes disabled.
