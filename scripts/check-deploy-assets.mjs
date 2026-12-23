@@ -1,4 +1,4 @@
-import { gameplaySourceFiles } from "./check-gameplay-asset-dependencies.mjs";
+import { runtimeSpriteAssets } from "./check-gameplay-asset-dependencies.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -6,8 +6,6 @@ import { createLiveFrameStrips } from "../client/src/renderer/rigs/frame_strip_r
 import { createLivePngRigAtlases } from "../client/src/renderer/rigs/png_routing.js";
 import { TREE_VARIANTS, treeShadowAtlasPath } from "../client/src/renderer/tree_variants.js";
 import { SOUND_MANIFEST } from "../client/src/sound_manifest.js";
-import { KIND } from "../client/src/protocol.js";
-import { liveUnitIconMarkupFor } from "../client/src/renderer/rigs/unit_icon_sources.js";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const MAX_RUNTIME_RIG_TEXTURE_DIMENSION = 2048;
@@ -225,43 +223,13 @@ for (const asset of generatedWasmAssets) {
   );
 }
 
-const clientRuntimeSourceFiles = [
-  path.join(repoRoot, "client/index.html"),
-  path.join(repoRoot, "client/manifest.webmanifest"),
-  path.join(repoRoot, "client/styles.css"),
-  ...gameplaySourceFiles,
-];
-const runtimeSpriteAssets = new Set();
-for (const sourceFile of clientRuntimeSourceFiles) {
-  const source = fs.readFileSync(sourceFile, "utf8");
-  for (const match of source.matchAll(/["'`(](\/assets\/(?:rigs|entrenchments)\/[^"'`)\s?#]+)/g)) {
-    if (match[1].endsWith("/")) continue;
-    runtimeSpriteAssets.add(`./client${match[1]}`);
-  }
-}
 const liveStripPages = [...createLiveFrameStrips().values()].flatMap(strip => strip.directionalStrips || [strip]);
 const separatedStripLayers = new Map();
 for (const page of liveStripPages) {
   for (const url of [page.image, page.teamPaint?.baseImage, page.teamPaint?.paintImage]) {
     if (!url) continue;
     const asset = `./client${new URL(url, "http://localhost").pathname}`;
-    runtimeSpriteAssets.add(asset);
     if (page.teamPaint?.baseImage) separatedStripLayers.set(asset, page);
-  }
-}
-for (const kind of Object.values(KIND)) {
-  const iconMarkup = liveUnitIconMarkupFor(kind);
-  for (const match of iconMarkup.matchAll(/<image href="([^"]+)/g)) {
-    const pathname = new URL(match[1], "http://localhost").pathname;
-    if (!pathname.startsWith("/assets/rigs/")) {
-      throw new Error(`${kind} unit icon must use a deployed /assets/rigs/ image URL, got ${match[1]}`);
-    }
-    runtimeSpriteAssets.add(`./client${pathname}`);
-  }
-}
-for (const entry of dockerignoreEntries) {
-  if (entry.startsWith("!client/assets/rigs/") && !entry.endsWith("/") && !runtimeSpriteAssets.has("./" + entry.slice(1))) {
-    throw new Error(`Unused rig texture in .dockerignore: ${entry}`);
   }
 }
 // Stacked authoring rows are decoded on the CPU; separate fixed/paint images
