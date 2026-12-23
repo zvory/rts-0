@@ -78,6 +78,10 @@ export class DirectGpu {
   }
 
   init(gl, T) {
+    // Pixi may leave DOM-image unpack flags enabled. WebGL rejects both
+    // when Three creates its placeholder 3D and array textures.
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
     const gpu = this.gpu = new T.WebGLRenderer({ canvas: gl.canvas, context: gl, alpha: true });
     gpu.autoClear = false;
     gpu.outputColorSpace = T.SRGBColorSpace;

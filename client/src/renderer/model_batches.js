@@ -31,7 +31,7 @@ export class ModelBatches {
     if (shadow) shadow.groundScale = this.groundScale;
     // Only directional self-shading needs spatial separation. The screen
     // shader removes these offsets, and terrain casts use local coordinates.
-    if (!this.selfShadow) return;
+    if (!this.selfShadow || this.capacity === 1) return;
     if (!this.shadowGrid) {
       const span = this.camera.right - this.camera.left;
       const mid = (SHADOW_SIDE - 1) / 2;

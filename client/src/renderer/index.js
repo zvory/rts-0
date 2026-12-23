@@ -418,7 +418,10 @@ export class Renderer {
     if (this._destroyed) throw new Error("Cannot present a destroyed Pixi renderer.");
     updateTerrainMaterials(this, nowMs);
     this._sandLayer?.update(nowMs);
-    const present = () => presentBattlefield(this);
+    const present = () => {
+      try { presentBattlefield(this); }
+      finally { this._directModels?.gpu.finish(); }
+    };
     if (this._gpuShadowTimer) {
       this._gpuShadowTimer.measure("renderer.present.total", present);
       this._gpuShadowTimer.poll();
@@ -843,12 +846,6 @@ export class Renderer {
         });
       }
     });
-    // Include outline and shot-reveal poses in the same sheets as regular units.
-    time("renderer.modelAtlases", () => {
-      for (const models of [this._kjExperiment, this._rifleman3dExperiment, this._panzerfaust3dExperiment]) {
-        if (models) this._drawSafely("modelAtlas", () => models.flush());
-      }
-    });
     // Hide pooled objects whose id was not touched this frame.
     time("renderer.sweeps", () => {
       this._sweep();
@@ -857,6 +854,7 @@ export class Renderer {
       this._sweepFrameStripMotion(liveIds);
     });
 
+    time("renderer.directModels", () => this._directModels?.prepare());
     time("renderer.effectsOverlays", () => {
       this._recordRenderDiagnostic("renderer.graphics.clear.abilityObjects");
       gfxReset(this._abilityObjectGfx.clear());
@@ -904,6 +902,10 @@ export class Renderer {
   }
 
   _beginRenderFrame() {
+    this._directModels?.reset();
+    this._kjExperiment?.groups.reset();
+    this._rifleman3dExperiment?.groups.reset();
+    this._panzerfaust3dExperiment?.groups.reset();
     // Capture readiness is a property of the current rendered frame. A texture can
     // legitimately be unavailable while an atlas is loading, then render normally
     // once it resolves; do not keep that transient fallback pinned forever.
@@ -1285,6 +1287,11 @@ export class Renderer {
   destroy() {
     if (this._destroyed) return;
     this._destroyed = true;
+    this._directModels?.reset();
+    this._kjExperiment?.destroy();
+    this._rifleman3dExperiment?.destroy();
+    this._panzerfaust3dExperiment?.destroy();
+    this._directModels?.destroy();
     destroyCliffLoam(this, { releaseTexture: true });
     this._cliffs?.destroy();
     this._cliffs = null;

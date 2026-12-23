@@ -6,8 +6,8 @@ const groundScale = Math.sin(MODEL_CAMERA_ELEVATION);
 
 // The orthographic span also separates vehicles for directional self-shading.
 export const VEHICLE_MODEL_SPAN = 192;
-// Only vehicle self-shading uses the atlas shadow map. Limit the reach so
-// neighboring tiles cannot shade each other. Ground casts always use the world mask.
+// Only vehicle self-shading uses the directional shadow map. Limit the reach so
+// neighboring poses cannot shade each other. Ground casts always use the world mask.
 export function fitsModelShadow(mapSun) {
   const { directionX, directionY, slope } = shadowSunModel(mapSun ?? DEFAULT_MAP_SUN);
   return Math.max(Math.abs(directionX), Math.abs(directionY)) <= 1.05 * slope;

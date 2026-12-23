@@ -20,7 +20,7 @@ assert.notEqual(outlineDirection(0), outlineDirection(Math.PI / 16));
 {
   const instance = {
     container: { x: 100, y: 100, scale: { x: 1 } },
-    sprite: { scale: { x: 1 }, anchor: { x: 0.5, y: 0.5 } }, strip: { frameWidth: 100 },
+    modelSize: 100, modelAnchor: 0.5,
   };
   outline.begin(instance, false, 0);
   outline.add(body, new T.Matrix4());
@@ -29,7 +29,7 @@ assert.notEqual(outlineDirection(0), outlineDirection(Math.PI / 16));
   assert.equal(outline.sampling, false);
   instance.container.x = 200;
   instance.container.scale.x = 2;
-  instance.sprite.anchor.y = 0.6;
+  instance.modelAnchor = 0.6;
   recordModelOutline(renderer, unit, instance);
   assert.deepEqual(renderer._modelOutlines.get(1), [200, 100, 200, 0.5, 0.6, ...outline.bounds]);
   outline.begin(instance, true, 0);
@@ -43,7 +43,7 @@ function pose(angle, trench = false) {
   outline.add(gun, new T.Matrix4().makeRotationY(angle));
   recordModelOutline(renderer, unit, {
     modelBounds: outline.bounds, container: { x: 100, y: 100, scale: { x: 1 } },
-    sprite: { scale: { x: 1 }, anchor: { x: 0.5, y: 0.5 } }, strip: { frameWidth: 100 },
+    modelSize: 100, modelAnchor: 0.5,
   });
   return renderer._modelOutlines.get(1);
 }

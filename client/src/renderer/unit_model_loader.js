@@ -2,7 +2,7 @@ const loadVehicles = () => import("./kj_experiment.js");
 const loadInfantry = () => import("./rifleman_3d_experiment.js");
 
 // Match and Lab share a worker. Keep each model family optional so a failed
-// asset fetch or unavailable extra WebGL context leaves its sprite route intact.
+// asset fetch leaves its sprite route intact.
 export async function ensureUnitModels(renderer, surface, params, vehicles = loadVehicles, infantry = loadInfantry) {
   if (surface !== "match" || !renderer._experimentalGraphicsEnabled) return;
   if (!renderer._kjExperiment && params.get("kj3d") !== "0") {

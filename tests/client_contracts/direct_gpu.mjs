@@ -7,6 +7,7 @@ import { DirectGpu } from "../../client/src/renderer/direct_gpu.js";
 const calls = [];
 const gl = {
   DEPTH_BUFFER_BIT: 256,
+  pixelStorei(_, value) { assert.equal(value, false); },
   depthRange: (...args) => calls.push(args),
   clear: bits => assert.equal(bits, 256),
   bindFramebuffer(_, fb) { this.fb = fb; },
