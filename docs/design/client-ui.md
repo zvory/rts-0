@@ -2821,7 +2821,7 @@ presentation, ownership, capture, backend, parity-gate, and benchmark contracts 
   receiving unit on the feedback layer. The client anchors it only to the current projected entity,
   so hidden or no-longer-visible targets do not gain inferred positions.
   Mortar launch events draw launch dust/recoil for recipients that can see the mortar, a black
-  shell arcing from the mortar to the impact point, and a darker red dotted ground track and crosshair warning
+  shell arcing from the mortar to the impact point, and a dark red dotted arc above units with a ground-level crosshair
   that lasts until the reported shell delay elapses or the impact event arrives. The shell
   compresses near launch and impact and stretches near mid-flight so it reads as an overhead round
   rather than a flat tracer. Mortar impacts draw a larger, denser, longer-lived dust cloud with an
