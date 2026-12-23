@@ -1,6 +1,9 @@
 // tests/client_contracts/weapon_feedback_contracts.mjs
 // Weapon identity hints must affect visual feedback without making clients depend on them.
 
+import { RecordingGraphics } from "./pixi_fakes.mjs";
+import { VisualEffectBuffers } from "../../client/src/state_visual_effects.js";
+import { _drawMuzzleFlashes } from "../../client/src/renderer/muzzle_feedback.js";
 import { assert } from "./assertions.mjs";
 import { GameState } from "../../client/src/state.js";
 import { EVENT, KIND, SETUP, STATE, WEAPON_KIND } from "../../client/src/protocol.js";
@@ -220,4 +223,47 @@ const start = {
   });
   assert(state.liveMuzzleFlashes(performance.now()).length === 1, "unknown weapon hint still creates normal muzzle feedback");
   assert(state.weaponRecoil(7, KIND.RIFLEMAN, performance.now()) > 0, "unknown weapon hint preserves attacker-kind recoil fallback");
+}
+
+{
+  const gun = { id: 1, kind: KIND.MACHINE_GUNNER, x: 0, y: 50 };
+  const tank = { id: 2, kind: KIND.TANK, x: 160, y: 50 };
+  const shot = { e: EVENT.ATTACK, from: 1, to: 2, weaponKind: WEAPON_KIND.MACHINE_GUNNER_MG,
+    shotOrigin: [0, 50], toPos: [135, 50] };
+  function contact(target, events = [shot]) {
+    const effects = new VisualEffectBuffers();
+    effects.applySnapshotEvents(events, 0, id => id === 1 ? gun : target, true);
+    return effects.muzzleFlashes[0].bulletContact;
+  }
+  const front = contact(tank);
+  assert(front.x === 127.5 && front.y === 44, "tank hit moves to the visible end plate");
+  const side = contact({ ...tank, facing: Math.PI / 2 }, [{ ...shot, toPos: [146, 50] }]);
+  assert(side.x === 141 && side.y === 44, "rotated tank presents its side armor");
+  const scatter = contact(tank, [{ ...shot, toPos: [135, 59] }]);
+  assert(scatter.x === 127.5 && scatter.y === 52.5, "off-center impacts preserve ray spread");
+  assert(!contact(tank, [shot, { e: EVENT.MISS, to: 2 }]) && !contact({ ...tank, shotReveal: true })
+    && !contact(tank, [{ ...shot, to: 0 }]), "only confirmed visible hits adjust the endpoint");
+  function draw(age, target = tank, events = [shot]) {
+    const effects = new VisualEffectBuffers();
+    const entityById = id => id === 1 ? gun : target;
+    effects.applySnapshotEvents(events, 0, entityById);
+    const g = new RecordingGraphics();
+    _drawMuzzleFlashes.call({ visualNow: () => age, _feedbackGfx: g }, {
+      entityById, liveMuzzleFlashes: now => effects.liveMuzzleFlashes(now),
+    });
+    return g.calls;
+  }
+  const flight = draw(30);
+  const tracer = flight.findIndex(([op, , color]) => op === "lineStyle" && color === 0xffd84a);
+  assert(tracer >= 2 && flight[tracer][1] === 1.1
+    && flight[tracer - 1][1] - flight[tracer - 2][1] === 7.5,
+    "the larger impact sparks preserve the original bullet width and length");
+  function sparks(...args) {
+    return draw(...args).filter(([op, x]) => op === "lineTo" && Math.abs(x - 135) < 9).length;
+  }
+  assert(sparks(30) === 0 && sparks(65) === 3 && sparks(150) === 0,
+    "vehicle sparks appear at the ray endpoint only briefly after arrival");
+  assert(!sparks(65, { ...tank, kind: KIND.RIFLEMAN }) && !sparks(65, null)
+    && !sparks(65, { ...tank, shotReveal: true }), "infantry and concealed targets have no sparks");
+  assert(!sparks(65, tank, [shot, { e: EVENT.MISS, to: 2 }]), "misses have no sparks");
 }
