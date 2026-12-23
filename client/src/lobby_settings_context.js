@@ -26,14 +26,6 @@ app.settings?.setContext({
         }),
         onToggle: () => app.setUnitRangesEnabled(!app.unitRangesEnabled),
       },
-      projectedUnitShadows: {
-        state: () => ({
-          enabled: app.projectedUnitShadowsEnabled,
-          available: true,
-        }),
-        onToggle: () =>
-          app.setProjectedUnitShadowsEnabled(!app.projectedUnitShadowsEnabled),
-      },
       healthBars: {
         state: () => ({
           enabled: app.healthBarsAlwaysEnabled,

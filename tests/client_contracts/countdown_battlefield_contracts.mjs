@@ -75,7 +75,6 @@ const frames = [];
 let fenced = false, mounted = null;
 const renderer = {
   resize(w, h) { assert.equal(w, 640); assert.equal(h, 480); },
-  setProjectedUnitShadowsEnabled() {},
   render(frame) {
     frames.push(frame);
     return { settled: Promise.resolve({ status: 'presented', frameId: frame.frameId, generation: frame.generation }) };
@@ -94,7 +93,7 @@ assert.equal(preparation.source, world); assert.equal(preparation.battlefield, w
 assert.equal(world.presentationAssembler.staticMap.revision, frames.at(-1).staticMapRevision);
 assert(battlefieldMatches(world, { ...start, t: 'start' }, options), 'nested untagged start and normal start share identity');
 assert(!battlefieldMatches(world, { ...start, matchRunId: 'other' }, options));
-assert(!battlefieldMatches(world, start, { projectedUnitShadowsEnabled: false }));
+assert(!battlefieldMatches(world, start, { unitRangesEnabled: false }));
 const viewport = { clientWidth: 640, clientHeight: 480 };
 assert.equal(claimCountdownBattlefield(preparation, start, options, viewport), world);
 assert.equal(mounted, viewport);

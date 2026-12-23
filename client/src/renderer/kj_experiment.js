@@ -109,7 +109,7 @@ export function createKjExperiment() {
       model.assemble?.(entity.buildProgress);
       const fits = lighting.sync(renderer._map?.sun);
       sun.castShadow = groups.selfShadow =
-        renderer._castShadowsEnabled && renderer._projectedUnitShadows?.unitShadowsEnabled === true && fits;
+        renderer._castShadowsEnabled && fits;
       groups.push(renderer, stage, modelKind, instance, false, null, 0);
     },
     render(renderer, entity, options) {
@@ -139,7 +139,7 @@ export function createKjExperiment() {
       stage.rotation.y = Math.PI / 2 - facing;
       stage.position.y = kind === "scout_plane" ? 30 : 0;
       sun.castShadow = groups.selfShadow =
-        renderer._castShadowsEnabled && renderer._projectedUnitShadows?.unitShadowsEnabled === true && selfShadow;
+        renderer._castShadowsEnabled && selfShadow;
       const params = {
         gpuTracks: true,
         time: context.now / 1000,

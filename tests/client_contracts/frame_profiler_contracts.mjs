@@ -90,10 +90,10 @@ export function runFrameProfilerContracts() {
     assert(validateLiveLabScenarioSample({ ...liveLabSample, websocketOpen: false }, expectedLab).length > 0, "integrated Hellhole rejects a non-open WebSocket");
   }
 
-  const detailed = buildClientPerfWorkloads({ RTS_CLIENT_PERF_DETAILED_SHADOWS: "1" })
+  const detailed = buildClientPerfWorkloads({})
     .find((workload) => workload.id === "fixed-roster-hellhole-stream");
-  assert(detailed.setup.projectedUnitShadowsEnabled === true,
-    "detailed-shadow benchmark opt-in reaches the canonical Hellhole workload");
+  assert(detailed.setup.shadowMode === "full" && detailed.setup.castShadowsEnabled,
+    "full shadows are the default for the canonical Hellhole workload");
   const gpuTimed = buildClientPerfWorkloads({ RTS_CLIENT_PERF_GPU_TIMING: "1" })
     .find((workload) => workload.id === "fixed-roster-hellhole-stream");
   assert(gpuTimed.setup.gpuShadowTimingEnabled === true,
@@ -105,13 +105,8 @@ export function runFrameProfilerContracts() {
   }).find((workload) => workload.id === "fixed-roster-hellhole-stream");
   assert(uncapped.setup.uncappedPresentationsEnabled === true
       && uncapped.setup.gpuCompletePresentationsEnabled === true
-      && uncapped.setup.castShadowsEnabled === false
-      && uncapped.setup.projectedUnitShadowsEnabled === false,
+      && uncapped.setup.castShadowsEnabled === false,
     "uncapped GPU-complete no-shadow controls reach the canonical Hellhole workload before renderer startup");
-  const terrainOnly = buildClientPerfWorkloads({ RTS_CLIENT_PERF_SHADOW_MODE: "terrain" })
-    .find((workload) => workload.id === "fixed-roster-hellhole-stream");
-  assert(terrainOnly.setup.castShadowsEnabled === true && terrainOnly.setup.projectedUnitShadowsEnabled === false,
-    "terrain-only mode isolates the once-per-map cache from dynamic projected unit shadows");
   assertThrows(
     () => buildClientPerfWorkloads({ RTS_CLIENT_PERF_SHADOW_MODE: "typo" }),
     "invalid shadow modes fail instead of silently measuring a different configuration",

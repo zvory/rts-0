@@ -14,14 +14,6 @@ globalThis.requestAnimationFrame = (callback) => { callback(10); return 1; };
 async function queueAndLifecycleContracts() {
   const fixture = createFixture({ gpuShadowTiming: true });
   const { adapter, worker, canvas, root, assembler } = fixture;
-  adapter.setProjectedUnitShadowsEnabled(true);
-  assert(worker.messages.at(-1).type === "presentationPreferences"
-    && worker.messages.at(-1).payload.projectedUnitShadowsEnabled === true,
-  "projected unit-shadow preference crosses the worker control boundary immediately");
-  adapter.setProjectedUnitShadowsEnabled(false);
-  assert(worker.messages.at(-1).payload.projectedUnitShadowsEnabled === false,
-    "shadows can be disabled independently");
-  adapter.setProjectedUnitShadowsEnabled(true);
   const frame1 = assemble(assembler, 1);
   const frame2 = assemble(assembler, 2);
   const frame3 = assemble(assembler, 3);

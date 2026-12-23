@@ -110,7 +110,6 @@ const AREA_BY_FILE = new Map(Object.entries({
   "preferred_color_control.js": "ui",
   "unit_range_settings.js": "platform",
   "health_bar_settings.js": "platform",
-  "unit_shadow_settings.js": "platform",
   "exclusive_fullscreen_settings.js": "platform",
 
   "net.js": "transport",

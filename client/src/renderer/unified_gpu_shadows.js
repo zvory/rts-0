@@ -216,7 +216,6 @@ export class UnifiedGpuShadowLayer {
     this.gpuTimer = gpuTimer;
     this.map = null;
     this.enabled = false;
-    this.unitShadowsEnabled = false;
     this.unitProjectionSlope = 1;
     this.staticBuildCount = 0;
     this.staticMapBuildCount = 0;
@@ -345,29 +344,11 @@ export class UnifiedGpuShadowLayer {
     this.mesh.visible = true;
   }
 
-  setUnitShadowsEnabled(enabled) {
-    const next = enabled === true;
-    if (next === this.unitShadowsEnabled) return;
-    this.unitShadowsEnabled = next;
-    this.projectedEntityIds.clear();
-    if (next || !this.supported || !this.enabled || !this.map) return;
-    // Clear with an empty instanced draw. Leaving the previous instance count in place would
-    // redraw the last frame's boxes into the target and keep frozen detailed shadows visible
-    // after the preference was disabled.
-    this.unitGeometry.instanceCount = 0;
-    this.renderer.render({
-      container: this.unitMesh,
-      target: this.unitShadowTexture,
-      clear: true,
-      clearColor: [0, 0, 0, 0],
-    });
-  }
-
   update(entities, viewport = null) {
     this.pendingFlash = null;
     if (this.uniforms) this.uniforms.uniforms.uFlashActive = 0;
     this.projectedEntityIds.clear();
-    if (!this.supported || !this.enabled || !this.map || !this.unitShadowsEnabled) return 0;
+    if (!this.supported || !this.enabled || !this.map) return 0;
     // The render-texture update and native-shadow suppression are one transaction. If the
     // offscreen render fails, _drawSafely catches the error; keep this mesh hidden and leave the
     // id set empty so the unit rigs fall back to their native shadows instead of combining them

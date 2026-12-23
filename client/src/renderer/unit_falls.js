@@ -62,8 +62,7 @@ export function unitFallsFor(renderer) {
         else {
           const shadow =
             age < (pose.wreck ? 830 : rifle ? 500 : 530) &&
-            pose.shadow?.layer === renderer._projectedUnitShadows &&
-            pose.shadow?.layer?.unitShadowsEnabled
+            pose.shadow?.layer && pose.shadow.layer === renderer._projectedUnitShadows
               ? pose.shadow
               : null;
           const opacity = pose.wreck ? 1 - ease((age - 830) / 320)
