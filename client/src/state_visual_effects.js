@@ -137,6 +137,8 @@ export class VisualEffectBuffers {
       if (eventTimes && i && now !== eventTimes[i - 1]) burstIndices.clear();
       if (ev && ev.e === EVENT.ATTACK && typeof ev.from === "number" && typeof ev.to === "number") {
         const targetPos = eventTargetPos(ev);
+        const next = events[i + 1];
+        const missed = next?.e === EVENT.MISS && next.to === ev.to;
         let cannon;
         if (ev.weaponKind === WEAPON_KIND.TANK_CANNON || ev.weaponKind === WEAPON_KIND.ANTI_TANK_GUN) {
           const source = ev.reveal ?? entityById?.(ev.from);
@@ -146,8 +148,6 @@ export class VisualEffectBuffers {
             // Match DirectShotStore using center distance, even for a near-face strike.
             const range = Math.hypot(end.x - source.x, end.y - source.y);
             const durationMs = Math.max(1, Math.ceil(range * TICK_HZ / 2100)) * 1000 / TICK_HZ;
-            const next = events[i + 1];
-            const missed = next?.e === EVENT.MISS && next.to === ev.to;
             const contact = !missed && target && !target.shotReveal && !target.aboveFogReveal
               ? hullContact({ fromX: source.x, fromY: source.y, model: experimentalGraphicsEnabled }, target, tileSize)
               : null;
@@ -175,6 +175,7 @@ export class VisualEffectBuffers {
             to: ev.to,
             targetPos: targetPos || (daoTarget ? { x: daoTarget.x, y: daoTarget.y } : null),
             cannon,
+            missed,
             daoOwner: daoShooter?.owner ?? null,
             daoOrigin: daoShooter ? { x: daoShooter.x, y: daoShooter.y } : null,
             weaponKind: normalizedWeaponKind(ev.weaponKind),

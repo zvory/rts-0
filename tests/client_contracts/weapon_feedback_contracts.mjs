@@ -1,6 +1,9 @@
 // tests/client_contracts/weapon_feedback_contracts.mjs
 // Weapon identity hints must affect visual feedback without making clients depend on them.
 
+import { RecordingGraphics } from "./pixi_fakes.mjs";
+import { VisualEffectBuffers } from "../../client/src/state_visual_effects.js";
+import { _drawMuzzleFlashes } from "../../client/src/renderer/muzzle_feedback.js";
 import { assert } from "./assertions.mjs";
 import { GameState } from "../../client/src/state.js";
 import { EVENT, KIND, SETUP, STATE, WEAPON_KIND } from "../../client/src/protocol.js";
@@ -220,4 +223,26 @@ const start = {
   });
   assert(state.liveMuzzleFlashes(performance.now()).length === 1, "unknown weapon hint still creates normal muzzle feedback");
   assert(state.weaponRecoil(7, KIND.RIFLEMAN, performance.now()) > 0, "unknown weapon hint preserves attacker-kind recoil fallback");
+}
+
+{
+  const gun = { id: 1, kind: KIND.MACHINE_GUNNER, x: 0, y: 50 };
+  const tank = { id: 2, kind: KIND.TANK, x: 160, y: 50 };
+  const shot = { e: EVENT.ATTACK, from: 1, to: 2, weaponKind: WEAPON_KIND.MACHINE_GUNNER_MG,
+    shotOrigin: [0, 50], toPos: [135, 50] };
+  function sparks(age, target = tank, events = [shot]) {
+    const effects = new VisualEffectBuffers();
+    const entityById = id => id === 1 ? gun : target;
+    effects.applySnapshotEvents(events, 0, entityById);
+    const g = new RecordingGraphics();
+    _drawMuzzleFlashes.call({ visualNow: () => age, _feedbackGfx: g }, {
+      entityById, liveMuzzleFlashes: now => effects.liveMuzzleFlashes(now),
+    });
+    return g.calls.filter(([op, x]) => op === "lineTo" && Math.abs(x - 135) < 9).length;
+  }
+  assert(sparks(30) === 0 && sparks(65) === 3 && sparks(150) === 0,
+    "vehicle sparks appear at the ray endpoint only briefly after arrival");
+  assert(!sparks(65, { ...tank, kind: KIND.RIFLEMAN }) && !sparks(65, null)
+    && !sparks(65, { ...tank, shotReveal: true }), "infantry and concealed targets have no sparks");
+  assert(!sparks(65, tank, [shot, { e: EVENT.MISS, to: 2 }]), "misses have no sparks");
 }

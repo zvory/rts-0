@@ -5,7 +5,7 @@ import {EXPERIMENTAL_RIFLEMAN_TRENCH} from "../config.js";
 import { STATS, TICK_HZ } from "../config.js";
 import { KIND, WEAPON_KIND } from "../protocol.js";
 import { gfxNoFill, gfxCircle, gfxStrokeLine, gfxFill, gfxStroke } from "./native_graphics.js";
-import { clamp01, rendererVisualNow } from "./shared.js";
+import { clamp01, isVehicleBodyKind, rendererVisualNow } from "./shared.js";
 import { attackFeedbackKindForWeapon, attackFeedbackOriginForWeapon } from "./attack_feedback_origin.js";
 import { muzzleFeedbackStyle } from "./weapon_feedback_style.js";
 import { isDiscipleProjectile } from "./disciple_projectiles.js";
@@ -130,15 +130,18 @@ export function _drawMuzzleFlashes(state, colorByOwner) {
       continue;
     }
 
+    const vehicleHit = !f.missed && target && !target.shotReveal && !target.aboveFogReveal
+      && isVehicleBodyKind(target.kind);
     if (feedbackKind === KIND.RIFLEMAN) {
       const end = f.targetPos || target;
-      if (end && !rifles.has(f.from)) {
+      if (end) {
         // Freeze the animated muzzle at launch. Match direct_shot.rs using world centers.
         const [x, y] = f.shotOrigin || [attacker.x, attacker.y];
         const range = Math.hypot(end.x - x, end.y - y);
         const ticks = Math.max(1, Math.ceil(range * TICK_HZ / 2700));
         const duration = ticks * 1000 / TICK_HZ;
-        if (age < duration) rifles.set(f.from, {
+        if (vehicleHit) drawBulletSparks(g, f, end, x, y, age - duration);
+        if (age < duration && !rifles.has(f.from)) rifles.set(f.from, {
           x: mx, y: my, dx: end.x - mx, dy: end.y - my,
           start: f.createdAt, end: f.createdAt + duration,
         });
@@ -149,8 +152,10 @@ export function _drawMuzzleFlashes(state, colorByOwner) {
       const dx = targetPos.x - sx, dy = targetPos.y - sy;
       const distance = Math.hypot(dx, dy);
       const head = Math.min(distance, age * 2.7);
+      if (vehicleHit) drawBulletSparks(g, f, targetPos, sx, sy, age - distance / 2.7);
       if (age * 2.7 < distance + 7.5) drawBullet(g, sx, sy, dx, dy, distance, head, 12);
     } else if (targetPos) {
+      if (vehicleHit) drawBulletSparks(g, f, targetPos, mx, my, age);
       gfxStrokeLine(g, mx, my, targetPos.x, targetPos.y,
         style.tracerWidth, style.tracerColor, style.tracerAlpha * fade);
       if (style.tracerCoreWidth > 0) {
@@ -198,6 +203,25 @@ function launchShell(shells, flash, now, {x, y}) {
   const end = start + cannon.durationMs;
   if (now < start || now >= end || shells.get(from)?.start === start) return;
   shells.set(from, {x, y, dx: cannon.toX - x, dy: cannon.toY - y, start, end});
+}
+
+// A brief fan back toward the shooter. Keep the spread stable across frames.
+function drawBulletSparks(g, flash, {x, y}, sx, sy, age) {
+  if (age < 0 || age >= 92) return;
+  const weapon = flash.weaponKind;
+  if (weapon !== WEAPON_KIND.MACHINE_GUNNER_MG && weapon !== WEAPON_KIND.SCOUT_CAR_MG
+      && weapon !== WEAPON_KIND.TANK_COAX && weapon !== WEAPON_KIND.RIFLEMAN_RIFLE) return;
+  const t = age / 92;
+  const seed = flash.from * 13 + flash.createdAt;
+  const angle = Math.atan2(sy - y, sx - x) + Math.sin(seed) * 0.45;
+  for (let i = -1; i <= 1; i++) {
+    const a = angle + i * 0.94;
+    const reach = (6 + 2 * Math.sin(seed + i * 4)) * (0.38 + 0.62 * t);
+    const tail = reach - 3.2 * (1 - t);
+    const ux = Math.cos(a), uy = Math.sin(a);
+    gfxStrokeLine(g, x + tail * ux, y + tail * uy, x + reach * ux, y + reach * uy,
+      0.95, i === 0 ? 0xfff8c5 : 0xffbf50, 0.98 * (1 - t));
+  }
 }
 
 function drawBullet(g, x, y, dx, dy, distance, head, offset) {
