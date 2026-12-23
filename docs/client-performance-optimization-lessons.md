@@ -1040,6 +1040,20 @@ terrain casters also changed overlapping impact flashes because each mask
 write replaces the previous opacity. Keep a separate shadow key per source
 part and page until batching preserves that order.
 
+### Rocket Truck shadows
+
+The sunlight mask writes solid coverage, so identical shapes can share a
+draw across model pages. The flash pass still visits each part in its
+original order using row indices into those shared buffers. Within the
+frame it reuses light projections at matching ground coordinates.
+
+Four order-balanced pairs on the same 4K setup above compared fe7e1e32f
+with cac132422. Nonblocking GPU fence throughput rose from 48.14 to 52.58
+completions/s (+9.2%). Mean p95 worker start interval fell from 24.08 to
+22.31 ms. All four pairs improved. A separate instrumented comparison
+measured 2,928 versus 1,685 WebGL draws per frame across the whole scene.
+Twelve deterministic frames matched exactly (seed `rocket-shadows`).
+
 ## Do not repeat these mistakes
 
 - Do not treat full SVG source parts or bindings as live PNG-route work.
