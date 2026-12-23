@@ -3037,7 +3037,11 @@ Current areas:
   in live matches and Back to Lobby in Lab/replay sessions. After a finished match, App resets the
   Lobby controller to the root browser before showing the lobby screen again. Lobby AI creation is
   exposed from the roster's team context, not as a duplicate global sidebar action. The in-match
-  debug status badge displays live and rolling one-minute FPS metrics from `MatchHealth`.
+  debug status badge uses `MatchHealth` to show completed renderer presentations per second
+  over the trailing second and minute, using elapsed match time for partial windows. Both rates
+  sample `PresentationCoordinator.displayedFrameCount`, which excludes superseded and failed
+  frames. Fixed capture resets the badge windows on exit. Host animation-frame gaps remain
+  separate diagnostics for network reports and profiling.
 - `input`: `input/` plus `replay_camera_input.js`; `input/camera_navigation.js` is the shared
   command-free camera gesture helper for live input and replay/observer wrappers. Locked native-cursor routing sends clicks through both settings chrome and the game screen, and preserves pressed-button state across macOS drag events for routed pointer moves and gameplay selection drags.
 - `renderer`: `renderer/`.

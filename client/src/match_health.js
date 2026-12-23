@@ -3,7 +3,8 @@ import { ClientPerformanceWindow } from "./client_performance_window.js";
 const LATENCY_ISSUE_MS = 180;
 const JITTER_ISSUE_MS = 20;
 const JITTER_WINDOW = 8;
-const FPS_WINDOW_MS = 60_000;
+const LIVE_FPS_WINDOW_MS = 1_000;
+const MINUTE_FPS_WINDOW_MS = 60_000;
 const COMMAND_BURST_BUCKET_MS = 250;
 
 export class MatchHealth {
@@ -21,8 +22,8 @@ export class MatchHealth {
     this.reportStartedAt = performance.now();
     this.reportStats = this.createReportStats();
     this.performanceWindow = new ClientPerformanceWindow();
-    this.frameSamples = [];
-    this.frameWindowTotalMs = 0;
+    this.presentationSamples = [];
+    this.liveStart = 0;
     this.health = {
       latencyMs: null,
       serverTickMs: null,
@@ -73,21 +74,13 @@ export class MatchHealth {
     this.lastCommandIssuedAt = null;
   }
 
-  noteFrameGap(frameGapMs, now = performance.now()) {
+  noteFrameGap(frameGapMs) {
     this.snapshotsThisFrame = 0;
     if (!Number.isFinite(frameGapMs) || frameGapMs < 0) return;
     this.performanceWindow.add(frameGapMs);
     this.reportStats.frameCount += 1;
     this.reportStats.frameTotalMs += frameGapMs;
     this.reportStats.frameGapMaxMs = Math.max(this.reportStats.frameGapMaxMs, frameGapMs);
-    if (frameGapMs <= 0 || !Number.isFinite(now)) return;
-    this.health.fps = 1000 / frameGapMs;
-    this.frameSamples.push({ at: now, gapMs: frameGapMs });
-    this.frameWindowTotalMs += frameGapMs;
-    this.pruneFrameSamples(now);
-    this.health.fpsOneMinute = this.frameWindowTotalMs > 0
-      ? this.frameSamples.length * 1000 / this.frameWindowTotalMs
-      : null;
   }
 
   noteCommandIssued(now = performance.now()) {
@@ -148,15 +141,36 @@ export class MatchHealth {
     if (removeCount > 0) this.commandIssueWindow.splice(0, removeCount);
   }
 
-  pruneFrameSamples(now) {
-    const cutoff = now - FPS_WINDOW_MS;
-    let removeCount = 0;
-    while (removeCount < this.frameSamples.length && this.frameSamples[removeCount].at < cutoff) {
-      this.frameWindowTotalMs -= this.frameSamples[removeCount].gapMs;
-      removeCount += 1;
+  resetPresentationRates() {
+    this.presentationSamples.length = 0;
+    this.liveStart = 0;
+    this.health.fps = null;
+    this.health.fpsOneMinute = null;
+  }
+
+  // Sample the coordinator's lifetime count independently of rAF and profiling resets.
+  // Keep the last count at or before each cutoff as the baseline for that window.
+  notePresentations(count, now) {
+    const samples = this.presentationSamples;
+    const last = samples.at(-1);
+    if (last && (now < last.at || count < last.count)) this.resetPresentationRates();
+    if (!samples.length || count !== last.count) samples.push({ at: now, count });
+
+    let expired = 0;
+    while (samples[expired + 1]?.at <= now - MINUTE_FPS_WINDOW_MS) expired++;
+    if (expired) {
+      samples.splice(0, expired);
+      this.liveStart = Math.max(0, this.liveStart - expired);
     }
-    if (removeCount > 0) this.frameSamples.splice(0, removeCount);
-    if (this.frameSamples.length === 0) this.frameWindowTotalMs = 0;
+    while (samples[this.liveStart + 1]?.at <= now - LIVE_FPS_WINDOW_MS) this.liveStart++;
+
+    const elapsed = now - samples[0].at;
+    this.health.fps = elapsed > 0
+      ? (count - samples[this.liveStart].count) * 1000 / Math.min(elapsed, LIVE_FPS_WINDOW_MS)
+      : null;
+    this.health.fpsOneMinute = elapsed > 0
+      ? (count - samples[0].count) * 1000 / Math.min(elapsed, MINUTE_FPS_WINDOW_MS)
+      : null;
   }
 
   noteSnapshotArrival(now, documentHidden, tick = null) {
@@ -229,7 +243,8 @@ export class MatchHealth {
     }
   }
 
-  publish() {
+  publish(displayedFrameCount, now = performance.now()) {
+    if (Number.isFinite(displayedFrameCount)) this.notePresentations(displayedFrameCount, now);
     this.statusBadge?.setMatchMetrics(this.metrics());
   }
 

@@ -1,7 +1,7 @@
 // Renderer-neutral presentation-frame contracts imported by ../client_contracts.mjs.
 
 import { assert } from "./assertions.mjs";
-import { runMatchCaptureFrame } from "../../client/src/frame_recovery.js";
+import { runMatchBenchmarkFrame, runMatchCaptureFrame } from "../../client/src/frame_recovery.js";
 import { renderFixedCaptureFrame } from "../../client/src/match_fixed_capture.js";
 import {
   PresentationFrameAssembler,
@@ -459,6 +459,18 @@ assertThrows(() => createGridSnapshot({ revision: 0, width: 2, height: 2, source
   const fixed = await renderFixedCaptureFrame(match, 724);
   assert(fixed.rendererFrame === match.presentationFrame.frameId && fixed.rendererFrame !== 999,
     "fixed capture awaits and returns the public acknowledged frame id instead of a renderer-private counter");
+  match.captureClock = null;
+  const badgeCounts = [];
+  match.health = { noteFrameGap() {}, refreshLatency() {}, publish(count) { badgeCounts.push(count); } };
+  match.camera.update = () => {};
+  match.input.update = () => {};
+  outcomeStatus = PRESENTATION_OUTCOME.SUPERSEDED;
+  await runMatchBenchmarkFrame(match, 726);
+  outcomeStatus = PRESENTATION_OUTCOME.PRESENTED;
+  await runMatchBenchmarkFrame(match, 728);
+  await runMatchBenchmarkFrame(match, 730);
+  assert(badgeCounts.join(",") === "2,2,3",
+    "the live badge samples only acknowledged presentations, excluding failures and superseded work");
   terminalRendererFailure = true;
   outcomeStatus = PRESENTATION_OUTCOME.FAILED;
   await runMatchCaptureFrame(match, 732);
