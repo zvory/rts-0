@@ -30,6 +30,14 @@ import { build as wind_adept } from "./kj_wind_adept.js";
 import { build as warrior } from "./kj_warrior.js";
 import { build as bow_novice } from "./kj_bow_novice.js";
 import { build as resourceDepot } from "./resource_depot_model.js";
+import { build as barracks } from "./barracks_model.js";
+import { build as trainingCentre } from "./training_centre_model.js";
+const buildingBuilders = {
+  [KIND.RESOURCE_DEPOT]: resourceDepot,
+  depot_lookout: (T) => resourceDepot(T, true),
+  [KIND.BARRACKS]: barracks,
+  [KIND.TRAINING_CENTRE]: trainingCentre,
+};
 const builders = {
   magic_adept, war_adept, wind_adept, warrior, bow_novice,
   tank,
@@ -208,8 +216,8 @@ export function createKjExperiment() {
     sun.shadow.dispose();
   }
   function buildRig(kind) {
-    const model = kind === KIND.RESOURCE_DEPOT || kind === "depot_lookout"
-      ? resourceDepot(THREE, kind === "depot_lookout")
+    const model = buildingBuilders[kind]
+      ? buildingBuilders[kind](THREE)
       : builders[kind](THREE, kind, mergeGeometries);
     const assets = new Set();
     model.root.traverse((part) => {

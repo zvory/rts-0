@@ -1098,6 +1098,13 @@ The in-game minimap and authoritative editor previews draw cliffs with a warm sa
 
 ## Barracks and training-centre raster grounding
 
+Completed Kriegsia Barracks and Training Centres in experimental graphics use the direct
+model pass once their atlas textures are ready. Each kind shares a scratch model with
+owner-tinted paint. The Barracks has three static huts. The Training Centre has a cutaway
+classroom and four targets that fold in sequence with visual time, independently of
+research and simulation. Both keep their soil and gameplay footprint. Construction and
+matches without the model renderer use the raster path.
+
 The approved `military-buildings-v1` sources use two 512-square fixed/team-paint frames, uniform
 four-pixels-per-world-pixel source packing and the existing 3x2 gameplay footprints.
 Runtime scaling uniformly fits the complete structural alpha envelope inside the legacy

@@ -518,6 +518,22 @@ try {
   nexus.factionId = "cultivators";
   renderer._drawBuilding(nexus, colorByOwner, state);
   strictAssert.deepEqual(models, [false, true], "only industrial depots route to the direct model");
+  const schoolModels = [];
+  renderer._kjExperiment.renderBuilding = (_, e, tint) => schoolModels.push([e.kind, tint]);
+  for (const kind of [KIND.BARRACKS, KIND.TRAINING_CENTRE]) {
+    const building = { ...military, kind, owner: 2 };
+    renderer._buildingPngRigAtlasTextures.set(kind, PIXI.Texture.from(kind));
+    renderer._experimentalGraphicsEnabled = true;
+    renderer._drawBuilding(building, colorByOwner, state);
+    renderer._drawBuilding({ ...building, buildProgress: 0.5 }, colorByOwner, state);
+    assert(renderer._liveRigPools.buildingRigs.get(building.id)?.container.alpha === 0.45,
+      "military construction retains the translucent raster");
+    renderer._experimentalGraphicsEnabled = false;
+    renderer._drawBuilding(building, colorByOwner, state);
+    renderer._buildingPngRigAtlasTextures.delete(kind);
+  }
+  strictAssert.deepEqual(schoolModels, [[KIND.BARRACKS, 0xc85050], [KIND.TRAINING_CENTRE, 0xc85050]],
+    "only completed military buildings with model graphics route to the direct renderer with owner tint");
   delete renderer._kjExperiment;
   renderer._buildingPngRigAtlasTextures.delete(nexusKey);
   renderer._drawBuilding(nexus, colorByOwner, state);
