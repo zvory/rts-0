@@ -97,7 +97,7 @@ function compact(cx, cy, r, time, id, wall = false) {
   for (let i = 0; i < 10; i++) {
     const angle = wall ? 0.97 * Math.sin(i * 2.4) : i * 2.4 + q * 0.5,
       d = i === 0 ? 0 : (0.27 + 0.33 * rnd()) * spread;
-    const size =
+    const size = (wall ? 0.65 : 1) *
       (i === 0 ? 0.58 : 0.25 + 0.21 * rnd()) * (0.42 + 0.58 * grow) * max(0, 1 - 1.68 * max(0, q - 0.19));
     const h = 0.09 + q * (0.4 + 0.85 * rnd()),
       heat = 1 - 2.95 * q + 0.22 * rnd() - 0.65 * d;
@@ -114,14 +114,14 @@ function compact(cx, cy, r, time, id, wall = false) {
       1.68 - 3.2 * q,
     );
   }
-  const core = 0.48 * max(0, 1 - q * 3.2);
+  const core = (wall ? 0.3 : 0.48) * max(0, 1 - q * 3.2);
   chunk(0, 0.09, 0.45, core, core * 1.22, core, 0.1, 3 * q, 14 - 9 * q, 1);
   // Slim tapered streaks break up into tumbling flecks
-  for (let i = 0; i < 48; i++) {
+  for (let i = 0; i < (wall ? 11 : 48); i++) {
     const angle = wall ? (rnd() - 0.5) * 2.25 : i * 2.4 + 0.27 * rnd(),
       life = 0.44 + 0.56 * rnd(),
       u = q / life;
-    const reach = wall ? 1.55 + 1.45 * rnd() : 1.08 + 0.78 * rnd(),
+    const reach = wall ? 0.85 + 1.1 * rnd() : 1.08 + 0.78 * rnd(),
       height = 0.09 + 0.51 * rnd(),
       width = 0.041 + 0.042 * rnd(),
       spin = rnd() * 10;

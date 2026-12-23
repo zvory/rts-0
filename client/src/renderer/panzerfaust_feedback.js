@@ -130,11 +130,15 @@ export function _drawPanzerfaustImpacts(state) {
   if (!state || typeof state.livePanzerfaustImpacts !== "function") return;
   const now = rendererVisualNow(this);
   const impacts = state.livePanzerfaustImpacts(now);
+  for (const impact of impacts) {
+    if (impact.strike) drawArmorStrike(g, impact, state.entityById?.(impact.strike.targetId), now - impact.createdAt);
+  }
   if (this._compactImpacts?.updatePanzerfaust(impacts, now)) return;
   if (!impacts.length) return;
 
   for (const impact of impacts) {
     const age = now - impact.createdAt;
+    if (impact.strike) continue;
     const t = clamp01(age / 720);
     const flashFade = 1 - smoothstep01(Math.max(0, t - 0.18) / 0.32);
     const dustFade = 1 - smoothstep01(Math.max(0, t - 0.32) / 0.68);
@@ -177,4 +181,43 @@ function drawJaggedRing(g, cx, cy, radius, points, seed, minScale, maxScale, wid
     path.push([x, y]);
   }
   gfxStrokePaths(g, [path], width, color, alpha);
+}
+
+// The flash belongs to the collision. The cooling spot rides the struck plate.
+function drawArmorStrike(g, hit, target, age) {
+  if (age < 0 || age >= 1250) return;
+  const strike = hit.strike;
+  const visible = target && !target.shotReveal && !target.aboveFogReveal;
+  if (!visible && age > 150) return;
+  const turn = visible ? (target.facing || 0) - strike.facing : 0;
+  const c = Math.cos(turn), s = Math.sin(turn);
+  const x = visible ? target.x + strike.dx * c - strike.dy * s : hit.x;
+  const y = visible ? target.y + strike.dx * s + strike.dy * c - 6 : hit.y;
+  const u = Math.cos(strike.angle + turn), v = Math.sin(strike.angle + turn);
+  const fade = 1 - smoothstep01(clamp01((age - 800) / 450));
+  const heat = 1 - clamp01(age / 650);
+  gfxStroke(g, 0);
+  function spot(offset, radius, color, alpha) {
+    gfxFill(g, color, alpha);
+    drawJaggedBlob(g, x + u * offset, y + v * offset, radius, 13, hit.seed, 0.76, 1.1);
+  }
+  spot(3, 5.7, 0x311c18, 0.62 * fade);
+  spot(3, 3.9, 0x130f11, fade);
+  if (heat > 0) {
+    spot(3, 3.6, 0xff4b10, heat);
+    spot(3, 2.7 * heat, 0xffcb47, heat);
+    spot(3, 1.7 + 0.9 * (1 - heat), 0x271413, 1 - heat ** 3);
+  }
+  // A very short tapered pulse along the incoming trajectory.
+  if (age < 150) {
+    const t = age / 150;
+    const reach = 6 + 10 * Math.sin(Math.PI * Math.min(1, t * 1.6));
+    for (const [width, color] of [[3.5, 0xff881c], [1.6, 0xfffee4]]) {
+      const w = width * (1 - t);
+      gfxFill(g, color, 1 - t * t);
+      gfxPoly(g, [x - u * 4, y - v * 4, x - v * w, y + u * w,
+        x + u * reach, y + v * reach, x + v * w, y - u * w]);
+    }
+  }
+  gfxNoFill(g);
 }

@@ -125,3 +125,20 @@ try {
 } finally {
   restore();
 }
+
+{
+  const hit = { ...impact, normal: Math.PI, strike: { targetId: 4, angle: 0, facing: 0, dx: -20, dy: 0 } };
+  function strikePolygons(age, target) {
+    const gfx = new RecordingGraphics();
+    _drawPanzerfaustImpacts.call({ _feedbackGfx: gfx, visualNow: () => hit.createdAt + age }, {
+      livePanzerfaustImpacts: () => [hit], entityById: () => target,
+    });
+    return gfx.calls.filter(([op]) => op === "drawPolygon").map(([, points]) => points);
+  }
+  const pulse = strikePolygons(50, { x: 340, y: 246, facing: 0 }).at(-1);
+  assert(pulse[4] > 332 && pulse[5] === 240, "pulse points into armor along incoming path");
+  const scar = strikePolygons(700, { x: 410, y: 260, facing: Math.PI / 2 });
+  assert(scar.length === 2 && scar[0].every((n,i) => Math.abs(n - (i % 2 ? 237 : 410)) < 7),
+    "cooled mark stays on the moving, rotating plate");
+  assert(!strikePolygons(700, null).length, "hidden vehicle leaves no floating mark");
+}

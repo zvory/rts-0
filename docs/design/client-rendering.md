@@ -914,7 +914,10 @@ Panzerfaust hits use an independent sprite pool at an 18 world-pixel visual radi
 For a launch aligned with a visible vehicle, the client intersects the incoming
 line with the oriented hull and tracks that contact while visible. A matching
 impact freezes the point and rotates a separate one-sided burst (cells 100–129)
-along the struck face’s outward normal. Impacts without a matched hull retain
+along the struck face’s outward normal. Eleven short fragments surround a
+150 ms inward pulse aligned with the shot. A cooling spot follows the visible
+plate as it moves and rotates, fading completely by 1.25 seconds. This is
+a visual cue only. Impacts without a matched hull retain
 the radial effect so they disclose no unseen firing direction. Damage, decals and visibility are unchanged.
 The flying round shares the loaded model’s warhead profile. The worker projects
 its faceted 3D mesh and deployed fins along the existing flight path, retaining

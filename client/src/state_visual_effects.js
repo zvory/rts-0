@@ -337,6 +337,7 @@ export class VisualEffectBuffers {
   addPanzerfaustImpact(ev, now = performance.now(), entityById) {
     if (!Number.isFinite(ev.x) || !Number.isFinite(ev.y)) return;
     let contact = null;
+    let strike;
     for (const [i, shot] of this.panzerfaustShots.entries()) {
       const target = shot.targetId != null && entityById?.(shot.targetId);
       if (target && !target.shotReveal && !target.aboveFogReveal && Math.hypot(target.x - ev.x, target.y - ev.y) <= 2) {
@@ -344,11 +345,18 @@ export class VisualEffectBuffers {
       } else if (Math.hypot(shot.toX - ev.x, shot.toY - ev.y) <= 2) {
         contact = shot.launchContact;
       } else continue;
+      if (contact) {
+        strike = {
+          targetId: shot.targetId, facing: target?.facing || 0,
+          dx: contact.x - ev.x, dy: contact.y + 6 - ev.y,
+          angle: Math.atan2(ev.y - shot.fromY, ev.x - shot.fromX),
+        };
+      }
       this.panzerfaustShots.splice(i, 1);
       break;
     }
     this.panzerfaustImpacts.push({
-      x: ev.x, y: ev.y, ...contact,
+      x: ev.x, y: ev.y, ...contact, strike,
       seed: Math.floor(ev.x * 29 + ev.y * 31 + now) >>> 0,
       createdAt: now,
     });
@@ -431,8 +439,7 @@ export class VisualEffectBuffers {
   }
 
   livePanzerfaustImpacts(now) {
-    const ttlMs = 720;
-    this.panzerfaustImpacts = this.panzerfaustImpacts.filter((f) => now - f.createdAt <= ttlMs);
+    this.panzerfaustImpacts = this.panzerfaustImpacts.filter((f) => now - f.createdAt <= (f.strike ? 1250 : 720));
     return this.panzerfaustImpacts;
   }
 
