@@ -1,3 +1,4 @@
+import { sync } from "./resident_stream.js";
 import { ModelOutline, supportVertices } from "./model_outline.js";
 
 // Bound per-draw palette memory. The renderer opens another group when full.
@@ -46,6 +47,11 @@ export class ModelBatches {
 
   // A visible part may skip models, or repeat a model for every tread shoe.
   register(batch, row, copies = 1) {
+    if (batch.streamOwner) {
+      batch.directSlots = batch.streamOwner.directSlots;
+      batch.directCopies = copies;
+      return;
+    }
     batch.directSlots ??= new Uint16Array(batch.instanceMatrix.count / copies);
     batch.directSlots[row] = this.targets.length - 1;
     batch.directCopies = copies;
@@ -154,7 +160,10 @@ export class ModelBatches {
   prepareBatches() {
     for (const batch of this.batches.values()) {
       batch.visible = batch.count > 0;
-      if (batch.visible) batch.instanceMatrix.needsUpdate = batch.instanceColor.needsUpdate = true;
+      if (batch.visible) {
+        if (!batch.streamOwner) sync(batch.instanceMatrix, batch.count);
+        sync(batch.instanceColor, batch.count);
+      }
     }
   }
 

@@ -160,12 +160,13 @@ export function bakeClips(T, human, clips, shoes, muzzle, kit, gunner) {
         if (!(batch.mask & visible)) continue;
         const index = batch.count++;
         models.register(batch, index);
+        batch.setColorAt(index, batch.paint);
+        if (batch.streamOwner) continue;
         const { matrix, row, weight } = transform(batch.mask);
         batch.setMatrixAt(index, matrix);
         const a = batch.instanceMatrix.array;
         a[index*16+3] = row;
         a[index*16+7] = weight;
-        batch.setColorAt(index, batch.paint);
       }
       if (shadow?.layer.addRig) {
         // Reuse the same immutable palette and caster geometry for each mask.
@@ -258,6 +259,9 @@ function compile(models, kind, parts, texture, entrenched) {
     batch.count = 0;
     batch.frustumCulled = false;
     batch.mask = group[0].mask;
+    // Parts with the same visibility mask also share the pose and roster.
+    batch.streamOwner = batches.find(part => part.mask === batch.mask);
+    if (batch.streamOwner) batch.instanceMatrix = batch.streamOwner.instanceMatrix;
     batch.paint = original.userData.teamPaint ? original.color : new T.Color(0xffffff);
     batches.push(batch);
     models.scene.add(batch);

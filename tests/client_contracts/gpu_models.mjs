@@ -22,7 +22,8 @@ class Stub {
   constructor(opts) {Object.assign(this,opts);}
   addChild() {}
   destroy() { assert.ok(!this.disposed); this.disposed = true; }
-  update() {}
+  update() { this.updates = (this.updates ?? 0) + 1; }
+  resize(width, height) { this.width = width; this.height = height; }
   setDataWithSize(data, size) { this.data = data; this.size = size; }
 }
 function rigLayer() {
@@ -102,8 +103,16 @@ for (const kind of ["tank", "scout_car", "command_car", "artillery", "mortar_tea
   }
   const rig = models.rigs.get(kind);
   models.prepareBatches();
+  assert.equal(rig.texture.image.height, 32);
+  const version = rig.texture.version;
+  models.prepareBatches();
+  assert.equal(rig.texture.version, version, "unchanged palette stays on GPU");
   for (const { mesh, copies } of rig.batches) {
     assert.equal(mesh.directCopies, copies);
+    if (mesh.streamOwner) {
+      assert.equal(mesh.streamOwner.directCopies, copies);
+      assert.equal(mesh.directSlots, mesh.streamOwner.directSlots);
+    }
     assert.equal(mesh.count, 24 * copies);
     assert.equal(mesh.directSlots[23], 23);
     if (!mesh.castShadow) continue;
@@ -151,13 +160,25 @@ for (const kind of ["tank", "scout_car", "command_car", "artillery", "mortar_tea
     assert.deepEqual(last.palette.slice(offset, offset + 16), new Float32Array(joint.node.matrixWorld.elements));
   }
   layer.modelBatches.flush({render(){}},null);
+  assert.equal(first.source.height, 128);
+  assert.equal(last.source.height, 1);
   assert.equal(first.mesh.geometry.instanceCount,128);
+  models.prepareBatches();
+  assert.equal(rig.texture.image.height, models.capacity);
+  assert.ok(rig.texture.version > version);
   assert.equal(first.count,0);
   assert.equal(last.mesh.geometry.instanceCount, 1);
   models.reset();
   models.push(stage, kind, {model}, false, {layer, x:1, y:0, scale:1, soil:0});
   layer.modelBatches.flush({render(){}}, null);
   assert.equal(first.mesh.geometry.instanceCount, 1);
+  assert.equal(first.source.height, 128, "keep storage after shrinking the roster");
+  const uploads = first.source.updates;
+  models.reset();
+  models.push(stage, kind, {model}, false, {layer, x:2, y:0, scale:1, soil:0});
+  layer.modelBatches.flush({render(){}}, null);
+  assert.equal(first.source.updates, uploads, "movement alone keeps local pose");
+  assert.equal(first.buffer.data[0], 2);
   assert.equal(last.mesh.visible, false, "unused overflow batch cannot cast stale shadows");
   layer.modelBatches.flush({render(){assert.fail("empty frame");}}, null);
   assert.equal(first.mesh.visible, false);

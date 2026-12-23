@@ -1,3 +1,4 @@
+import { publish } from "./resident_stream.js";
 import { isDiscipleKind } from "../protocol.js";
 import { COLORS } from "../config.js";
 
@@ -84,7 +85,7 @@ export class HpBarBatch {
     this.mesh.visible = this.count > 0;
     if (!this.count) return;
     this.mesh.geometry.instanceCount = this.count;
-    this.buffer.setDataWithSize(this.data, this.count * STRIDE, true);
+    publish(this.buffer, this.data, this.count * STRIDE);
   }
 
   destroy() {

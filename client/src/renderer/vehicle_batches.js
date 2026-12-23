@@ -1,3 +1,4 @@
+import { changed, heightFor, sync } from "./resident_stream.js";
 import { tankBelt, tracksGLSL } from "./tank_tracks.js";
 import { ModelBatches } from "./model_batches.js";
 import { supportVertices } from "./model_outline.js";
@@ -70,6 +71,9 @@ function compile(group, stage, projectedCasters) {
     const material = paletteMaterial(source, texture, tracks);
     const copies = tracks ? tankBelt.count : 1;
     const mesh = new T.InstancedMesh(geometry, material, capacity * copies);
+    // All materials on this rig have the same roster. Tracks require a
+    // different attribute divisor for the repeated tread instances.
+    mesh.streamOwner = batches.find(part => part.copies === copies)?.mesh;
     mesh.frustumCulled = false;
     if (!source.isMeshBasicMaterial && !source.transparent) {
       mesh.castShadow = mesh.receiveShadow = true;
@@ -148,11 +152,19 @@ export class VehicleBatches extends ModelBatches {
 
   prepareBatches() {
     for (const rig of this.rigs.values()) {
-      if (rig.count) rig.texture.needsUpdate = true;
+      if (rig.count) {
+        const resized = !rig.rows || rig.count > rig.rows;
+        if (resized) {
+          if (rig.rows) rig.texture.dispose();
+          rig.rows = heightFor(rig.count, this.capacity);
+          rig.texture.image.height = rig.rows;
+        }
+        if (changed(rig, rig.data, rig.stride * rig.count) || resized) rig.texture.needsUpdate = true;
+      }
       for (const { mesh, copies } of rig.batches) {
         mesh.visible = rig.count > 0;
         mesh.count = rig.count * copies;
-        if (mesh.visible && mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+        if (mesh.visible && mesh.instanceColor) sync(mesh.instanceColor, rig.count);
       }
     }
     super.prepareBatches();

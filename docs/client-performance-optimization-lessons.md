@@ -991,6 +991,36 @@ Revisit if the presentation code can emit a smaller set of native draw commands
 and retire display-tree behavior. Count the replacement code and benchmark the
 whole worker with effects enabled before attributing savings to removing a library.
 
+## GPU-resident instance streams and vehicle palettes
+
+At 81d6c219f the hybrid renderer already retains geometry, infantry clips and
+static terrain resources. We tested the remaining per-frame uploads in the
+fixed-roster Hellhole stream at 3840 × 2160 with experimental graphics and
+full shadows. Each trial used six serial, order-balanced pairs of separate
+12-second uncapped Chrome runs on Apple M5 Pro. Rates count completed GPU
+fences. P99 measures the interval between worker render starts. Both prototypes
+matched the baseline exactly on the same 12 deterministic UHD samples.
+
+1. Share projection data across material batches with identical rosters,
+   share infantry matrices within each mask and send only the changed span
+   of live attributes. Attribute subuploads fell from 1,107 to 310 calls/frame.
+   Throughput was essentially flat at 106.29 → 105.85 completions/s.
+2. Also grow vehicle pose textures by observed occupancy, skip unchanged shadow,
+   flash and health-bar instance uploads, and republish Pixi buffers on length
+   changes. Throughput rose 110.39 → 114.27 completions/s (+3.52%), with
+   P99 falling 14.42 → 13.50 ms. All six pairs favored the prototype on both.
+   The first four pairs alone gained 3.70%. After local cleanup the last two
+   pairs used a different static server binary on both arms with the same
+   offline stream. This comparison measures the combined changes. It does
+   not isolate the contribution of palette sizing.
+
+Separate 120-frame upload traces estimated 7.43 → 3.59 → 1.75 MB/frame for
+typed buffers plus vehicle pose textures. Submitted data volume does not
+measure GPU memory bandwidth. Instanced draws still processed around 19 million
+vertex/index references per frame across passes. The CPU still calculates live
+transforms and compares them with retained copies. This tests upload avoidance
+and sharing, leaving GPU-side simulation and draw generation untested.
+
 ## Do not repeat these mistakes
 
 - Do not treat full SVG source parts or bindings as live PNG-route work.
