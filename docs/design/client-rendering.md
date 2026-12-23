@@ -1148,6 +1148,9 @@ graphics once their atlases are ready. The Vehicle Works displays two unfinished
 and a turretless tank beneath three skylights. These are decorative poses of the unit rigs.
 The Gun Works has one chimney and a moving gantry. Fans and the gantry follow visual time
 independently of production. Both retain soil, owner tint and the 3x3 gameplay footprint.
+The Engineering Complex uses the same route. Its geodesic glass panels reveal a ground-floor
+laboratory. Four floor projectors sweep the dome while research progresses. The renderer
+resets pane colors and hides the beams on idle or waiting buildings before batching each pose.
 Construction and matches without the model renderer retain their raster path.
 
 The user-approved A1 sources in `industrial-buildings-v1` use two 1024-square fixed/team-paint

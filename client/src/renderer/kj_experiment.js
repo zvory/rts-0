@@ -34,7 +34,9 @@ import { build as resourceDepot } from "./resource_depot_model.js";
 import { build as barracks } from "./barracks_model.js";
 import { build as trainingCentre } from "./training_centre_model.js";
 import { factory, steelworks } from "./works_model.js";
+import { build as engineeringComplex } from "./engineering_complex_model.js";
 const buildingBuilders = {
+  [KIND.ENGINEERING_COMPLEX]: engineeringComplex,
   [KIND.FACTORY]: factory,
   [KIND.STEELWORKS]: steelworks,
   [KIND.RESOURCE_DEPOT]: resourceDepot,
@@ -96,7 +98,7 @@ export function createKjExperiment() {
       stage.add(model.root);
       stage.position.y = stage.rotation.y = 0;
       stage.scale.setScalar(1);
-      model.update(time, hexToInt(color));
+      model.update(time, hexToInt(color), entity);
       const fits = lighting.sync(renderer._map?.sun);
       sun.castShadow = groups.selfShadow =
         renderer._castShadowsEnabled && renderer._projectedUnitShadows?.unitShadowsEnabled === true && fits;

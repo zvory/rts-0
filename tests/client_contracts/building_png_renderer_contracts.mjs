@@ -1,3 +1,5 @@
+import * as THREE from "../../client/assets/experiments/rifleman-live-3d/three/three.module.js";
+import { build as engineeringComplex } from "../../client/src/renderer/engineering_complex_model.js";
 import { RESOURCE_DEPOT_VISUAL_SCALE } from "../../client/src/renderer/rigs/resource_depot_visual_scale.js";
 import { uprightWorldPoint } from '../../client/src/renderer/upright_unit_sprite.js';
 import strictAssert from "node:assert/strict";
@@ -518,7 +520,7 @@ try {
   nexus.factionId = "cultivators";
   renderer._drawBuilding(nexus, colorByOwner, state);
   strictAssert.deepEqual(models, [false, true], "only industrial depots route to the direct model");
-  const modelKinds = [KIND.BARRACKS, KIND.TRAINING_CENTRE, KIND.FACTORY, KIND.STEELWORKS];
+  const modelKinds = [KIND.BARRACKS, KIND.TRAINING_CENTRE, KIND.FACTORY, KIND.STEELWORKS, KIND.ENGINEERING_COMPLEX];
   const directModels = [];
   renderer._kjExperiment.renderBuilding = (_, e, tint) => directModels.push([e.kind, tint]);
   for (const kind of modelKinds) {
@@ -582,6 +584,43 @@ const blockedStartup = Renderer.prototype.startupAssetReadiness.call(readinessRe
 strictAssert.equal(blockedStartup.ready, false);
 strictAssert.equal(blockedStartup.failedAssets.length, 1);
 strictAssert.equal(blockedStartup.fallbackAssets.length, 1);
+
+// One scratch rig is shared by idle, waiting and researching buildings in the same frame.
+const savedCanvas = globalThis.OffscreenCanvas;
+try {
+  const gradient = { addColorStop() {} };
+  globalThis.OffscreenCanvas = class {
+    getContext() {
+      return { fillRect() {}, save() {}, restore() {}, transform() {},
+        createLinearGradient: () => gradient, createRadialGradient: () => gradient };
+    }
+  };
+  const rig = engineeringComplex(THREE);
+  function pose(time, entity) {
+    rig.update(time, 0x207bc1, entity);
+    rig.root.updateMatrixWorld();
+    const beams = [], glass = [];
+    rig.root.traverseVisible(part => {
+      if (!part.isMesh || !part.material.transparent) return;
+      if (part.material.blending === THREE.AdditiveBlending) beams.push(part.matrixWorld.toArray());
+      else glass.push(part.material.color.getHex());
+    });
+    return { beams, glass };
+  }
+  const idle = pose(0, {});
+  strictAssert.ok(idle.glass.length > 0);
+  strictAssert.deepEqual(idle.beams, []);
+  const active = pose(1, { prodProgress: 0.25 });
+  strictAssert.ok(active.beams.length > 0);
+  strictAssert.notDeepEqual(active.glass, idle.glass);
+  strictAssert.notDeepEqual(pose(1.3, { prodProgress: 0.27 }).beams, active.beams);
+  strictAssert.deepEqual(pose(1.3, { prodProgress: 0.27, prodWaiting: true }), idle);
+  pose(2, { prodProgress: 0.9 });
+  strictAssert.deepEqual(pose(2, {}), idle);
+} finally {
+  if (savedCanvas === undefined) delete globalThis.OffscreenCanvas;
+  else globalThis.OffscreenCanvas = savedCanvas;
+}
 
 console.log("building_png_renderer_contracts: ok");
 

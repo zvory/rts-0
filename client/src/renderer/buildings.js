@@ -190,7 +190,7 @@ function drawBuildingBody(e, colorByOwner, state, ts, w, h, underConstruction, b
   }
   if (usePngRig && !underConstruction && e.factionId !== "cultivators"
       && (e.kind === KIND.RESOURCE_DEPOT || e.kind === KIND.BARRACKS || e.kind === KIND.TRAINING_CENTRE
-        || e.kind === KIND.FACTORY || e.kind === KIND.STEELWORKS)
+        || e.kind === KIND.FACTORY || e.kind === KIND.STEELWORKS || e.kind === KIND.ENGINEERING_COMPLEX)
       && this._experimentalGraphicsEnabled && this._kjExperiment) {
     this._kjExperiment.renderBuilding(this, e, this._tintFor(e.owner, colorByOwner), rendererVisualNow(this) / 1000);
     return;
