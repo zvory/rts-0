@@ -353,7 +353,11 @@ share the worker's homography. With centered screen coordinates `(u,v)`, angle `
 focal distance `d=3*viewportHeight`, projection is
 `(u/(1-v*sin(a)/d), v*cos(a)/(1-v*sin(a)/d))`. Camera movement changes the sampled ground;
 there is no orbit or yaw. In the direct renderer the worker applies this projection
-to Pixi world vertices in the root framebuffer. The Pixi 8.19.0 WebGL2 shader adapter
+to Pixi world vertices in the root framebuffer. The half-viewport shift belongs to a plain
+parent of the world layer. Its translation persists across projected frames,
+leaving camera coordinates unchanged for picking and model projections.
+Flat and fallback presentations reset the parent to the identity. Screen
+overlays remain outside this parent. The Pixi 8.19.0 WebGL2 shader adapter
 changes homogeneous W and scales clip Y after the normal vertex shader. Pixi projects
 model anchors with the same denominator. Each 3D unit vertex also contributes its
 camera-facing depth relative to the model origin. For local screen offsets (dx,dy)
@@ -1151,6 +1155,10 @@ indices because the combined layer can exceed 65,535 vertices. Joined lines
 and polygons use Pixi's tessellation. Ground shadows stay in their original
 graphics layer with targeting rings. Atlas impacts and glows retain their
 separate pools and blend modes.
+
+Smoke screens use a separate colored mesh in the smoke layer. Clear it each
+frame, emit the same animated contours in depth order with their original
+opacity, and finish once after all screens. An empty frame hides the mesh.
 
 ### Bullet impacts
 

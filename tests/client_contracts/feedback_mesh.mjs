@@ -4,6 +4,7 @@ import { drawMortarDust, drawMortarFlight } from "../../client/src/renderer/mort
 import { drawRocketExhaust } from "../../client/src/renderer/rocket_truck_flight.js";
 import { drawPanzerfaustProjectile } from "../../client/src/renderer/panzerfaust_feedback.js";
 import { _drawMortarImpacts, _drawArtilleryImpacts } from "../../client/src/renderer/feedback.js";
+import { _drawSmokes } from "../../client/src/renderer/smoke_effect.js";
 
 let releases = 0;
 const P = {
@@ -117,4 +118,27 @@ for (const draw of [_drawMortarImpacts, _drawArtilleryImpacts]) {
 }
 air.destroy();
 assert.equal(releases, 2);
+// Smoke keeps its own layer, including the elevated contours at tilt.
+const smoke = feedbackMesh(P);
+const view = {
+  _smokeGfx: smoke, visualNow: () => 450,
+  world: { x: 0, y: 0, scale: { x: 1 } },
+  app: { renderer: { screen: { width: 640, height: 480 } } },
+};
+for (const tilt of [0, 35]) {
+  view._mapTiltDegrees = tilt;
+  smoke.clear();
+  _drawSmokes.call(view, { smokes: [{ id: 1, x: 230, y: 195, radiusTiles: 2 }] });
+  smoke.finish();
+  check(smoke);
+  const count = smoke.geometry.indexBuffer.data.length;
+  if (tilt) assert(count > 315);
+  else assert.equal(count, 315);
+  smoke.clear();
+  _drawSmokes.call(view, { smokes: [] });
+  smoke.finish();
+  assert(!smoke.visible);
+}
+smoke.destroy();
+assert.equal(releases, 4);
 console.log("Combat feedback stream checks passed");
