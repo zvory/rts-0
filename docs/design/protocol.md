@@ -2002,8 +2002,8 @@ restored keyframe to the target tick. Analysis state is not serialized separatel
 `attack` gains optional `shotOrigin: [x, y]`. When present, `toPos` is the fixed
 first-impact/range endpoint, not a live target center. Compact attacks append
 `shotOrigin` at slot 6: `[1, from, to, revealOrNull, toPosOrNull, weaponKindOrNull, shotOrigin]`.
-`to: 0` denotes a miss or an endpoint without a disclosed victim. Each MG cycle
-emits up to three ray events per viewer. The server resolves damage immediately and
+`to: 0` denotes a miss or an endpoint without a disclosed victim. Each MG shot
+emits at most one ray event per viewer on its firing tick. The server resolves damage immediately and
 the client animates short moving streaks along these fixed rays. Ordinary attacks
 omit the field. Version 56 remains decodable.
 
@@ -2011,7 +2011,7 @@ Prototype ray projection requires current team visibility in every tile intersec
 and omits impacts on victims hidden by fog, concealment, or smoke, including bodies whose edges
 cross into visible space. Rays crossing hidden space are also omitted
 rather than exposing hidden impact positions.
-Bursts that only hit traps or miss do not grant a shooter reveal; their rays are withheld
+Shots that only hit traps or miss do not grant a shooter reveal; their rays are withheld
 from enemies when the shooter is concealed. Smoke-hidden shooters are also withheld.
 This can hide some firing feedback at fog edges; it never changes authoritative damage.
 

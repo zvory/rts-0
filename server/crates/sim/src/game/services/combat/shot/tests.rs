@@ -88,7 +88,11 @@ fn direct_and_ray_weapons_share_reveal_attribution_alert_and_reload_effects() {
             && !source.is_active_at(205)));
         {
             let actual = entities.get(attacker).unwrap().weapon_cooldown(weapon.id);
-            let base: u32 = weapon.cooldown;
+            let base = if machine_gun::is_machine_gun(weapon.id) {
+                weapon.cooldown.div_ceil(3)
+            } else {
+                weapon.cooldown
+            };
             assert!(
                 (base.saturating_sub(1)..=base.saturating_add(2)).contains(&actual),
                 "reload {actual} outside jitter range around {base}"

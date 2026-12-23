@@ -1164,7 +1164,7 @@ policy is centralized instead of scattered through services.
   `attack_profile(kind) -> AttackProfile`, and weapon-aware direct damage/facing helpers such
   as `effective_damage_for_weapon(profile, victim_kind, base_dmg, victim_terrain) -> u32`. The
   Tank coax profile is a live secondary Tank weapon (`tank_coax`, 6 tiles, 4 damage, 12-tick
-  cooldown, small arms; the MG cone service replaces its shot with a three-ray burst). The Panzerfaust loaded-shot target predicate
+  cycle, small arms). The Panzerfaust loaded-shot target predicate
   for Scout Cars, Tanks, and Command Cars lives here as rules vocabulary while the one-shot state machine stays in
   the sim combat service.
 - `rules::target` — pure `TargetFacts` snapshots for target policy consumers. Facts include unit,
@@ -2167,7 +2167,7 @@ auto-acquisition and firing otherwise use the smoke-aware LOS query; explicit at
 stationary behind terrain, smoke, or entity blockers and cannot fire until the shot is clear. Direct-fire shot
 projection also checks hard entity blockers: tanks and non-Tank-Trap building footprints intercept
 shots, while Tank Traps do not. Forest direct-fire blocking also applies to secondary weapons,
-Panzerfaust launch checks, and machine-gun burst endpoints through the shared LOS service.
+Panzerfaust launch checks, and machine-gun shot endpoints through the shared LOS service.
 
 `Game` samples raw live fog per player every second simulation tick (15 Hz). Command validation,
 combat targeting, event visibility, building-memory refreshes, and snapshots all consume the same
@@ -2323,14 +2323,14 @@ movement miss rolls, and Tank HE splash. Detached mortar and Panzerfaust project
 retain their launch/impact lifecycles.
 
 `services/combat/machine_gun.rs` specializes trajectory resolution and fog-safe ray events,
-returning victim outcomes to the shared lifecycle rather than owning reveal or reload effects.
-It resolves three first-hit rays for each Machine Gunner,
-Scout Car, and Tank coax firing cycle. It reuses the tick spatial grid, body geometry,
-and terrain/smoke LOS. Burst-local hit totals and rays are temporary derived values;
-there is no new durable projectile state or Game API. Damage is aggregated per victim
-and multiplied by the rules-owned 0.6 ray damage scalar (20% above the original 0.5),
-then rounded once to the nearest whole point before existing protection rounding,
-with a minimum of 1 damage per hit victim. Building
+returning the victim outcome and next reload interval to the shared lifecycle.
+Each Machine Gunner, Scout Car and Tank coax shot resolves a single ray against
+the current tick spatial grid, body geometry, and terrain/smoke LOS.
+CombatState checkpoints the jittered cycle length, shot index, and up to two prior
+victim IDs. These preserve the three-shot aim pattern and per-victim rounding.
+Each hit deals the difference between the new and previous protected cycle totals
+using current protection and the rules-owned 0.6 damage scalar. A nonempty hit
+total has a one-point floor. Building
 aim uses the nearest footprint surface, matching acquisition and stopping distance. See the balance prototype section and compact
 version-57 attack ray contract for tuning and per-viewer projection.
 

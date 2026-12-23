@@ -957,7 +957,7 @@ the gun and commander separately using interpolated authoritative `commanderFaci
 draws above the turret. `commanderFacing` is admitted by the presentation entity schema so the
 worker receives its independent angle. The `coaxMuzzle` anchor uses the independent gun transform so
 MG tracers/flashes follow its barrel rather than the cannon. Cannon recoil carries the entire
-roof assembly. MG bursts reuse the Scout Car’s 160 ms recoil envelope and 6.5-world-pixel
+roof assembly. MG shots reuse the Scout Car’s 90 ms recoil envelope and 6.5-world-pixel
 backward translation along `commanderFacing`, without kicking the hull or cannon. Separate
 client recoil records keep overlapping cannon and MG shots independent. The frame’s
 `pixiCompatibility.poses[].coaxRecoil` and `coaxRecoilPhase` carry the sampled MG envelope

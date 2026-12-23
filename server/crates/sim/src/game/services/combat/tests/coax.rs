@@ -68,17 +68,13 @@ fn tank_coax_fires_in_arc_with_small_arms_damage_and_weapon_event() {
 
     assert_eq!(
         worker_hp_before - entities.get(worker).expect("worker should exist").hp,
-        7,
-        "three seeded burst rays should hit this infantry target"
+        2,
+        "only the aimed bullet should fire on this tick"
     );
     let tank_entity = entities.get(tank).expect("tank should exist");
     {
         let actual = tank_entity.weapon_cooldown(combat_rules::WeaponKind::TankCoax);
-        let base: u32 = 12;
-        assert!(
-            (base.saturating_sub(1)..=base.saturating_add(2)).contains(&actual),
-            "reload {actual} outside jitter range around {base}"
-        );
+        assert!((4..=5).contains(&actual));
     };
     assert_eq!(
         tank_entity.weapon_cooldown(combat_rules::WeaponKind::TankCannon),
@@ -87,7 +83,7 @@ fn tank_coax_fires_in_arc_with_small_arms_damage_and_weapon_event() {
     );
     assert_eq!(
         attack_weapon_kinds(&events, 1, tank),
-        vec!["tank_coax".to_string(); 3]
+        vec!["tank_coax".to_string()]
     );
 }
 
@@ -121,7 +117,7 @@ fn clear_obstacle_area_coax_bullets_can_be_intercepted_by_infantry() {
 
     assert_eq!(
         entities.get(worker).expect("worker should exist").hp,
-        worker_hp - 7
+        worker_hp - 2
     );
     assert_eq!(entities.get(trap).expect("trap should exist").hp, trap_hp);
 }
@@ -153,14 +149,7 @@ fn moving_breakthrough_halves_tank_coax_cooldown() {
             .get(tank)
             .expect("tank should survive")
             .weapon_cooldown(combat_rules::WeaponKind::TankCoax);
-        let base: u32 = combat_rules::weapon_profile(combat_rules::WeaponKind::TankCoax)
-            .expect("coax profile should exist")
-            .cooldown
-            / 2;
-        assert!(
-            (base.saturating_sub(1)..=base.saturating_add(2)).contains(&actual),
-            "reload {actual} outside jitter range around {base}"
-        );
+        assert!((2..=3).contains(&actual));
     };
 }
 
@@ -189,16 +178,16 @@ fn tank_coax_attack_events_remain_fog_projected() {
 
     assert_eq!(
         worker_hp_before - entities.get(worker).expect("worker should exist").hp,
-        7
+        2
     );
     assert_eq!(
         attack_weapon_kinds(&events, 1, tank),
-        vec!["tank_coax".to_string(); 3],
+        vec!["tank_coax".to_string()],
         "the attacker team should receive coax feedback"
     );
     assert_eq!(
         attack_weapon_kinds(&events, 2, tank),
-        vec!["tank_coax".to_string(); 3],
+        vec!["tank_coax".to_string()],
         "the visible victim owner should receive coax feedback"
     );
     assert!(
@@ -280,7 +269,7 @@ fn tank_coax_pairwise_precedence_alternates_by_tick() {
 }
 
 #[test]
-fn tank_coax_burst_does_not_reach_a_body_beyond_weapon_range() {
+fn tank_coax_shot_does_not_reach_a_body_beyond_weapon_range() {
     let map = open_map(16);
     let mut entities = EntityStore::new();
     let tank = entities
@@ -304,7 +293,7 @@ fn tank_coax_burst_does_not_reach_a_body_beyond_weapon_range() {
 
     assert_eq!(
         primary_before - entities.get(primary).expect("primary should exist").hp,
-        7
+        2
     );
     assert_eq!(
         secondary_before - entities.get(secondary).expect("secondary should exist").hp,
@@ -345,13 +334,13 @@ fn tank_coax_prioritizes_infantry_over_nearer_fallback_targets() {
 
     assert_eq!(
         infantry_hp_before - entities.get(infantry).expect("infantry should exist").hp,
-        7,
-        "infantry-priority aim should send three seeded rays into the infantry"
+        2,
+        "infantry-priority aim should send one aimed shot into the infantry"
     );
     assert_eq!(
         entities.get(nearer_tank).expect("tank should exist").hp,
         tank_hp_before,
-        "seeded spread rays miss the nearer vehicle while aiming at infantry"
+        "the aimed shot misses the nearer vehicle while aiming at infantry"
     );
 }
 
@@ -466,7 +455,7 @@ fn tank_cannon_and_coax_same_tick_emit_cannon_before_coax() {
         attack_weapon_kinds(&events, 1, tank),
         [
             vec!["tank_cannon".to_string()],
-            vec!["tank_coax".to_string(); 3]
+            vec!["tank_coax".to_string()]
         ]
         .concat(),
         "Tank cannon attack feedback must be emitted before the same-tick coax feedback"
@@ -480,7 +469,7 @@ fn tank_cannon_and_coax_same_tick_emit_cannon_before_coax() {
             "reload {actual} outside jitter range around {base}"
         );
     };
-    assert!((11..=14).contains(&tank_entity.weapon_cooldown(combat_rules::WeaponKind::TankCoax)));
+    assert!((3..=5).contains(&tank_entity.weapon_cooldown(combat_rules::WeaponKind::TankCoax)));
 }
 
 #[test]
@@ -512,7 +501,7 @@ fn tank_coax_does_not_mutate_tank_target_or_path_state() {
 
     assert_eq!(
         worker_hp_before - entities.get(worker).expect("worker should exist").hp,
-        7
+        2
     );
     let tank_entity = entities.get(tank).expect("tank should exist");
     assert_eq!(

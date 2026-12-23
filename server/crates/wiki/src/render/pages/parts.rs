@@ -170,7 +170,7 @@ pub fn human(raw: &str) -> String {
     out
 }
 
-/// Damage of one attack against a target row as (worst, best): machine-gun bursts range from
+/// Damage of one attack against a target row as (worst, best): machine-gun cycles range from
 /// the aimed ray alone to every ray hitting.
 pub(super) fn row_hit(row: &Value) -> (f64, f64) {
     match (n(row, "burstMin"), n(row, "burstMax")) {
@@ -231,7 +231,7 @@ pub(super) fn weapon_dmg_text(wv: &Value) -> String {
         return fmt(nz(wv, "dmg"));
     }
     format!(
-        "{}–{} <span class=\"muted\">per burst ({} bullets × {}% of {})</span>",
+        "{}–{} <span class=\"muted\">per cycle ({} bullets × {}% of {})</span>",
         fmt(nz(burst, "min")),
         fmt(nz(burst, "max")),
         fmt(nz(burst, "rays")),
@@ -829,7 +829,7 @@ pub(super) fn damage_taken_table(w: &Wiki, target: &str) -> String {
                 if lo == hi {
                     fmt(hi)
                 } else {
-                    format!("{}–{} <span class=\"muted\">burst</span>", fmt(lo), fmt(hi))
+                    format!("{}–{} <span class=\"muted\">cycle</span>", fmt(lo), fmt(hi))
                 },
                 cell,
                 k,

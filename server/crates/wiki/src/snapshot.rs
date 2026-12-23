@@ -330,8 +330,8 @@ fn requirement(req: TechRequirement) -> Value {
     }
 }
 
-/// Weapons the simulation fires as machine-gun bursts (mirrors `is_machine_gun` in
-/// sim/src/game/services/combat/machine_gun.rs): MG_BURST_BULLETS rays, the first aimed at the
+/// Weapons the simulation fires as machine-gun cycles (mirrors `is_machine_gun` in
+/// sim/src/game/services/combat/machine_gun.rs): MG_CYCLE_BULLETS rays, the first aimed at the
 /// target, each hit worth MG_RAY_DAMAGE_MULTIPLIER of the profile damage, summed before armor.
 /// The burst constants are read by name at run time, so rules versions without them still export.
 /// (Matched by stable id, so versions without one of these weapons still compile.)
@@ -349,7 +349,7 @@ struct Burst {
 
 fn burst_rules(consts: &HashMap<String, f64>) -> Option<Burst> {
     Some(Burst {
-        rays: *consts.get("MG_BURST_BULLETS")? as u32,
+        rays: *consts.get("MG_CYCLE_BULLETS")? as u32,
         multiplier: *consts.get("MG_RAY_DAMAGE_MULTIPLIER")? as f32,
     })
 }

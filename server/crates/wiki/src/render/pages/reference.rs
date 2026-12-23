@@ -10,7 +10,7 @@ pub(super) fn weapons_page(w: &Wiki) {
     let facing = get(w.cur(), "facing");
     let _ = write!(
         h,
-        "<ul><li><b>Armored</b> targets take 25% damage from weapons without armor penetration (AP). AP restores part of it.</li><li><i>Facing</i> weapons deal ×{} / ×{} / ×{} to a Tank's front / side / rear.</li><li>Machine guns fire bursts, so their damage is a range.</li></ul><p>Full rules: <a href=\"mechanics-combat.html\">Combat</a>.</p>",
+        "<ul><li><b>Armored</b> targets take 25% damage from weapons without armor penetration (AP). AP restores part of it.</li><li><i>Facing</i> weapons deal ×{} / ×{} / ×{} to a Tank's front / side / rear.</li><li>Machine gun damage covers three evenly spaced shots per cycle.</li></ul><p>Full rules: <a href=\"mechanics-combat.html\">Combat</a>.</p>",
         fmt(nz(facing, "front")),
         fmt(nz(facing, "side")),
         fmt(nz(facing, "rear"))

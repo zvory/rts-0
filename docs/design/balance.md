@@ -28,7 +28,7 @@ tank coax, mortar/artillery fire, and Ekat Line Shot. Rocket Truck barrage reloa
 first-shot readiness, windups, projectile travel, and barrage unload duration are unchanged.
 The disposable Panzerfaust rocket has no repeat cooldown; its rifle follows the doubled cadence.
 The infantry Machine Gunner fires 20% faster than that cadence: 10 ticks instead of 12.
-Scout Car MG and Tank coax retain 12-tick cooldowns.
+Scout Car MG and Tank coax retain 12-tick cycles for three evenly spaced shots.
 Rifleman and Panzerfaust physical radii are 9.9 px (formerly 9); Machine Gunner radius is
 11 px (formerly 10). Collision, placement and client ground-selection footprints use these
 10% larger radii. Directional infantry art, shadows, muzzle offsets, click rectangles and
@@ -828,27 +828,24 @@ snapshot immediately while the remaining players keep playing; final match resol
 
 ## Machine-gun cone
 
-The infantry Machine Gunner has a 10-tick firing cycle (20% faster than 12 ticks);
-Scout Car MG and Tank coax retain their 12-tick cycles. Acquisition ranges are unchanged. Each cycle emits three simultaneous server rays. The first
-is aimed at the selected target (the nearest footprint surface for buildings); the other two are uniformly random over a
-20-degree full cone centered on that target. Each bullet
-contributes 60% of the profile damage (2.4 MG/coax, 3.6 Scout Car), a 20% increase
-from the previous half-damage rays. Damage sums per victim and rounds to the nearest
-whole point once per burst before protection reductions. The nominal maximum emitted
-DPS is 21.6/27/18 for Machine Gunner/Scout Car MG/Tank coax respectively; actual HP damage reflects integer rounding. A clear center ray hits the selected target;
-terrain, smoke, or another body can still intercept it. Spread rays may hit that
-target, another target, or nothing.
+The Machine Gunner, Scout Car MG and Tank coax fire one bullet at a time.
+Their base cycles last 10, 12 and 12 ticks respectively. Split each modified,
+jittered cycle across three gaps as evenly as possible, longer gaps first.
+Each shot requires a current legal target and checks the current line of fire.
+The first shot aims at the target (nearest surface for buildings), the next two
+scatter uniformly over a 20-degree cone. Retargeting does not reset the cycle.
+Each bullet contributes 60% of profile damage (2.4 MG/coax, 3.6 Scout Car).
+Nominal maximum emitted DPS remains 21.6/27/18 respectively before jitter and rounding.
 
 The nearest targetable enemy body or building absorbs each bullet. Friendly infantry
 is transparent; friendly Tanks and sight-blocking buildings absorb without damage,
 except an explicitly commanded self-attack. Neutral obstacles intercept when explicitly
-targeted. Rays stop at opaque terrain, smoke, or weapon range. Damage sums per victim
-within a simultaneous burst before existing integer armor, cover, and entrenchment
-reductions, with a minimum of 1 damage for a burst that hits an eligible victim; lethal
-overkill stays on that victim. Misses and friendly blockers take no damage. Existing non-MG
-damage is unchanged.
-The three cosmetic yellow tracers launch 20 ms apart, with 2,700 world pixels/second
-travel, a 7.5-pixel tail, and a 1.1-pixel stroke. Server damage is immediate.
+targeted. Rays stop at opaque terrain, smoke, or weapon range. Each hit immediately applies the increase in the victim's rounded cycle total
+after armor, cover and entrenchment, with a one-point floor on the total.
+This preserves damage for equal hit counts against unchanged protection.
+Later bullets can hit a different body after a kill. Misses and friendly blockers
+take no damage. Each shot launches one yellow tracer at 2,700 world pixels/second
+with a 7.5-pixel tail and 1.1-pixel stroke.
 
 Riflemen and Panzerfaust troops fire individual rifle bullets at 2,700 world pixels/second.
 The server locks the victim and rolls misses at launch. Damage applies after the
