@@ -378,26 +378,25 @@ The server treats every client as potentially hostile. Scout Planes are exposed 
   ring that has any (so units exit the rally-facing side), and the new unit is immediately given
   the first rally stage as its active move/attack-move order plus later stages as queued orders;
   with no rally plan the legacy first-found candidate is used and the unit spawns idle.
-- **Unit collision**: Moving units of every kind add the same small, terrain-legal sideways nudge
-  to an overlapping stationary blocker ahead of them. The nudge is half the overlap clamped to
-  4–16 world pixels (a 2–8 pixel nudge); moving blockers and ghost workers are exempt. Existing
-  footing weights still govern ordinary separation.
+- **Unit collision**: Friendly overlap correction uses representative loaded masses in kg.
+  Foot units default to 100, mortar teams 400, AT guns 1,425, command cars 3,000, scout cars
+  and artillery 5,000, rocket launchers 7,500 and tanks 25,000. Stance multiplies this mass
+  by 3 for firm footing, 8 while bracing or deployed and 60 for rooted combatants. Heavy
+  equipment already contributes its mass. Steering and ability forces keep their own scale.
+  Each side takes the other side’s weight divided by the total. At 10:1 or above the lighter
+  side takes the full correction. Terrain can still force the other side to absorb a blocked
+  correction. The existing firing-vehicle priority runs first.
+  A moving unit meeting a stationary blocker ahead adds half the overlap clamped to 2–8 px
+  as a lateral nudge. An equal or lighter blocker takes the full nudge. A heavier blocker
+  takes twice its correction fraction and the mover takes the rest in the opposite direction.
+  Each nudge needs legal terrain. Rooted blockers and ghost workers remain exempt.
   `services::movement::resolve_collisions` runs after production each tick and
   pair-wise pushes overlapping mobile units apart using `services::geometry::unit_body_overlap`.
   Infantry resolve as circles while tanks resolve from their oriented hulls, so a tank front/back or
   side contact separates on the actual hull axis instead of the center-to-center circle direction.
-  Workers in `GatherPhase::Harvesting` or `BuildPhase::Constructing` are ghost pass-through units:
-  they neither push nor are pushed, which keeps walking units from being deadlocked by miners or
-  active builders. All other mobile-unit pairs split overlap by footing resistance, so braced or
-  deployed support weapons and tanks hold ground better than soft moving infantry while equal-profile
-  units still split pushes evenly. Moving tanks therefore displace idle soft infantry more readily,
-  braced weapons hold ground, and tank-vs-tank contacts tend to stop or reverse along the hull axis
-  rather than slide sideways past each other. Push targets are accepted only when the same
-  standability layer says the resulting body position is legal; blocked pushes are skipped or
-  absorbed by the other side. `Game::assert_invariants` then asserts that no two non-ghost mobile
-  unit bodies overlap by more than `OVERLAP_TOLERANCE_PX` (residue from pushes that landed against
-  impassable terrain or building body clearance). Collision is deterministic overlap cleanup for
-  dynamic unit traffic; static correctness comes from standability checks before positions or
-  scaffolds are accepted.
+  Workers gathering, building, repairing or deconstructing have friendly pass-through.
+  The standability layer checks terrain and building clearance. A blocked push may transfer
+  to the other side. Enemy bodies can prevent separation and leave friendly traffic compressed.
+  The overlap invariant applies to opponents with tolerance for pre-existing overlaps.
 
 ---

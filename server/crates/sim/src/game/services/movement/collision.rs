@@ -89,7 +89,6 @@ pub(crate) fn resolve_collisions(
                 continue;
             };
             let ar = body.bounding_radius();
-            let a_profile = footing_profile(entity);
             let (ax_idx, ay_idx) = (entity.pos_x(), entity.pos_y());
 
             // Broad-phase: collect candidate neighbor ids using the (possibly stale) spatial
@@ -191,11 +190,12 @@ pub(crate) fn resolve_collisions(
                     moved_any |= moved;
                     continue;
                 }
-                let (a_lateral, b_lateral) = centerline_lateral_offsets(a_side, b_side, overlap);
+                let (a_share, b_share) = collision_push_shares(a_side, b_side);
+                let (a_lateral, b_lateral) =
+                    centerline_lateral_offsets(a_side, b_side, overlap, a_share, b_share);
                 // Both sides are non-ghost at this point: split overlap by resistance. If one
                 // side's weighted push lands on impassable terrain or a building footprint, the
                 // other side tries to absorb the blocked side's remaining share.
-                let (a_share, b_share) = collision_push_shares(a_profile, b_profile);
                 let a_base_target = (ax - nx * overlap * a_share, ay - ny * overlap * a_share);
                 let b_base_target = (bx + nx * overlap * b_share, by + ny * overlap * b_share);
                 let a_target = legal_lateral_target(occ, map, a_side, a_base_target, a_lateral);
@@ -319,11 +319,26 @@ fn centerline_lateral_offsets(
     a: CollisionSide,
     b: CollisionSide,
     overlap: f32,
+    a_share: f32,
+    b_share: f32,
 ) -> ((f32, f32), (f32, f32)) {
-    (
-        lateral_offset_one_way(b, a, overlap).unwrap_or((0.0, 0.0)),
-        lateral_offset_one_way(a, b, overlap).unwrap_or((0.0, 0.0)),
-    )
+    // Preserve the full passing nudge for equal peers. Redirect the portion a
+    // heavier blocker resists back onto the mover in the opposite direction.
+    let (offset, share, reverse) = if let Some(offset) = lateral_offset_one_way(a, b, overlap) {
+        (offset, b_share, false)
+    } else if let Some(offset) = lateral_offset_one_way(b, a, overlap) {
+        (offset, a_share, true)
+    } else {
+        return ((0.0, 0.0), (0.0, 0.0));
+    };
+    let yield_fraction = (2.0 * share).min(1.0);
+    let blocker = (offset.0 * yield_fraction, offset.1 * yield_fraction);
+    let mover = (blocker.0 - offset.0, blocker.1 - offset.1);
+    if reverse {
+        (blocker, mover)
+    } else {
+        (mover, blocker)
+    }
 }
 
 fn lateral_offset_one_way(
@@ -424,21 +439,38 @@ fn collision_axis_and_depth(
     ))
 }
 
-fn collision_push_shares(a_profile: FootingProfile, b_profile: FootingProfile) -> (f32, f32) {
-    match (a_profile, b_profile) {
-        (FootingProfile::Heavy, FootingProfile::Soft) => (0.0, 1.0),
-        (FootingProfile::Soft, FootingProfile::Heavy) => (1.0, 0.0),
-        (FootingProfile::Heavy, FootingProfile::Firm) => (0.1, 0.9),
-        (FootingProfile::Firm, FootingProfile::Heavy) => (0.9, 0.1),
-        _ => {
-            let a_resistance = footing_resistance(a_profile);
-            let b_resistance = footing_resistance(b_profile);
-            let total_resistance = a_resistance + b_resistance;
-            (
-                b_resistance / total_resistance,
-                a_resistance / total_resistance,
-            )
-        }
+// Representative loaded masses in kg. Heavy already has its equipment
+// included. Only stance bonuses multiply mass, leaving steering and spells
+// on their existing footing scale.
+fn collision_weight(kind: EntityKind, profile: FootingProfile) -> f32 {
+    let kg = match kind {
+        EntityKind::Tank => 25_000.0,
+        EntityKind::AntiTankGun => 1_425.0,
+        EntityKind::Artillery => 5_000.0,
+        EntityKind::RocketLauncher => 7_500.0,
+        EntityKind::ScoutCar => 5_000.0,
+        EntityKind::CommandCar => 3_000.0,
+        EntityKind::MortarTeam => 400.0,
+        _ => 100.0,
+    };
+    match profile {
+        FootingProfile::Heavy => kg,
+        _ => kg * footing_resistance(profile),
+    }
+}
+
+fn collision_push_shares(a: CollisionSide, b: CollisionSide) -> (f32, f32) {
+    let a = collision_weight(a.kind, a.profile);
+    let b = collision_weight(b.kind, b.profile);
+    // At a full order of magnitude of advantage, discard the small
+    // residual share so repeated contacts cannot walk the blocker away.
+    const HOLD_RATIO: f32 = 10.0;
+    if a >= HOLD_RATIO * b {
+        (0.0, 1.0)
+    } else if b >= HOLD_RATIO * a {
+        (1.0, 0.0)
+    } else {
+        (b / (a + b), a / (a + b))
     }
 }
 
