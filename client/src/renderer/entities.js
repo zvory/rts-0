@@ -1,3 +1,4 @@
+import { isModeledProductionBuilding } from "./buildings.js";
 import { OBSERVATION_POST_VISUAL_TOP } from "./rigs/observation_post_shadow_geometry.js";
 import { uprightWorldPoint } from "./upright_unit_sprite.js";
 import { drawCarriedItemRosette } from "./carried_items.js";
@@ -320,16 +321,9 @@ export function _hpBar(g, e, status = null, ownerColor = null, showHp = true, ow
     }
   }
   const depotLookout = e.kind === KIND.RESOURCE_DEPOT && e.observationPost === true
-    && this._buildingPngRigAtlasTextures?.has(e.kind);
+    && e.factionId !== "cultivators";
   if (depotLookout) topY = e.y - 93;
   if (e.kind === KIND.OBSERVATION_POST) topY = e.y + OBSERVATION_POST_VISUAL_TOP - 8;
-  const militaryRaster = [KIND.BARRACKS, KIND.TRAINING_CENTRE, KIND.FACTORY,
-    KIND.STEELWORKS, KIND.ENGINEERING_COMPLEX].includes(e.kind)
-    && this._buildingPngRigAtlasTextures?.has(e.kind);
-  if (militaryRaster) {
-    const visualTop = this._buildingPngRigDefinitions?.get(e.kind)?.anchors?.hp?.y;
-    if (Number.isFinite(visualTop)) topY = e.y + visualTop - 8;
-  }
   const barW = halfW * 2;
   const directional = renderedBoundedFrameStrip(this, e)
     || this._vehicleFrameStrip?.(e) || this._infantryFrameStrip?.(e);
@@ -390,7 +384,7 @@ export function _hpBar(g, e, status = null, ownerColor = null, showHp = true, ow
     }
     if (!g.rtsBatch && dividerCount > 0) g.rtsTicks.fill({ color: 0x000000, alpha: 0.95 });
   }
-  const barOrigin = directional || e.kind === KIND.OBSERVATION_POST || militaryRaster || depotLookout
+  const barOrigin = directional || e.kind === KIND.OBSERVATION_POST || isModeledProductionBuilding(e.kind) || depotLookout
     ? uprightWorldPoint(this, bodyAnchor, { x: barX, y: topY }) : { x: barX, y: topY };
   g.position.set(barOrigin.x, barOrigin.y);
   let color = Number.isFinite(ownerColor)

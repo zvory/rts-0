@@ -7,7 +7,6 @@ import { build as depot } from "../../client/src/renderer/resource_depot_model.j
 import { factory, steelworks } from "../../client/src/renderer/works_model.js";
 import * as THREE from "../../client/assets/experiments/rifleman-live-3d/three/three.module.js";
 import { build as engineeringComplex } from "../../client/src/renderer/engineering_complex_model.js";
-import { RESOURCE_DEPOT_VISUAL_SCALE } from "../../client/src/renderer/rigs/resource_depot_visual_scale.js";
 import { uprightWorldPoint } from '../../client/src/renderer/upright_unit_sprite.js';
 import strictAssert from "node:assert/strict";
 import fs from "node:fs";
@@ -17,7 +16,6 @@ import { fileURLToPath } from "node:url";
 import { HARVEST_TICKS, STATS, TICK_HZ } from "../../client/src/config.js";
 import { KIND } from "../../client/src/protocol.js";
 import { createBuildingRigDefinitions } from "../../client/src/renderer/rigs/building_routing.js";
-import { resolvePngSpriteTransform } from "../../client/src/renderer/rigs/png_transform.js";
 import { Renderer } from "../../client/src/renderer/index.js";
 import {
   createBuildingPngRigAtlases,
@@ -45,13 +43,7 @@ const expectedFootprints = new Map([
   [KIND.BARBED_WIRE, [1, 1]],
   [KIND.TANK_TRAP, [1, 1]],
   [KIND.TOURNAMENT_GROUNDS, [4, 4]],
-  [KIND.RESOURCE_DEPOT, [4, 4]],
-  [KIND.BARRACKS, [3, 2]],
-  [KIND.TRAINING_CENTRE, [3, 2]],
   [KIND.OBSERVATION_POST, [2, 2]],
-  [KIND.ENGINEERING_COMPLEX, [3, 3]],
-  [KIND.FACTORY, [3, 3]],
-  [KIND.STEELWORKS, [3, 3]],
   [KIND.STEEL_MINE, [1, 1]],
   [KIND.PUMP_JACK, [1, 1]],
 ]);
@@ -65,41 +57,10 @@ strictAssert.equal(depotFallback.anchors.hp.y, -64);
 
 const definitions = createBuildingPngRigDefinitions();
 const atlases = createBuildingPngRigAtlases();
-// Measure actual alpha coverage, then resolve the same sprite transform used by Pixi.
-// Preserve the registered ground anchor at the calibrated body scale.
-const depotAtlas = atlases.get(KIND.RESOURCE_DEPOT);
-const depotPixels = PNG.sync.read(fs.readFileSync(path.join(repoRoot, "client", depotAtlas.image.split("?")[0])));
-const depotEntity = { id: 903, kind: KIND.RESOURCE_DEPOT };
-const depotPose = sampleRigAnimation(definitions.get(KIND.RESOURCE_DEPOT), depotEntity,
-  createRigRenderContext(depotEntity, { now: 0 }));
-for (const sprite of depotAtlas.sprites) {
-  const frame = sprite.frame;
-  const bounds = alphaBounds(depotPixels, frame);
-  if (sprite.id === "sprite.base") {
-    strictAssert.equal(frame.originX, 320);
-    strictAssert.equal(frame.originY, 448);
-  }
-  if (sprite.id === "sprite.shadow") {
-    strictAssert.deepEqual(bounds, { minX: 12, minY: 9, maxX: 372, maxY: 376, count: 106187 });
-  }
-  const transform = resolvePngSpriteTransform(depotPose.parts[sprite.animationPart], frame, sprite);
-  for (const [axis, edges, origin, scale, pivot, position, footprint] of [
-    ["x", [bounds.minX, bounds.maxX], frame.originX, transform.scaleX, transform.pivotX, transform.x, 128],
-    ["y", [bounds.minY, bounds.maxY], frame.originY, transform.scaleY, transform.pivotY, transform.y, 128],
-  ]) {
-    for (const edge of edges) {
-      const originalNormalizedEdge = (edge - origin) * (128 * RESOURCE_DEPOT_VISUAL_SCALE / 384) / 128;
-      const renderedNormalizedEdge = ((edge - pivot) * scale + position) / footprint;
-      strictAssert.ok(Math.abs(renderedNormalizedEdge) <= 0.5, "depot structure fits legacy area");
-      strictAssert.ok(Math.abs(renderedNormalizedEdge - originalNormalizedEdge) < 1e-9,
-        `${sprite.id} ${axis} alpha edge preserves ground registration`);
-    }
-  }
-}
-
 strictAssert.equal(definitions.size, expectedFootprints.size + 1);
 strictAssert.equal(atlases.size, expectedFootprints.size + 1);
-for (const excludedKind of [KIND.DEPOT]) {
+for (const excludedKind of [KIND.DEPOT, KIND.BARRACKS, KIND.TRAINING_CENTRE, KIND.FACTORY,
+  KIND.ENGINEERING_COMPLEX, KIND.STEELWORKS, KIND.RESOURCE_DEPOT]) {
   strictAssert.equal(definitions.has(excludedKind), false);
   strictAssert.equal(atlases.has(excludedKind), false);
 }
@@ -170,22 +131,20 @@ for (const [kind, footprint] of expectedFootprints) {
         && sprite.frame.y + sprite.frame.h <= atlas.grid.height,
       `${kind}.${sprite.id} frame fits grid`,
     );
-    const expectedVisualScale = kind === KIND.RESOURCE_DEPOT ? RESOURCE_DEPOT_VISUAL_SCALE * 640 / 384 : kind === KIND.OBSERVATION_POST ? 1024 / 230 : kind === KIND.THREE_DAO_PAVILION || kind === KIND.TECHNIQUE_LIBRARY || kind === KIND.TOURNAMENT_GROUNDS || kind === KIND.PORTAL || kind === KIND.PROVEN_GROUNDS || kind === KIND.SHOP
+    const expectedVisualScale = kind === KIND.OBSERVATION_POST ? 1024 / 230 : kind === KIND.THREE_DAO_PAVILION || kind === KIND.TECHNIQUE_LIBRARY || kind === KIND.TOURNAMENT_GROUNDS || kind === KIND.PORTAL || kind === KIND.PROVEN_GROUNDS || kind === KIND.SHOP
       ? 1.1
       : kind === KIND.TANK_TRAP
         ? 16 / 9
         : kind === KIND.STEEL_MINE
         ? 1.35
         : 1;
-    const uniformMilitary = kind === KIND.BARRACKS || kind === KIND.TRAINING_CENTRE;
-    const uniformIndustrial = [KIND.FACTORY, KIND.STEELWORKS, KIND.ENGINEERING_COMPLEX].includes(kind);
     strictAssert.equal(
       sprite.frame.w / sprite.frame.pixelsPerUnitX,
-      uniformIndustrial || uniformMilitary ? sprite.frame.w / sprite.frame.pixelsPerUnitY : footprint[0] * 32 * expectedVisualScale,
+      footprint[0] * 32 * expectedVisualScale,
     );
     strictAssert.equal(
       sprite.frame.h / sprite.frame.pixelsPerUnitY,
-      uniformIndustrial || uniformMilitary ? sprite.frame.h / sprite.frame.pixelsPerUnitX : footprint[1] * 32 * expectedVisualScale,
+      footprint[1] * 32 * expectedVisualScale,
     );
   }
   strictAssert.equal(definition.parts.some((part) => part.id === "part.emblem"), hasEmblem);
@@ -237,36 +196,6 @@ for (const [kind, columns, size] of [[KIND.BARBED_WIRE, 1, 32], [KIND.TANK_TRAP,
   strictAssert.equal(closed, 2);
 }
 
-for (const kind of [KIND.BARRACKS, KIND.TRAINING_CENTRE, KIND.FACTORY, KIND.STEELWORKS, KIND.ENGINEERING_COMPLEX]) {
-  const atlas = atlases.get(kind), definition = definitions.get(kind);
-  const pixels = PNG.sync.read(fs.readFileSync(path.join(repoRoot, "client", atlas.image)));
-  strictAssert.equal(atlas.omitFootprintShadow, true);
-  strictAssert.equal(atlas.grid.columns, 2, "production atlas has no duplicated authoring slots");
-  for (const sprite of atlas.sprites) {
-    strictAssert.equal(sprite.frame.pixelsPerUnitX, sprite.frame.pixelsPerUnitY);
-    strictAssert.ok(sprite.frame.pixelsPerUnitY > 4, "oversized sprites are reduced uniformly");
-    const bounds = alphaBounds(pixels, sprite.frame);
-    strictAssert.ok(bounds.minX > 0 && bounds.minY > 0 && bounds.maxX < sprite.frame.w && bounds.maxY < sprite.frame.h,
-      "both layers preserve transparent margins without clipping");
-    const bodyTop = (bounds.minY - sprite.frame.originY) / sprite.frame.pixelsPerUnitY;
-    for (const [lo, hi, origin, ppu, tiles] of [
-      [bounds.minX, bounds.maxX + 1, sprite.frame.originX, sprite.frame.pixelsPerUnitX, STATS[kind].footW],
-      [bounds.minY, bounds.maxY + 1, sprite.frame.originY, sprite.frame.pixelsPerUnitY, STATS[kind].footH],
-    ]) {
-      strictAssert.ok((lo - origin) / ppu >= -tiles * 16, `${kind} begins inside legacy visual area`);
-      strictAssert.ok((hi - origin) / ppu <= tiles * 16, `${kind} ends inside legacy visual area`);
-    }
-    strictAssert.ok(definition.anchors.hp.y <= bodyTop, "health-bar anchor clears the visible body");
-  }
-  const paint = atlas.sprites.find(sprite => sprite.id === "sprite.tint").frame;
-  for (let y = 0; y < paint.h; y++) for (let x = 0; x < paint.w; x++) {
-    const i = (y * pixels.width + paint.x + x) * 4;
-    if (pixels.data[i + 3] === 0) continue;
-    strictAssert.equal(pixels.data[i], pixels.data[i + 1], "team paint retains neutral shading");
-    strictAssert.equal(pixels.data[i], pixels.data[i + 2]);
-  }
-}
-
 const pavilionAtlas = atlases.get(KIND.THREE_DAO_PAVILION);
 strictAssert.equal(pavilionAtlas.omitFootprintShadow, true);
 for (const sprite of pavilionAtlas.sprites) {
@@ -291,7 +220,6 @@ strictAssert.equal(buildingPngRigKey(KIND.BARRACKS, "cultivators"), KIND.BARRACK
 strictAssert.equal(nexusAtlas.unit, KIND.RESOURCE_DEPOT);
 strictAssert.deepEqual(nexusAtlas.routes.shadow, []);
 strictAssert.equal(nexusAtlas.omitFootprintShadow, true, "Nexus never draws the placeholder dark rectangle");
-strictAssert.notEqual(definitions.get(nexusKey).id, definitions.get(KIND.RESOURCE_DEPOT).id);
 const nexusPixels = PNG.sync.read(fs.readFileSync(path.join(repoRoot, "client", nexusAtlas.image.split("?")[0])));
 strictAssert.equal(nexusPixels.width, nexusAtlas.grid.width);
 strictAssert.equal(nexusPixels.height, nexusAtlas.grid.height);
@@ -401,20 +329,18 @@ try {
   const paintedTrap = renderer._liveRigPools.buildingRigs.get(trap.id);
   assert(paintedTrap?.parts.size === 1, "ready experimental trap uses one fixed-color sprite");
   assert(paintedTrap.parts.get("sprite.base").display.tint === 0xffffff, "tank-trap steel never receives team tint");
-  // The raster body cancels map tilt; its HP anchor must cancel the same warp.
+  // The model body cancels map tilt; its HP anchor must cancel the same warp.
   const previousTilt = renderer._mapTiltDegrees;
   const previousScreen = renderer.app.renderer.screen;
   renderer.app.renderer.screen = { width: 640, height: 480 };
   renderer.world.x = renderer.world.y = 0; renderer.world.scale.x = 1;
   renderer._mapTiltDegrees = 55;
-  renderer._buildingPngRigAtlasTextures.set(KIND.BARRACKS, PIXI.Texture.from("military-hp-test"));
   const military = { id: 998, kind: KIND.BARRACKS, x: 160, y: 160, hp: 98, maxHp: 98 };
   const hp = renderer._hpBarSlot(military.id);
   renderer._hpBar(hp, military, null, 0x0072b2, true);
   const hpPoint = uprightWorldPoint(renderer, military, { x: military.x, y: military.y - 32 - 8 });
   strictAssert.equal(hp.x, hpPoint.x);
-  strictAssert.equal(hp.y, hpPoint.y, "HP anchor shares the raster's upright projection");
-  renderer._buildingPngRigAtlasTextures.delete(KIND.BARRACKS);
+  strictAssert.equal(hp.y, hpPoint.y, "HP anchor shares the model's upright projection");
   renderer._mapTiltDegrees = previousTilt;
   renderer.app.renderer.screen = previousScreen;
   const entity = {
@@ -437,42 +363,12 @@ try {
     spectator: true,
   };
 
+  let rendered;
+  renderer._kjExperiment = { renderBuilding: (_, building) => { rendered = building; } };
   renderer._drawBuilding(entity, colorByOwner, state);
-  const fallback = renderer._liveRigPools.buildingRigs.get(entity.id);
+  strictAssert.equal(rendered, entity, "construction goes to the model without any sprite request");
+  assert(!renderer._liveRigPools.buildingRigs.has(entity.id), "no industrial sprite is allocated");
   assert(!renderer._iconPool, "building renderer omits legacy abbreviation labels");
-  assert(
-    typeof fallback?.matches === "function",
-    "building uses its SVG rig while the production atlas is unavailable",
-  );
-
-  for (const seen of Object.values(renderer._seen)) seen.clear();
-  renderer._buildingPngRigAtlasTextures.set(
-    KIND.STEELWORKS,
-    PIXI.Texture.from("gun-works-building-atlas-test-texture"),
-  );
-  renderer._drawBuilding(entity, colorByOwner, state);
-  renderer._sweep();
-
-  const body = renderer._liveRigPools.buildingRigs.get(entity.id);
-  const shadow = renderer._liveRigPools.buildingPngShadows.get(entity.id);
-  assert(
-    body !== fallback && typeof body?.matchesPngAtlasRig === "function",
-    "loaded building atlas replaces the temporary SVG instance in the shared body pool",
-  );
-  assert(fallback._destroyed === true, "building atlas promotion destroys the replaced SVG instance");
-  assert(body.parts.size === 2, "industrial body draws fixed materials and designated team paint");
-  assert(!shadow, "industrial raster does not add an unregistered silhouette shadow");
-  assert(body.container.alpha === 0.45, "building PNG preserves scaffold transparency");
-
-  assert(
-    body.parts.get("sprite.base")?.display.tint === 0xffffff
-      && body.parts.get("sprite.tint")?.display.tint === 0xc85050,
-    "building PNG applies the owning player's color to the designated paint",
-  );
-  assert(
-    renderer._pools.buildingShadows.get(entity.id)?.visible === false,
-    "silhouette shadow replaces the temporary footprint shadow after the atlas loads",
-  );
   const queueLabel = renderer._queueLabelPool.get(entity.id);
   assert(
     queueLabel?.text === "+5" && queueLabel.visible,
@@ -493,7 +389,7 @@ try {
   );
   assert(
     queueLabel.parent === renderer.layers.buildingOverlays,
-    "queue labels stay above producer bodies when PNG art replaces an SVG fallback",
+    "queue labels stay above producer bodies in the model pass",
   );
   assert(
     renderer.world.children.indexOf(renderer.layers.buildingOverlays) >
@@ -501,6 +397,7 @@ try {
     "production bars and queue labels render above 3D buildings",
   );
 
+  delete renderer._kjExperiment;
   const steelMine = {
     ...entity,
     id: 507,
@@ -528,7 +425,6 @@ try {
   );
   const nexus = { ...steelMine, id: 508, kind: KIND.RESOURCE_DEPOT, factionId: "cultivators" };
   renderer._buildingPngRigAtlasTextures.set(nexusKey, PIXI.Texture.from("nexus-test-texture"));
-  renderer._buildingPngRigAtlasTextures.set(KIND.RESOURCE_DEPOT, PIXI.Texture.from("depot-test-texture"));
   renderer._drawBuilding(nexus, colorByOwner, state);
   const nexusBody = renderer._liveRigPools.buildingRigs.get(nexus.id);
   assert(nexusBody.atlas === nexusAtlas, "Cultivator owner selects the Nexus atlas");
@@ -536,10 +432,6 @@ try {
   assert(nexusBody.parts.get("sprite.tint").display.tint === 0xc85050, "Nexus uses runtime player tint");
   assert(!renderer._pools.buildingShadows.get(nexus.id)?.visible, "Nexus omits rectangular footprint shadow");
   nexus.factionId = "kriegsia";
-  renderer._drawBuilding(nexus, colorByOwner, state);
-  const depotBody = renderer._liveRigPools.buildingRigs.get(nexus.id);
-  assert(depotBody.atlas === depotAtlas && nexusBody._destroyed,
-    "owner faction changes replace the Nexus with unchanged Kriegsia depot art");
   const models = [];
   renderer._kjExperiment = { renderBuilding: (_, e) => models.push(!!e.observationPost) };
   renderer._drawBuilding(nexus, colorByOwner, state);
@@ -554,17 +446,8 @@ try {
   renderer._kjExperiment.renderBuilding = (_, e, tint) => directModels.push([e.kind, tint, e.buildProgress]);
   for (const kind of modelKinds) {
     const building = { ...military, kind, owner: 2 };
-    renderer._buildingPngRigAtlasTextures.set(kind, PIXI.Texture.from(kind));
     renderer._drawBuilding(building, colorByOwner, state);
     renderer._drawBuilding({ ...building, buildProgress: 0.5 }, colorByOwner, state);
-    const modelsForKind = renderer._kjExperiment;
-    delete renderer._kjExperiment;
-    renderer._drawBuilding({ ...building, buildProgress: 0.5 }, colorByOwner, state);
-    assert(renderer._liveRigPools.buildingRigs.get(building.id)?.container.alpha === 0.45,
-      "construction without model graphics retains the translucent raster");
-    renderer._drawBuilding(building, colorByOwner, state);
-    renderer._kjExperiment = modelsForKind;
-    renderer._buildingPngRigAtlasTextures.delete(kind);
   }
   strictAssert.deepEqual(directModels, modelKinds.flatMap(kind => [[kind, 0xc85050, military.buildProgress], [kind, 0xc85050, 0.5]]),
     "completed and unfinished military and industrial buildings with model graphics route to the direct renderer with owner tint");
@@ -775,7 +658,7 @@ function alphaBounds(png, frame) {
       bounds.count++;
     }
   }
-  strictAssert.ok(bounds.count > 0, "depot layer has visible pixels");
+  strictAssert.ok(bounds.count > 0, "atlas layer has visible pixels");
   return bounds;
 }
 

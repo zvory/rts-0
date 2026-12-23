@@ -5,7 +5,7 @@ import { HpBarBatch } from "./hp_bar_batch.js";
 import { destroyCliffLoam } from "./cliff_loam.js";
 import { TrenchSpriteLayer } from "./trench_sprites.js";
 import { updateSwordDiscipleReadyTargets } from './rigs/sword_disciple_ready_pose.js';
-import { ensureGraphicsAssets, modelReplacesSprite } from "./graphics_assets.js";
+import { ensureGraphicsAssets } from "./graphics_assets.js";
 import { destroySandLayer } from "./sand.js";
 import { tankTrapReady } from "./rigs/building_png.js";
 import { VehicleExhaust } from "./vehicle_exhaust.js";
@@ -41,7 +41,7 @@ import { gfxNoFill, gfxRect, gfxReset, gfxFill, gfxStroke } from "./native_graph
 // This module is worker-owned production code; main-thread client modules must not import it.
 
 import { COLORS } from "../config.js";
-import { _infantryFrameStrip, _vehicleFrameStrip, _mortarFrameStrip, _antiTankFrameStrip } from "./directional_strips.js";
+import { _infantryFrameStrip, _vehicleFrameStrip } from "./directional_strips.js";
 import { collectPintleShots } from "./pintle.js";
 import { KIND, isUnit, isBuilding, isResource } from "../protocol.js";
 import { _drawBuilding } from "./buildings.js";
@@ -107,8 +107,8 @@ import {
   publishVisualUnitOverrideDiagnostics,
   resolveVisualUnitOverrides,
 } from "./visual_unit_overrides.js";
-import { createLivePngRigAtlases, loadPngRigAtlasTexture } from "./rigs/png_routing.js";
-import { createLiveFrameStrips, loadFrameStripTexture, liveFrameStripTextureKey } from "./rigs/frame_strip_routing.js";
+import { loadPngRigAtlasTexture } from "./rigs/png_routing.js";
+import { createMasterFrameStrips, loadFrameStripTexture, liveFrameStripTextureKey } from "./rigs/frame_strip_routing.js";
 import { createBuildingRigDefinitions } from "./rigs/building_routing.js";
 import {
   createBuildingPngRigAtlases,
@@ -197,7 +197,6 @@ export class Renderer {
     gpuShadowTiming = false,
     gpuCompletePresentations = false,
     castShadowsEnabled = true,
-    deferUnitSprites = false,
   } = {}) {
     this._parent = canvasParent;
     this._renderClock = renderClock;
@@ -334,25 +333,18 @@ export class Renderer {
     // Unit rig metadata is routed per kind. Raster units have no vector-art fallback;
     // invalid definitions or missing PNG textures fail through the missing-texture guard.
     this._liveRigDefinitionsByKind = createLiveRigDefinitions();
-    this._livePngRigAtlasesByKind = createLivePngRigAtlases();
-    this._livePngRigAtlasTextures = new Map();
     this._missingTextureEntityIds = new Set();
     this._renderFrameCount = 0;
     this._lastRenderErrorFrame = -1;
     this._renderAttemptHadError = false;
-    this._liveFrameStripsByKind = createLiveFrameStrips();
+    this._liveFrameStripsByKind = createMasterFrameStrips();
     this._liveFrameStripTextures = new Map();
     this._visualFrameStripTextures = new Map();
     this._visualFrameStripTextureLoads = new Map();
-    if (!deferUnitSprites) {
-      this._loadLivePngRigAtlases();
-      this._loadLiveFrameStrips();
-    }
     this._buildingRigDefinitions = createBuildingRigDefinitions();
     this._buildingPngRigDefinitions = createBuildingPngRigDefinitions();
     this._buildingPngRigAtlasesByKind = createBuildingPngRigAtlases();
     this._buildingPngRigAtlasTextures = new Map();
-    this._loadBuildingPngRigAtlases();
     this._liveRigPools = {
       liveUnitRigShadows: new Map(),
       liveUnitRigs: new Map(),
@@ -445,25 +437,8 @@ export class Renderer {
     return this._renderClock?.now?.() ?? performance.now();
   }
 
-  _loadLivePngRigAtlases() {
-    for (const [kind, atlas] of this._livePngRigAtlasesByKind || []) {
-      if (kind === KIND.TANK || modelReplacesSprite(this, kind)) continue;
-      if (this._assetReadiness.has(`live-png:${kind}`)) continue;
-      this._trackVisualAsset(`live-png:${kind}`, loadPngRigAtlasTexture(PIXI, atlas)
-        .then((texture) => {
-          return this._storeLoadedTexture(this._livePngRigAtlasTextures, kind, texture);
-        })
-        .catch((err) => {
-          if (this._destroyed) return;
-          console.warn(`RTS PNG rig atlas disabled for ${kind}: ${err?.message || err}`);
-          throw err;
-        }), { kind, source: "livePngAtlas" });
-    }
-  }
-
   _loadLiveFrameStrips() {
     for (const [kind, strip] of this._liveFrameStripsByKind || []) {
-      if (modelReplacesSprite(this, kind)) continue;
       for (const [index, page] of (strip.directionalStrips || [strip]).entries()) {
         const key = liveFrameStripTextureKey(kind, page, index);
         if (this._assetReadiness.has(`live-frame-strip:${key}`)) continue;
@@ -480,6 +455,7 @@ export class Renderer {
 
   _loadBuildingPngRigAtlases() {
     for (const [kind, atlas] of this._buildingPngRigAtlasesByKind || []) {
+      if (this._assetReadiness.has(`building-png:${kind}`)) continue;
       this._trackVisualAsset(`building-png:${kind}`, loadPngRigAtlasTexture(PIXI, atlas)
         .then((texture) => {
           return this._storeLoadedTexture(this._buildingPngRigAtlasTextures, kind, texture);
@@ -1319,7 +1295,6 @@ export class Renderer {
     this.layers.concealmentUnitOutlines.filters = null;
     this._concealmentUnitOutlineFilter?.destroy?.();
     this._concealmentUnitOutlineFilter = null;
-    destroyRendererTextureMap(this._livePngRigAtlasTextures);
     destroyRendererTextureMap(this._buildingPngRigAtlasTextures);
     destroyRendererTextureMap(this._liveFrameStripTextures);
     destroyRendererTextureMap(this._visualFrameStripTextures);
@@ -1412,8 +1387,6 @@ Object.assign(Renderer.prototype, {
   ensureGraphicsAssets,
   _infantryFrameStrip,
   _vehicleFrameStrip,
-  _mortarFrameStrip,
-  _antiTankFrameStrip,
   buildStaticMap: buildStaticMapWithDoodads,
   replaceStaticDoodads,
   patchStaticDoodads,

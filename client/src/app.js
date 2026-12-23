@@ -219,6 +219,7 @@ export class App {
           message: error?.message || String(error),
         });
         console.error("[rts-app] match renderer warmup failed", error);
+        if (error?.code === "modelLoadFailed") this.showToast("3D models failed to load. Reload to retry.");
       },
     });
     /** @type {Lobby} */
@@ -751,8 +752,11 @@ export class App {
       this.matchLaunchFailed = true;
       diagnostics.mark("app.onStart.failed", { message: error?.message || String(error) });
       console.error("[rts-app] match start failed", error);
-      this.stressTestRunner?.fail("The match renderer could not start.");
-      this.showToast("The match renderer could not start.");
+      const message = error?.code === "modelLoadFailed"
+        ? "3D models failed to load. Reload to retry."
+        : "The match renderer could not start.";
+      this.stressTestRunner?.fail(message);
+      this.showToast(message);
     });
   }
 

@@ -1042,7 +1042,7 @@ function polygonAxisValues(points, offset) {
     const entity = {
       id: 501,
       owner: 2,
-      kind: KIND.BARRACKS,
+      kind: KIND.DEPOT,
       x: 160,
       y: 160,
       hp: 100,
@@ -1262,7 +1262,7 @@ function polygonAxisValues(points, offset) {
     const rigBuilding = {
       id: 604,
       owner: 2,
-      kind: KIND.BARRACKS,
+      kind: KIND.DEPOT,
       x: 256,
       y: 160,
       hp: 400,

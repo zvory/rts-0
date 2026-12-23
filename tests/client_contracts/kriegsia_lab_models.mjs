@@ -250,17 +250,28 @@ const vehicles = async () => ({ createKjExperiment: () => calls.push("vehicles")
 const infantry = async () => ({
   createRifleman3dExperiment: async launcher => calls.push(launcher ? "launcher" : "infantry"),
 });
-const load = (renderer, surface = "match", query = "") =>
-  ensureUnitModels(renderer, surface, new URLSearchParams(query), vehicles, infantry);
+const load = (renderer, surface = "match") =>
+  ensureUnitModels(renderer, surface, vehicles, infantry);
 const ordinary = {  };
 await load(ordinary, "mapEditor");
 assert.deepEqual(calls, []);
 await load(ordinary);
 await load(ordinary);
 assert.deepEqual(calls, ["vehicles", "infantry", "launcher"], "default match loads all models once");
-await load({ }, "match", "kj3d=0");
-await load({ }, "match", "rifleman3d=0");
-assert.deepEqual(calls.slice(3), ["infantry", "launcher", "vehicles"], "Lab families can be isolated");
+const failedImport = async () => { throw new Error("network down"); };
+await assert.rejects(ensureUnitModels({}, "match", failedImport, infantry),
+  {code: "modelLoadFailed", message: /3D unit and building models.*network down/});
+assert.equal(calls.length, 3, "no infantry initialization after a failed model import");
+await assert.rejects(ensureUnitModels({}, "match", vehicles, failedImport),
+  {code: "modelLoadFailed", message: /3D infantry models.*network down/});
+const partial = {};
+await assert.rejects(ensureUnitModels(partial, "match", vehicles, async () => ({
+  async createRifleman3dExperiment(launcher) {
+    if (launcher) throw new Error("decode failed");
+    return {};
+  },
+})), {code: "modelLoadFailed", message: /3D Panzerfaust models.*decode failed/});
+assert.ok(partial._rifleman3dExperiment, "the worker still owns loaded models for teardown");
 
 // Height from sole to crown (including headwear, excluding weapons) in the idle rigs.
 for (const [kind, height, relative] of [

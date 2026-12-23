@@ -81,7 +81,5 @@ function safeToken(value: unknown, fallback: string, maxLength: number) {
 }
 
 function withLabModelOverrides(url: URL) {
-  if (url.pathname === "/lab" && process.env.RTS_INTERACT_RIFLEMAN_3D === "0") url.searchParams.set("rtsRifleman3d", "0");
-  if (url.pathname === "/lab" && process.env.RTS_INTERACT_KJ_3D === "0") url.searchParams.set("rtsKj3d", "0");
   return url.href;
 }

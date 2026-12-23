@@ -102,19 +102,16 @@ replays, Lab sessions, and the Map Editor retain their wider overview ranges.
 
 ### Kriegsia and Cultivator 3D models
 
-Matches and Lab use live Three.js models by default for the Worker, Tank, Scout Car,
+Matches and Lab require live Three.js models for the Worker, Tank, Scout Car,
 Command Car, Scout Plane, Anti-Tank Gun, Mortar, Artillery, Rocket Launcher, Rifleman,
 Machine Gunner and Panzerfaust, plus the Sword Disciple, Bow Novice, Wind Adept,
 Magic Adept and War Adept. Masters retain their sprites.
-The Map Editor skips model loading. In matches and Lab, the worker checks which model families
-actually initialized before requesting unit textures. It keeps pose metadata for bars and weapon
-effects, loads Master sprites and any missing family's fallbacks, and waits for required textures
-before presenting. If only the Panzerfaust model fails, both its loaded strip and the shared
-unloaded Rifleman strip remain available.
-
-For Lab comparisons disable procedural units (including Cultivators) with `rtsKj3d=0` or infantry with
-`rtsRifleman3d=0`. Interact accepts `RTS_INTERACT_KJ_3D=0` and
-`RTS_INTERACT_RIFLEMAN_3D=0` on a fresh daemon.
+The Map Editor skips unit models, unit textures and building atlases. In matches and Lab,
+the worker loads every model family before reporting readiness. A failed model import or
+decode aborts initialization and the host prompts the player to reload. Pose metadata
+still supplies anchors for bars and weapon effects. The three Master strips are the only
+unit sprites in the startup texture queue. Explicit visual review profiles can request
+their own textures.
 
 In matches and Lab, render each 3D body to an antialiased square with one
 sample per world pixel, rounded to the nearest whole texture dimension.
@@ -175,8 +172,7 @@ around the cradle. Turning alternates small knee bends and foot lifts by angular
 travel. Feet settle at rest, independently of recoil. Three additional rows in
 the clip texture hold the planted and raised-foot poses. Body, legs and tripod
 use separate transforms for rendering, picking and shadows. Teardown releases
-the tripod heading after the pads lift and reverses the step. Only the fallback
-sprite uses the midpoint switch to prone registration.
+the tripod heading after the pads lift and reverses the step.
 Standing Sword Disciples and Bow Novices match the Rifleman from sole to crown.
 Wind, Magic and War Adepts stand approximately 25%, 35% and 50% taller respectively.
 Each Cultivator tracks its own distance in model units so planted feet follow movement
@@ -184,7 +180,7 @@ at the calibrated scale. The renderer staggers stride and breathing by entity ID
 It blends from rest over 115 ms and holds the last stride phase while settling
 over 145 ms. A seek or teleport resets the transition. Ranged fighters prepare while tracking a target and release
 100 ms after a shot event, preserving projectile and damage timing.
-The Rocket Truck rack uses the public `rocketRackCount` in both model and sprite paths.
+The Rocket Truck rack uses the public `rocketRackCount`.
 The six rockets nearest the cab launch first, followed by the middle and rear rows.
 
 The worker samples each pose on every submitted frame, including outline and
@@ -447,7 +443,7 @@ target points in three strokes. Active pump jacks drive a linked crank, beam and
 on a 2.4-second cycle. Idle extractors reset to a resting pose on the shared rig.
 
 The renderer uses ground-aligned orthographic renders for steel and oil deposits.
-Construction and matches without the direct pass use the same sheet for extractors. Rebuild the shared sheet with
+Extractors under construction use the same sheet. Rebuild the shared sheet with
 `node scripts/art/bake-resources.mjs`. Each pose pairs fixed materials and shadow with
 owner paint in adjacent cells. At load time the worker resamples the 156-pixel
 source cells into a nearest-sampled sheet. Extractors use 64-pixel cells for
@@ -461,22 +457,18 @@ building rigs and procedural deposits cover loading or asset failure.
 
 Kriegsia Resource Depots, Barracks, Training Centres,
 Vehicle Works, Gun Works and Engineering Complexes assemble in the direct model
-pass once the atlas and renderer are ready. Server `buildProgress` controls the
+pass throughout construction. Server `buildProgress` controls the
 foundation, temporary supports or hut ribs, walls, roofs and fittings. Each kind
 shares one construction rig with a separate batch key from the finished model.
 The renderer sets the whole pose per entity, so progress can pause or rewind.
-Completion selects the existing finished rig. Other graphics paths retain the
-translucent scaffold. Build times, gameplay footprints and visibility are unchanged.
+Completion selects the existing finished rig. Build times, gameplay footprints and visibility are unchanged.
 
 Completed Kriegsia resource depots use a shared 3D warehouse
 model in the direct pass. A built observation post selects the variant with a rooftop
 lookout. Paint uses the owner tint, and only the roof fan moves with visual time.
-Both versions retain the existing soil and grounding pass. Matches
-without the direct model renderer retain the slab-free warehouse atlas
-in `client/assets/rigs/resource-depot-warehouse-v1`. Fixed materials and neutral paint
-occupy separate frames, so only painted surfaces receive team tint. The body is scaled
-384/368 around its registered ground anchor; the gameplay footprint remains 128×128 world
-pixels. The depot uses the same procedural soil material as the other raster buildings, resized with
+Both versions retain the existing soil and grounding pass. The gameplay footprint
+remains 128×128 world pixels. The depot uses the same procedural soil material as other
+model buildings, resized with
 its body and clipped tile by tile to grass and sand (DIRT_C) inside map bounds. Model-derived support contacts and sun-projected boxes replace the
 rectangular footprint shadow. The shadow receiver is flat ground; geometry and contacts
 share the body's calibrated model scale. All six building kinds share one generated soil texture per renderer, released when its last
@@ -875,11 +867,9 @@ Its payload lifetimes are explicit:
   surface while a hidden replacement consumes bounded durable batches across normal frames, then
   swaps atomically.
 
-The worker initializes models before loading required sprites. For unavailable model
-families it prepares directional Rifleman and Tank textures alongside other assets before
-`ready`. The Tank icon atlas stays out of the world texture queue. Unloaded Panzerfausts
-share the Rifleman fallback while directional pages load. Required asset waits time out
-after fifteen seconds.
+The worker initializes models before loading required sprites. A model failure returns
+`failed` with code `modelLoadFailed` instead of `ready`. The required sprite readiness
+barrier has a fifteen-second timeout.
 
 Responses are `ready` after startup assets are ready, `retained`, `presented` with frame id and worker
 update/present timings, `superseded`, bounded `failed`, and `destroyed`. The message builder never
@@ -1059,16 +1049,8 @@ the parity ledger; do not add speculative future implementation detail here.
 
 ### Resource Depot artwork sizing
 
-The depot's 384×384 atlas frames retain the original 1.1 padding compensation. Frame size in
-world pixels is `footprint tiles × 32 × 1.1`; changing the footprint from 3×3 to 4×4 already
-scales every sprite layer by 4/3. Do not apply that multiplier again to `visualScale`.
-The base layer has 88,083 non-transparent pixels, with alpha bounds `[25, 359) × [15, 356)`:
-334×341 source pixels. Its visible bounds grow from 91.85×93.775 world pixels at 3×3 to
-122.4667×125.0333 at 4×4. Its frame-relative edge margins and slight top overlap keep the same
-proportions. The shadow's 360×367 source-pixel bounds likewise retain the original overlap ratio.
-The renderer contract decodes the PNG and checks all four alpha edges of every layer through the
-runtime sprite transform against the original 96-pixel footprint ratios. The SVG fallback is
-scaled once from its authored 96×96 geometry to 128×128.
+The Kriegsia warehouse and lookout use the direct model pass with a 4×4 footprint.
+The lookout raises the health bar to 93 world pixels above the anchor.
 
 Cultivator-owned Resource Depots select the dedicated lotus Nexus PNG through the presented
 entity's `factionId`, derived from public owner metadata before the renderer boundary. Both prepared
@@ -1247,40 +1229,28 @@ The in-game minimap and authoritative editor previews draw cliffs with a warm sa
 ## Barracks and training-centre raster grounding
 
 Completed Kriegsia Barracks and Training Centres use the direct
-model pass once their atlas textures are ready. Each kind shares a scratch model with
+model pass. Each kind shares a scratch model with
 owner-tinted paint. The Barracks has three static huts. The Training Centre has a cutaway
 classroom and four targets that fold in sequence with visual time, independently of
-research and simulation. Both keep their soil and gameplay footprint. Matches
-without the model renderer use the raster path.
+research and simulation. Both keep their soil and gameplay footprint.
 
-The approved `military-buildings-v1` sources use two 512-square fixed/team-paint frames, uniform
-four-pixels-per-world-pixel source packing and the existing 3x2 gameplay footprints.
-Runtime scaling uniformly fits the complete structural alpha envelope inside the legacy
-96x64 visual area around the unchanged ground anchor; transparent padding and soil are excluded. Source-resolution
-paint separation precedes alpha-aware downsampling. `scripts/art/military-buildings-pipeline.mjs`
-retains exact source hashes, broad-span calibration and manual anchor uncertainty. The body and
-track-free isotropic-noise soil retain separate registration; new physical cast-shadow geometry
-is deferred rather than adding an unreviewed generic shadow. The loaded raster route suppresses
-old emblem/silhouette/rectangular shadows, while missing textures retain the ordinary SVG fallback.
-
-Military soil is generated once per renderer, shared across entity-owned ground slots and freed
-when the last slot is destroyed. It is drawn only for ready, completed rasters and follows normal
-pool visibility. Fixed materials remain separate from team paint. Visible raster envelopes raise
-health-bar clearance without changing placement or selection geometry.
+The `military-buildings-v1` material remains as authoring provenance. The runtime
+draws the models and procedural soil independently of the old sprites.
+The health bar uses the top edge of the gameplay footprint and follows the upright
+projection of the body.
 
 ## Vehicle works, gun works and engineering-complex raster grounding
 
-Completed Kriegsia Vehicle Works and Gun Works use the direct model pass once their atlases are ready. The Vehicle Works displays two unfinished scout cars
+Completed Kriegsia Vehicle Works and Gun Works use the direct model pass. The Vehicle Works displays two unfinished scout cars
 and a turretless tank beneath three skylights. These are decorative poses of the unit rigs.
 The Gun Works has one chimney and a moving gantry. Fans and the gantry follow visual time
 independently of production. Both retain soil, owner tint and the 3x3 gameplay footprint.
 The Engineering Complex uses the same route. Its geodesic glass panels reveal a ground-floor
 laboratory. Four floor projectors sweep the dome while research progresses. The renderer
 resets pane colors and hides the beams on idle or waiting buildings before batching each pose.
-Matches without the model renderer retain their raster path.
 
-The user-approved A1 sources in `industrial-buildings-v1` use two 1024-square fixed/team-paint
-frames packed at four pixels per world pixel. Runtime scaling uniformly fits each structural
+The historical user-approved A1 sources in `industrial-buildings-v1` use two 1024-square fixed/team-paint
+frames packed at four pixels per world pixel. Source calibration uniformly fits each structural
 alpha envelope inside the legacy 96x96 visual area around its ground anchor. `scripts/art/industrial-buildings-pipeline.mjs` preserves
 the exact source-resolution material split, uniform physical scale, ground anchors and decoded
 pixels reviewed in the local candidate previews. Gameplay footprints stay 3x3 tiles. Vehicle
@@ -1289,7 +1259,7 @@ assembly suspended separately above the wheeled carriage; engineering keeps the 
 A1 lab and geodesic dome. Generation prompts, ordered reference copies, hashes, editable models
 and the exact approval statement accompany the sources.
 
-All five military/industrial rasters and Kriegsia resource depots share one procedural
+All five military/industrial models and Kriegsia resource depots share one procedural
 track-free soil texture per renderer through `building_soil.js`.
 Soil is clipped tile by tile to grass and sand (DIRT_C); roads and all other terrain
 remain uncovered even beneath a yard fringe. Their original ground spans (160/176 world pixels for barracks/training centre and
@@ -1298,10 +1268,8 @@ are multiplied by the same relative scale as each calibrated body. The shared bu
 calibration keeps body and soil sizes coupled. Depot soil similarly scales its original
 224-pixel span by the body’s change from its historical 1.32 registration. All soil masks
 are clipped to the map’s tile bounds, including at every edge and corner. Direct models receive soil throughout construction and after completion.
-Raster buildings receive soil only when complete and ready. Last-reference teardown releases the shared texture. Old weapon emblems and generic
-rectangular/silhouette shadows are suppressed for these loaded sprites. This preserves the
-reviewed appearance; a physical cast-shadow redesign remains separate visual work. Health bars
-follow the registered visible envelope and the same upright projection as the body when tilted.
+Last-reference teardown releases the shared texture. Health bars follow the footprint
+and the same upright projection as the body when tilted.
 
 The selected balanced-workshop Gun Works revision uses `gun-balanced-v1`: larger
 presses and visible lathe/tooling replace the A1 interior. It preserves the reviewed

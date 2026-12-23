@@ -143,7 +143,6 @@ async function initialize(message) {
     gpuShadowTiming: message.payload.configuration?.gpuShadowTiming === true,
     gpuCompletePresentations: message.payload.configuration?.gpuCompletePresentations === true,
     castShadowsEnabled: message.payload.configuration?.castShadowsEnabled !== false,
-    deferUnitSprites: surface === "match",
   });
   if (renderer.app?.renderer?.type !== pixi.RendererType.WEBGL) {
     throw new Error("Pixi worker initialized a non-WebGL backend.");
@@ -159,7 +158,7 @@ async function initialize(message) {
       visualProfile: () => visualProfile,
       staticMap: () => presentation.staticMap,
     }, { renderer });
-    await ensureUnitModels(renderer, surface, new URL(self.location.href).searchParams);
+    await ensureUnitModels(renderer, surface);
     await renderer.ensureGraphicsAssets();
   }
   const gl = renderer.app.renderer.gl;

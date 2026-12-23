@@ -17,7 +17,6 @@ import { buildingRigDefinitionFor } from "./rigs/building_routing.js";
 import {
   buildingPngRigAtlasFor,
   tankTrapAtlasVariant,
-  resourceDepotLookoutAtlas,
   tankTrapReady,
   buildingPngRigKey,
   buildingPngRigDefinitionFor,
@@ -65,6 +64,11 @@ import {
   terrainColor,
   terrainOverlayColor,
 } from "./terrain_palette.js";
+
+export function isModeledProductionBuilding(kind) {
+  return kind === KIND.BARRACKS || kind === KIND.TRAINING_CENTRE || kind === KIND.FACTORY
+    || kind === KIND.STEELWORKS || kind === KIND.ENGINEERING_COMPLEX;
+}
 
 export function _drawBuilding(e, colorByOwner, state) {
   if (e.kind === KIND.HEALING_SEAL) {
@@ -157,6 +161,16 @@ function drawBuildingBody(e, colorByOwner, state, ts, w, h, underConstruction, b
   const x0 = e.x - w / 2;
   const y0 = e.y - h / 2;
 
+  if (isModeledProductionBuilding(e.kind) ||
+      (e.kind === KIND.RESOURCE_DEPOT && e.factionId !== "cultivators")) {
+    drawBuildingSoil(this, e, 1);
+    if (e.kind === KIND.RESOURCE_DEPOT && !underConstruction) {
+      drawResourceDepotGrounding(this, e, bodyAlpha);
+    }
+    this._kjExperiment.renderBuilding(this, e, this._tintFor(e.owner, colorByOwner), rendererVisualNow(this) / 1000);
+    return;
+  }
+
   const svgDefinition = e.kind === KIND.TANK_TRAP
     ? null
     : buildingRigDefinitionFor(this._buildingRigDefinitions, e.kind);
@@ -170,9 +184,6 @@ function drawBuildingBody(e, colorByOwner, state, ts, w, h, underConstruction, b
     : buildingPngRigAtlasFor(this._buildingPngRigAtlasesByKind, pngKey);
   let pngAtlas = basePngAtlas;
   if (basePngAtlas && useTrapAtlas) pngAtlas = tankTrapAtlasVariant(basePngAtlas, e.id);
-  if (basePngAtlas && pngKey === KIND.RESOURCE_DEPOT && e.observationPost === true) {
-    pngAtlas = resourceDepotLookoutAtlas(basePngAtlas);
-  }
   const pngAtlasTexture = e.kind === KIND.TANK_TRAP && !useTrapAtlas
     ? null
     : this._buildingPngRigAtlasTextures?.get?.(pngKey) ?? null;
@@ -183,19 +194,6 @@ function drawBuildingBody(e, colorByOwner, state, ts, w, h, underConstruction, b
   const pngShadowParts = pngAtlas?.routes?.shadow;
   const usePngSilhouetteShadow = usePngRig && pngShadowParts.length > 0;
   if (useTrapAtlas && usePngRig) drawTankTrapContactPatches(this, e, bodyAlpha);
-  const hasSoil = usePngRig && ([KIND.BARRACKS, KIND.TRAINING_CENTRE, KIND.FACTORY,
-    KIND.STEELWORKS, KIND.ENGINEERING_COMPLEX].includes(e.kind)
-    || (e.kind === KIND.RESOURCE_DEPOT && e.factionId !== "cultivators"));
-  const directBuilding = hasSoil && e.factionId !== "cultivators"
-    && this._kjExperiment;
-  if (hasSoil && (!underConstruction || directBuilding)) drawBuildingSoil(this, e, 1);
-  if (hasSoil && e.kind === KIND.RESOURCE_DEPOT && !underConstruction) {
-    drawResourceDepotGrounding(this, e, bodyAlpha);
-  }
-  if (directBuilding) {
-    this._kjExperiment.renderBuilding(this, e, this._tintFor(e.owner, colorByOwner), rendererVisualNow(this) / 1000);
-    return;
-  }
   if (e.kind === KIND.OBSERVATION_POST && usePngRig) {
     const contact = this._slot("buildingShadows", e.id);
     gfxFill(contact, COLORS.shadow, 0.25 * bodyAlpha);

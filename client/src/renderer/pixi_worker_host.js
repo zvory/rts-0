@@ -47,11 +47,6 @@ export class PixiWorkerPresentationAdapter {
     try {
       const offscreen = canvas.transferControlToOffscreen();
       const workerUrl = new URL("./pixi_render_worker.js", import.meta.url);
-      if (globalThis.location?.pathname === "/lab") {
-        const params = new URLSearchParams(globalThis.location.search);
-        if (params.get("rtsRifleman3d") === "0") workerUrl.searchParams.set("rifleman3d", "0");
-        if (params.get("rtsKj3d") === "0") workerUrl.searchParams.set("kj3d", "0");
-      }
       worker = new Worker(workerUrl, { type: "module" });
       adapter = new PixiWorkerPresentationAdapter(canvasParent, canvas, worker, sources, options);
       await adapter._initialize(offscreen, { widthCssPx, heightCssPx, dpr });
@@ -338,7 +333,9 @@ export class PixiWorkerPresentationAdapter {
           }
         } else if (message.type === RENDER_WORKER_RESPONSE.FAILED) {
           cleanup();
-          reject(new Error(message.payload.message || "Pixi render worker failed to initialize."));
+          const error = new Error(message.payload.message || "Pixi render worker failed to initialize.");
+          error.code = message.payload.code;
+          reject(error);
         }
       };
       const onError = (event) => {

@@ -1,7 +1,5 @@
 import { modelPixels } from "../model_pixels.js";
-import { MILITARY_BUILDING_PIXELS_PER_UNIT } from './building_visual_scale.js';
 import { OBSERVATION_POST_VISUAL_TOP } from "./observation_post_shadow_geometry.js";
-import { RESOURCE_DEPOT_VISUAL_SCALE } from "./resource_depot_visual_scale.js";
 import { tankTrapVariant } from "./tank_trap_shadow_geometry.js";
 import { CULTIVATORS_FACTION_ID, STATS } from "../../config.js";
 import { KIND } from "../../protocol.js";
@@ -27,14 +25,10 @@ function buildingSpec(kind, frameWidth, frameHeight, image, {
   componentRig = null,
   omitFootprintShadow = false,
   factionId = null,
-  pixelsPerUnit = null,
-  visualTop = null,
 } = {}) {
   return Object.freeze({
     kind,
     factionId,
-    pixelsPerUnit,
-    visualTop,
     frameWidth,
     frameHeight,
     image,
@@ -124,27 +118,6 @@ const BUILDING_PNG_SPECS = Object.freeze([
         animations: [],
       },
     }),
-  // The footprint already scales the artwork; preserve the original transparent-padding ratio.
-  buildingSpec(KIND.RESOURCE_DEPOT, 640, 640,
-    "/assets/rigs/resource-depot-warehouse-v1/lookout/atlas.png",
-    { silhouetteShadow: false, omitFootprintShadow: true, pixelsPerUnit: 384 / (128 * RESOURCE_DEPOT_VISUAL_SCALE) }),
-  // Alpha extents relative to the registered ground anchor, fitted uniformly to
-  // the legacy footprint. Transparent atlas padding and soil are excluded.
-  buildingSpec(KIND.BARRACKS, 512, 512,
-    "/assets/rigs/military-buildings-v1/barracks/atlas.png",
-    { silhouetteShadow: false, omitFootprintShadow: true, pixelsPerUnit: MILITARY_BUILDING_PIXELS_PER_UNIT.barracks, visualTop: -32 }),
-  buildingSpec(KIND.TRAINING_CENTRE, 512, 512,
-    "/assets/rigs/military-buildings-v1/training/atlas.png",
-    { silhouetteShadow: false, omitFootprintShadow: true, pixelsPerUnit: MILITARY_BUILDING_PIXELS_PER_UNIT.training_centre, visualTop: -32 }),
-  buildingSpec(KIND.ENGINEERING_COMPLEX, 1024, 1024,
-    "/assets/rigs/industrial-buildings-v1/engineering-a1/atlas.png",
-    { silhouetteShadow: false, omitFootprintShadow: true, pixelsPerUnit: MILITARY_BUILDING_PIXELS_PER_UNIT.engineering_complex, visualTop: -48 }),
-  buildingSpec(KIND.FACTORY, 1024, 1024,
-    "/assets/rigs/industrial-buildings-v1/vehicle-a1/atlas.png",
-    { silhouetteShadow: false, omitFootprintShadow: true, pixelsPerUnit: MILITARY_BUILDING_PIXELS_PER_UNIT.factory, visualTop: -48 }),
-  buildingSpec(KIND.STEELWORKS, 1024, 1024,
-    "/assets/rigs/industrial-buildings-v1/gun-balanced-v1/atlas.png",
-    { silhouetteShadow: false, omitFootprintShadow: true, pixelsPerUnit: MILITARY_BUILDING_PIXELS_PER_UNIT.steelworks, visualTop: -48 }),
   buildingSpec(KIND.STEEL_MINE, 128, 128,
     "/assets/rigs/steel-mine-jackhammer/jackhammer-1940s-white.png?v=steel-mine-jackhammer-01",
     {
@@ -215,7 +188,6 @@ function buildingFootprint(kind) {
 
 function definition(spec) {
   const { kind, silhouetteShadow, emblem, componentRig } = spec;
-  const visualTop = spec.visualTop;
   const { footW, footH } = buildingFootprint(kind);
   const width = footW * RUNTIME_TILE_SIZE;
   const height = footH * RUNTIME_TILE_SIZE;
@@ -232,11 +204,11 @@ function definition(spec) {
     anchors: {
       origin: { x: 0, y: 0 },
       selection: { x: 0, y: 0 },
-      hp: { x: 0, y: kind === KIND.OBSERVATION_POST ? OBSERVATION_POST_VISUAL_TOP : (visualTop ?? -height / 2) },
+      hp: { x: 0, y: kind === KIND.OBSERVATION_POST ? OBSERVATION_POST_VISUAL_TOP : -height / 2 },
     },
     bounds: {
       selection: { x: -width / 2, y: -height / 2, width, height },
-      hp: { x: -width * 0.4, y: kind === KIND.OBSERVATION_POST ? OBSERVATION_POST_VISUAL_TOP - 8 : (visualTop ?? -height / 2) - 7, width: width * 0.8, height: 6 },
+      hp: { x: -width * 0.4, y: kind === KIND.OBSERVATION_POST ? OBSERVATION_POST_VISUAL_TOP - 8 : -height / 2 - 7, width: width * 0.8, height: 6 },
     },
     animations: componentRig?.animations ?? [],
     requiredRuntimeInputs: componentRig
@@ -262,7 +234,6 @@ function atlas(spec) {
     omitFootprintShadow,
   } = spec;
   const { footW, footH } = buildingFootprint(kind);
-  const industrialDepot = kind === KIND.RESOURCE_DEPOT && !spec.factionId;
   const worldWidth = footW * RUNTIME_TILE_SIZE;
   const worldHeight = footH * RUNTIME_TILE_SIZE;
   const frame = (x) => ({
@@ -271,11 +242,11 @@ function atlas(spec) {
     w: frameWidth,
     h: frameHeight,
     originX: frameWidth / 2,
-    originY: industrialDepot ? 448 : frameHeight / 2,
+    originY: frameHeight / 2,
     // Keep authoritative footprint and selection geometry unchanged while
     // allowing atlas-specific transparent padding to be compensated visually.
-    pixelsPerUnitX: spec.pixelsPerUnit ?? frameWidth / (worldWidth * visualScale),
-    pixelsPerUnitY: spec.pixelsPerUnit ?? frameHeight / (worldHeight * visualScale),
+    pixelsPerUnitX: frameWidth / (worldWidth * visualScale),
+    pixelsPerUnitY: frameHeight / (worldHeight * visualScale),
   });
   if (componentRig) {
     const sprites = componentRig.parts.map((component) => ({
@@ -365,9 +336,9 @@ function atlas(spec) {
     },
     grid: {
       columns,
-      rows: industrialDepot ? 2 : 1,
+      rows: 1,
       width: frameWidth * columns,
-      height: industrialDepot ? 2 * frameHeight : frameHeight,
+      height: frameHeight,
     },
     routes: {
       body: bodyParts,
@@ -438,19 +409,4 @@ export function tankTrapAtlasVariant(atlas, id) {
 
 export function tankTrapReady(renderer) {
   return !!renderer?._buildingPngRigAtlasTextures?.get?.(KIND.TANK_TRAP);
-}
-
-const DEPOT_LOOKOUT_ATLASES = new WeakMap();
-
-export function resourceDepotLookoutAtlas(atlas) {
-  if (!DEPOT_LOOKOUT_ATLASES.has(atlas)) {
-    DEPOT_LOOKOUT_ATLASES.set(atlas, deepFreeze({
-      ...atlas,
-      sprites: atlas.sprites.map(sprite => ({
-        ...sprite,
-        frame: { ...sprite.frame, y: sprite.frame.h },
-      })),
-    }));
-  }
-  return DEPOT_LOOKOUT_ATLASES.get(atlas);
 }
