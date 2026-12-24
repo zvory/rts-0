@@ -801,7 +801,7 @@ pub(super) fn finish_trace(
             decision.trace.rifle_raid = Some(memory.jeff_v1_1.rifle_raid.trace());
         }
         decision.trace.strike = Some(format!(
-            "v1_1_meth {} opening={:?} trade={}/{} value={}/{} ahead={} {} {} {}",
+            "v1_1_meth {} opening={:?} trade={}/{} value={}/{} ahead={} {} {} {} rush={}",
             memory.jeff_v1_1.meth_strike.trace(),
             memory.jeff_v1_1.opening,
             memory.jeff_v1_1.kills,
@@ -811,7 +811,8 @@ pub(super) fn finish_trace(
             jeff_v1_1::trading_ahead(memory),
             memory.jeff_v1_1.later_intel.trace(),
             memory.jeff_v1_1.spotters.trace(),
-            memory.jeff_v1_1.field_gate.trace()
+            memory.jeff_v1_1.field_gate.trace(),
+            memory.opening_rush.trace()
         ));
     }
 }
