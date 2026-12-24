@@ -147,6 +147,9 @@ export class DirectGpu {
       update(group, uniforms, views);
       gpu.shadowMap.enabled = !!group.selfShadow;
       gpu.render(group.scene, group.camera);
+      // Visible materials always upload in the draw above, including when a
+      // camera jump outruns prefetch. Stay inside the borrowed WebGL context.
+      this.owner._kjExperiment?.warmBuildingMap(group, gpu);
     } finally {
       // Reset both state caches while preserving the in-progress Pixi pass.
       this.gpu?.resetState();

@@ -488,7 +488,29 @@ try {
   const first = paint(surfaces, 0xffffff);
   const second = paint(surfaces, 0xff0000);
   strictAssert.equal(first.map.image, second.map.image);
-  strictAssert.notEqual(first.map, second.map, "rigs own their GPU textures");
+  strictAssert.notEqual(first.map, second.map, "rigs own disposable wrappers");
+  strictAssert.equal(first.map.source, second.map.source);
+  const recipe = [["blue", 0xffffff], ["roof", 0xffffff, 64]];
+  const ahead = new Map();
+  const paints = buildingFinishes(THREE, ahead);
+  const maps = [...paints.preload(recipe)].filter(Boolean);
+  strictAssert.equal(maps.length, 2);
+  strictAssert.equal(paint(ahead, 0xff0000).map.source, maps[0].source);
+  strictAssert.deepEqual([...buildingFinishes(THREE, ahead).preload(recipe)], []);
+
+  // A building can appear halfway through painting. Use the complete on-demand
+  // source from then on and continue the next finish at the right seed.
+  const racing = new Map();
+  const late = buildingFinishes(THREE, racing);
+  const pending = late.preload(recipe);
+  strictAssert.deepEqual(pending.next(), { done: false, value: undefined });
+  strictAssert.equal(racing.size, 0);
+  const immediate = paint(racing, 0xffffff);
+  strictAssert.equal(immediate.next, first.next);
+  strictAssert.equal([...pending].filter(Boolean).length, 1);
+  strictAssert.equal(paint(racing, 0xffffff).map.source, immediate.map.source);
+  strictAssert.deepEqual([...racing.keys()], [...ahead.keys()]);
+  strictAssert.equal(late.rand(), paints.rand());
   strictAssert.equal(second.next, first.next);
   const brick = paint(surfaces, 0xffffff, true);
   strictAssert.notEqual(first.map.image, brick.map.image);
@@ -565,7 +587,7 @@ try {
     // transition between impact debris and an inactive machine in row zero.
     const kind = build === steelMine ? KIND.STEEL_MINE : KIND.PUMP_JACK;
     const camera = new THREE.OrthographicCamera(-96, 96, 96, -96, 0.01, 500);
-    const page = new VehicleBatches(THREE, new THREE.Scene(), camera, 192, -Infinity, mergeGeometries);
+    const page = new VehicleBatches(THREE, new THREE.Scene(), camera, 192, mergeGeometries);
     const stage = new THREE.Group().add(model.root);
     for (const active of [true, false, true]) {
       for (const [row, color] of [0x207bc1, 0xffcc00].entries()) {
@@ -575,7 +597,7 @@ try {
         stage.traverseVisible(part => {
           if (part.isMesh) expected.set(part, Float32Array.from(part.matrixWorld.elements));
         });
-        page.push(model.root, kind, { model }, false, null, null);
+        page.push(model.root, kind, { model }, false, null);
         const rig = page.rigs.get(kind);
         strictAssert.equal(rig.batches.length, 2, "one fixed and one team-painted draw per kind");
         const paint = rig.batches.find(batch => !batch.source.vertexColors);

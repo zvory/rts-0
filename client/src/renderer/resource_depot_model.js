@@ -1,3 +1,4 @@
+import { depotPaint } from "./building_palettes.js";
 import { buildingFinishes } from "./building_finishes.js";
 import { combineBuildingParts, rodSides } from "./building_geometry.js";
 import { productionActive } from "./production_activity.js";
@@ -6,19 +7,8 @@ export function build(T, lookout = false, stage, surfaces) {
   const pi = Math.PI,
     V = T.Vector3,
     depot = new T.Group();
-  const { mats, finish, rand, texture } = buildingFinishes(T, surfaces);
-  finish("roof", 0x74776f, 64);
-  finish("wall", 0xbcb59e, 32);
-  finish("steel", 0x9c9e99);
-  finish("dark", 0x414344);
-  finish("blue", 0x2885c9);
-  finish("wood", 0xaf9071, 128);
-  finish("door", 0x494944, 32);
-  finish("glass", 0x97adb1, 128);
-  finish("hazard", 0xb8a26e);
-  finish("gold", 0xc0a364);
-  finish("trim", 0xd2cfbd);
-  finish("rust", 0x855847);
+  const { mats, finish, rand, texture } = buildingFinishes(T, surfaces, depotPaint.seed);
+  for (const args of depotPaint.finishes) finish(...args);
   mats.lamp = new T.MeshBasicMaterial({ color: 0xd8ceac });
   const unit = new T.BoxGeometry();
   function mesh(geo, m, x, y, z, p = depot) {

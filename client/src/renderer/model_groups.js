@@ -6,7 +6,7 @@ import { DirectModels } from "./direct_models.js";
 // Each family owns its lights, camera and animation data. Additional groups
 // bound joint palette sizes, not the number of units we can draw in a frame.
 export class ModelGroups {
-  constructor(Batches, T, scene, camera, size, soilY, merge) {
+  constructor(Batches, T, scene, camera, size, merge) {
     this.lights = scene.children.filter(child => child.isLight);
     this.create = (isolated = false) => {
       const target = new T.Scene();
@@ -14,7 +14,7 @@ export class ModelGroups {
       // data or joint palettes, so only the lights need a world matrix update.
       target.matrixWorldAutoUpdate = false;
       for (const light of this.lights) target.add(light.clone());
-      const group = new Batches(T, target, camera, size, soilY, merge);
+      const group = new Batches(T, target, camera, size, merge);
       if (isolated || size === VEHICLE_MODEL_SPAN) {
         group.capacity = isolated ? 1 : 64;
         // Bound vehicle pages to 8 × 8 even with enlarged mortars. Keep
@@ -45,7 +45,7 @@ export class ModelGroups {
     }
   }
 
-  push(renderer, root, kind, instance, entrenched, shadow, pose, articulated) {
+  push(renderer, root, kind, instance, entrenched, shadow, articulated) {
     const direct = renderer._directModels ??= new DirectModels(renderer);
     const { container } = instance;
     updateModelPerspective(renderer, instance);
@@ -56,7 +56,7 @@ export class ModelGroups {
       const group = this.effect ??= this.create(true);
       this.start(group);
       try {
-        group.push(root, kind, instance, entrenched, shadow, pose, articulated);
+        group.push(root, kind, instance, entrenched, shadow, articulated);
         direct.isolate(group, instance);
       } finally {
         group.reset();
@@ -75,7 +75,7 @@ export class ModelGroups {
     // updated independently, even when the complete color tile is offscreen.
     if (instance.building && !shadow && buildingOutsideView(renderer, instance)) {
       if (!group.selfShadow) {
-        group.begin(instance, entrenched, pose, null);
+        group.begin(instance, null);
         return;
       }
       // At an MSAA edge, the pixel center can lie far outside the
@@ -85,7 +85,7 @@ export class ModelGroups {
         return;
       }
     }
-    group.push(root, kind, instance, entrenched, shadow, pose, articulated);
+    group.push(root, kind, instance, entrenched, shadow, articulated);
   }
 
   reset() {

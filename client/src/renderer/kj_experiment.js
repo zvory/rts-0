@@ -1,3 +1,5 @@
+import { buildingFinishes } from "./building_finishes.js";
+import { barracksPaint, depotPaint, trainingPaint, industrialPaint, worksPaint } from "./building_palettes.js";
 import { VEHICLE_HULLS } from "../config.js";
 import { damageTier } from "./vehicle_damage.js";
 import { groupDiscipleParts } from "./disciple_parts.js";
@@ -9,7 +11,7 @@ import { collapse, savePose } from "./articulated_fall.js";
 import { isDiscipleKind, KIND } from "../protocol.js";
 import { cultivatorItemTier, updateItemRadiance, destroyItemRadiance } from "./item_radiance.js";
 import { createModelLighting, MODEL_CAMERA_ELEVATION, VEHICLE_MODEL_SPAN as span } from "./model_lighting.js";
-import { outlineDirection, recordModelOutline } from "./model_outline.js";
+import { recordModelOutline } from "./model_outline.js";
 import { VehicleBatches } from "./vehicle_batches.js";
 import { pintlePitch } from "./pintle.js";
 import { uprightWorldPoint } from "./upright_unit_sprite.js";
@@ -86,13 +88,42 @@ export function createKjExperiment() {
   const ground = new THREE.Vector3().project(camera);
 
   const tip = new THREE.Vector3();
-  const groups = new ModelGroups(VehicleBatches, THREE, scene, camera, span, -Infinity, mergeGeometries);
+  const groups = new ModelGroups(VehicleBatches, THREE, scene, camera, span, mergeGeometries);
   const instances = new Set();
   const shared = new Map();
   const surfaces = new Map();
+  // Shared building rigs own all paint maps until teardown. First sight of a
+  // base can otherwise trigger dozens of synchronous canvas uploads together.
+  const buildingMaps = new Set();
+  const preloaded = new Set();
+  function* futurePaint() {
+    for (const { seed, finishes } of [depotPaint, barracksPaint, trainingPaint, industrialPaint, worksPaint]) {
+      yield* buildingFinishes(THREE, surfaces, seed).preload(finishes);
+    }
+  }
+  let paint = futurePaint();
   return {
     supports: (kind, entity) => !entity?.daoMaster && Object.hasOwn(builders, kind),
     groups,
+    warmBuildingMap(group, gpu) {
+      // Only the first ordinary vehicle page draws once per frame. Isolated
+      // effects and overflow pages must not multiply the upload allowance.
+      if (group !== groups.groups[0]) return;
+      if (!buildingMaps.size) {
+        // Wait for a worker or painted building before preparing later tech.
+        if (!paint || (!surfaces.size && !shared.has(KIND.WORKER))) return;
+        const { done, value } = paint.next();
+        if (done) paint = null;
+        if (value) {
+          preloaded.add(value);
+          buildingMaps.add(value);
+        }
+        return;
+      }
+      const map = buildingMaps.values().next().value;
+      buildingMaps.delete(map);
+      gpu.initTexture(map);
+    },
     renderBuilding(renderer, entity, color, time) {
       const cultivator = cultivatorBuilding(entity)?.key;
       const constructing = !cultivator && isConstructionScaffold(entity);
@@ -128,7 +159,7 @@ export function createKjExperiment() {
       const fits = lighting.sync(renderer._map?.sun, renderer._map?.night);
       sun.castShadow = groups.selfShadow =
         renderer._castShadowsEnabled && fits;
-      groups.push(renderer, extractor ? model.root : stage, modelKind, instance, false, null, null);
+      groups.push(renderer, extractor ? model.root : stage, modelKind, instance, false, null);
     },
     render(renderer, entity, options) {
       const selfShadow = lighting.sync(renderer._map?.sun, renderer._map?.night);
@@ -159,7 +190,7 @@ export function createKjExperiment() {
       sun.castShadow = groups.selfShadow =
         renderer._castShadowsEnabled && selfShadow;
       const params = {
-        gpuTracks: true,
+        gpuTracks: !renderer._projectedUnitShadows || !!renderer._projectedUnitShadows.addRig,
         time: context.now / 1000,
         ...motion,
         moving: context.frameStripMoving,
@@ -182,16 +213,6 @@ export function createKjExperiment() {
       instance.container.scale.set(context.visualScale || 1);
       const shadow = renderer._projectedUnitShadows?.modelShadow(entity.id, options.poolName,
         entity.x, entity.y, instance.container.scale.x);
-      // Ignore cosmetic tread motion, breathing and recoil. The tank turret
-      // is excluded from the click body even when independently aimed.
-      const heading = outlineDirection(facing);
-      const aim = kind === KIND.TANK ? 0 : outlineDirection(context.weaponVisualFacing);
-      const setup = Math.round((motion.setupProgress ?? 0) * 8);
-      // Six bits per direction, four for deployment, three flags, then rack count.
-      const pose = heading | (aim << 6) | (setup << 12) |
-        (context.frameStripMoving ? 1 << 16 : 0) | (context.busy ? 1 << 17 : 0) |
-        (motion.shotAge < 0.8 ? 1 << 18 : 0) | (motion.rocketRackCount << 19) |
-        ((params.wear ?? 0) << 24) | (params.hitSide < 0 ? 1 << 26 : 0);
       instance.container.alpha = context.shotRevealAlpha ?? options.alpha ?? 1;
       const itemRadianceTier = disciple ? cultivatorItemTier(entity) : 0;
       if (options.poolName === "liveUnitRigs") {
@@ -207,7 +228,7 @@ export function createKjExperiment() {
       instance.container.visible = true;
       applyWorldYDepth(instance.container, entity);
       instance.radiant = !!itemRadianceTier;
-      groups.push(renderer, stage, kind, instance, false, shadow, pose);
+      groups.push(renderer, stage, kind, instance, false, shadow);
       // The same rig can also be drawn as a fog reveal or an outline.
       // Collect only the visible, live body once.
       if (renderer._night && instance.model.lights && !entity.dead && options.poolName === "liveUnitRigs") {
@@ -232,7 +253,7 @@ export function createKjExperiment() {
         instance.visualTopY = entity.y - clearance * modelScale[kind] * instance.container.scale.x;
         updateItemRadiance(instance, entity, context.now);
       }
-      recordModelOutline(renderer, entity, instance);
+      recordModelOutline(renderer, entity, instance, facing);
       return instance;
     },
     destroy,
@@ -250,7 +271,7 @@ export function createKjExperiment() {
         ...params, moving: false, fire: 0, pintleFire: 0, shotAge: Infinity, turretKick: 0,
         wreckMs: age, wreckVariant: pose.variant, quietWreck,
       });
-      groups.push(renderer, stage, kind, instance, false, shadow, null);
+      groups.push(renderer, stage, kind, instance, false, shadow);
       if (renderer._night && model.lights && instance.container.alpha > .4) {
         const { x, y } = instance.container;
         renderer._night.bodies.set(instance, { id: instance, kind, x, y, angle: facing });
@@ -263,7 +284,7 @@ export function createKjExperiment() {
     try {
       model.update(params);
       collapse(THREE, kind, model, age);
-      groups.push(renderer, stage, kind, instance, false, shadow, null);
+      groups.push(renderer, stage, kind, instance, false, shadow);
     } finally {
       restore();
     }
@@ -273,6 +294,10 @@ export function createKjExperiment() {
     for (const rig of shared.values()) rig.dispose();
     shared.clear();
     surfaces.clear();
+    buildingMaps.clear();
+    paint = null;
+    for (const map of preloaded) map.dispose();
+    preloaded.clear();
     groups.destroy();
     sun.shadow.dispose();
   }
@@ -291,7 +316,13 @@ export function createKjExperiment() {
       }
       if (part.geometry) assets.add(part.geometry);
       if (part.material) assets.add(part.material);
-      if (part.material?.map) assets.add(part.material.map);
+      if (part.material?.map) {
+        const map = part.material.map;
+        assets.add(map);
+        if (map.isCanvasTexture && Object.hasOwn(buildingBuilders, constructionKind || kind)) {
+          buildingMaps.add(map);
+        }
+      }
       if (part.isInstancedMesh) assets.add(part);
     });
     return {

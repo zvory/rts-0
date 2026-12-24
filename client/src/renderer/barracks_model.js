@@ -1,19 +1,11 @@
+import { barracksPaint } from "./building_palettes.js";
 import { fieldBuilding } from "./field_building.js";
 export function build(T, stage, surfaces) {
   const pi = Math.PI,
     root = new T.Group();
   const { mats, mesh, box, post, combine, rand, texture, finish } =
-    fieldBuilding(T, root, 942, surfaces);
-  finish("roof", 0x979891);
-  finish("wall", 0xbcb59e, 32);
-  finish("steel", 0x9c9e99);
-  finish("dark", 0x414344);
-  finish("blue", 0x2885c9);
-  finish("wood", 0xaf9071, 128);
-  finish("door", 0x494944, 32);
-  finish("glass", 0x97adb1, 128);
-  finish("gold", 0xc0a364);
-  finish("trim", 0xd2cfbd);
+    fieldBuilding(T, root, barracksPaint.seed, surfaces);
+  for (const args of barracksPaint.finishes) finish(...args);
   mats.lamp = new T.MeshBasicMaterial({ color: 0xd8ceac });
   // Three Nissen huts, following military-buildings-v1/references/barracks-model.json.
   // Each hoop is a closed section, with end faces for the raised seam highlights.
