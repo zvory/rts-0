@@ -113,7 +113,13 @@ still supplies anchors for bars and weapon effects. The three Master strips are 
 unit sprites in the startup texture queue. Explicit visual review profiles can request
 their own textures.
 
-In matches and Lab, render each 3D body to an antialiased square with one
+Low Graphics disables multisampling on model pages and isolated model textures.
+It disables the projected cast-shadow pass and associated model self-shadowing.
+Switching modes replaces the model targets and shadow layer before drawing the
+next submitted frame. Model scale, sampling density, lighting, fog, terrain
+materials and animation cadence stay unchanged.
+
+By default, in matches and Lab, render each 3D body to an antialiased square with one
 sample per world pixel, rounded to the nearest whole texture dimension.
 Use the orthographic model span times the body's display scale, including
 the 0.85 trench, 1.2 mortar and 0.75 artillery multipliers. The resulting
@@ -389,16 +395,9 @@ The renderer can hide a plain unfiltered page mesh when the full prewarped
 quad lies outside the padded sheet. Its pose, world shadow and selection
 outline still update. Glow and filtered bodies keep their usual paths.
 
-3D buildings share the unit layer. Completed steel mines and pump jacks
-whose full tile lies outside the camera crop skip pose evaluation and page
-allocation, including on maps with self-shading. They have no terrain cast in
-this pass. Their position, status and selection overlays remain independent.
-The renderer checks tile visibility every frame and reuses the projected
-result while tile and camera inputs stay identical. On re-entry the current
-time, ID and active state determine the complete pose. Repacking can shift
-self-shadow edge samples slightly.
-
-For other 3D buildings, when the entire color tile lies
+3D buildings share the unit layer. Steel mines and pump jacks normally use
+ground-aligned sprites. Their status and selection overlays remain independent.
+For 3D buildings, when the entire color tile lies
 outside the camera crop, reserve its original page slot. Skip all geometry
 only if directional self-shading and explicit world shadows are both absent.
 A thin triangle can cover one MSAA sample while its center-interpolated
@@ -575,16 +574,10 @@ footprints, status overlays, the Healing Seal ground effect, SVG/loading fallbac
 kinds and world labels retain ground-sheet projection. Pooled rig teardown releases
 the compensated meshes and their GPU resources.
 
-Completed steel mines and pump jacks use the direct model pass
-over the existing deposits. Active breakers strike 6.3 times per second and move between
-target points in three strokes. Active pump jacks drive a linked crank, beam and piston
-on a 2.4-second cycle. Idle extractors reset to a resting pose on the shared rig.
-The pose palette starts at the extractor root. Parts merged into pivot-local
-geometry share that pivot's matrix across materials. Independently moving
-meshes such as debris, cables and pistons retain their own palette entries.
-
-The renderer uses ground-aligned orthographic renders for steel and oil deposits.
-Extractors under construction use the same sheet. Rebuild the shared sheet with
+Steel and oil deposits, steel mines and pump jacks use ground-aligned
+orthographic sprites at both graphics settings. Completed extractors can fall
+back to the direct model pass while the sheet loads or on asset failure.
+Rebuild the shared sheet with
 `node scripts/art/bake-resources.mjs`. Each pose pairs fixed materials and shadow with
 owner paint in adjacent cells. At load time the worker resamples the 156-pixel
 source cells into a nearest-sampled sheet. Extractors use 64-pixel cells for
@@ -608,6 +601,10 @@ The vehicle renderer preloads at most one building canvas texture after its firs
 ordinary page draw per frame, inside the existing WebGL state guard. Rig creation
 queues immutable maps and teardown releases any outstanding references. A visible
 object still uploads its paint immediately, even before that map reaches the front.
+When the paint queue is empty, an offscreen building can use its reserved
+tile to prepare its page's geometry and shaders. The vehicle renderer admits
+at most one unprepared rig per 12 rendered frames across all pages. Pages
+that need directional self-shadow depth retain their ordinary depth pass.
 
 Completed Kriegsia resource depots use a shared 3D warehouse
 model in the direct pass. A built observation post selects the variant with a rooftop
@@ -1002,7 +999,8 @@ Its payload lifetimes are explicit:
 - map generation: one static-map payload and transferred terrain/elevation copies per generation;
 - durable update: monotonic ground-decal revision plus its detached records;
 - revisioned data: transferred visible/explored copies only when each revision changes;
-- frame: dynamic layers, plain projection, visual time, ids, and grid revision references;
+- frame: dynamic layers, plain projection, visual time, ids, grid revision references
+  and the boolean `lowGraphics` preference supplied by the host at dispatch;
 - control: resize, capture/flush, generation reset, perspective-decal
   reset/empty-repair completion, and destroy. Perspective-decal reset retains the currently visible
   surface while a hidden replacement consumes bounded durable batches across normal frames, then

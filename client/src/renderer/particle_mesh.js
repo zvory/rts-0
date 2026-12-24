@@ -112,12 +112,21 @@ export function particleMesh(P, IndexArray = Uint16Array) {
       color = rgba(tint, alpha);
     reserve(1 + 4 * steps);
     point(x, y, color);
+    // Write a complete fan with local cursors, then advance the shared
+    // mesh counters once. The first triangle wraps to the final vertex.
+    let vertex = count, index = used, previous = center + 4 * steps;
     for (let i = 0; i < shape.length; i += 2) {
-      point(x + r * shape[i], y + r * shape[i + 1], color);
-      indices[used++] = count - 1;
-      indices[used++] = center;
-      indices[used++] = i ? count - 2 : center + 4 * steps;
+      const offset = vertex * 3;
+      data[offset] = x + r * shape[i];
+      data[offset + 1] = y + r * shape[i + 1];
+      packed[offset + 2] = color;
+      indices[index++] = vertex;
+      indices[index++] = center;
+      indices[index++] = previous;
+      previous = vertex++;
     }
+    count = vertex;
+    used = index;
   };
   mesh.spark = (x, y, u, v, w, tint, alpha) => {
     const dx = u - x,

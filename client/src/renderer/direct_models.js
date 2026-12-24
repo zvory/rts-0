@@ -61,7 +61,7 @@ export class DirectModels {
     let pool = this.pools.get(size);
     if (!pool) this.pools.set(size, pool = { textures: [], used: 0, idle: 0 });
     const texture = pool.textures[pool.used++] ??= PIXI.RenderTexture.create({
-      width: size, height: size, resolution: 1, antialias: true, scaleMode: "nearest",
+      width: size, height: size, resolution: 1, antialias: !this.owner._lowGraphics, scaleMode: "nearest",
     });
     this.render(group, texture, [texture]);
     present(instance, texture, size);
@@ -79,7 +79,7 @@ export class DirectModels {
       let page = this.pages.get(group);
       if (!page) this.pages.set(group, page = new ModelPage());
       page.idle = 0;
-      page.layout(group.targets);
+      page.layout(group.targets, !this.owner._lowGraphics);
       this.render(group, page.target, page.views);
       for (let i = 0; i < group.targets.length; i++) {
         const body = group.targets[i], view = page.views[i];
@@ -95,12 +95,16 @@ export class DirectModels {
     }
   }
 
-  destroy() {
-    this.root.destroy({ children: true });
+  clearTargets() {
     for (const page of this.pages.values()) page.destroy();
     this.pages.clear();
     for (const pool of this.pools.values()) for (const texture of pool.textures) texture.destroy(true);
     this.pools.clear();
+  }
+
+  destroy() {
+    this.root.destroy({ children: true });
+    this.clearTargets();
     this.gpu.destroy();
   }
 }

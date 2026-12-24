@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import * as T from "../../client/assets/experiments/rifleman-live-3d/three/three.module.js";
-import { MODEL_BATCH_CAPACITY } from "../../client/src/renderer/model_batches.js";
+import { MODEL_BATCH_CAPACITY, ModelBatches } from "../../client/src/renderer/model_batches.js";
 import { buildingOutsideView } from "../../client/src/renderer/upright_building_sprite.js";
 import { ModelGroups } from "../../client/src/renderer/model_groups.js";
 
@@ -104,6 +104,49 @@ for (const tilt of [0, 35, 45]) {
     assert.equal(submitted.length, 6, "keep fallback body when projection crosses the horizon");
   }
   family.destroy();
+}
+
+// A hidden rig may warm through its reserved slot once per page. Real color
+// batches must receive current poses immediately if a jump outruns warmup.
+{
+  const units = new Container();
+  const renderer = {
+    layers: { units }, app: { renderer: { screen: { width: 800, height: 600 }, resolution: 1 } },
+    world: { x: 0, y: 0, scale: { x: 1 } }, _directModels: { groups: [] },
+  };
+  const paint = new Set(["roof"]);
+  const family = new ModelGroups(ModelBatches, T, new T.Scene(), new T.OrthographicCamera(), 192, null, paint);
+  const bodies = ["barracks", "factory", "depot"].map(kind => {
+    const container = new Container(units);
+    container.x = -500;
+    container.y = 200;
+    const root = new T.Mesh(new T.BoxGeometry(), new T.MeshBasicMaterial());
+    return { kind, model: { root }, container, modelAnchor: .5, modelSize: 192, building: true };
+  });
+  function draw(frame) {
+    family.reset();
+    renderer._directModels.groups.length = 0;
+    renderer._renderFrameCount = frame;
+    for (const body of bodies) family.push(renderer, body.model.root, body.kind, body);
+    assert.deepEqual(family.groups.flatMap(group => group.targets), bodies);
+    return family.groups.flatMap(group => group.active.map(batch => batch.directSlots[0]));
+  }
+  assert.deepEqual(draw(0), []);
+  family.groups[0].capacity = 2;
+  assert.deepEqual(draw(12), [], "do not force queued paint uploads");
+  paint.clear();
+  assert.deepEqual(draw(13), [0], "only one cold rig across regular and overflow pages");
+  assert.deepEqual(draw(14), []);
+  assert.deepEqual(draw(25), [1], "skip the resident rig without spending the allowance");
+  bodies[2].container.x = 400;
+  assert.deepEqual(draw(26), [0], "visible overflow tile need not wait");
+  bodies[2].container.x = -500;
+  assert.deepEqual(draw(37), [], "all plans resident");
+  family.destroy();
+  for (const { model: { root } } of bodies) {
+    root.material.dispose();
+    root.geometry.dispose();
+  }
 }
 
 const previous = globalThis.PIXI;

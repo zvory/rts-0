@@ -1,5 +1,5 @@
 import { collapse } from "./articulated_fall.js";
-import { fallPose } from "./rifleman_fall.js";
+import { fallJoints, fallPose } from "./rifleman_fall.js";
 import { gunnerShiftSampler } from "./gunner_deployment.js";
 
 // Keep the same three independent leg poses as the GPU palette. The tripod
@@ -46,20 +46,10 @@ export function drawInfantryPose(T, { human, actions, kit, stances }, pose, age)
     fallPose(T, human, age);
     return;
   }
-  const node = (name) => human.getObjectByName(name);
-  node("MuzzleFire").visible = false;
+  const { muzzle, body, limbs, gun, rifle } = fallJoints(human);
+  muzzle.visible = false;
   if (kit) kit.tube.visible = pose.loaded;
   stances?.(pose.turn, pose.clip === "shoot");
-  const body = node("Coat");
-  const limbs = ["l", "r"].map((c, i) => ({
-    s: i ? -1 : 1,
-    thigh: node("leg_" + c),
-    shin: node("boot_" + c),
-    boot: node("shoe_" + c),
-    arm: node("arm_" + c),
-    forearm: node("sleeve_" + c),
-    hand: node("hand_" + c),
-  }));
   collapse(
     T,
     pose.gunner ? "machine_gunner" : "panzerfaust",
@@ -67,7 +57,7 @@ export function drawInfantryPose(T, { human, actions, kit, stances }, pose, age)
       body,
       root: body.parent,
       limbs,
-      weapon: node(pose.gunner ? "MG42" : "Rifle"),
+      weapon: pose.gunner ? gun : rifle,
       kit: kit?.tube,
       mounted: pose.mounted,
     },

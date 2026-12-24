@@ -4,6 +4,7 @@ import { MOVEMENT_PATH_DIAGNOSTICS } from "./protocol.js";
 export function buildMatchSettingsContextForMatch(match) {
   return buildMatchSettingsContext({
     preferredColor: match.preferredColor,
+    lowGraphics: match.lowGraphics,
     replayViewer: match.replayViewer,
     labMetadata: match.labMetadata,
     state: match.state,
@@ -32,6 +33,7 @@ export function buildMatchSettingsContextForMatch(match) {
 
 export function buildMatchSettingsContext({
   preferredColor = null,
+  lowGraphics = null,
   replayViewer,
   labMetadata,
   state,
@@ -88,6 +90,7 @@ export function buildMatchSettingsContext({
       audio,
       hotkeyProfiles,
       game: {
+        lowGraphics,
         prediction: {
           state: () => ({
             hidden: spectator || !!replayViewer,

@@ -88,13 +88,13 @@ export function createKjExperiment() {
   const ground = new THREE.Vector3().project(camera);
 
   const tip = new THREE.Vector3();
-  const groups = new ModelGroups(VehicleBatches, THREE, scene, camera, span, mergeGeometries);
   const instances = new Set();
   const shared = new Map();
   const surfaces = new Map();
   // Shared building rigs own all paint maps until teardown. First sight of a
   // base can otherwise trigger dozens of synchronous canvas uploads together.
   const buildingMaps = new Set();
+  const groups = new ModelGroups(VehicleBatches, THREE, scene, camera, span, mergeGeometries, buildingMaps);
   const preloaded = new Set();
   function* futurePaint() {
     for (const { seed, finishes } of [depotPaint, barracksPaint, trainingPaint, industrialPaint, worksPaint]) {

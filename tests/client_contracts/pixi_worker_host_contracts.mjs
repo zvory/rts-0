@@ -28,14 +28,19 @@ async function requiredModelFailureContract() {
 }
 
 async function queueAndLifecycleContracts() {
-  const fixture = createFixture({ gpuShadowTiming: true });
+  let lowGraphics = false;
+  const fixture = createFixture({ gpuShadowTiming: true, lowGraphics: () => lowGraphics });
   const { adapter, worker, canvas, root, assembler } = fixture;
   const frame1 = assemble(assembler, 1);
   const frame2 = assemble(assembler, 2);
   const frame3 = assemble(assembler, 3);
   const first = adapter.render(frame1);
+  lowGraphics = true;
   const second = adapter.render(frame2);
   const third = adapter.render(frame3);
+  assert(worker.frameMessages()[0].payload.lowGraphics === false &&
+    worker.frameMessages()[1].payload.lowGraphics === true,
+    "graphics changes follow the next dispatched frame without mutating an in-flight frame");
 
   const fourth = adapter.render(assemble(assembler, 4));
   assert((await third.settled).status === PRESENTATION_OUTCOME.SUPERSEDED,
@@ -578,7 +583,7 @@ async function lazyDiagnosticsContracts() {
   }
 }
 
-function createFixture({ surface = "match", gpuShadowTiming = false } = {}) {
+function createFixture({ surface = "match", gpuShadowTiming = false, lowGraphics } = {}) {
   const map = { width: 2, height: 2, tileSize: 32, terrain: [0, 1, 2, 3], resources: [] };
   const assembler = new PresentationFrameAssembler({ map });
   const worker = new FakeWorker();
@@ -610,6 +615,7 @@ function createFixture({ surface = "match", gpuShadowTiming = false } = {}) {
       weaponRecoil: (id, kind, now, weaponKind) => weaponKind === "tank_coax" ? 0.4 : 0.7,
       weaponRecoilPhase: (id, kind, now, weaponKind) => weaponKind === "tank_coax" ? 0.6 : 0.2 }),
     staticMap: () => assembler.staticMap,
+    lowGraphics,
     renderIncident: (incident) => incidents.push(incident),
   }, { surface, gpuShadowTiming });
   return { adapter, worker, canvas, root, assembler, map, incidents };

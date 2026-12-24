@@ -16,7 +16,7 @@ export class ModelPage {
   rows = 0;
   stride = 0;
 
-  layout(bodies) {
+  layout(bodies, antialias = true) {
     const columns = Math.ceil(Math.sqrt(bodies.length));
     const rows = Math.ceil(bodies.length / columns);
     let stride = this.stride;
@@ -28,7 +28,7 @@ export class ModelPage {
       this.stride = stride;
       this.target = PIXI.RenderTexture.create({
         width: stride * this.columns, height: stride * this.rows,
-        resolution: 1, antialias: true, scaleMode: "nearest",
+        resolution: 1, antialias, scaleMode: "nearest",
       });
     }
     for (let i = 0; i < bodies.length; i++) {

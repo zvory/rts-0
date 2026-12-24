@@ -425,6 +425,31 @@ try {
   }
   strictAssert.deepEqual(directModels, modelKinds.flatMap(kind => [[kind, 0xc85050, military.buildProgress], [kind, 0xc85050, 0.5]]),
     "completed and unfinished military and industrial buildings with model graphics route to the direct renderer with owner tint");
+  const resources = renderer._resourceModels;
+  const poses = [];
+  renderer._resourceModels = {
+    sheet: {},
+    extractor(_, e, tint, now, constructing) {
+      poses.push([e.kind, tint, e.extractorActive, constructing]);
+      strictAssert.ok(Number.isFinite(now));
+    },
+  };
+  for (const kind of [KIND.STEEL_MINE, KIND.PUMP_JACK]) {
+    const machine = { ...military, kind, owner: 2, buildProgress: 1, extractorActive: true };
+    renderer._drawBuilding(machine, colorByOwner, state);
+    renderer._drawBuilding({ ...machine, extractorActive: false }, colorByOwner, state);
+    renderer._drawBuilding({ ...machine, buildProgress: 0.3 }, colorByOwner, state);
+    strictAssert.deepEqual(poses.splice(0), [
+      [kind, 0xc85050, true, false],
+      [kind, 0xc85050, false, false],
+      [kind, 0xc85050, true, true],
+    ], "completed and unfinished extractors use the shared sprite sheet");
+    renderer._resourceModels.sheet = null;
+    renderer._drawBuilding(machine, colorByOwner, state);
+    strictAssert.deepEqual(directModels.pop(), [kind, 0xc85050, 1], "retain model fallback until sheet loads");
+    renderer._resourceModels.sheet = {};
+  }
+  renderer._resourceModels = resources;
   delete renderer._kjExperiment;
 } finally {
   renderer?.destroy();

@@ -119,6 +119,9 @@ assert(frameMessage.payload.frame.visible.values === null && frameMessage.payloa
 assert(!frameMessage.payload.frame.layers.persistentGroundMark.some((record) => record.type === "groundDecal"),
   "dynamic frame excludes decals carried by the durable-update lifetime");
 for (const entry of firstMessages) validateRenderWorkerRequest(entry);
+assertThrows(() => validateRenderWorkerRequest({
+  ...frameMessage, payload: { ...frameMessage.payload, lowGraphics: "false" },
+}), "wire rejects non-boolean graphics preferences");
 
 const sourceJson = JSON.stringify(representative);
 const outgoingFrame = frameMessage.payload.frame;

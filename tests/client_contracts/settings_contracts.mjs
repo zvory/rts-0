@@ -19,6 +19,7 @@ import {
   buildSettingsTabs,
 } from "../../client/src/settings_panels.js";
 import { SettingsContainer } from "../../client/src/settings_container.js";
+import { createLowGraphicsSetting } from "../../client/src/graphics_settings.js";
 import { readDefaultZoom } from "../../client/src/default_zoom_control.js";
 import { CAMERA } from "../../client/src/config.js";
 import {
@@ -269,6 +270,12 @@ function hotkeyService() {
     assert(readAlwaysShowHealthBarsEnabled(storage), "always-show health bars persists enabled state");
     writeAlwaysShowHealthBarsEnabled(false, storage);
     assert(!readAlwaysShowHealthBarsEnabled(storage), "always-show health bars clears its override when disabled");
+    const lowGraphics = createLowGraphicsSetting(storage);
+    assert(!lowGraphics.enabled, "full graphics are the default");
+    lowGraphics.toggle();
+    assert(createLowGraphicsSetting(storage).enabled, "low graphics persists on reload");
+    lowGraphics.toggle();
+    assert(!createLowGraphicsSetting(storage).enabled, "full graphics can be restored");
     assert(values.size === 0, "default-valued settings leave no persisted overrides");
     const unavailableStorage = {
       getItem() { throw new Error("storage unavailable"); },
@@ -276,6 +283,9 @@ function hotkeyService() {
     };
     assert(!readAlwaysShowHealthBarsEnabled(unavailableStorage), "health-bar storage read failures use the safe default");
     writeAlwaysShowHealthBarsEnabled(true, unavailableStorage);
+    const session = createLowGraphicsSetting(unavailableStorage);
+    session.toggle();
+    assert(session.enabled, "blocked storage still permits changing graphics for this session");
   }
 
   {
@@ -305,6 +315,7 @@ function hotkeyService() {
     let predictionToggled = false;
     let unitRangeToggled = false;
     let healthBarsToggled = false;
+    const lowGraphics = createLowGraphicsSetting(null);
     const [gameTab] = buildSettingsTabs({
       game: {
         kind: "match",
@@ -316,6 +327,7 @@ function hotkeyService() {
           state: () => ({ enabled: true, available: true }),
           onToggle: () => { unitRangeToggled = true; },
         },
+        lowGraphics,
         healthBars: {
           state: () => ({ enabled: false, available: true }),
           onToggle: () => { healthBarsToggled = true; },
@@ -334,6 +346,11 @@ function hotkeyService() {
     assert(rangeToggle.textContent === "Show Unit Ranges: on", "settings: unit range toggle uses expected label");
     rangeToggle.listeners.click();
     assert(unitRangeToggled, "settings: unit range control calls injected toggle");
+    const graphicsToggle = findFakeById(root, "low-graphics-toggle");
+    assert(graphicsToggle.getAttribute("aria-checked") === "false", "low graphics switch defaults off");
+    graphicsToggle.listeners.click();
+    assert(lowGraphics.enabled && graphicsToggle.getAttribute("aria-checked") === "true" &&
+      graphicsToggle.textContent === "Low Graphics: on", "switch reflects the shared graphics preference");
     const shadowToggle = findFakeById(root, "projected-unit-shadows-toggle");
     assert(!shadowToggle, "detailed unit shadows have no settings control");
     const healthBarToggle = findFakeById(root, "always-show-health-bars-toggle");
