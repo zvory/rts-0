@@ -25,30 +25,23 @@ const GATHER_TILES: f32 = 14.0;
 /// The escort is sized for at least this many Tanks, so Tanks that join later have Riflemen.
 const MIN_ESCORT_TANKS: usize = 3;
 
-/// `masspush` for this memory's profile, here. Under `mpschone` (testing, off) it stands down on
-/// Schone Tage, where the push takes the southern way: against Pressure AI the first push took 9 of
-/// Jeff's Tanks south or through the V while Pressure walked into the main by the other way (mains
-/// lost at 8:50-9:40 with Jeff ahead on army). Schone Tage s80-89 both sides with `masspush` off
-/// there (main c87cb7ca8): Pressure AI 11-9-0 -> 16-1-3, Eco AI 18-0-2 -> 20-0-0, Rush AI 12-7-1 ->
-/// 11-8-1; +0.117 +- 0.048 over 60 games (2026-12-24). With `mpsk` 1 only the home reserve stands
-/// down there: the push still takes its Riflemen and gathers (testing).
-pub(in crate::ai_core::decision) fn on(observation: &AiObservation, memory: &AiDecisionMemory) -> bool {
-    masspush_here(observation, memory, param("mpsk", 0.0) >= 1.0)
+/// `masspush` for this memory's profile.
+pub(in crate::ai_core::decision) fn on(memory: &AiDecisionMemory) -> bool {
+    memory.profile_id().is_some_and(is_jeff_v1_1) && !off("masspush")
 }
 
-/// `masspush` here, for the home reserve: `mpschone` always keeps the usual reserve on Schone Tage.
+/// `masspush`'s empty home, here. Under `mpschone` the push keeps the usual home Tanks on Schone
+/// Tage, where it takes the southern way, and still takes its Riflemen and gathers: against
+/// Pressure AI the first push took all of Jeff's Tanks but the home Tank south or through the V
+/// while Pressure walked into the main by the other way (mains lost at 8:50-9:40 with Jeff ahead
+/// on army). Schone Tage s80-99 both sides on main c87cb7ca8: Pressure AI 19-17-4 -> 40-0-0
+/// (+0.475 +- 0.078); Rush AI s80-94 18-10-2 -> 15-12-3 (-0.117 +- 0.066), where Jeff as player 2
+/// is already behind; standing all of `masspush` down there instead did worse (Pressure 35-2-3).
 fn home_on(observation: &AiObservation, memory: &AiDecisionMemory) -> bool {
-    masspush_here(observation, memory, false)
-}
-
-fn masspush_here(observation: &AiObservation, memory: &AiDecisionMemory, schone_too: bool) -> bool {
-    let Some(profile_id) = memory.profile_id().filter(|id| is_jeff_v1_1(id)) else {
-        return false;
-    };
-    !off("masspush")
-        && (schone_too
-            || off("mpschone")
-            || super::south_route::way(profile_id, observation).is_none())
+    let schone = memory
+        .profile_id()
+        .is_some_and(|id| super::south_route::way(id, observation).is_some());
+    on(memory) && (off("mpschone") || !schone)
 }
 
 /// `pushclock` for this memory's profile.
@@ -90,7 +83,7 @@ pub(in crate::ai_core::decision) fn escorts(
     memory: &AiDecisionMemory,
     anchor: (f32, f32),
 ) -> Option<Vec<u32>> {
-    if !on(observation, memory) {
+    if !on(memory) {
         return None;
     }
     let per_tank = param("mprpt", 4.0).max(0.0) as usize;
@@ -152,7 +145,7 @@ pub(in crate::ai_core::decision) fn gathered(
     center: (f32, f32),
     assembly_elapsed: u32,
 ) -> bool {
-    if !on(observation, memory) {
+    if !on(memory) {
         return true;
     }
     let wait = (param("mpwait", 60.0).max(0.0) * config::TICK_HZ as f32) as u32;
