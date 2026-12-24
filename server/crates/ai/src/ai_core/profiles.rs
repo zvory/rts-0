@@ -575,6 +575,14 @@ pub(crate) fn is_live_jeff(id: &str) -> bool {
 /// way in (`e2route`, `jeff_v1_1::third_base`): on Doppelganger the escort that had waited walked
 /// into Pressure AI's 4:40 raid; 164 pairs on main c87cb7ca8 +0.088 +- 0.025 (Pressure AI +0.203,
 /// 14 better, none worse; Eco AI +0.029, 4 better, 2 worse; Rush AI unchanged).
+/// A raid on the main is answered there: the natural's gun line comes home to a raid of 3+ on the
+/// main (`ngmain`, `jeff_v1_1::nat_guns`), a gun walking at the main by 2:45 fires the line in front
+/// of the main (`nghome`), and raid defense fights a raid within 14 tiles of the main whenever it
+/// kills all of it (`rdmain`, `defense::raid`): Rush AI 45-22-1 -> 63-4-1 over 68 games (18 better,
+/// none worse; Afrika, Chokes, Crossroads and The River main kills at 3:20-4:00), Pressure and Eco
+/// AI level. On Schone Tage only (`nmschone`), a natural held by the enemy 30 s past due is given up
+/// for another site (`natmove`, `expansion_security`): Schone vs Rush AI s80-89 both sides 9-6-5 ->
+/// 12-4-4, fresh seeds 12-9-3 -> 16-7-1; on The River it lost 5 of 20.
 /// Every other V1.1 switch stays off.
 const JEFF_V1_1_FEATURES: &str = "meth,earlyrifles,factoryfirst,natforward,natsupport,tankcharge,\
 surplus,committed,tankraid,scout,smokecover,raidcar,raidwindow,deny,tankplus,base3,tug,tug2,mghome,\
@@ -585,7 +593,7 @@ ncskipguards,sitewalk,stations,pushstation,wayhalf,riflestations,natseat,sitecle
 breakout,mainfront,rebuild,ncbreak,siteretry,mirror,skipmid,raidcamp,raidfight,fieldgate,mm,\
 standfire,pumpfirst,entafter,pfpack,pfscreen,pflate,pfready,pffill,pfsafe,pfwave,pfpush,natguns,\
 dedupe,masspush,scoutmeet,scoutcare,meetonly,escort2,e2new,trapdrive,fbkeep,fbface,\
-mainsee,squiet,spassive,mainvis,ngfall,mpschone,e2route";
+mainsee,squiet,spassive,mainvis,ngfall,mpschone,e2route,ngmain,rdmain,nghome,natmove,nmschone";
 /// The Tank line's numbers Jeff's AI plays with (`jeff_v1_1::front_line`).
 const JEFF_V1_1_LINE: &str = "shape=2,spacing=8";
 /// The matchup micro's tuning Jeff's AI plays with (`jeff_v1_1::matchup`, the `mm` feature), over

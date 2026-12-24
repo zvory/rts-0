@@ -86,8 +86,10 @@ const WALK_RESEND_TICKS: u32 = config::TICK_HZ * 3;
 /// `natmove` (testing): a natural due this long, still without its Depot and held by enemies seen
 /// within `NATMOVE_RECENT_TICKS`, is given up for another site (`nmt` seconds in `JEFF_V11_LINE`).
 /// Against Rush AI on Schone Tage V1.1 never took its natural in 9 of 10 games: five or six guns and
-/// later Panzerfausts dug in on it from 2:06, while the rest of the map stood empty.
-const NATMOVE_TICKS: u32 = config::TICK_HZ * 90;
+/// later Panzerfausts dug in on it from 2:06, while the rest of the map stood empty. 30 s, not 90: as
+/// player 2 the guns reach the natural at 3:00 and stay to ~7:30; at 90 s the move came too late to
+/// matter (fresh seeds s100-111 vs Rush AI: 12-9-3 at 90 s or off, 16-7-1 at 30 s).
+const NATMOVE_TICKS: u32 = config::TICK_HZ * 30;
 const NATMOVE_RECENT_TICKS: u32 = config::TICK_HZ * 20;
 /// `natmove`: a moved natural keeps this far from the site given up.
 const NATMOVE_CLEAR_TILES: f32 = 12.0;
