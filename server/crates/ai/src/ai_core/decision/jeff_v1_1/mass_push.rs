@@ -30,13 +30,25 @@ const MIN_ESCORT_TANKS: usize = 3;
 /// Jeff's Tanks south or through the V while Pressure walked into the main by the other way (mains
 /// lost at 8:50-9:40 with Jeff ahead on army). Schone Tage s80-89 both sides with `masspush` off
 /// there (main c87cb7ca8): Pressure AI 11-9-0 -> 16-1-3, Eco AI 18-0-2 -> 20-0-0, Rush AI 12-7-1 ->
-/// 11-8-1; +0.117 +- 0.048 over 60 games (2026-12-24).
+/// 11-8-1; +0.117 +- 0.048 over 60 games (2026-12-24). With `mpsk` 1 only the home reserve stands
+/// down there: the push still takes its Riflemen and gathers (testing).
 pub(in crate::ai_core::decision) fn on(observation: &AiObservation, memory: &AiDecisionMemory) -> bool {
+    masspush_here(observation, memory, param("mpsk", 0.0) >= 1.0)
+}
+
+/// `masspush` here, for the home reserve: `mpschone` always keeps the usual reserve on Schone Tage.
+fn home_on(observation: &AiObservation, memory: &AiDecisionMemory) -> bool {
+    masspush_here(observation, memory, false)
+}
+
+fn masspush_here(observation: &AiObservation, memory: &AiDecisionMemory, schone_too: bool) -> bool {
     let Some(profile_id) = memory.profile_id().filter(|id| is_jeff_v1_1(id)) else {
         return false;
     };
     !off("masspush")
-        && (off("mpschone") || super::south_route::way(profile_id, observation).is_none())
+        && (schone_too
+            || off("mpschone")
+            || super::south_route::way(profile_id, observation).is_none())
 }
 
 /// `pushclock` for this memory's profile.
@@ -54,7 +66,7 @@ pub(in crate::ai_core::decision) fn keep_home(
     let clock = clock_on(memory)
         && !memory.containment.wave_launched
         && observation.tick as f32 >= param("pcat", 405.0) * config::TICK_HZ as f32;
-    if on(observation, memory) || clock {
+    if home_on(observation, memory) || clock {
         0
     } else {
         usual
