@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import * as T from "../../client/assets/experiments/rifleman-live-3d/three/three.module.js";
-import { outlineDirection, ModelOutline, supportVertices, recordModelOutline } from "../../client/src/renderer/model_outline.js";
+import { recordModelOutline } from "../../client/src/renderer/model_outline.js";
 import { withModelOutlines } from "../../client/src/input/model_click.js";
 import { buildSelectionScene, pickSelectionProxy, projectSelectionProxy, selectionProxiesInScreenRect } from "../../client/src/input/selection_projection.js";
 import { createOrthographicProjectionSnapshot } from "../../client/src/camera_projection.js";
@@ -8,44 +8,29 @@ import { createOrthographicProjectionSnapshot } from "../../client/src/camera_pr
 const camera = new T.OrthographicCamera(-50, 50, 50, -50, 0.1, 500);
 camera.position.z = 100;
 camera.updateMatrixWorld();
-const outline = new ModelOutline(T, camera, 10);
-const body = supportVertices(new T.BoxGeometry(14, 30, 8).translate(0, 15, 0));
-const gun = supportVertices(new T.BoxGeometry(30, 4, 4).translate(15, 20, 0));
 const unit = { id: 1, kind: "rifleman", x: 100, y: 100 };
-const renderer = { _modelOutlines: new Map() };
-
-assert.equal(outlineDirection(-0.2), outlineDirection(Math.PI * 2 - 0.2));
-assert.equal(outlineDirection(0), outlineDirection(0.01));
-assert.notEqual(outlineDirection(0), outlineDirection(Math.PI / 16));
-{
-  const instance = {
-    container: { x: 100, y: 100, scale: { x: 1 } },
-    modelSize: 100, modelAnchor: 0.5,
-  };
-  outline.begin(instance, false, 0);
-  outline.add(body, new T.Matrix4());
-  instance.modelBounds = outline.bounds;
-  outline.begin(instance, false, 0);
-  assert.equal(outline.sampling, false);
-  instance.container.x = 200;
-  instance.container.scale.x = 2;
-  instance.modelAnchor = 0.6;
-  recordModelOutline(renderer, unit, instance);
-  assert.deepEqual(renderer._modelOutlines.get(1), [200, 100, 200, 0.5, 0.6, ...outline.bounds]);
-  outline.begin(instance, true, 0);
-  assert.equal(outline.sampling, true, "trench entry changes clipping");
-  assert.equal(outline.clip, 10);
+function box(entity = unit, facing = 0, scale = 1, trench = false, mounted = false) {
+  const renderer = { _modelOutlines: new Map() };
+  const container = { x: entity.x, y: entity.y, scale: { x: scale } };
+  recordModelOutline(renderer, entity, { container }, facing, trench, mounted);
+  return renderer._modelOutlines.get(entity.id);
 }
-
-function pose(angle, trench = false) {
-  outline.reset(trench);
-  outline.add(body, new T.Matrix4());
-  outline.add(gun, new T.Matrix4().makeRotationY(angle));
-  recordModelOutline(renderer, unit, {
-    modelBounds: outline.bounds, container: { x: 100, y: 100, scale: { x: 1 } },
-    modelSize: 100, modelAnchor: 0.5,
-  });
-  return renderer._modelOutlines.get(1);
+assert.equal(box({ ...unit, shotReveal: true }), undefined);
+assert.equal(box({ ...unit, visionOnly: true }), undefined);
+const rifle = box();
+assert.deepEqual(box(unit, Math.PI), rifle, "a weapon swing keeps the same click area");
+assert.deepEqual(box(unit, 0, 2).slice(2), rifle.slice(2).map(x => 2 * x));
+const gunner = { ...unit, kind: "machine_gunner" };
+assert.ok(box(gunner, 0, 1, false, true)[2] > box(gunner)[2]);
+assert.ok(box(gunner, 0, 1, true, true)[3] < box(gunner)[3], "trench wins over deployment");
+const tank = { ...unit, kind: "tank" };
+assert.deepEqual(box(tank), box({ ...tank, weaponFacing: Math.PI / 2 }));
+assert.ok(box(tank)[2] > box(tank, Math.PI / 2)[2]);
+for (const kind of ["tank", "rocket_launcher", "scout_car", "command_car", "anti_tank_gun", "artillery"]) {
+  for (let i = 0; i < 32; i++) {
+    const [, , half, top, bottom] = box({ ...unit, kind }, i * Math.PI / 16);
+    assert.ok(half >= 13 && top >= 20 && bottom >= 9, kind + " covers the chassis");
+  }
 }
 const base = (zoom, mapTilt = 0) => buildSelectionScene({
   entities: [unit, { ...unit, id: 2, shotReveal: true }],
@@ -56,48 +41,38 @@ const base = (zoom, mapTilt = 0) => buildSelectionScene({
 });
 const original = base(1);
 const posed = data => withModelOutlines(original, new Map([[1, data], [2, data]]));
-assert.equal(posed(pose(0)).proxies.length, 1);
-assert.equal(posed([NaN]).proxies[0], original.proxies[0]);
+const scene = posed(rifle);
+assert.equal(scene.proxies.length, 1, "renderer data cannot introduce a reveal");
+for (const invalid of [[NaN], [100, 100, -1, 20, 5], [100, 100, NaN, 20, 5], Array(13).fill(1)]) {
+  assert.equal(posed(invalid).proxies[0], original.proxies[0]);
+}
 assert.equal(withModelOutlines(original, undefined), original);
-for (let i = 0; i < 32; i++) {
-  const angle = i * Math.PI / 16;
-  const scene = posed(pose(angle));
-  const hit = (x, y) => pickSelectionProxy(scene, { x, y })?.id;
-  assert.equal(hit(100 + 30 * Math.cos(angle), 80), 1, "moving barrel tip");
-  assert.equal(hit(100, 68), 1, "near helmet");
-  assert.equal(hit(100, 66), undefined, "old empty headroom");
-  assert.equal(hit(100, 104), undefined, "no oversized anchor circle");
-  assert.equal(scene.proxies[0].footprint, original.proxies[0].footprint);
-  assert.equal(selectionProxiesInScreenRect(scene, { x: 96, y: 70, w: 8, h: 4 }).length, 0);
-}
-assert.equal(pickSelectionProxy(posed(pose(Math.PI / 2)), { x: 125, y: 80 }), null);
-assert.equal(pickSelectionProxy(posed(pose(0, true)), { x: 100, y: 100 }), null);
+const hit = (x, y) => pickSelectionProxy(scene, { x, y })?.id;
+assert.equal(hit(100, 60), 1, "helmet");
+assert.equal(hit(100, 105), 1, "feet");
+assert.equal(hit(117, 80), 1, "side margin");
+assert.equal(hit(120, 80), undefined);
+assert.equal(pickSelectionProxy(posed(box(unit, 0, 1, true)), { x: 100, y: 67 }), null);
+assert.equal(scene.proxies[0].footprint, original.proxies[0].footprint);
+assert.equal(selectionProxiesInScreenRect(scene, { x: 96, y: 70, w: 8, h: 4 }).length, 0);
 for (const zoom of [0.2, 1, 4]) {
-  const scene = withModelOutlines(base(zoom, 35), new Map([[1, pose(0)]]));
-  const q = projectSelectionProxy(scene.proxies[0], scene.projection);
-  const foot = scene.projection.project({ x: 100, y: 100, heightPx: 0 });
-  const scale = zoom / foot.depth;
-  assert.ok(Math.abs(q.screenDirectClickPolygon[0].y - (foot.y - 30 * scale)) < 1e-6);
+  const tilted = withModelOutlines(base(zoom, 35), new Map([[1, rifle]]));
+  const q = projectSelectionProxy(tilted.proxies[0], tilted.projection);
+  const foot = tilted.projection.project({ x: 100, y: 100, heightPx: 0 });
+  const scale = tilted.projection.camera.framingScale / foot.depth;
+  assert.ok(Math.abs(q.screenDirectClickPolygon[0].y - (foot.y - 39 * scale)) < 1e-6);
   const margin = q.screenDirectClickPolygon[0].y - q.screenClickPolygon[0].y;
-  const width = 37 * scale; // 7 left of center, 30 right to the gun tip
-  assert.ok(Math.abs(margin - Math.max(3, width * 0.1)) < 1e-6);
-  const narrow = posed(pose(Math.PI / 2)).proxies[0];
-  const side = projectSelectionProxy(narrow, scene.projection);
-  const sideMargin = side.screenClickPolygon[2].x - side.screenDirectClickPolygon[2].x;
-  assert.ok(Math.abs(sideMargin - Math.max(3, 14 * scale * 0.1)) < 1e-6);
+  assert.ok(Math.abs(margin - Math.max(4, 3.5 * scale)) < 1e-6);
 }
-const upright = pose(Math.PI / 2);
-const neighbor = [...upright];
-neighbor[0] += 16;
+const neighbor = { ...unit, id: 3, x: 131 };
 const pair = withModelOutlines(buildSelectionScene({
-  entities: [unit, { ...unit, id: 3, x: 116 }], projection: original.projection,
-}), new Map([[1, upright], [3, neighbor]]));
-assert.equal(pickSelectionProxy(pair, { x: 109.5, y: 80 }, { preference: p => Number(p.id === 1) }).id, 3,
+  entities: [unit, neighbor], projection: original.projection,
+}), new Map([[1, rifle], [3, box(neighbor)]]));
+assert.equal(pickSelectionProxy(pair, { x: 117.5, y: 80 }, { preference: p => Number(p.id === 1) }).id, 3,
   "a direct hit beats a preferred unit's halo");
-assert.equal(pickSelectionProxy(pair, { x: 107.5, y: 80 }).id, 1, "nearest halo wins");
+assert.equal(pickSelectionProxy(pair, { x: 115, y: 80 }).id, 1, "nearest halo wins");
 
-// At a fixed pose the projected muzzle and click support must coincide on
-// either side of the screen, including an infantry-style offset camera.
+// Muzzles still follow the full off-axis projection on both sides of the screen.
 {
   const { updateModelPerspective, modelMuzzle } = await import("../../client/src/renderer/model_perspective.js");
   const { uprightWorldPoint, projectRendererWorldPoint } = await import("../../client/src/renderer/upright_unit_sprite.js");
@@ -112,31 +87,20 @@ assert.equal(pickSelectionProxy(pair, { x: 107.5, y: 80 }).id, 1, "nearest halo 
   const cam = camera.clone();
   cam.position.y = 12;
   cam.updateMatrixWorld();
-  const shape = new ModelOutline(T, cam, -Infinity);
   const tip = new T.Vector3(8, 20, 25);
   const muzzle = modelMuzzle(tip.clone(), cam, instance);
   const near = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1e-5, [actual, expected]);
   for (const dx of [-300, 0, 300]) {
     view.world.x = dx;
     updateModelPerspective(view, instance);
-    shape.begin(instance, false, 1);
-    assert.equal(shape.sampling, true, "camera motion invalidates the cached silhouette");
-    shape.add(tip.toArray(), new T.Matrix4());
-    instance.modelBounds = shape.bounds;
-    const foot = projectRendererWorldPoint(view, instance.container);
-    const span = 250 / foot.depth;
     const projected = projectRendererWorldPoint(view, uprightWorldPoint(view, instance.container, muzzle));
     const distance = 1800 - 80 * Math.sin(35 * Math.PI / 180) - 25 * 2.5;
     near(projected.x, 400 + (dx + 8 * 2.5) * 1800 / distance);
     near(projected.y, 300 + (80 * Math.cos(35 * Math.PI / 180) - 20 * 2.5) * 1800 / distance);
-    near(foot.x + (shape.bounds[0] - .5) * span, projected.x);
-    near(foot.y + (shape.bounds[2] - instance.modelAnchor) * span, projected.y);
-    shape.begin(instance, false, 1);
-    assert.equal(shape.sampling, false);
   }
   view._mapTiltDegrees = 0;
   updateModelPerspective(view, instance);
   assert.equal(instance.perspective, null);
   assert.equal(uprightWorldPoint(view, instance.container, muzzle), muzzle);
 }
-console.log("Posed model picking and perspective passed");
+console.log("Model body picking and perspective passed");

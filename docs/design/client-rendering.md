@@ -181,7 +181,7 @@ land. The tripod keeps its planted heading while the gun and gunner rotate
 around the cradle. Turning alternates small knee bends and foot lifts by angular
 travel. Feet settle at rest, independently of recoil. Three additional rows in
 the clip texture hold the planted and raised-foot poses. Body, legs and tripod
-use separate transforms for rendering, picking and shadows. Teardown releases
+use separate transforms for rendering and shadows. Teardown releases
 the tripod heading after the pads lift and reverses the step.
 Standing Sword Disciples and Bow Novices match the Rifleman from sole to crown.
 Wind, Magic and War Adepts stand approximately 25%, 35% and 50% taller respectively.
@@ -313,7 +313,7 @@ At load time each infantry rig samples its authored tracks at roughly 480 Hz,
 including separate launcher windup and release poses. The shader interpolates
 adjacent rigid transforms at the current animation time, then applies facing
 and camera projection. Launcher tube, warhead and muzzle flash visibility are
-independent. Feet, muzzle, selection outlines and terrain casters read from
+independent. Feet, muzzle and terrain casters read from
 the same CPU arrays that back the textures. Interpolation can shift edge
 pixels slightly. No animation updates are skipped.
 Entrenched Riflemen, Machine Gunners and Panzerfaust troops use distinct shader
@@ -327,8 +327,8 @@ the terrain shadow mask at every sun angle. The Tiger uses a dedicated
 564-triangle caster for terrain and flash masks. The wheel and
 shoe assemblies use two rounded belts. Hull, turret and barrel casters attach
 to their original joints, retaining suspension and recoil. Small details such as
-the pintle gun, grille slats and wheel hubs are omitted from the mask. Body shading,
-self-shadowing and picking retain full geometry. Mask compilation welds
+the pintle gun, grille slats and wheel hubs are omitted from the mask. Body shading
+and self-shadowing retain full geometry. Mask compilation welds
 coincident positions within each source mesh and joint. The Pixi terrain pass
 batches casters by rig and projects onto the same terrain as sprite shadows.
 Riflemen, Machine Gunners and Panzerfaust troops share one immutable clip
@@ -703,7 +703,7 @@ SelectionProxyV1 = {
   minScreenRadiusCssPx: 6,
   clickFootprint, directClickFootprint, // same shape union as footprint
   clickMinScreenRadiusCssPx, directClickMinScreenRadiusCssPx,
-  modelOutline?, // approximate tile bounds and billboard registration for point clicks
+  modelOutline?, // rendered foot and body dimensions for point clicks
   interaction: DetachedEntityView
 }
 SelectionSceneV1 = { version: 1, generation, frameId, projection, proxies[] }
@@ -734,30 +734,22 @@ rims, canopy sprites and effects in painter order without splitting the models
 into multiple color passes. The model vertex shader inverts the battlefield
 tilt locally around each unit anchor to keep its body upright.
 
-For live 3D units, the worker returns a modelOutlines map on the presented
-acknowledgement. Each unit id maps to the billboard foot x/y, world span, normalized anchor x/y
-and four min/max pairs for normalized model x, y, x+y and x−y. The worker caches extreme vertices along
-26 local directions for each rigid batch. Each live instance keeps one model-local click shape.
-Buildings and falling models skip sampling because they do not publish live-unit click shapes.
-The worker refreshes it when relative camera perspective changes, the heading changes bins (64 directions), the unit enters
-or leaves a trench, or a relevant stance, weapon or deployment state changes. It keeps the
-shape steady through small animation changes such as idle breathing and tread motion.
-The worker still records the current foot, scale and anchor every frame. A click near an
-animated edge can therefore select a different overlapping unit than full pose sampling.
-This approximation affects point picking alone. A refresh projects samples through the visible
-part and instance transforms. Picking excludes transparent effects,
-basic-material flashes, shadows and samples below trench soil. Builders mark entire attachment
-groups with `userData.excludeFromPicking` before batching. The tank turret (including its gun)
-and command car antenna whips still render and cast shadows but contribute to neither outline.
-The resulting convex octagon
-can bridge small gaps between limbs or between a gun and its chassis.
+For live 3D units, each presented acknowledgement carries a `modelOutlines`
+map keyed by entity ID. Each value holds five world-pixel numbers in order,
+`[footX, footY, halfWidth, aboveFoot, belowFoot]`. The worker takes the rendered
+foot and scale from the current instance. `renderer/model_outline.js` defines
+generous body rectangles by kind. Infantry use a shorter target in trenches,
+and deployed machine gunners get extra space for the tripod. Vehicle and gun
+boxes enclose a turned chassis using its visual heading and an allowance for
+height. Animated limbs, independent turrets and protruding equipment do not
+move the target. Empty corners can be clickable and extended weapons can
+reach beyond the target.
 
-Only an already admitted unit in that exact frame can receive an outline. The app projects
-it upright with the presented foot depth. The direct polygon follows the outline. The outer
-polygon offsets each edge by 10% of the direct outline’s projected horizontal width, with
-a minimum of 3 CSS pixels for distant units. Neither adds a ground
-anchor circle. These polygons supersede sprite tolerances for point picking only. Missing
-models and sprites use the existing fallback below.
+Only units admitted to that exact selection scene can receive a rectangle.
+The app projects it upright at the presented foot depth. The direct rectangle
+gets an outer margin on each side of 12.5% of its projected width or four CSS
+pixels, whichever is larger. Neither adds a circle at the ground anchor. This
+affects point picking only. Missing models and sprites retain the fallback below.
 
 `input/click_geometry.js` owns fallback point-click tolerances. Engineer, Rifleman, Panzerfaust and
 Machine Gunner radii grow 50%. Novice, Wind Adept and Magic Adept radii shrink 25%;
@@ -772,7 +764,7 @@ retain current click areas. Minimum screen click circles scale with circular adj
 During setup/teardown, a conservative box covers the full shortest-arc rotation between hull
 and weapon facing, including intermediate corner extrema, because the renderer owns setup timing.
 
-Click picking first admits direct hits: original bodies for expanded circles/vehicles, the
+Click picking first admits direct hits from model body rectangles, original bodies for expanded sprite circles/vehicles, the
 replacement circle for reductions, or the full Anti-Tank Gun sprite box. A direct hit always
 beats another entity’s near-miss region, including ownership preferences. With no direct hit,
 admitted halos rank by distance to the projected original hit area (polygon plus minimum anchor

@@ -8,7 +8,6 @@ export function equipGestures(T, human) {
     const mesh = new T.Mesh(geometry, new T.MeshStandardMaterial(options));
     parent.add(mesh);
     mesh.userData.gesture = true;
-    mesh.userData.excludeFromPicking = true;
     return mesh;
   }
   const paper = prop(root, new T.CylinderGeometry(.014, .014, .15, 4), { color: 0xfff3d6 });

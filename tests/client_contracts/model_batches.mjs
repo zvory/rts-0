@@ -11,8 +11,6 @@ import * as T from "../../client/assets/experiments/rifleman-live-3d/three/three
 import { build as buildRocketTruck } from "../../client/src/renderer/kj_rocket_launcher.js";
 import { build as buildWorker } from "../../client/src/renderer/kj_worker.js";
 import { build as buildPlane } from "../../client/src/renderer/kj_scout_plane.js";
-import { build as buildTank } from "../../client/src/renderer/kj_tank.js";
-import { build as buildCommandCar } from "../../client/src/renderer/kj_command_car.js";
 import { combineBuildingParts } from "../../client/src/renderer/building_geometry.js";
 import { ModelBatches, MODEL_BATCH_CAPACITY } from "../../client/src/renderer/model_batches.js";
 
@@ -32,7 +30,7 @@ import { ModelBatches, MODEL_BATCH_CAPACITY } from "../../client/src/renderer/mo
     pivot.visible = i !== 1;
     pivot.position.y = i * 2;
     paint.color.setHex(i ? 0xff0000 : 0x00ff00);
-    page.push(root, "yard", {}, false, null, null);
+    page.push(root, "yard", {}, false, null);
   }
   const [first, second] = page.prepareBatches();
   assert.deepEqual(scene.children, [first, second], "preserve distinct draws in order");
@@ -68,10 +66,6 @@ import { ModelBatches, MODEL_BATCH_CAPACITY } from "../../client/src/renderer/mo
     models.push(root, "tank", unit);
   }
   assert.deepEqual(models.prepareBatches(), scene.children, "one update per batch, including repeated track rows");
-  for (const unit of units) {
-    assert.ok(Math.abs(unit.modelBounds[1] - 0.75) < 1e-6,
-      "picking includes the translated track and excludes the flash");
-  }
   const n = units.length;
   const [bodyBatch, flashBatch, trackBatch] = scene.children;
   assert.deepEqual(scene.children.map(mesh => mesh.count), [n, 1, n * 3]);
@@ -106,36 +100,15 @@ import { ModelBatches, MODEL_BATCH_CAPACITY } from "../../client/src/renderer/mo
   assert.deepEqual(poses, [[1,2,3], [0,0,0], [4,5,6], [0,0,0], [7,2,3]],
     "only visible casters use the current pose before light offsets, including nested instances");
   models.reset();
-  // The rendered attachments move independently of the selectable body.
-  for (const [kind, build, count] of [["tank", buildTank, 1], ["command_car", buildCommandCar, 2]]) {
-    const model = build(T, kind);
-    model.update({});
-    const attachments = [];
-    model.root.traverse(part => {
-      if (part.userData.excludeFromPicking) attachments.push(part);
-    });
-    assert.equal(attachments.length, count);
-    if (kind === "tank") assert.equal(model.muzzle.parent.parent, attachments[0]);
-    const before = { sprite: {} }, after = { sprite: {} };
-    models.push(model.root, kind, before);
-    assert.ok(before.modelBounds.every(Number.isFinite));
-    if (kind === "tank") model.update({ aim: Math.PI / 2 });
-    else for (const whip of attachments) whip.position.y += 10;
-    models.push(model.root, kind, after);
-    assert.deepEqual(after.modelBounds, before.modelBounds, kind + " click area follows the body");
-    models.reset();
-  }
   const mixed = new VehicleBatches(T, new T.Scene(), camera, 320);
   const sample = new T.Group().add(new T.Mesh(new T.BoxGeometry(), new T.MeshStandardMaterial()));
   const draw = i => mixed.push(sample, "worker", units[i]);
   draw(0);
   assert.equal(mixed.offsets, null);
-  const bounds = units[0].modelBounds.slice();
   mixed.reset();
   mixed.selfShadow = true;
   draw(0);
   draw(1);
-  assert.deepEqual(units[0].modelBounds, bounds);
   assert.notDeepEqual(mixed.offsets[0], mixed.offsets[1]);
   const matrix = new T.Matrix4();
   for (const i of [0,1]) {
@@ -175,7 +148,6 @@ import { ModelBatches, MODEL_BATCH_CAPACITY } from "../../client/src/renderer/mo
       const instance = { model };
       casters.clear();
       models.push(model.root, "rocket_launcher", instance, false, shadow);
-      assert.ok(instance.modelBounds.every(Number.isFinite));
       assert.equal(casters.size, count, "flash masks retain a separate identity per visible truck part");
     }
     models.prepareBatches();
@@ -205,7 +177,7 @@ import { ModelBatches, MODEL_BATCH_CAPACITY } from "../../client/src/renderer/mo
   models.destroy();
 }
 // The page can combine colors and poses, but flash masks still need one
-// ordered caster per part, and picking must see the same transformed geometry.
+// ordered caster per part.
 const repeatedModels = [
   ["worker", buildWorker, 0.5], ["scout_plane", buildPlane, 0.5],
 ];
@@ -226,13 +198,12 @@ for (const [kind, build, limit] of repeatedModels) {
   function capture(model) {
     const page = new VehicleBatches(T, new T.Scene(), camera, 320);
     page.capacity = 4;
-    const casters = new Set(), bounds = [], rows = [];
+    const casters = new Set(), rows = [];
     const shadow = { layer: { addModelPart(source) { casters.add(source); } } };
     for (let i = 0; i < page.capacity; i++) {
       model.update({ time: i * 0.3, distance: i * 20, moving: i % 2, fire: i % 3, color: i % 2 ? 0xff0000 : 0x00ff00 });
       const instance = { model };
       page.push(model.root, kind, instance, false, shadow);
-      bounds.push(instance.modelBounds);
     }
     for (const batch of page.batches.values()) {
       assert.ok(batch.count <= batch.instanceMatrix.count);
@@ -243,7 +214,7 @@ for (const [kind, build, limit] of repeatedModels) {
         rows.push([batch.directSlots[i], ...matrix.elements, ...color.toArray()]);
       }
     }
-    const result = { draws: page.batches.size, rows: rows.sort(), bounds,
+    const result = { draws: page.batches.size, rows: rows.sort(),
       parts: [...casters].map(source => source.attributes.position.array) };
     page.destroy();
     return result;
@@ -251,7 +222,6 @@ for (const [kind, build, limit] of repeatedModels) {
   const expected = capture(reference), actual = capture(model);
   assert.ok(actual.draws < expected.draws * limit, kind + " repeated shapes share draws");
   assert.deepEqual(actual.rows, expected.rows);
-  assert.deepEqual(actual.bounds, expected.bounds);
   assert.deepEqual(actual.parts, expected.parts);
 }
 const lighting = createModelLighting(T, new T.Scene());

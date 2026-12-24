@@ -587,7 +587,7 @@ try {
     // transition between impact debris and an inactive machine in row zero.
     const kind = build === steelMine ? KIND.STEEL_MINE : KIND.PUMP_JACK;
     const camera = new THREE.OrthographicCamera(-96, 96, 96, -96, 0.01, 500);
-    const page = new VehicleBatches(THREE, new THREE.Scene(), camera, 192, -Infinity, mergeGeometries);
+    const page = new VehicleBatches(THREE, new THREE.Scene(), camera, 192, mergeGeometries);
     const stage = new THREE.Group().add(model.root);
     for (const active of [true, false, true]) {
       for (const [row, color] of [0x207bc1, 0xffcc00].entries()) {
@@ -597,7 +597,7 @@ try {
         stage.traverseVisible(part => {
           if (part.isMesh) expected.set(part, Float32Array.from(part.matrixWorld.elements));
         });
-        page.push(model.root, kind, { model }, false, null, null);
+        page.push(model.root, kind, { model }, false, null);
         const rig = page.rigs.get(kind);
         strictAssert.equal(rig.batches.length, 2, "one fixed and one team-painted draw per kind");
         const paint = rig.batches.find(batch => !batch.source.vertexColors);
