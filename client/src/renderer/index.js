@@ -295,7 +295,7 @@ export class Renderer {
       trackAsset: (id, promise, metadata) => this._trackVisualAsset(id, promise, metadata),
     });
     this._missToastPool = new Map();
-    this._vehicleExhaust = new VehicleExhaust(PIXI, this.layers.smokes);
+    this._vehicleExhaust = new VehicleExhaust(PIXI, this.layers.smokes, app.renderer);
     this._smokeGfx = feedbackMesh(PIXI);
     this.layers.smokes.addChild(this._smokeGfx);
     this._abilityObjectGfx = new PIXI.Graphics();

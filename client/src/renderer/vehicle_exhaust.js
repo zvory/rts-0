@@ -1,3 +1,4 @@
+import { ExhaustBatch } from "./exhaust_batch.js";
 import { damageTier } from "./vehicle_damage.js";
 import { KIND } from "../protocol.js";
 import { createWorkerSafeCanvas } from "./raster_primitives.js";
@@ -23,7 +24,8 @@ function smokeTexture(pixi) {
 }
 
 export class VehicleExhaust {
-  constructor(pixi, layer) {
+  constructor(pixi, layer, renderer) {
+    if (pixi?.VERSION === "8.19.0" && renderer?.renderPipes) this.batch = new ExhaustBatch(pixi, layer, renderer);
     this.pixi = pixi;
     this.layer = layer;
     this.trails = new Map();
@@ -34,6 +36,11 @@ export class VehicleExhaust {
 
   puff(x, y, radius, tint, alpha) {
     if (alpha < 0.01) return;
+    if (this.batch) {
+      this.texture ??= smokeTexture(this.pixi);
+      this.batch.push(this.texture, x, y, radius, tint, alpha);
+      return;
+    }
     let sprite = this.pool[this.used++];
     if (!sprite) {
       this.texture ??= smokeTexture(this.pixi);
@@ -50,6 +57,7 @@ export class VehicleExhaust {
   }
 
   update(entities, shots, now, project) {
+    if (this.batch) this.batch.used = 0;
     const previouslyVisible = this.used;
     this.used = 0;
     if (now < this.lastTime) this.trails.clear();
@@ -109,6 +117,7 @@ export class VehicleExhaust {
           6 + 16 * t, i === 0 ? 0xffeed5 : 0xd6d3c8, 0.59 * (1 - t) ** 1.5);
       }
     }
+    this.batch?.finish();
     for (let i = this.used; i < previouslyVisible; i++) this.pool[i].visible = false;
   }
 
@@ -135,6 +144,7 @@ export class VehicleExhaust {
   }
 
   destroy() {
+    this.batch?.destroy();
     for (const sprite of this.pool) sprite.destroy();
     this.texture?.destroy(true);
     this.pool.length = 0;
