@@ -32,7 +32,7 @@ Review N/E/S/W in those two poses before expanding or selecting live art. Defer 
 
 | Property | Rule |
 | --- | --- |
-| Production | Standard Barracks queue, completed Training Centre required as for Machine Gunner. Proposed fourth slot R, 1 supply and 300 ticks (10 s). No new research. |
+| Production | Standard Barracks queue, completed Training Centre required as for Machine Gunner. Proposed fourth training slot A, 1 supply and 300 ticks (10 s). No new research. |
 | Body | Rifleman selection and render dimensions, 9.9 px collision radius, 45 HP, Small armor class, unarmored infantry. Same terrain, damage and status rules. |
 | Movement | Normal ground pathing and collisions at 1.6 px/tick, 2.0 with Methamphetamines for existing and future units. |
 | Combat | No weapon, damage, attack range, windup, cooldown, target lock, pursuit, retaliation or projectile. Ignore direct attack orders. No work, repair or harvesting actions. |
