@@ -562,8 +562,16 @@ pub(in crate::ai_core::decision) fn research(
     if late() || float() {
         let (_, tank_oil) = rts_rules::economy::cost(EntityKind::Tank);
         let oil = actions.budget().oil();
+        // `pftank` (testing): with `pflate`, the research comes once `pftn` enemy Tanks (default 2)
+        // are remembered, from the Oil past its own cost alone. On Wald des Todes as player 2
+        // against Pressure AI (beta 35607bd2f) Pressure had 3 Tanks at 6:00 and 8 at 7:00 against
+        // Jeff's 3-5, and they killed 37 of Jeff's Riflemen in 6:00-8:00, before the 8:00 research.
+        let tanks_early = !off("pftank")
+            && super::push::remembered_tanks(memory) as f32 >= super::param("pftn", 2.0);
         let due = if float() {
             oil >= FLOAT_OIL
+        } else if tanks_early {
+            oil >= definition.cost_oil
         } else {
             observation.tick >= LATE_TICKS && oil >= definition.cost_oil.saturating_add(tank_oil)
         };
