@@ -8,7 +8,8 @@ import { reconcileShorelineLayer, destroyShorelineLayer } from "./shoreline.js";
 import { reconcileGrassLayer, destroyGrassLayer } from "./grass.js";
 import { TerrainLighting, terrainLightingPixels } from "./terrain_lighting.js";
 import { WaterLayer } from "./water.js";
-import { COLORS } from "../config.js";
+import { installNight } from "./night_layer.js";
+import { COLORS, DEFAULT_MOON_DIRECTION } from "../config.js";
 import { TERRAIN, isRoadTerrain } from "../protocol.js";
 import { hash2 } from "./shared.js";
 import { createWorkerSafeCanvas } from "./raster_primitives.js";
@@ -490,6 +491,15 @@ export function destroyTerrainMaterials(renderer) {
   renderer._terrainLighting = null;
 }
 
+// Existing terrain and model shading share one direction. Keep the authored sun
+// intact on the wire, replacing it only on the private renderer copy.
+export function rendererMapLighting(map) {
+  if (map.night !== true) return { sun: map.sun ? { ...map.sun } : null };
+  const moonDirection = Number.isInteger(map.moonDirection) && map.moonDirection >= 0 &&
+    map.moonDirection < 360 ? map.moonDirection : DEFAULT_MOON_DIRECTION;
+  return { night: true, moonDirection, sun: { azimuthDegrees: moonDirection, elevationDegrees: 55, warmth: 0 } };
+}
+
 export function buildStaticMap(map, {
   preserveMapLayers = false,
   bakeLongShadows = true,
@@ -506,8 +516,10 @@ export function buildStaticMap(map, {
     concealmentTiles,
     _concealmentTileKeys: new Set(concealmentTiles.map((tile) => `${tile.x},${tile.y}`)),
     elevation: Array.from(map.elevation || new Uint8Array(map.width * map.height)),
-    sun: map.sun ? { ...map.sun } : null,
+    ...rendererMapLighting(map),
   };
+  installNight(this);
+  if (this._map.night) bakeLongShadows = false;
   destroyCliffLoam(this);
   const loamField = cliffLoamField(this._map);
   this._map.cliffGroundMap = buildCliffGroundMap(this._map, loamField?.painted);

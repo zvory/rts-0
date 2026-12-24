@@ -11,7 +11,7 @@ export const wreckKinds = new Set([
 ]);
 
 // Keep particles above opaque direct draws and isolated fading models alike.
-export function drawWreckEffect(instance, kind, slot, age) {
+export function drawWreckEffect(instance, kind, slot, age, night) {
   const { container } = instance;
   const g = (instance.plume ??= container.parent.addChild(particleMesh(PIXI)));
   g.position.copyFrom(container.position);
@@ -20,9 +20,10 @@ export function drawWreckEffect(instance, kind, slot, age) {
   g.alpha = container.alpha;
 
   const truck = kind === KIND.ROCKET_LAUNCHER;
-  const blast = kind === KIND.TANK && slot === 0;
+  const blast = kind === KIND.TANK && (night || slot === 0);
   const gun = guns.has(kind);
-  const size = blast ? 1.1 : truck ? 0.87 : gun ? 0.42 : 0.65;
+  const size = blast ? (night ? .96 : 1.1) : truck ? 0.87 : gun ? 0.42 : 0.65;
+  if (gun) night?.flashes.push([container.x, container.y, 95 * size, 1.6, age, 320]);
   const seed = (n) => (((Math.sin(n * 71.34 + slot * 55) * 7123) % 1) + 1) % 1;
   // Small wind-driven sooty wisps with a warmer edge near the burst.
   for (let i = 0; i < 19; i++) {
@@ -71,7 +72,7 @@ export function drawWreckEffect(instance, kind, slot, age) {
     }
   }
   burst(age, 0, -7, size * (blast || truck ? 1 : 0.68));
-  if (blast) burst(age - 265, -6, -5, 0.82);
+  if (blast) burst(age - (night ? 105 : 265), -6, -5, night ? .64 : .82);
   if (truck) for (let i = 0; i < 3; i++) burst(age - 170 - i * 103, -14 + i * 6, -15, 0.52);
   g.finish();
 }

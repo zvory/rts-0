@@ -49,7 +49,7 @@ export async function createRifleman3dExperiment(panzerfaust = false) {
   return {
     groups,
     render(renderer, entity, options) {
-      lighting.sync(renderer._map?.sun);
+      lighting.sync(renderer._map?.sun, renderer._map?.night);
       const gunner = entity.kind === KIND.MACHINE_GUNNER;
       const { human, kit, actions, paint, shoeMatrices, packedShoes, muzzle } = models[gunner ? 1 : 0];
       const pool = renderer._liveRigPools[options.poolName];
@@ -135,6 +135,14 @@ export async function createRifleman3dExperiment(panzerfaust = false) {
         : anchor.base ?? infantrySoleBase(shoeMatrices, camera, sole);
       instance.modelAnchor = base;
       const scale = INFANTRY_MODEL_WORLD_PX_PER_METER * instance.container.scale.x;
+      // Keep the light blocker at the animated feet or the soil line.
+      const body = renderer._night?.bodies.get(entity.id);
+      if (body && options.poolName === "liveUnitRigs") {
+        body.x = anchor.x;
+        body.y = anchor.y + (entrenched ? 0 : (groundBase - base) * span * scale);
+        body.angle = facing;
+        body.height = (entrenched ? .83 : mounted ? .64 : 1.74) * scale;
+      }
       const shadow = renderer._projectedUnitShadows?.modelShadow(entity.id, options.poolName,
         anchor.x, anchor.y + (groundBase - base) * span * scale, scale, entrenched ? soilY : 0);
       // Hold the body steady through stride and idle loops. Track large

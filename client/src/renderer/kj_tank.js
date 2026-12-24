@@ -455,5 +455,5 @@ export function build(T, kind) {
   }
   const projectedCasters = () => tankShadowMesh(T, chassis, hull, turret, gun);
   const pintleHeight = scale * (turret.position.y + pintle.position.y + mg.flash.position.y * pintle.scale.y);
-  return { root, update, projectedCasters, muzzle: flash, pintleMuzzle: mg.flash, pintleHeight };
+  return { root, lights: [hull, 1.36, 1.32, 2.90], update, projectedCasters, muzzle: flash, pintleMuzzle: mg.flash, pintleHeight };
 }

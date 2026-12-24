@@ -117,7 +117,7 @@ export class GrassLayer {
     };
     this.geometry = new pixi.Geometry({ attributes: { aPosition: { buffer: new Float32Array(positions), format: "float32x2" } } });
     this.material = technique === DEFAULT_GRASS_TECHNIQUE
-      ? createGrassBakedCarpetMaterial(pixi, !!lighting?.hasRelief)
+      ? createGrassBakedCarpetMaterial(pixi, !!lighting?.hasRelief, map.night === true)
       : technique >= 9
       ? createGrassGroundMaterial(pixi, technique === 12 ? 9 : technique)
       : technique >= 6 ? createGrassCarpetMaterial(pixi, technique) : null;

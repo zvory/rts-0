@@ -203,7 +203,7 @@ export function hasProjectedUnitShadow(kind) {
 }
 
 export function supportsUnifiedGpuShadowPass(map) {
-  return Boolean(map?.sun);
+  return map?.night !== true && Boolean(map?.sun);
 }
 
 /** Cached terrain visibility composited with an instanced projected-unit coverage mask. */
@@ -290,7 +290,7 @@ export class UnifiedGpuShadowLayer {
     this.staticBuildDurationMs = 0;
     this.staticCacheWidth = 0;
     this.staticCacheHeight = 0;
-    this.enabled = supportsUnifiedGpuShadowPass(this.map);
+    this.enabled = supportsUnifiedGpuShadowPass(map);
     this.mesh.visible = false;
     this.projectedEntityIds.clear();
     if (!this.enabled) return;
