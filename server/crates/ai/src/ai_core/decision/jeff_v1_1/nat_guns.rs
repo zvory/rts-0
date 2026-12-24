@@ -19,6 +19,11 @@
 //!   natural's Rifleman count, so the Depot goes down under the line.
 //! - **Rebuild**: every gun lost is trained again, up to `max_trained` in a game. A gun under
 //!   `retire_hp` of its health (off by default) with an enemy fighter near steps back and is let go.
+//! - **Fall back** (`ngfall`, testing): with no Depot down at the natural and `ngfl` guns lost, the
+//!   line is failing: its guns walk back to the main's front and return to the other systems, and
+//!   no more guns are trained or taken for it. On The River against Rush AI the line lost all 9-10
+//!   guns in most losses while the Depot never went down, and every other order for those guns was
+//!   stripped while Rush broke into the main (2026-12-23).
 //! - **Watcher** (`ngwatcher`, testing, off): a free Rifleman standing on the enemy's walk to the
 //!   natural, `watch_tiles` walking steps out from the enemy start, to see the first gun earlier.
 
@@ -100,6 +105,18 @@ fn max_trained() -> u32 {
 }
 /// `ngwatcher=1` (testing, off): post a watcher. It died on the road to Rush AI's opening Riflemen
 /// and cost the Meth strike its early sighting, so the trigger runs on what Jeff sees anyway.
+/// `ngfl`: guns lost, with no Depot down at the natural, before the line falls back (`ngfall`).
+fn fall_lost() -> u32 {
+    param("ngfl", 3.0).max(1.0) as u32
+}
+/// `ngfall` (testing): the line falls back when it is failing.
+fn fall_on() -> bool {
+    !super::off("ngfall")
+}
+/// The fallen line's guns walk this far out from the main toward the natural.
+const FALL_FRONT_TILES: f32 = 6.0;
+/// A Depot this close to the natural site's centre counts as down there.
+const FALL_DEPOT_TILES: f32 = 4.0;
 fn watcher_on() -> bool {
     param("ngwatcher", 0.0) > 0.0
 }
@@ -133,6 +150,8 @@ pub(in crate::ai_core::decision) struct NatGunsMemory {
     lost: u32,
     /// When Jeff first saw an enemy Rifleman or gun move at Meth speed (`ngmeth`).
     meth_seen: Option<u32>,
+    /// When the line fell back (`ngfall`); it takes no guns after that.
+    fell: Option<u32>,
     /// Each enemy Rifleman and gun last seen: when and where (pixels), for its speed.
     sightings: BTreeMap<u32, (u32, i32, i32)>,
 }
@@ -265,7 +284,11 @@ pub(in crate::ai_core::decision) fn train(
     profile_id: &str,
 ) {
     let state = &memory.jeff_v1_1.nat_guns;
-    if !active(profile_id) || state.fired.is_none() || observation.tick > train_until() {
+    if !active(profile_id)
+        || state.fired.is_none()
+        || state.fell.is_some()
+        || observation.tick > train_until()
+    {
         return;
     }
     let queued = queued_guns(observation);
@@ -454,7 +477,48 @@ pub(in crate::ai_core::decision) fn finish(
     let before = state.guns.len();
     state.guns.retain(|id| own_guns.contains_key(id));
     state.lost += (before - state.guns.len()) as u32;
-    if state.fired.is_some() {
+    // `ngfall`: a line losing guns with no Depot down at the natural covers nothing; its guns go
+    // back to the main's front and to the other systems.
+    if fall_on() && state.fired.is_some() && state.fell.is_none() && state.lost >= fall_lost() {
+        let depot_down = state.natural.is_some_and(|nat| {
+            observation.owned.iter().any(|b| {
+                b.kind == EntityKind::ResourceDepot
+                    && b.hp > 0
+                    && dist2(b.x, b.y, nat.0 as f32, nat.1 as f32)
+                        <= squared(FALL_DEPOT_TILES * ts)
+            })
+        });
+        if !depot_down {
+            state.fell = Some(tick);
+            let front = state
+                .natural
+                .and_then(|nat| normalized_direction(main, (nat.0 as f32, nat.1 as f32)))
+                .map(|d| {
+                    (
+                        main.0 + d.0 * FALL_FRONT_TILES * ts,
+                        main.1 + d.1 * FALL_FRONT_TILES * ts,
+                    )
+                })
+                .unwrap_or(main);
+            let front = passable_near(analysis, observation, clamp_to_map(front, observation.map));
+            let ids: Vec<u32> = state
+                .guns
+                .iter()
+                .copied()
+                .filter(|id| own_guns.contains_key(id))
+                .collect();
+            if !ids.is_empty() {
+                commands.push(Command::Move {
+                    units: ids,
+                    x: front.0,
+                    y: front.1,
+                    queued: false,
+                });
+            }
+            state.guns.clear();
+        }
+    }
+    if state.fired.is_some() && state.fell.is_none() {
         for id in own_guns.keys() {
             if !state.retired.contains(id) && state.guns.insert(*id) {
                 state.adopted += 1;
@@ -666,7 +730,7 @@ pub(in crate::ai_core::decision) fn finish(
     decision.trace.notes.insert(
         0,
         format!(
-            "natguns fired={} seen={} meth={} watch={} watcher={}{} guns={} q={} adopted={} lost={} retired={}",
+            "natguns fired={} seen={} meth={} watch={} watcher={}{} guns={} q={} adopted={} lost={} retired={} fell={}",
             state.fired.map_or("-".to_string(), |t| t.to_string()),
             state.seen.map_or("-".to_string(), |s| format!("{},{}", s.0, s.1)),
             state.meth_seen.map_or("-".to_string(), |t| t.to_string()),
@@ -678,6 +742,7 @@ pub(in crate::ai_core::decision) fn finish(
             state.adopted,
             state.lost,
             state.retired.len(),
+            state.fell.map_or("-".to_string(), |t| t.to_string()),
         ),
     );
     memory.jeff_v1_1.nat_guns = state;
