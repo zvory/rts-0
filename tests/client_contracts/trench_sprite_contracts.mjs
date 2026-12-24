@@ -1,4 +1,3 @@
-import { makeTrenchBase } from "../../client/src/renderer/trench_batch.js";
 import assert from "node:assert/strict";
 import { TERRAIN } from "../../client/src/protocol.js";
 import { normalizedTrenches } from "../../client/src/renderer/trenches.js";
@@ -28,18 +27,26 @@ class Texture {
 class Rectangle {
   constructor(x, y, width, height) { Object.assign(this, { x, y, width, height }); }
 }
-class PerspectiveMesh {
-  constructor({ texture }) {
+class Sprite {
+  constructor(texture) {
     this.texture = texture;
-    this.position = { set: (x, y) => { this.x = x; this.y = y; } };
+    this.writes = 0;
+    this.position = { set: (x, y) => { this.x = x; this.y = y; this.writes++; } };
+    this.anchor = { set: (x, y) => { this.ax = x; this.ay = y; this.writes++; } };
+    this.scale = { set: (x, y) => { this.sx = x; this.sy = y; this.writes++; } };
   }
-  setCorners(...corners) { this.corners = corners; }
   destroy() { this.destroyed = true; }
+}
+function bounds(sprite) {
+  const { frame } = sprite.texture;
+  const width = frame.width * sprite.sx, height = frame.height * sprite.sy;
+  const left = sprite.x - sprite.ax * width, top = sprite.y - sprite.ay * height;
+  return [left, top, left + width, top + height];
 }
 
 const atlas = new Texture({});
 Object.assign(atlas, { width: 828, height: 630, source: {} });
-const meshes = [];
+const bases = [], lips = [];
 const renderer = {
 
   _mapTiltDegrees: 35,
@@ -47,14 +54,14 @@ const renderer = {
   // A tilted camera centers the screen in the doubled world sheet.
   world: { x: 400, y: 300, scale: { x: 1 } },
   layers: {
-    trenches: { addChild: mesh => meshes.push(mesh) },
-    units: { addChild: mesh => meshes.push(mesh) },
+    trenches: { addChild: sprite => bases.push(sprite) },
+    units: { addChild: sprite => lips.push(sprite) },
   },
   _trackVisualAsset(_name, promise) { return promise; },
 };
 const sprites = new TrenchSpriteLayer({
   renderer, normalize: normalizedTrenches,
-  pixi: { Texture, Rectangle, PerspectiveMesh },
+  pixi: { Texture, Rectangle, Sprite },
   loadTexture: async () => atlas,
   createCanvas: (width, height) => ({width, height, getContext: () => ({
     drawImage(...args) { samples.push(args.slice(1)); }
@@ -69,19 +76,18 @@ assert.deepEqual(samples[8], [552,420,276,210,70,52,35,26]);
 const reduced = sprites.atlas;
 const painted = sprites.draw(trenches, map, 32);
 assert.deepEqual([...painted], [1, 3]);
-const [grass, grassLip, sand, sandLip] = meshes;
+const [grass, sand] = bases, [grassLip, sandLip] = lips;
 assert.deepEqual([grass.texture.frame.y, grassLip.texture.frame.y, sand.texture.frame.y, sandLip.texture.frame.y], [0, 26, 0, 26]);
-assert.equal(grassLip.corners, undefined, "an empty trench needs no lip projection");
+assert.deepEqual(bounds(grass), [-0.5, 1, 34, 27.25], "the authored anchor scales around the trench center");
 assert.equal(grass.visible, true);
 assert.equal(grassLip.visible, false, "empty trench draws just its base");
 assert.equal(sprites.drawOccupant(1, { y: 16 }), true);
 assert.equal(grassLip.visible, true);
-assert.deepEqual(grass.corners, grassLip.corners);
-const firstLip = grassLip.corners;
+assert.deepEqual(bounds(grass), bounds(grassLip));
 assert(grassLip.zIndex > 16);
 assert.equal(sprites.drawOccupant(1, { y: 16 }, true), true);
-assert.equal(grassLip.corners, firstLip, "a texture swap keeps the same projection");
-assert.equal(grassLip.texture.frame.y, 52, "the reduced shadow keeps the same rim mesh");
+assert.deepEqual(bounds(grassLip), bounds(grass), "a texture swap keeps the rim registered");
+assert.equal(grassLip.texture.frame.y, 52, "the reduced shadow keeps the same rim sprite");
 assert.equal(sprites.drawOccupant(1, { y: 16 }), true);
 assert.equal(grassLip.texture.frame.y, 26, "the next occupant restores the regular shadow");
 assert.equal(sprites.drawOccupant(5, { y: 16 }), false, "unsupported terrain retains its procedural lip");
@@ -90,43 +96,47 @@ sprites.beginOccupants();
 assert.equal(grassLip.visible, false);
 assert.equal(grass.visible, true, "the excavation persists after its occupant leaves");
 assert.equal(sprites.draw([...trenches], map, 32), painted);
-assert.equal(meshes.length, 4, "identical trenches reuse existing painted meshes");
+assert.deepEqual([bases.length, lips.length], [2, 2], "identical trenches reuse existing sprites");
 
 sprites.drawOccupant(1, { y: 16 });
 renderer.world.x = -1200;
-const originalBase = grass.corners;
 assert.equal(sprites.draw(trenches, map, 32), painted, "offscreen trenches stay excluded from procedural paint");
 assert.equal(grass.visible, false);
-assert.equal(grass.corners, originalBase, "offscreen trenches skip mesh updates");
 assert.equal(sprites.drawOccupant(1, { y: 16 }), true);
 assert.equal(grassLip.visible, false, "offscreen occupancy does not show a lip");
 renderer.world.x = 345;
 sprites.draw(trenches, map, 32);
 assert.equal(grass.visible, true, "a partially visible trench renders on re-entry");
-assert.notDeepEqual(grass.corners, originalBase);
-assert.equal(grassLip.corners, firstLip);
 sprites.beginOccupants();
 sprites.drawOccupant(1, { y: 16 });
-assert.deepEqual(grass.corners, grassLip.corners, "a returning occupant gets the latest camera projection");
-assert.equal(sandLip.corners, undefined, "an unoccupied lip stays untouched during camera motion");
+assert.equal(grassLip.visible, true, "the rim returns on the very first frame");
 
 renderer._mapTiltDegrees = 0;
+renderer.world.scale.x = 2;
+renderer.world.x = -67;
 sprites.draw(trenches, map, 32);
-sprites.beginOccupants();
-sprites.drawOccupant(1, { y: 16 });
-sprites.drawOccupant(3, { y: 16 });
-for (const mesh of [grass, grassLip, sand, sandLip]) {
-  assert.deepEqual(mesh.corners, [-16.5, -15, 18, -15, 18, 11.25, -16.5, 11.25],
-    "both layers scale to 75% around the trench center");
+assert.equal(grass.visible, true, "the final pixel of the base is still visible at double zoom");
+renderer.world.x = -69;
+sprites.draw(trenches, map, 32);
+assert.equal(grass.visible, false);
+assert.equal(grassLip.visible, false);
+assert.equal(sand.visible, true);
+for (const sprite of [...bases, ...lips]) {
+  assert.equal(sprite.writes, 3, "panning, zooming and changing tilt leave sprite transforms untouched");
 }
+const larger = { ...trenches[1], radiusTiles: 0.75 };
+sprites.draw([trenches[0], larger], map, 32);
+assert.deepEqual(bounds(sprites.entries.get(larger.id).base), [15, -14, 84, 38.5]);
+assert.deepEqual(bounds(sprites.entries.get(larger.id).lip), [15, -14, 84, 38.5]);
 
 sprites.draw([trenches[1]], map, 32);
-assert.equal(grass.destroyed, true, "fog-filtered trench removal releases both meshes");
+assert.equal(grass.destroyed, true, "fog-filtered trench removal releases both sprites");
 assert.equal(grassLip.destroyed, true);
-assert.equal(sand.destroyed, undefined);
+assert.equal(sand.destroyed, true, "a radius change replaces the base");
+const restored = sprites.entries.get(3).base;
 const moved = { ...trenches[1], x: 49 };
 sprites.draw([moved], map, 32);
-assert.equal(sand.destroyed, true, "a changed coordinate replaces the base even when the id is unchanged");
+assert.equal(restored.destroyed, true, "a changed coordinate replaces the base even when the id is unchanged");
 assert.equal(sprites.entries.get(moved.id).base.x, 49);
 const changedMap = { ...map, terrain: [...map.terrain] };
 changedMap.terrain[1] = TERRAIN.WATER;
@@ -143,62 +153,3 @@ sprites.destroy();
 assert.equal(reduced.destroyedWithSource, true);
 assert.equal(atlas.destroyedWithSource, true);
 assert(frameTextures.every(texture => texture.destroyedWithSource === false));
-
-// Pixi 8.19 keeps base batches separate across interleaved ground stamps.
-{
-  const layer = { children: [], addChild(child) { this.children.push(child); } };
-  const submitted = [], updated = [], released = [];
-  const gpu = { renderPipes: {
-    blendMode: { pushBlendMode() {}, popBlendMode() {} },
-    batch: { addToBatch(mesh) {
-      submitted.push(mesh);
-      mesh._batcher = { updateElement(item) { updated.push(item); } };
-    } },
-  } };
-  const pixi = {
-    Container: class {
-      destroy() { layer.children.splice(layer.children.indexOf(this), 1); }
-    },
-    BatchableMesh: class {
-      setTexture(texture) { this.texture = texture; }
-      reset() { this.visible = false; released.push(this); }
-    },
-    Matrix: class {
-      constructor(a, b, c, d, x, y) { Object.assign(this, { x, y }); }
-      appendFrom(local) { Object.assign(this, local); }
-    },
-    PerspectivePlaneGeometry: class {
-      constructor(options) { assert.deepEqual([options.verticesX, options.verticesY], [3, 3]); }
-      setCorners(...points) { this.points = points; }
-      destroy() { this.destroyed = true; }
-    },
-  };
-  const add = trench => makeTrenchBase(pixi, layer, gpu, reduced, trench);
-  const a = add(trenches[0]), b = add(trenches[1]);
-  const stamp = {};
-  layer.addChild(stamp);
-  const c = add(trenches[2]);
-  assert.equal(layer.children.length, 3);
-  const [run, , last] = layer.children;
-  a.visible = c.visible = true;
-  run.collectRenderablesSimple({});
-  last.collectRenderablesSimple({});
-  assert.deepEqual(submitted.map(m => m.transform.x), [16, 80]);
-  const pipe = gpu.renderPipes.rtsTrenches;
-  a.setCorners(...originalBase);
-  assert.equal(pipe.validateRenderable(run), false);
-  pipe.updateRenderable(run);
-  assert.deepEqual(updated, [submitted[0]]);
-  assert.deepEqual(updated[0].geometry.points, originalBase);
-  b.visible = true;
-  assert.equal(pipe.validateRenderable(run), true);
-  run.collectRenderablesSimple({});
-  assert.deepEqual(submitted.slice(-2).map(m => m.transform.x), [16, 48]);
-  a.destroy();
-  assert.equal(pipe.validateRenderable(run), true);
-  b.destroy();
-  c.destroy();
-  assert.deepEqual(layer.children, [stamp]);
-  assert.equal(released.length, 3);
-  assert(released.every(m => m.geometry.destroyed));
-}
