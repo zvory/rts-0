@@ -104,4 +104,26 @@ fn binoculars_focus_and_lower_take_thirty_ticks_without_side_vision() {
         entities.get_mut(id).unwrap().tick_weapon_setup();
         check(&entities, (tick < 30).then_some(28));
     }
+
+    assert_eq!(
+        entities.get(id).unwrap().weapon_setup(),
+        WeaponSetup::Packed
+    );
+    apply(
+        &map,
+        &mut entities,
+        vec![(
+            1,
+            SimCommand::SetupAntiTankGuns {
+                units: vec![id],
+                x: x + 200.0,
+                y,
+                queued: false,
+            },
+        )],
+    );
+    assert!(matches!(
+        entities.get(id).unwrap().weapon_setup(),
+        WeaponSetup::SettingUp { .. }
+    ));
 }

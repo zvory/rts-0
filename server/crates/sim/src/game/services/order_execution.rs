@@ -68,6 +68,14 @@ pub(crate) fn execute_anti_tank_gun_setup(
     e.set_path_goal(None);
     if e.kind == EntityKind::Binoculars {
         let setup = match e.weapon_setup() {
+            WeaponSetup::Packed => {
+                e.set_emplacement_facing(Some(facing));
+                e.set_facing(facing);
+                e.set_weapon_facing(facing);
+                WeaponSetup::SettingUp {
+                    ticks: config::BINOCULARS_TRANSITION_TICKS,
+                }
+            }
             WeaponSetup::TearingDown { ticks } | WeaponSetup::TearingDownToRedeploy { ticks } => {
                 WeaponSetup::TearingDownToRedeploy { ticks }
             }
