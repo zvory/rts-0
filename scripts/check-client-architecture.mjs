@@ -44,6 +44,7 @@ const AREA_BY_FILE = new Map(Object.entries({
   "auto_spectator.js": "app-shell",
   "match_health.js": "app-shell",
   "frame_profiler.js": "app-shell",
+  "stress_test_camera.js": "app-shell",
   "stress_test.js": "app-shell",
   "stress_test_profile.js": "app-shell",
   "frame_recovery.js": "app-shell",

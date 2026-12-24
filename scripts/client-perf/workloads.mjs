@@ -40,6 +40,7 @@ export function buildClientPerfWorkloads(env = process.env) {
       url: `/?snapshotStream=fixed-roster-hellhole`,
       setup: {
         snapshotStreamId: "fixed-roster-hellhole",
+        cameraMode: env.RTS_CLIENT_PERF_STATIONARY === "1" ? "stationary" : "mixed",
         snapshotStreamFrameCount: 900,
         snapshotStreamPlayerId: 1,
         snapshotStreamSpectator: false,

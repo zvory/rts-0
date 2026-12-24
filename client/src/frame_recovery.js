@@ -52,9 +52,12 @@ function runMatchFrame(match, now, { capture = false } = {}) {
 
     const alpha = capture ? 1 : time("match.alpha", () => match.computeAlpha());
 
+    const benchmarkCamera = capture ? null : match.benchmarkCamera;
+    let cameraSample;
     time("match.camera", () => {
       if (!capture) match.camera.update(dt, match.input);
       if (!capture) match.autoSpectator?.update(dt);
+      if (benchmarkCamera) cameraSample = benchmarkCamera.update(match.camera, performance.now());
       if (match.audio) {
         const listener = match.camera.audioListener?.();
         if (listener) match.audio.setListener(listener);
@@ -199,6 +202,7 @@ function runMatchFrame(match, now, { capture = false } = {}) {
       selectionScene,
       submission,
     });
+    if (cameraSample) benchmarkCamera.observe(cameraSample, presentation);
     time("match.hud", () => match.hud.update(frameViews, { profiler: match.frameProfiler }));
     time("match.tabMenu", () => match.tabMenu?.update(frameViews));
     time("match.minimap", () => match.minimap.render(frameViews, { profiler: match.frameProfiler }));

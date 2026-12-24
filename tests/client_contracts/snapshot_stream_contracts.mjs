@@ -229,6 +229,11 @@ const PLAYER_STREAM_SAMPLE = Object.freeze({
   assert(patches.size === 0, "Every mining patch paid out during the recording");
   // The allied shuttle army is visible and invulnerable. The two central armies can lose
   // units on the very first tick and enemy projections are filtered through fog.
+  for (const [x, y] of [[6, 56], [56, 6]]) {
+    assert(initialSnapshot.entities.some((e) => e.kind === KIND.RESOURCE_DEPOT && [1, 3].includes(e.owner)
+      && e.x === x * checkedState.tileSize && e.y === y * checkedState.tileSize),
+      "the camera jump targets are visible allied edge depots");
+  }
   const ally = initialSnapshot.entities.filter((entity) => entity.owner === 3 && isUnit(entity.kind));
   assert(ally.length === 77, "Hellhole retains the 77-unit allied army");
   for (const [kind, count] of [
