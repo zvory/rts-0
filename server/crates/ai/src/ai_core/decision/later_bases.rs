@@ -485,7 +485,7 @@ where
     ) else {
         return status;
     };
-    if drop_lost_guards(observation, memory) {
+    if drop_lost_guards(observation, memory, site_center) {
         if let Some(site) = memory.later_bases.site {
             // A guard died before the Depot went down, so the site is contested. Replacing it
             // would feed Tanks one at a time into whatever killed it; back off and retry later.
@@ -999,7 +999,11 @@ fn abandon_site(state: &mut LaterBases, site: (u32, u32), tick: u32, reject: boo
 /// Drop guards that died or became the home Tank; true when the losses mean the site is contested:
 /// one dead guard, or under V1.1's `guardloss` a dead guard Tank or `GUARD_LOSS_SHARE` of the
 /// escort.
-fn drop_lost_guards(observation: &AiObservation, memory: &mut AiDecisionMemory) -> bool {
+fn drop_lost_guards(
+    observation: &AiObservation,
+    memory: &mut AiDecisionMemory,
+    site_center: (f32, f32),
+) -> bool {
     // V1.1's escort may be infantry.
     let any_kind = memory.later_bases.v1_1;
     let alive: BTreeSet<u32> = observation
@@ -1020,6 +1024,37 @@ fn drop_lost_guards(observation: &AiObservation, memory: &mut AiDecisionMemory) 
     state.guards.retain(|id| Some(*id) != home_tank);
     if dead.is_empty() {
         return false;
+    }
+    // `guardodds` (testing): a dead guard gives the site up only while the enemy fighters in sight
+    // near it outweigh the escort left (`push::unit_value`), or once half the escort is dead. On
+    // Wald des Todes as player 2 against Pressure AI the third's escort killed three of Pressure's
+    // first five there and lost one Rifleman to a Panzerfaust, and the site was given up, twice a
+    // game, in all ten games; Jeff stayed on two bases while Pressure took four by 6:30.
+    if state.v1_1 && !jeff_v1_1::off("guardodds") {
+        state.guards_dead += dead.len();
+        if state.guards_dead * 2 >= state.guards_start.max(1) {
+            return true;
+        }
+        let ts = observation.map.tile_size as f32;
+        let radius = jeff_v1_1::param("gor", 16.0) * ts;
+        let ours: u32 = observation
+            .owned
+            .iter()
+            .filter(|unit| state.guards.contains(&unit.id) && unit.hp > 0)
+            .map(|unit| jeff_v1_1::push::unit_value(unit.kind))
+            .sum();
+        let theirs: u32 = observation
+            .visible_enemies
+            .iter()
+            .filter(|enemy| {
+                enemy.hp > 0
+                    && enemy.kind.is_unit()
+                    && !matches!(enemy.kind, EntityKind::Worker | EntityKind::Golem)
+                    && dist2(enemy.x, enemy.y, site_center.0, site_center.1) <= radius * radius
+            })
+            .map(|enemy| jeff_v1_1::push::unit_value(enemy.kind))
+            .sum();
+        return theirs as f32 >= ours as f32 * jeff_v1_1::param("goq", 1.0);
     }
     if !(state.v1_1 && !jeff_v1_1::off("guardloss")) {
         return true;
