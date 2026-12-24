@@ -251,7 +251,12 @@ pub(in crate::ai_core::decision) fn escort(
         // stays where it holds. Nearest the site, the Tank holding The River's natural left at
         // 4:23 as the second came out of the main, which reached the natural at 4:45; the wave
         // came at 4:31.
-        let tank = if super::off("e2new") {
+        // `e2rnew` (testing): with `e2route`, the nearest Tank goes where the natural stands off the
+        // way in, since no Tank there holds the enemy's first stop. On Crossroads (player 2) and
+        // the 3 Player Map the newest Tank left from the main at ~4:40-5:00 instead.
+        let newest = !super::off("e2new")
+            && (super::off("e2rnew") || memory.jeff_v1_1.natural_on_route != Some(false));
+        let tank = if !newest {
             nearest(EntityKind::Tank, 1)?
         } else {
             vec![observation
