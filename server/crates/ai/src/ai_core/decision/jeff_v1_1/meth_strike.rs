@@ -951,7 +951,11 @@ fn raid(
         }
         return;
     }
-    if let Some(at) = rear.filter(|_| state.field.is_none()) {
+    // `rrflee` (testing): the rear field is only where the raid runs to from chasers; with none
+    // near it keeps on to the flank point and the main. Sent there with nothing in sight, the raid
+    // on the 3 Player Map against Eco AI (player 2) missed the Mines beside the Depot it had
+    // passed before (7 extractors killed without it, none with it).
+    if let Some(at) = rear.filter(|_| state.field.is_none() && super::off("rrflee")) {
         if let Some(units) = actions::move_units(actions, ids.clone(), at.0, at.1) {
             intents.push(AiIntent::Assemble { units });
         }
