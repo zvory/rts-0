@@ -7,6 +7,7 @@ export async function prepareRenderer(canvasParent, backendBundle) {
     state: () => source.match?.state,
     profiler: () => source.match?.frameProfiler,
     visualProfile: () => source.match?.visualProfile,
+    lowGraphics: () => source.match?.lowGraphics?.enabled,
     staticMap: () => source.match?.presentationAssembler?.staticMap,
     renderIncident: () => source.match?.netReporter?.sendRenderWorkerIncident?.(),
   });

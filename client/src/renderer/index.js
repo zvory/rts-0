@@ -212,7 +212,9 @@ export class Renderer {
     if (this._gpuCompletePresentations && typeof this.app.renderer.gl?.finish !== "function") {
       throw new Error("GPU-complete presentation benchmarking requires WebGL finish().");
     }
-    this._castShadowsEnabled = castShadowsEnabled !== false;
+    this._lowGraphics = false;
+    this._castShadowsAllowed = castShadowsEnabled !== false;
+    this._castShadowsEnabled = this._castShadowsAllowed;
     PIXI.TextureStyle.defaultOptions.scaleMode = "nearest";
     // Keep interpolated entity positions fractional. Nearest scaling preserves
     // the low-res look without snapping smooth server-snapshot interpolation.
@@ -254,13 +256,7 @@ export class Renderer {
       recordDiagnostic: (label, amount) => this._recordRenderDiagnostic(label, amount),
     });
     this._trenchSprites = new TrenchSpriteLayer({ renderer: this, pixi: PIXI, normalize: normalizedTrenches });
-    this._projectedUnitShadows = castShadowsEnabled === false ? null : new UnifiedGpuShadowLayer({
-      pixi: PIXI,
-      renderer: this.app.renderer,
-      layer: this.layers.decals,
-      recordDiagnostic: (label, amount) => this._recordRenderDiagnostic(label, amount),
-      gpuTimer: this._gpuShadowTimer,
-    });
+    this._projectedUnitShadows = this._createShadowLayer();
     this._visualSamples = new VisualSampleLayer({
       sampleLayer: this.layers.visualSamples,
       labelLayer: this.layers.visualSampleLabels,
@@ -390,6 +386,30 @@ export class Renderer {
 
     /** Map metadata captured by buildStaticMap (tileSize, width, height in tiles). */
     this._map = null;
+  }
+
+  _createShadowLayer() {
+    if (!this._castShadowsEnabled) return null;
+    const layer = new UnifiedGpuShadowLayer({
+      pixi: PIXI,
+      renderer: this.app.renderer,
+      layer: this.layers.decals,
+      recordDiagnostic: (label, amount) => this._recordRenderDiagnostic(label, amount),
+      gpuTimer: this._gpuShadowTimer,
+    });
+    // Restoring shadows mid-match must keep them below existing ground marks.
+    if (layer.mesh) this.layers.decals.setChildIndex(layer.mesh, 0);
+    return layer;
+  }
+
+  setLowGraphics(enabled) {
+    if (enabled === this._lowGraphics) return;
+    this._lowGraphics = enabled;
+    this._directModels?.clearTargets();
+    this._castShadowsEnabled = this._castShadowsAllowed && !enabled;
+    this._projectedUnitShadows?.destroy();
+    this._projectedUnitShadows = this._createShadowLayer();
+    if (this._map) this._projectedUnitShadows?.setMap(this._map);
   }
 
   setRenderClock(renderClock) {

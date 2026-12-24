@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 
+import { Renderer } from "../../client/src/renderer/index.js";
+import { installFakePixi } from "./pixi_fakes.mjs";
 import { KIND } from "../../client/src/protocol.js";
 import {
   buildDirectionalHorizonMask,
@@ -367,4 +369,29 @@ assert.equal(layer.hasShadowFor(entities[0].id), false, "failed uploads retain n
   assert.deepEqual(draw(), [], "light choices expire every frame");
   flash.destroy();
   batches.destroy();
+}
+
+{
+  const restore = installFakePixi();
+  try {
+    const renderer = await Renderer.create({ clientWidth: 640, clientHeight: 480, appendChild() {} });
+    const originalLayer = renderer._projectedUnitShadows;
+    let releases = 0;
+    renderer._directModels = { clearTargets() { releases++; } };
+    renderer.setLowGraphics(false);
+    assert(originalLayer && originalLayer === renderer._projectedUnitShadows && releases === 0,
+      "default graphics keep the initial shadow layer and model targets");
+    renderer.setLowGraphics(true);
+    renderer.setLowGraphics(true);
+    assert(!renderer._castShadowsEnabled && !renderer._projectedUnitShadows && releases === 1,
+      "low graphics frees model targets and removes projected shadows once");
+    renderer.setLowGraphics(false);
+    assert(renderer._castShadowsEnabled && renderer._projectedUnitShadows &&
+      originalLayer !== renderer._projectedUnitShadows && releases === 2,
+      "returning to full graphics restores a fresh shadow layer and releases low graphics targets");
+    renderer._directModels = null;
+    renderer.destroy();
+  } finally {
+    restore();
+  }
 }

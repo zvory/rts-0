@@ -195,6 +195,7 @@ async function presentFrame(message) {
     frameId = frame.frameId;
     visualProfile = frame.visualProfile || null;
     visualTimeMs = frame.visualTimeMs;
+    renderer.setLowGraphics(message.payload.lowGraphics === true);
     submission = adapter.render(frame);
     const retained = await submission.retained;
     if (retained?.status === "retained") presentation.decalsPresented(frame.groundDecalRevision);

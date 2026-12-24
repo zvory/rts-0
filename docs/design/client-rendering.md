@@ -113,7 +113,13 @@ still supplies anchors for bars and weapon effects. The three Master strips are 
 unit sprites in the startup texture queue. Explicit visual review profiles can request
 their own textures.
 
-In matches and Lab, render each 3D body to an antialiased square with one
+Low Graphics disables multisampling on model pages and isolated model textures.
+It disables the projected cast-shadow pass and associated model self-shadowing.
+Switching modes replaces the model targets and shadow layer before drawing the
+next submitted frame. Model scale, sampling density, lighting, fog, terrain
+materials and animation cadence stay unchanged.
+
+By default, in matches and Lab, render each 3D body to an antialiased square with one
 sample per world pixel, rounded to the nearest whole texture dimension.
 Use the orthographic model span times the body's display scale, including
 the 0.85 trench, 1.2 mortar and 0.75 artillery multipliers. The resulting
@@ -993,7 +999,8 @@ Its payload lifetimes are explicit:
 - map generation: one static-map payload and transferred terrain/elevation copies per generation;
 - durable update: monotonic ground-decal revision plus its detached records;
 - revisioned data: transferred visible/explored copies only when each revision changes;
-- frame: dynamic layers, plain projection, visual time, ids, and grid revision references;
+- frame: dynamic layers, plain projection, visual time, ids, grid revision references
+  and the boolean `lowGraphics` preference supplied by the host at dispatch;
 - control: resize, capture/flush, generation reset, perspective-decal
   reset/empty-repair completion, and destroy. Perspective-decal reset retains the currently visible
   surface while a hidden replacement consumes bounded durable batches across normal frames, then

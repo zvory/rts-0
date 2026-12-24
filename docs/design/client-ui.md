@@ -33,6 +33,7 @@ src/
   prediction_frame.js # allowlisted composition of sparse owned pose/progress prediction patches
   prediction_settings.js # localStorage-backed prediction toggle
   unit_range_settings.js # localStorage-backed selected-unit range overlay toggle
+  graphics_settings.js # browser-local Low Graphics switch shared by lobby and match
   health_bar_settings.js # localStorage-backed always-show HP-bar toggle (damaged-only by default)
   sim_wasm_adapter.js # optional WASM prediction adapter
   state.js        # GameState: holds prev+current snapshot, selection, control groups, display overlays
@@ -1413,10 +1414,16 @@ avoid local collisions; targeted imports replace the whole target profile payloa
 merging individual bindings. When the Classic preset's mnemonic key collides within a rendered
 context, conflict resolution prefers that command's grid key before falling back alphabetically.
 
+The Game tab's Low Graphics switch defaults off. It disables model antialiasing and
+projected shadows on the next dispatched match, replay, spectator or Lab frame.
+`App` shares the same preference with the countdown renderer. The browser stores
+`rts.graphics.low` as `1` while enabled. If storage is blocked, the setting lasts
+for the session.
+
 The long-lived `SettingsContainer` is constructed by `App` with `#settings-button` and the
 `#settings-menu` mount point. `App` mounts the lobby context; `Match`/`ReplayViewer` remount live,
 spectator, and replay contexts through dependency-injected collaborators. The stable rendered ids
-inside the settings mount point are `#pointer-lock-toggle`,
+inside the settings mount point are `#low-graphics-toggle`, `#pointer-lock-toggle`,
 `#unit-range-toggle`, `#always-show-health-bars-toggle`, `#debug-path-toggle`, and `#give-up-open` plus live-match action
 `#live-pause-open`; they may not exist until their owning
 tab/action is visible. Live controllable matches mount a separate `#tab-menu-button` hamburger and

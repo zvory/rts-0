@@ -469,6 +469,7 @@ export class PixiWorkerPresentationAdapter {
           packet.message.payload.submittedAtMs = submittedAtMs;
           packet.message.payload.capturePixels = this._captureMode;
           if (packet.message.payload.frame) {
+            packet.message.payload.lowGraphics = this._sources.lowGraphics?.() === true;
             const snapshot = compatibilitySnapshot(job.frame, this._sources?.state?.());
             packet.message.payload.frame.pixiCompatibility = snapshot;
             if (snapshot.samples.length) transfer = [...transfer, snapshot.samples.buffer];

@@ -104,6 +104,7 @@ export function claimCountdownBattlefield(preparation, payload, options, viewpor
 function countdownOptions(app) {
   return {
     healthBarsAlwaysEnabled: app.healthBarsAlwaysEnabled,
+    lowGraphics: app.lowGraphics,
     unitRangesEnabled: app.unitRangesEnabled,
   };
 }
