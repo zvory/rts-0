@@ -136,7 +136,7 @@ src/
   map_editor_viewport.js # detached editor-presentation assembly plus editor-only pointer/keyboard input
   map_editor_presentation.js # cloneable terrain/overlay/camera record consumed by the Pixi owner
   map_editor_elevation_controls.js # elevation palette and tool arming
-  map_editor_sun_controls.js # always-enabled map sun sliders plus preview/commit behavior
+  map_editor_sun_controls.js # day and night lighting controls with live previews
   match.js        # Match lifecycle, module dependency wiring, render loop, transient events
   match_startup_inbox.js # semantic buffering while asynchronous Match construction completes
   match_combat_audio.js # Match-owned combat sound routing and machine-gunner sound cleanup
@@ -1083,8 +1083,14 @@ import/export. The editor
 accepts authored-map JSON up to 8 MiB and only materialized authored maps containing terrain;
 agent-authored recipes remain a
 `scripts/map-author.mjs build` CLI input and are not a Map Editor document type. Import normalization
-preserves authored elevation and sun conditions. Every map has live Direction, Height, and
-Color temperature controls in Map settings. Flat maps use those conditions for atmosphere and
+preserves authored elevation and lighting. In Map settings, Lighting defaults to Day.
+Choosing Night replaces the daylight controls with a Moon direction slider. Dragging the
+slider previews the bearing with a compass arrow and updates the worker terrain without
+adding undo entries. Releasing it commits one change. The map stores `night: true` and an
+optional `moonDirection` in integer compass degrees from 0 to 359, defaulting to 315°.
+Switching to Day preserves a custom moon bearing for later. The editor omits default
+values when exporting or sending maps to Lab. This setting affects presentation only.
+Day mode has live Direction, Height, and Color temperature controls. Flat maps use those conditions for atmosphere and
 directional unit shadows; varied elevation additionally lights and shadows the terrain. Dragging
 the controls rebuilds the editor's worker-owned terrain
 preview with candidate sun conditions without adding intermediate undo entries. While Direction is
@@ -1095,8 +1101,7 @@ equations to author direction, height, and a presentation warmth derived from so
 undoable change; dragging it previews the same sun-source guide. Releasing a control removes the
 guide and commits one authored-map change. Texture painting and Elevation are separate palette categories. Elevation uses synchronized
 slider and numeric level controls from 0–9 with Brush, Box, Erase, and the active symmetry. New and imported maps without sun conditions use the shared 14:00
-Stalingrad summer default. Sunlight cannot be removed; authored direction, height, and warmth remain
-editable. Import normalization preserves authored terrain
+Stalingrad summer default. The editor preserves daylight settings while Night is active. Import normalization preserves authored terrain
 verbatim, including impassable terrain in a protected base footprint, so
 the advisory and authoritative checks can report the author's actual input. Interactive rock/water
 painting is still rejected in protected footprints, and moving or adding a location makes its

@@ -1,3 +1,4 @@
+import { DEFAULT_MOON_DIRECTION } from "./config.js";
 import {
   boundedStalingradTime,
   formatStalingradTime,
@@ -7,7 +8,41 @@ import {
 } from "./map_editor_stalingrad_sun.js";
 
 export function createMapEditorSunSettings(session, viewport) {
-  const section = group("Sun & atmosphere");
+  const section = group("Lighting & atmosphere");
+  const mode = document.createElement("select");
+  for (const name of ["Day", "Night"]) {
+    const option = document.createElement("option");
+    option.value = name;
+    option.textContent = name;
+    mode.appendChild(option);
+  }
+  mode.value = session.draft.night ? "Night" : "Day";
+  mode.addEventListener("change", () => {
+    viewport.clearSunDirectionPreview?.();
+    session.mutate("Changed map lighting", (draft) => { draft.night = mode.value === "Night"; });
+  });
+  section.appendChild(field("Lighting", mode));
+  if (session.draft.night) {
+    const direction = session.draft.moonDirection ?? DEFAULT_MOON_DIRECTION;
+    section.append(
+      sunRangeField("Moon direction", direction, 0, 359, "°",
+        (value) => viewport.previewMoonDirection(value),
+        (value) => {
+          viewport.clearSunDirectionPreview();
+          session.mutate("Changed moon direction", (draft) => {
+            draft.moonDirection = boundedSunField("azimuthDegrees", value);
+          });
+        }, {
+          onBegin: () => viewport.previewSunDirection(direction),
+          onEnd: () => viewport.clearSunDirectionPreview(),
+          onCancel: () => viewport.rebuildTerrain(),
+          ariaLabel: "Moon direction",
+        }),
+      readout("Drag to preview moonlight. North is 0°, east 90°, south 180° and west 270°."),
+      readout("Night lighting leaves unit sight and fog of war unchanged."),
+    );
+    return section;
+  }
   const sun = session.draft.sun;
   const stalingradTime = stalingradTimeFromSun(sun);
   section.append(
@@ -118,7 +153,7 @@ function stalingradTimeField(value, onInput, onChange, {
   return field("Time of day · Stalingrad steppe", wrapper);
 }
 
-function sunRangeField(labelText, value, min, max, suffix, onInput, onChange, { onBegin, onEnd } = {}) {
+function sunRangeField(labelText, value, min, max, suffix, onInput, onChange, { onBegin, onEnd, onCancel, ariaLabel } = {}) {
   const wrapper = document.createElement("div");
   wrapper.className = "map-editor-sun-control";
   const input = document.createElement("input");
@@ -127,7 +162,7 @@ function sunRangeField(labelText, value, min, max, suffix, onInput, onChange, { 
   input.max = String(max);
   input.step = "1";
   input.value = String(value);
-  input.setAttribute("aria-label", `Sun ${labelText.toLowerCase()}`);
+  input.setAttribute("aria-label", ariaLabel ?? `Sun ${labelText.toLowerCase()}`);
   const output = document.createElement("output");
   output.value = `${value}${suffix}`;
   output.textContent = output.value;
@@ -140,7 +175,14 @@ function sunRangeField(labelText, value, min, max, suffix, onInput, onChange, { 
   input.addEventListener("change", () => onChange(input.value));
   input.addEventListener("pointerdown", () => onBegin?.());
   input.addEventListener("pointerup", () => onEnd?.());
-  input.addEventListener("pointercancel", () => onEnd?.());
+  input.addEventListener("pointercancel", () => {
+    onEnd?.();
+    if (!onCancel) return;
+    input.value = String(value);
+    output.value = `${value}${suffix}`;
+    output.textContent = output.value;
+    onCancel();
+  });
   input.addEventListener("blur", () => onEnd?.());
   wrapper.append(input, output);
   return field(labelText, wrapper);
