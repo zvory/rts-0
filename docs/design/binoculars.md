@@ -1,8 +1,5 @@
 # Binoculars
 
-Local review draft · Phase 0 and 1 written · rules and both candidate poses approved in chat.
-Keep implementation and footage local until the player approves merging.
-
 ## Phase 0 — Unit brief
 
 Binoculars is a single unarmed infantry observer for the Barracks faction. Include him in
@@ -14,20 +11,10 @@ While focused, he sees only 3 tiles around him outside the arc. Cannot attack.
 
 Match Rifleman proportions. Give him short blond hair, no helmet, a British WWII desert uniform with a
 short-sleeved khaki shirt, shorts, tall socks and ankle boots. Team color belongs on the
-crossbody strap and the binocular barrels. Oversized binoculars hang in front on a visible neck strap while running. At idle he raises them
-and turns repeatedly to scan. Stagger the scans across a group. This motion is cosmetic.
+crossbody strap and the binocular barrels. Oversized binoculars hang in front on a visible
+neck strap while running. At idle he raises them and turns repeatedly to scan. Stagger the scans across a group. This motion is cosmetic.
 When focused he holds the ordered bearing. Show raising and lowering distinctly, including
 inside a trench. Use the standard infantry death treatment. No weapon effects or firing sounds.
-Proposed first candidate poses are mid-stride with strap and stationary with lenses at eyes.
-Review N/E/S/W in those two poses before expanding or selecting live art. Defer unique audio.
-
-### Draft patch notes
-
-- Train Binoculars at a Barracks after completing a Training Centre for 50 steel and 50 oil.
-- Spread observers with a formation move, then Shift+Z to queue a fan of sight cones.
-- Unarmed observers stop six tiles from visible enemies on attack-move. Methamphetamines
-  improves their speed and Entrenchment lets them dig in.
-
 ## Phase 1 — Rules and balance
 
 | Property | Rule |
@@ -67,13 +54,13 @@ Review N/E/S/W in those two poses before expanding or selecting live art. Defer 
 
 ### Review and verification
 
-The revised local candidate uses the animated Rifleman GLB with its original face, gait
+The observer uses the animated Rifleman GLB with its original face, gait
 and boots. Separate shorts hems follow the thighs, leaving the knees exposed. Both
 hands follow the twin barrels, with articulated straps from the collar. The command
 portrait uses the same equipped model. The equipment glyph is for icon consumers only.
 Generated sprite work and bespoke sounds remain deferred. The local Lab capture uses Crossroads
 in team vision for the solo and fan demonstrations. The formation travels first, then promotes
-the queued focus order. Attack-move and the close-up comparison use full vision. Hold merge for footage review.
+the queued focus order. Attack-move and the close-up comparison use full vision.
 
 The global Auto-Build menu appends Binoculars after existing producers to preserve grid bindings.
 Run the Binoculars client contracts for production and Z targeting, and the simulation tests
