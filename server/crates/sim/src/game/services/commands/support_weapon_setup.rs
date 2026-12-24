@@ -30,7 +30,6 @@ pub(super) fn target_groups(
         return vec![literal_group(units, raw_x, raw_y)];
     }
 
-    // Focus is a separate card action. Mixed selections leave support weapons alone.
     let observers: Vec<_> = units
         .iter()
         .filter_map(|id| {
@@ -39,7 +38,17 @@ pub(super) fn target_groups(
                 .then(|| (*id, setup_origin(e, queued)))
         })
         .collect();
-    if !observers.is_empty() {
+    let mut guns: Vec<(u32, f32, f32)> = units
+        .iter()
+        .filter_map(|id| {
+            let entity = entities.get(*id)?;
+            (entity.owner == player && is_anti_tank_gun(entity.kind)).then(|| {
+                let (x, y) = setup_origin(entity, queued);
+                (*id, x, y)
+            })
+        })
+        .collect();
+    if !observers.is_empty() && guns.is_empty() {
         let n = observers.len() as f32;
         let cx = observers.iter().map(|(_, p)| p.0).sum::<f32>() / n;
         let cy = observers.iter().map(|(_, p)| p.1).sum::<f32>() / n;
@@ -65,16 +74,6 @@ pub(super) fn target_groups(
             .collect();
     }
 
-    let mut guns: Vec<(u32, f32, f32)> = units
-        .iter()
-        .filter_map(|id| {
-            let entity = entities.get(*id)?;
-            (entity.owner == player && is_anti_tank_gun(entity.kind)).then(|| {
-                let (x, y) = setup_origin(entity, queued);
-                (*id, x, y)
-            })
-        })
-        .collect();
     if guns.is_empty() {
         return vec![literal_group(units, raw_x, raw_y)];
     }
@@ -85,7 +84,8 @@ pub(super) fn target_groups(
     let dy = raw_y - centroid_y;
     let distance = dx.det_hypot(dy);
     let tile_size = config::TILE_SIZE as f32;
-    if distance <= CONVERGENCE_END_TILES * tile_size {
+    let close = distance <= CONVERGENCE_END_TILES * tile_size;
+    if close && observers.is_empty() {
         return vec![literal_group(units, raw_x, raw_y)];
     }
 
@@ -122,15 +122,49 @@ pub(super) fn target_groups(
         let facing = parallel_facing + rank * FULL_FAN_HALF_ANGLE * fan;
         groups.push(SetupTargetGroup {
             units: vec![id],
-            x: x + facing.det_cos() * ray_length,
-            y: y + facing.det_sin() * ray_length,
+            x: if close {
+                raw_x
+            } else {
+                x + facing.det_cos() * ray_length
+            },
+            y: if close {
+                raw_y
+            } else {
+                y + facing.det_sin() * ray_length
+            },
         });
+    }
+
+    // Match lateral ranks at the planned line, without adding observers to the gun fan.
+    let mut observers = observers;
+    observers.sort_by(|a, b| {
+        let projection = |(_, (x, y)): &(u32, (f32, f32))| x * right_x + y * right_y;
+        projection(a)
+            .total_cmp(&projection(b))
+            .then_with(|| a.0.cmp(&b.0))
+    });
+    for (index, (id, (x, y))) in observers.iter().enumerate() {
+        let rank = if observers.len() == 1 {
+            (guns.len() - 1) / 2
+        } else {
+            (index * (guns.len() - 1) + (observers.len() - 1) / 2) / (observers.len() - 1)
+        };
+        if let (Some(gun), Some(target)) = (guns.get(rank), groups.get(rank)) {
+            groups.push(SetupTargetGroup {
+                units: vec![*id],
+                x: x + (target.x - gun.1),
+                y: y + (target.y - gun.2),
+            });
+        }
     }
 
     let other_units: Vec<u32> = units
         .iter()
         .copied()
-        .filter(|id| !guns.iter().any(|(gun_id, _, _)| gun_id == id))
+        .filter(|id| {
+            !observers.iter().any(|(observer, _)| observer == id)
+                && !guns.iter().any(|(gun_id, _, _)| gun_id == id)
+        })
         .collect();
     if !other_units.is_empty() {
         groups.push(literal_group(&other_units, raw_x, raw_y));

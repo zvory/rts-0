@@ -35,7 +35,7 @@ inside a trench. Use the standard infantry death treatment. No weapon effects or
   Apply existing sight blockers and detection rules. Use the same footprint for server
   visibility, client fog and minimap. Never disclose hidden contacts through orders or previews.
 - Z or the card button enters aim mode. Preview the disk and sector per observer like AT gun
-  arcs. Click to confirm, Esc or right-click cancels the preview. Ignore other selected types.
+  arcs. Click to confirm, Esc or right-click cancels the preview. With AT guns selected, use the [shared setup fan](protocol.md) and their distance controls instead. Otherwise ignore other selected types.
   Shift+Z appends focus after queued movement and previews from each assigned destination.
   Remember queue intent on keypress. Store a bearing per observer, independent of arrival order.
 - Fan control — aim from the group center toward the cursor. Offset each heading outward by lateral
