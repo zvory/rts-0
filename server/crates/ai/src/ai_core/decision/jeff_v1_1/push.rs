@@ -1339,6 +1339,15 @@ fn enemy_army(observation: &AiObservation, memory: &AiDecisionMemory) -> f32 {
         .sum()
 }
 
+/// `svalue` (testing): the push's own value over every enemy fighter remembered.
+pub(in crate::ai_core::decision) fn value_lead(
+    observation: &AiObservation,
+    memory: &AiDecisionMemory,
+) -> f32 {
+    let units = push_units(memory);
+    push_army(observation, &units, 0) / enemy_army(observation, memory).max(1.0)
+}
+
 /// The most enemy Tanks remembered at once lately (`goin`, `southroute`).
 pub(in crate::ai_core::decision) fn peak_enemy_tanks(memory: &AiDecisionMemory) -> usize {
     memory.jeff_v1_1.push.peak_tanks.0

@@ -350,6 +350,8 @@ const GUARD_LEG: usize = 3;
 /// enemy Tanks remembered at once lately.
 const MARCH_TANKS: usize = 16;
 const MARCH_LEAD: f32 = 1.3;
+/// `svalue`: the fewest Tanks that go straight at the enemy on value alone.
+const SVALUE_TANKS: usize = 10;
 /// A waypoint is reached once this share of the Tanks are within `ARRIVED_TILES` and 2 of it, not
 /// only once their centre is: stragglers in the road gap held the push at the first waypoint past
 /// it from 8:43 to 10:11.
@@ -401,6 +403,19 @@ pub(in crate::ai_core::decision) fn push_waypoint(
     let enemy_tanks = super::push::peak_enemy_tanks(memory).max(memory.recent_enemy_tanks());
     let strong = tanks.len() >= MARCH_TANKS
         && tanks.len() as f32 >= enemy_tanks as f32 * MARCH_LEAD
+        && memory
+            .jeff_v1_1
+            .south
+            .hold_until
+            .is_none_or(|until| observation.tick >= until);
+    // `svalue` (testing): `SVALUE_TANKS` Tanks or more worth `svr` (default 3) times every enemy
+    // fighter remembered go straight at the enemy from the third base. On Schone Tage as player 2
+    // against Rush AI the push held beside the third base from 9:00 to 20:00 with 13-16 Tanks
+    // worth 5-15 times what it remembered of Rush AI, which had peaked at 18-19 Tanks and lost 56:
+    // three draws and a loss in 10 games, Rush AI on five bases against two.
+    let value_strong = !super::off("svalue")
+        && tanks.len() >= SVALUE_TANKS
+        && super::push::value_lead(observation, memory) >= super::param("svr", 3.0)
         && memory
             .jeff_v1_1
             .south
@@ -459,13 +474,20 @@ pub(in crate::ai_core::decision) fn push_waypoint(
         // along the way. sdirect lost against Pressure AI through its strong pushes, while the
         // direct way won Eco and Rush games the way drew (2026-12-19).
         let direct_now = (!super::off("sdirect") && (strong || quiet))
-            || (!super::off("sqdirect") && quiet && !strong);
+            || (!super::off("sqdirect") && quiet && !strong)
+            || value_strong;
         if south.leg == GUARD_LEG && direct_now {
             south.direct = true;
             south.last_step = format!(
                 "t{} {} at {}: direct",
                 observation.tick,
-                if strong { "strong" } else { "quiet" },
+                if strong {
+                    "strong"
+                } else if value_strong {
+                    "value"
+                } else {
+                    "quiet"
+                },
                 south.leg
             );
             return None;
