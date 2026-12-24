@@ -285,7 +285,7 @@ pub(super) fn entrenchment_started(observation: &AiObservation) -> bool {
         })
 }
 
-fn param(name: &str, default: f32) -> f32 {
+pub(super) fn param(name: &str, default: f32) -> f32 {
     crate::ai_core::profiles::jeff_v1_1_param(name).unwrap_or(default)
 }
 
