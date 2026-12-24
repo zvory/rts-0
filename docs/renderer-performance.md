@@ -10,6 +10,8 @@
    for prior ablations, repeated comparisons and remaining CPU work.
    Base phases on current measurements. Follow the [benchmark contract](design/client-stress-tests.md).
 3. Use `fixed-roster-hellhole-stream` as the only fixed-roster client renderer benchmark.
+   Compare [fight, pan and jump timings](design/client-stress-tests.md#camera-route-and-timing)
+   separately so faster views cannot hide a regression during movement.
    Report production-hardware evidence separately. Do not add a competing supply fixture.
    The 240 FPS (4.17 ms) reference-machine target estimates headroom for about 60 FPS on
    hardware with one quarter of the performance.

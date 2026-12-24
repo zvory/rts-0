@@ -45,6 +45,38 @@ profile. Browsers without it still complete the run with the same bounded main-t
 summary, render-worker queue/timing diagnostics, and long-frame observations. The canonical CLI
 harness profiles the page and render worker independently.
 
+## Camera route and timing
+
+Both `/stress-test` and the CLI workload use `hellhole-v1` during measurement. The route
+scales with wall time so a slow client encounters the same transitions. The camera keeps
+its zoom and follows these targets in map tiles, using normal camera clamping.
+
+| Default seconds | Camera |
+| --- | --- |
+| 0–3 | Hold the central fight at (63, 63) |
+| 3–6 | Pan to (85, 60) and back |
+| 6–7.5 | Jump to the west depot at (6, 56) and hold |
+| 7.5–9 | Jump back and hold the fight |
+| 9–12 | Pan to (40, 73) and back |
+| 12–13.5 | Jump to the north depot at (56, 6) and hold |
+| 13.5–15 | Jump back and hold the fight |
+
+The CLI writes `camera` in summary.json. The web report stores the same object at
+`frameSummary.camera`. Compare the same recording, route, duration, viewport and DPR.
+Check start and end ticks because CLI warmup can vary. Use `RTS_CLIENT_PERF_STATIONARY=1`
+for a CLI control on the same recording. Its `panControl` and `depotControl` windows
+keep the camera at the fight during the corresponding segments.
+
+Phase FPS counts worker acknowledgments inside the window attributed to the submitted
+camera view, divided by scheduled phase duration. Counts can differ slightly from worker
+diagnostics around reset and drain. Each phase includes camera-update-to-acknowledgment
+latency, completion intervals (median, p95 and maximum), superseded submissions and
+intervals exceeding 1/30 second. The gap into a jump is reported separately. Each jump
+records the delay from its scheduled time to the first camera request, time from that
+request to the first acknowledged destination frame, and the gap since the preceding
+completion. A superseded request does not end the timer. Missing observations are null.
+These timings exclude display scanout and physical input latency.
+
 ## Measurement and validity
 
 The runner mounts only a compact progress/result status surface; there is no preflight form. It
