@@ -1,3 +1,5 @@
+import { mergeGeometries } from "../../client/assets/experiments/rifleman-live-3d/three/utils/BufferGeometryUtils.js";
+import { VehicleBatches } from "../../client/src/renderer/vehicle_batches.js";
 import { steelMine, pumpJack } from "../../client/src/renderer/extractor_models.js";
 import { build as barracks } from "../../client/src/renderer/barracks_model.js";
 import { stageBuilding } from "../../client/src/renderer/building_construction.js";
@@ -542,6 +544,42 @@ try {
     strictAssert.notDeepEqual(sample(0.1, true, 0xffcc00), running);
     strictAssert.deepEqual(sample(1, false), idle);
     strictAssert.deepEqual(sample(0.1, true), running);
+
+    // Exercise the same shared scratch rig for two owners, including a
+    // transition between impact debris and an inactive machine in row zero.
+    const kind = build === steelMine ? KIND.STEEL_MINE : KIND.PUMP_JACK;
+    const camera = new THREE.OrthographicCamera(-96, 96, 96, -96, 0.01, 500);
+    const page = new VehicleBatches(THREE, new THREE.Scene(), camera, 192, -Infinity, mergeGeometries);
+    const stage = new THREE.Group().add(model.root);
+    for (const active of [true, false, true]) {
+      for (const [row, color] of [0x207bc1, 0xffcc00].entries()) {
+        model.update(0.03, color, { id: 3 + row, extractorActive: active });
+        stage.updateMatrixWorld();
+        const expected = new Map();
+        stage.traverseVisible(part => {
+          if (part.isMesh) expected.set(part, Float32Array.from(part.matrixWorld.elements));
+        });
+        page.push(stage, kind, { model }, false, null, null);
+        const rig = page.rigs.get(kind);
+        strictAssert.equal(rig.batches.length, 2, "one fixed and one team-painted draw per kind");
+        const paint = rig.batches.find(batch => !batch.source.vertexColors);
+        strictAssert.equal(new THREE.Color().fromArray(paint.mesh.instanceColor.array, row * 3).getHex(), color);
+        for (const joint of rig.joints) {
+          if (!joint.node.isMesh) continue;
+          const base = row * rig.stride + joint.index * 16;
+          if (expected.has(joint.node)) {
+            strictAssert.deepEqual(rig.data.slice(base, base + 16), expected.get(joint.node));
+            expected.delete(joint.node);
+          } else {
+            strictAssert.equal(rig.data[base + 15], 0, "invisible debris clears its previous pose");
+          }
+        }
+        strictAssert.equal(expected.size, 0, "all visible parts have a pose");
+      }
+      page.prepareBatches();
+      page.reset();
+    }
+    page.destroy();
   }
   for (const [kind, build] of [
     [KIND.RESOURCE_DEPOT, (T, stage) => depot(T, false, stage)],

@@ -2,7 +2,8 @@ import { VEHICLE_HULLS } from "../config.js";
 import { damageTier } from "./vehicle_damage.js";
 import { groupDiscipleParts } from "./disciple_parts.js";
 import { stageBuilding } from "./building_construction.js";
-import { isConstructionScaffold } from "./entity_state.js";
+import { buildingOutsideView } from "./upright_building_sprite.js";
+import { isConstructionScaffold, isExtractorKind } from "./entity_state.js";
 import { drawWreckEffect, wreckKinds } from "./wreck_effect.js";
 import { collapse, savePose } from "./articulated_fall.js";
 import { isDiscipleKind, KIND } from "../protocol.js";
@@ -105,8 +106,11 @@ export function createKjExperiment() {
       renderer._seen.liveUnitRigs.add(entity.id);
       const { container, model } = instance;
       if (!container.parent) renderer.layers.units.addChild(container);
-      container.visible = true;
       container.position.set(entity.x, entity.y);
+      // Extractors have no pick outline or terrain cast in this batch. Their
+      // pose depends only on current time and state, so re-entry needs no catch-up.
+      container.visible = !isExtractorKind(modelKind) || !buildingOutsideView(renderer, instance);
+      if (!container.visible) return;
       applyWorldYDepth(container, entity);
       stage.clear();
       stage.add(model.root);

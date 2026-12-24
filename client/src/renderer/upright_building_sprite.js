@@ -16,7 +16,8 @@ function outsideSheet(renderer, corners) {
     || corners.every(p => p.y > top + crop.height + pad);
 }
 
-export function buildingOutsideView(renderer, { container, modelSize, modelAnchor }) {
+export function buildingOutsideView(renderer, instance) {
+  const { container, modelSize, modelAnchor } = instance;
   const { screen: { width, height }, resolution } = renderer.app.renderer;
   const { world, _mapTiltDegrees: mapTilt } = renderer;
   const zoom = world.scale.x;
@@ -28,9 +29,17 @@ export function buildingOutsideView(renderer, { container, modelSize, modelAncho
     const pad = 1 / resolution;
     return x + right < -pad || x + left > width + pad || y + bottom < -pad || y + top > height + pad;
   }
-  return outsideSheet(renderer, uprightBodyCorners({ viewW: width, viewH: height, mapTilt },
+  // A moving tool never changes its entire tile. Test the prewarped
+  // corners again only when the tile or the camera projection changes.
+  const last = instance.tileVisibility;
+  if (last && last.x === x && last.y === y && last.span === span && last.top === top &&
+      last.width === width && last.height === height && last.mapTilt === mapTilt &&
+      last.resolution === resolution) return last.outside;
+  const outside = outsideSheet(renderer, uprightBodyCorners({ viewW: width, viewH: height, mapTilt },
     { x: x - width / 2, y: y - height / 2 },
     [{x:left, y:top}, {x:right, y:top}, {x:right, y:bottom}, {x:left, y:bottom}]));
+  instance.tileVisibility = { x, y, span, top, width, height, mapTilt, resolution, outside };
+  return outside;
 }
 
 // Cancel the battlefield warp per atlas part, preserving animated pivots and paint order.

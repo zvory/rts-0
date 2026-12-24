@@ -1,3 +1,4 @@
+import { isExtractorKind } from "./entity_state.js";
 import { changed, heightFor, sync } from "./resident_stream.js";
 import { tankBelt, tracksGLSL } from "./tank_tracks.js";
 import { ModelBatches } from "./model_batches.js";
@@ -28,16 +29,16 @@ function paletteMaterial(source, texture, tracks) {
   return material;
 }
 
-function compile(group, stage, projectedCasters) {
+function compile(group, stage, projectedCasters, extractor) {
   const { T } = group;
   const joints = [];
   const groups = new Map();
   function visit(node, parent, excluded) {
     excluded ||= !!node.userData.excludeFromPicking;
-    // Builders put geometry in the local space of a moving group. The
-    // flash meshes have individual offsets, so preserve them as joints.
+    // Vehicle parts inherit their group transform except for muzzle flashes.
+    // Extractors animate individual meshes too (flecks, cables and pistons).
     let joint = parent;
-    if (!node.isMesh || node.material.isMeshBasicMaterial) {
+    if (extractor || !node.isMesh || node.material.isMeshBasicMaterial) {
       joint = { node, parent, index: joints.length, support: [], casters: [] };
       joints.push(joint);
     }
@@ -59,7 +60,7 @@ function compile(group, stage, projectedCasters) {
     }
     for (const child of node.children) visit(child, joint, excluded);
   }
-  visit(stage, null, false);
+  visit(stage, null, extractor); // Buildings use footprint picking.
 
   const capacity = group.capacity;
   const stride = joints.length * 16;
@@ -96,11 +97,12 @@ export class VehicleBatches extends ModelBatches {
   rigs = new Map();
 
   push(stage, kind, instance, entrenched = false, shadow = null, pose) {
-    if (!families.has(kind))
+    const extractor = isExtractorKind(kind);
+    if (!extractor && !families.has(kind))
       return super.push(stage, kind, instance, entrenched, shadow, pose);
     const separation = this.begin(instance, entrenched, pose, shadow);
     let rig = this.rigs.get(kind);
-    if (!rig) this.rigs.set(kind, rig = compile(this, stage, instance.model.projectedCasters));
+    if (!rig) this.rigs.set(kind, rig = compile(this, stage, instance.model.projectedCasters, extractor));
     const caster = shadow?.layer.addRig?.(rig, shadow);
     const offset = caster && (caster.count-1) * rig.stride;
     if (caster) shadow = null;
