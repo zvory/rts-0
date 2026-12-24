@@ -962,20 +962,26 @@ fn build_resource_clusters(
     let mut remaining = resources.len();
     let mut clusters = Vec::new();
 
+    let mut spawned = base_sites::spawned_clusters(map, &resources, component_by_tile, radius2)
+        .map(Vec::into_iter);
     while remaining > 0 {
-        let Some(candidate) = best_resource_cluster_candidate(
-            map,
-            clearance,
-            &resources,
-            &unassigned,
-            radius2,
-            expected_cluster_size,
-            component_by_tile,
-        ) else {
+        let candidate = match &mut spawned {
+            Some(groups) => groups.next(),
+            None => best_resource_cluster_candidate(
+                map,
+                clearance,
+                &resources,
+                &unassigned,
+                radius2,
+                expected_cluster_size,
+                component_by_tile,
+            ),
+        };
+        let Some(candidate) = candidate else {
             break;
         };
         let mut resource_indices = candidate.resource_indices;
-        if resource_indices.len() > expected_cluster_size {
+        if spawned.is_none() && resource_indices.len() > expected_cluster_size {
             resource_indices.sort_by(|a, b| {
                 let da = distance2_to_tile_center(map, candidate.center, &resources[*a]);
                 let db = distance2_to_tile_center(map, candidate.center, &resources[*b]);

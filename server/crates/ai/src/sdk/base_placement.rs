@@ -219,6 +219,61 @@ mod tests {
     use rts_sim::game::{Game, PlayerInit};
 
     #[test]
+    fn team_bases_keep_their_own_patches_and_centered_depots() {
+        let players = [1, 2, 3, 4].map(|id| PlayerInit {
+            id,
+            team_id: if id <= 2 { 1 } else { 2 },
+            faction_id: "kriegsia".into(),
+            name: format!("P{id}"),
+            color: "#ffffff".into(),
+            is_ai: true,
+        });
+        for name in ["Afrika (2v2)", "Fastest Map Possible"] {
+            let map = Map::load_for_players(name, &[(1, 1), (2, 1), (3, 2), (4, 2)], 7).unwrap();
+            let centers = map.base_sites.clone();
+            let game = Game::new_with_random_ai_profiles_and_map(&players, 7, map);
+            let start = game.start_payload();
+            let mut cache = AiStaticMapContextCache::default();
+            let sites = cache.get_or_analyze(&start).base_sites().to_vec();
+            let snapshot = game.snapshot_for(1);
+            let frame = AiFrame::from_host(&start, &snapshot, 1, [], Some(&[1, 2, 3, 4]))
+                .unwrap()
+                .with_base_sites(&sites);
+            let queries = WorldQueries::new(&frame);
+            let ts = frame.map().tile_size as f32;
+            assert_eq!(sites.len(), centers.len(), "{name}");
+            for (x, y) in centers {
+                let point = ((x as f32 + 0.5) * ts, (y as f32 + 0.5) * ts);
+                let site = sites
+                    .iter()
+                    .find(|s| s.position == point)
+                    .unwrap_or_else(|| panic!("{name} missing base at {x},{y}"));
+                assert_eq!(
+                    site.resource_ids.len(),
+                    start.map.resources.len() / sites.len()
+                );
+                if matches!(site.id, AiBaseSiteId::Start(_)) {
+                    continue;
+                }
+                let tile = queries
+                    .base_depot_site(site.id, &Default::default())
+                    .unwrap_or_else(|| panic!("{name} no depot at {x},{y}"));
+                assert_eq!(tile.as_tuple(), (x - 2, y - 2), "{name}");
+                for r in frame
+                    .resources()
+                    .iter()
+                    .filter(|r| site.resource_ids.contains(&r.id))
+                {
+                    assert!(
+                        distance2((x as f32 * ts, y as f32 * ts), r.position)
+                            <= (config::MINING_ANCHOR_RANGE_TILES * ts).det_powi(2)
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
     fn classic_both_sides_center_depots_on_steel_and_oil_and_fallback() {
         let players = [1, 2].map(|id| PlayerInit {
             id,
