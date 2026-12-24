@@ -37,11 +37,19 @@ pub(in crate::ai_core::decision) fn on(memory: &AiDecisionMemory) -> bool {
 /// on army). Schone Tage s80-99 both sides on main c87cb7ca8: Pressure AI 19-17-4 -> 40-0-0
 /// (+0.475 +- 0.078); Rush AI s80-94 18-10-2 -> 15-12-3 (-0.117 +- 0.066), where Jeff as player 2
 /// is already behind; standing all of `masspush` down there instead did worse (Pressure 35-2-3).
+///
+/// Testing: `mphome` keeps the usual home Tanks on every map; `mpfirst` empties the home only for
+/// the first push, until it leaves. On Doppelganger against Pressure AI every Tank but the home
+/// one stood in the assembling push, so no later base found a free escort Tank (`/e0`) and Jeff
+/// stayed on three bases (then two) to Pressure's five; with `masspush` off he took bases 4-6.
 fn home_on(observation: &AiObservation, memory: &AiDecisionMemory) -> bool {
     let schone = memory
         .profile_id()
         .is_some_and(|id| super::south_route::way(id, observation).is_some());
-    on(memory) && (off("mpschone") || !schone)
+    on(memory)
+        && (off("mpschone") || !schone)
+        && off("mphome")
+        && (off("mpfirst") || !memory.containment.wave_launched)
 }
 
 /// `pushclock` for this memory's profile.
