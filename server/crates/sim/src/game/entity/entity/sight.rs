@@ -35,7 +35,13 @@ impl Entity {
     pub(in crate::game) fn lower_binoculars(&mut self) {
         self.set_pending_redeploy_facing(None);
         let next = match self.weapon_setup() {
-            WeaponSetup::Packed | WeaponSetup::SettingUp { .. } => WeaponSetup::Packed,
+            WeaponSetup::Packed => WeaponSetup::Packed,
+            WeaponSetup::SettingUp { .. } => {
+                // A cancelled raise must not be mistaken for a fresh focus command
+                // by tick_binoculars on the next simulation tick.
+                self.set_emplacement_facing(None);
+                WeaponSetup::Packed
+            }
             WeaponSetup::TearingDown { ticks } | WeaponSetup::TearingDownToRedeploy { ticks } => {
                 WeaponSetup::TearingDown { ticks }
             }

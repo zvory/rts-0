@@ -110,3 +110,49 @@ fn binoculars_dig_while_focused_and_move_only_after_lowering() {
     assert!(observer.pos_x() > x);
     assert!(observer.binocular_bearing().is_none());
 }
+
+#[test]
+fn cancelling_raise_does_not_reopen_the_binoculars() {
+    let mut game = empty_flat_game(&human_vs_ai_players());
+    let (x, y) = game.state.map.tile_center(20, 20);
+    let id = game
+        .state
+        .entities
+        .spawn_unit(1, EntityKind::Binoculars, x, y)
+        .unwrap();
+    game.enqueue(
+        1,
+        Command::SetupAntiTankGuns {
+            units: vec![id],
+            x: x + 300.0,
+            y,
+            queued: false,
+        },
+    );
+    for _ in 0..5 {
+        game.tick();
+    }
+    assert!(game
+        .state
+        .entities
+        .get(id)
+        .unwrap()
+        .binocular_bearing()
+        .is_some());
+
+    game.enqueue(
+        1,
+        Command::Move {
+            units: vec![id],
+            x: x + 300.0,
+            y,
+            queued: false,
+        },
+    );
+    for _ in 0..3 {
+        game.tick();
+    }
+    let observer = game.state.entities.get(id).unwrap();
+    assert_eq!(observer.weapon_setup(), WeaponSetup::Packed);
+    assert!(observer.binocular_bearing().is_none());
+}
