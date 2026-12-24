@@ -47,6 +47,21 @@ scene.rockets.length = 0;
 scene.lamps.push({ id: 1, x: 80, y: 100, facing: Math.PI, kind: "tank" });
 const beam = lights().find(([type]) => type === 0);
 assert.ok(beam[5] < 0 && beam[9] === 1, "opposing tanks cast beams toward the left");
+for (const kind of ["tank", "scout_car", "rocket_launcher"]) {
+  scene.lamps[0].kind = kind;
+  let previous;
+  for (const zoom of [1, 0.4]) {
+    renderer.world.scale.x = zoom;
+    const [cone, spill, bulb, ...extra] = lights();
+    assert.deepEqual([cone[0], spill[0], bulb[0], ...extra], [0, 1, 3], "one beam, soft spill and bulb");
+    assert.ok(spill[4] < cone[4] * 0.2 && spill[3] < cone[3] * 0.1, "spill stays local and dim");
+    assert.ok(bulb[3] < spill[3] && bulb[4] > cone[4], "bright core stays inside the spill");
+    const sizes = [cone[8], spill[3], bulb[3]];
+    if (previous) assert.ok(sizes.every((size, i) => size > 0 && size < previous[i]), "lamp shrinks with zoom");
+    previous = sizes;
+  }
+}
+renderer.world.scale.x = 2;
 scene.lamps.length = 0;
 scene.flashes.push([140, 100, 154, 2.87, 0, 164]);
 assert.ok(lights().length);
