@@ -46,6 +46,7 @@ pub(super) mod strike;
 pub(super) mod tank_pause;
 pub(super) mod tank_raid;
 pub(super) mod third_base;
+pub(super) mod tree_fire;
 
 /// What V1.1 remembers between decisions.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -95,6 +96,7 @@ pub(super) struct V1_1Memory {
     pub(super) paid_pump: paid_pump::PaidPumpMemory,
     pub(super) faust_pack: faust_pack::FaustPackMemory,
     pub(super) home_duel: home_duel::HomeDuelMemory,
+    pub(super) tree_fire: tree_fire::TreeFireMemory,
     pub(super) nat_guns: nat_guns::NatGunsMemory,
     pub(super) later_intel: later_intel::LaterIntelMemory,
     pub(super) pf_hold: pf_hold::PfHoldMemory,
