@@ -109,19 +109,24 @@ export function createKjExperiment() {
       container.position.set(entity.x, entity.y);
       // Extractors have no pick outline or terrain cast in this batch. Their
       // pose depends only on current time and state, so re-entry needs no catch-up.
-      container.visible = !isExtractorKind(modelKind) || !buildingOutsideView(renderer, instance);
+      const extractor = isExtractorKind(modelKind);
+      container.visible = !extractor || !buildingOutsideView(renderer, instance);
       if (!container.visible) return;
       applyWorldYDepth(container, entity);
-      stage.clear();
-      stage.add(model.root);
-      stage.position.y = stage.rotation.y = 0;
-      stage.scale.setScalar(1);
+      // The extractor palette can start at the rig root. It never needs
+      // the vehicle stage's facing, lift or scale.
+      if (!extractor) {
+        stage.clear();
+        stage.add(model.root);
+        stage.position.y = stage.rotation.y = 0;
+        stage.scale.setScalar(1);
+      }
       model.update(time, hexToInt(color), entity);
       model.assemble?.(entity.buildProgress);
       const fits = lighting.sync(renderer._map?.sun);
       sun.castShadow = groups.selfShadow =
         renderer._castShadowsEnabled && fits;
-      groups.push(renderer, stage, modelKind, instance, false, null, null);
+      groups.push(renderer, extractor ? model.root : stage, modelKind, instance, false, null, null);
     },
     render(renderer, entity, options) {
       const selfShadow = lighting.sync(renderer._map?.sun);

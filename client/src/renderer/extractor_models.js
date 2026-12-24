@@ -9,6 +9,14 @@ const graphite = 0x363734,
 export const steelMine = (T) => build(T, true);
 export const pumpJack = (T) => build(T, false);
 function build(T, isMine) {
+  // Merged geometry already includes each part's local transform. Its
+  // identity mesh can use the pivot's palette entry, even as the pivot moves.
+  function combinePivot(pivot) {
+    combineBuildingParts(T, pivot);
+    for (const part of pivot.children) {
+      if (part.isMesh) part.userData.extractorPivot = true;
+    }
+  }
   const animations = [];
   const canvas = new OffscreenCanvas(128, 128),
     g = canvas.getContext("2d");
@@ -132,8 +140,8 @@ function build(T, isMine) {
       const height = 5.1 + arc * (rear ? 4.7 : -0.9) + 0.33 * noise(hit * 7 + 2, id);
       out.set(x, height, z);
     }
-    combineBuildingParts(T, shell);
-    combineBuildingParts(T, bit);
+    combinePivot(shell);
+    combinePivot(bit);
     const flecks = Array.from({ length: 3 }, (_, i) => box(root, i === 0 ? ice : brass, 0, 0, 0, 1, 1, 1));
     return {
       root,
@@ -197,7 +205,7 @@ function build(T, isMine) {
   // The piston, cables and pitman rods move independently of the fixed base.
   axle(root, teamPaint, 11, 7.4, 0, 4.32, 7);
   axle(root, metal, 11, 10, 0, 1.75, 11.3);
-  combineBuildingParts(T, root);
+  combinePivot(root);
   const carrier = group(root, -16, 16, 0);
   axle(carrier, metal, 0, 0, 0, 0.75, 3.9);
   const piston = drum(root, ice, -16, 10, 0, 0.66, 1);
@@ -225,7 +233,7 @@ function build(T, isMine) {
     shape(arm, new T.ExtrudeGeometry(head, { depth: 0.66, bevelEnabled: false }), 0xbd6937, 0, 0, s * 1.44 - 0.33);
   }
   axle(arm, metal, -13, 0, 0, 1.15, 4.2);
-  combineBuildingParts(T, arm);
+  combinePivot(arm);
   // Crank throws, eccentric counterweights and pitman rods.
   for (const s of [-1, 1]) {
     const crank = group(root, 11, 10, 4.8 * s);
@@ -233,7 +241,7 @@ function build(T, isMine) {
     axle(crank, rust, -3.6, 0, 0, 2.78, 1.78);
     axle(crank, brass, 4.2, 0, s, 1.04, 2.6);
     axle(crank, ice, 0, 0, s * 0.88, 0.86, 0.57);
-    combineBuildingParts(T, crank);
+    combinePivot(crank);
     const pitman = box(root, ice, 0, 0, 6.1 * s, 1.02, 15, 1.02);
     animations.push((phase, angle, x, y) => {
       crank.rotation.z = phase;

@@ -38,7 +38,7 @@ function compile(group, stage, projectedCasters, extractor) {
     // Vehicle parts inherit their group transform except for muzzle flashes.
     // Extractors animate individual meshes too (flecks, cables and pistons).
     let joint = parent;
-    if (extractor || !node.isMesh || node.material.isMeshBasicMaterial) {
+    if (!node.isMesh || node.material.isMeshBasicMaterial || (extractor && !node.userData.extractorPivot)) {
       joint = { node, parent, index: joints.length, support: [], casters: [] };
       joints.push(joint);
     }

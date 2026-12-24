@@ -520,6 +520,9 @@ Completed steel mines and pump jacks use the direct model pass
 over the existing deposits. Active breakers strike 6.3 times per second and move between
 target points in three strokes. Active pump jacks drive a linked crank, beam and piston
 on a 2.4-second cycle. Idle extractors reset to a resting pose on the shared rig.
+The pose palette starts at the extractor root. Parts merged into pivot-local
+geometry share that pivot's matrix across materials. Independently moving
+meshes such as debris, cables and pistons retain their own palette entries.
 
 The renderer uses ground-aligned orthographic renders for steel and oil deposits.
 Extractors under construction use the same sheet. Rebuild the shared sheet with
