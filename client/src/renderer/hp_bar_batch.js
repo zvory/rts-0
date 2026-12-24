@@ -3,6 +3,11 @@ import { isDiscipleKind } from "../protocol.js";
 import { COLORS } from "../config.js";
 
 const STRIDE = 8;
+
+export function healthBarWorldScale(zoom) {
+  // Keep 80% of the normal size fixed on screen and cap growth in close-up Lab views.
+  return (0.8 + 0.2 * Math.min(zoom, 2)) / zoom;
+}
 const vertex = `#version 300 es
 precision highp float;
 in vec2 aPosition;
@@ -70,16 +75,17 @@ export class HpBarBatch {
     a[i+7] = alpha * 255;
   }
 
-  flush(pool, seen) {
+  flush(pool, seen, scale = 1) {
     this.count = 0;
     if (this.active) for (const [id, g] of pool) {
       if (!seen.has(id) || !g.rtsBatchVisible) continue;
       const { x, y, rtsHalfWidth: half, rtsBarHeight: h, rtsDividers: ticks } = g;
-      const left = x - half;
-      this.rect(left - 1, y - 1, half * 2 + 2, h + 2, COLORS.hpBack, 0.9);
-      this.rect(left, y, half * 2 * g.rtsFraction, h, g.rtsColor, 1);
+      const left = x - half * scale;
+      const height = h * scale;
+      this.rect(left - scale, y - scale, (half * 2 + 2) * scale, (h + 2) * scale, COLORS.hpBack, 0.9);
+      this.rect(left, y, half * 2 * g.rtsFraction * scale, height, g.rtsColor, 1);
       for (let i = 0; i < ticks.length; i += 2) {
-        this.rect(x + ticks[i], y, ticks[i+1], h, 0, 0.95);
+        this.rect(x + ticks[i] * scale, y, ticks[i+1] * scale, height, 0, 0.95);
       }
     }
     this.mesh.visible = this.count > 0;

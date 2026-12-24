@@ -165,11 +165,13 @@ export function _vehicleShadow(g, cx, cy, body, facing) {
 export function _drawSelectionAndHp(e, selection, state, ownerColor = null) {
   if (e.kind === KIND.SHOP_DELIVERY) {
     const g = this._slot("shotReveals", e.id);
+    const scale = this._healthBarScale ?? 1;
+    const y = e.y - 7 - 3 * scale;
     gfxStroke(g, 0);
     gfxFill(g, 0x000000, 0.9);
-    gfxRect(g, e.x - 7, e.y - 10, 14, 3);
+    gfxRect(g, e.x - 7 * scale, y, 14 * scale, 3 * scale);
     gfxFill(g, 0x65e879, 1);
-    gfxRect(g, e.x - 6, e.y - 9, 12 * clamp01(e.hp / e.maxHp), 1);
+    gfxRect(g, e.x - 6 * scale, y + scale, 12 * scale * clamp01(e.hp / e.maxHp), scale);
     gfxNoFill(g);
     return;
   }
@@ -396,7 +398,11 @@ export function _hpBar(g, e, status = null, ownerColor = null, showHp = true, ow
   const barOrigin = directional || e.kind === KIND.OBSERVATION_POST || isModeledProductionBuilding(e.kind) || depotLookout
     || cultivator
     ? uprightWorldPoint(this, bodyAnchor, { x: barX, y: topY }) : { x: barX, y: topY };
-  g.position.set(barOrigin.x, barOrigin.y);
+  const scale = this._healthBarScale ?? 1;
+  // Grow away from the sprite so the bar's lower edge keeps its clearance.
+  const barOffset = (1 - scale) * (barH + 1);
+  g.position.set(barOrigin.x, barOrigin.y + barOffset);
+  g.scale.set(scale);
   let color = Number.isFinite(ownerColor)
     ? ownerColor
     : hexToInt(typeof e.teamColor === "string" ? e.teamColor : "#9aa0a8");
@@ -436,7 +442,9 @@ export function _hpBar(g, e, status = null, ownerColor = null, showHp = true, ow
     g.addChild(g.rtsInsight, g.rtsDao);
   }
   g.rtsInsight.visible = g.rtsDao.visible = g.rtsRadiance.visible = true;
-  g.rtsRadiance.update(e, e.y - topY, this._renderClock?.now?.() ?? performance.now());
+  // The corona belongs to the unit and keeps its world size and center.
+  g.rtsRadiance.scale.set(1 / scale);
+  g.rtsRadiance.update(e, e.y - topY - barOffset, this._renderClock?.now?.() ?? performance.now());
   const insightKey = `${e.insight ?? ""}|${e.dao ?? ""}|${e.daoMaster}|${halfW}`;
   if (g.rtsInsightKey !== insightKey) {
     g.rtsInsightKey = insightKey;
