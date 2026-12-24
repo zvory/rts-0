@@ -85,6 +85,7 @@ await import("./client_contracts/grass_matting_contracts.mjs");
 await import("./client_contracts/shoreline_study_contracts.mjs");
 await import("./client_contracts/scout_plane_shadow_contracts.mjs");
 await import("./client_contracts/projected_unit_shadow_contracts.mjs");
+await import("./client_contracts/night_lighting_contracts.mjs");
 await import("./client_contracts/projected_unit_shadow_model_candidate_contracts.mjs");
 await import("./client_contracts/building_png_renderer_contracts.mjs");
 await import("./client_contracts/resource_model_contracts.mjs");

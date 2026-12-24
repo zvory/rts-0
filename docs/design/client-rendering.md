@@ -310,7 +310,7 @@ Entrenched Riflemen, Machine Gunners and Panzerfaust troops use distinct shader
 batches for clipping and soil shading. In trenches the gunner holds the weapon
 in both hands through setup and uses the trench clip for recoil. The tripod
 appears only on open ground. Setup timing still comes from the simulation.
-Both model renderers light bodies from the effective map sun. The light compensates
+On daytime maps both model renderers light bodies from the effective map sun. The light compensates
 for the model camera's ground foreshortening so shadows align with world projections.
 Live 3D units project solid mesh parts into
 the terrain shadow mask at every sun angle. The Tiger uses a dedicated
@@ -399,6 +399,30 @@ per-body opacity and the animation clock. Unused pages retire after
 Each unit uses the existing rig's facing, setup, movement and shot clocks. The AT carriage can finish
 returning after the recoil event expires. Hull rock, rollback and weapon offsets are visual
 only and never move the simulation entity or the selection anchor.
+
+### Night maps
+
+A map opts in with `night: true`. The optional `moonDirection` is the direction
+of the light source in whole degrees clockwise from north, defaulting to 315.
+The worker keeps the authored sun intact and uses a cool directional light for
+model and terrain shading at night. The renderer maintains ambient illumination
+even when no headlights or weapons are active. The daytime projected shadow
+pass is disabled at night. Lighting has no effect on sight, fog authority,
+targeting, movement or damage.
+
+Only visible bodies and permitted combat effects contribute to the light field.
+Headlights follow vehicle hulls. The worker groups projected silhouettes in a
+spatial grid and tests nearby blockers for each light. These approximate
+footprints soften and widen shadows with distance. Airborne rocket exhaust
+glows locally without projecting shadows. Muzzle flashes, moving cannon
+rounds, impacts and fading embers use the visual clock. Replacing the map clears
+the previous scene's lighting.
+
+The worker accumulates light with instanced WebGL draws and shades the world
+on the GPU. Avoid reading the framebuffer into JavaScript during normal play.
+Keep fog, health bars, placement feedback, editor tools, HUD and the minimap
+readable independently of local light intensity. The camera, selection and
+simulation use the same inputs in daylight and at night.
 
 ### Battlefield tilt
 
