@@ -8,6 +8,21 @@ const sin = Math.sin(35 * Math.PI / 180);
 const corners = [[-.5, -.5], [.5, -.5], [.5, .5], [-.5, .5]];
 const PAGE_LIMIT = 2048;
 
+// Every corner of a horizontal leaf card has the same depth factor, so two
+// triangles reproduce its projection. Keep the seven cards in atlas draw order.
+function crownMesh(pixi, texture) {
+  const uvs = new Float32Array(7 * 8);
+  const indices = new Uint32Array(7 * 6);
+  for (let i = 0; i < 7; i++) {
+    const x = (i + 1) % 4 / 4;
+    const y = Math.floor((i + 1) / 4) / 2;
+    uvs.set([x, y, x + .25, y, x + .25, y + .5, x, y + .5], i * 8);
+    const v = i * 4;
+    indices.set([v, v + 1, v + 2, v, v + 2, v + 3], i * 6);
+  }
+  return new pixi.MeshSimple({ texture, vertices: new Float32Array(uvs.length), uvs, indices });
+}
+
 // Project each elevated corner back to the virtual ground sheet along its camera ray.
 // Off-axis displacement is relative to the centre of the doubled sheet, not the HUD.
 function project(model, x, y, scale, view, parallax) {
@@ -99,12 +114,12 @@ export class TreeCanopies {
     this.key = key;
   }
 
-  cardFrames(texture) {
+  trunkFrame(texture) {
     if (!this.frames.has(texture)) {
-      this.frames.set(texture, Array.from({ length: 8 }, (_, i) => new this.pixi.Texture({
+      this.frames.set(texture, new this.pixi.Texture({
         source: texture.source,
-        frame: new this.pixi.Rectangle(i % 4 * 256, Math.floor(i / 4) * 256, 256, 256),
-      })));
+        frame: new this.pixi.Rectangle(0, 0, 256, 256),
+      }));
     }
     return this.frames.get(texture);
   }
@@ -119,9 +134,10 @@ export class TreeCanopies {
     for (const [index, body] of batch.entries()) {
       if (!this.slots[index]) {
         const container = new this.pixi.Container();
-        for (const texture of this.cardFrames(body.texture)) {
-          container.addChild(new this.pixi.PerspectiveMesh({ texture, verticesX: 6, verticesY: 6 }));
-        }
+        container.addChild(new this.pixi.PerspectiveMesh({
+          texture: this.trunkFrame(body.texture), verticesX: 6, verticesY: 6,
+        }));
+        container.addChild(crownMesh(this.pixi, body.texture));
         this.slots.push(container);
       }
       body.container = this.slots[index];
@@ -133,11 +149,19 @@ export class TreeCanopies {
         const { instance, texture, planes, left, top, size, container } = body;
         const view = this.page.views[index];
         const density = Math.min(1, (stride - 2) / size);
-        const frames = this.cardFrames(texture);
         container.position.set(view.frame.x + 1, view.frame.y + 1);
-        for (const [i, mesh] of container.children.entries()) {
-          mesh.texture = frames[i];
-          mesh.setCorners(...planes[i].map((n, j) => (n - (j % 2 ? top : left)) * density));
+        const [trunk, crown] = container.children;
+        trunk.texture = this.trunkFrame(texture);
+        trunk.setCorners(...planes[0].map((n, j) => (n - (j % 2 ? top : left)) * density));
+        crown.texture = texture;
+        const vertices = crown.vertices;
+        let offset = 0;
+        for (let i = 1; i < planes.length; i++) {
+          const plane = planes[i];
+          for (let j = 0; j < 8; j += 2) {
+            vertices[offset++] = (plane[j] - left) * density;
+            vertices[offset++] = (plane[j + 1] - top) * density;
+          }
         }
         this.root.addChild(container);
         if (!instance.canopySprite) {
@@ -171,14 +195,17 @@ export class TreeCanopies {
     this.invalidate();
     this.page.destroy();
     this.page = new ModelPage();
-    for (const slot of this.slots) slot.destroy({ children: true });
+    for (const slot of this.slots) {
+      for (const mesh of slot.children) mesh.geometry.destroy(true);
+      slot.destroy({ children: true });
+    }
     this.slots.length = 0;
   }
 
   destroy() {
     this.releasePage();
     this.root.destroy();
-    for (const frames of this.frames.values()) for (const frame of frames) frame.destroy(false);
+    for (const frame of this.frames.values()) frame.destroy(false);
     this.frames.clear();
   }
 }

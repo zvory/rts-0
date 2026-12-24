@@ -102,7 +102,12 @@ try {
     constructor(options) { super(options); this.frame = options.frame; }
   };
   PIXI.RenderTexture = { create(options) { return new NativeTexture(options); } };
+  PIXI.MeshSimple = class extends PIXI.Container {
+    geometry = { destroy() { this.destroyed = true; } };
+    constructor(options) { super(); Object.assign(this, options); }
+  };
   PIXI.PerspectiveMesh = class extends PIXI.Container {
+    geometry = { destroy() { this.destroyed = true; } };
     constructor({ texture }) { super(); this.texture = texture; }
     setCorners(...corners) { this.corners = corners; }
   };
@@ -126,9 +131,17 @@ try {
   assert.equal(sprite.zIndex, tree.display.zIndex, "tilted art preserves world-Y sorting");
   assert.equal(layer.instances.get(2).canopySprite, undefined, "flowers remain on the ground plane");
   const meshes = layer.canopies.slots[0].children;
-  assert.equal(meshes.length, 8, "a trunk and seven horizontal planes form the canopy");
-  const first = meshes.map(m => m.corners);
-  assert(first.flat().every(Number.isFinite));
+  assert.equal(meshes.length, 2, "one perspective trunk and one batched crown");
+  const [trunkMesh, crown] = meshes;
+  const first = crown.vertices.slice();
+  assert.equal(first.length, 7 * 8);
+  assert(first.every(Number.isFinite) && trunkMesh.corners.every(Number.isFinite));
+  for (let i = 0; i < 7; i++) {
+    const v = 4 * i;
+    assert.deepEqual([...crown.indices.slice(i * 6, i * 6 + 6)], [v, v + 1, v + 2, v, v + 2, v + 3]);
+    const u = ((i + 1) % 4) / 4, t = i < 3 ? 0 : .5;
+    assert.deepEqual([...crown.uvs.slice(i * 8, i * 8 + 8)], [u, t, u + .25, t, u + .25, t + .5, u, t + .5]);
+  }
   const caster = tree.shadow.texture;
   const model = layer.treeShadows.tiltedModel(tree.treeVariantKey);
   assert.deepEqual(model.model.cards.map(c => !!c.horizontal), [false, ...Array(7).fill(true)]);
@@ -139,7 +152,7 @@ try {
   layer.updateVisibility(nearCamera, tiltedRenderer);
   assert.equal(draws, 2);
   assert.equal(tree.shadow.texture, caster, "camera movement does not change the casting model");
-  assert.notDeepEqual(meshes.at(-1).corners, first.at(-1), "the crown shifts with the camera");
+  assert.notDeepEqual(crown.vertices, first, "the crown shifts with the camera");
   assert.deepEqual([sprite.x, sprite.y], [50, 50]);
   layer.updateVisibility({ containsProjected: () => false }, tiltedRenderer);
   assert.equal(sprite.visible, false, "culling hides the canopy even with an unchanged camera transform");
@@ -163,6 +176,7 @@ try {
   layer.patch({ upserts: [{ id: 1, typeId: "tree.oak", x: 80, y: 90 }] });
   layer.updateVisibility(nearCamera, { ...tiltedRenderer, _mapTiltDegrees: 0 });
   assert(tree.display.visible && sprite.destroyed && target.destroyed, "flat mode releases the canopy page");
+  assert(trunkMesh.geometry.destroyed && crown.geometry.destroyed, "flat mode frees both mesh geometries");
   assert(caster.destroyed, "flat mode restores the painted art's casters");
 
   layer.patch({
@@ -240,7 +254,7 @@ try {
         const py = (y - 14 - sprite.y) / sprite.scaleY + size * sprite.anchorY - 1;
         return cards.some(({ index, leaves }) => {
           if (!leaves) return false;
-          const [ax, ay, bx, by, , , dx, dy] = slot.children[index].corners;
+          const [ax, ay, bx, by, , , dx, dy] = slot.children[1].vertices.subarray((index - 1) * 8, index * 8);
           const det = (bx - ax) * (dy - ay) - (by - ay) * (dx - ax);
           const u = Math.floor(64 * ((px - ax) * (dy - ay) - (py - ay) * (dx - ax)) / det);
           const v = Math.floor(64 * ((py - ay) * (bx - ax) - (px - ax) * (by - ay)) / det);
