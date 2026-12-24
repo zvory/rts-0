@@ -1,3 +1,4 @@
+import { buildingFinishes } from "../../client/src/renderer/building_finishes.js";
 import { mergeGeometries } from "../../client/assets/experiments/rifleman-live-3d/three/utils/BufferGeometryUtils.js";
 import { VehicleBatches } from "../../client/src/renderer/vehicle_batches.js";
 import { steelMine, pumpJack } from "../../client/src/renderer/extractor_models.js";
@@ -477,6 +478,21 @@ try {
         createLinearGradient: () => gradient, createRadialGradient: () => gradient };
     }
   };
+  // A hit must consume the same random sequence even when only part of a rig is shared.
+  const surfaces = new Map();
+  function paint(cache, color, brick = false) {
+    const { finish, mats, rand } = buildingFinishes(THREE, cache);
+    finish("blue", color, 0, brick);
+    return { map: mats.blue.map, next: rand() };
+  }
+  const first = paint(surfaces, 0xffffff);
+  const second = paint(surfaces, 0xff0000);
+  strictAssert.equal(first.map.image, second.map.image);
+  strictAssert.notEqual(first.map, second.map, "rigs own their GPU textures");
+  strictAssert.equal(second.next, first.next);
+  const brick = paint(surfaces, 0xffffff, true);
+  strictAssert.notEqual(first.map.image, brick.map.image);
+  strictAssert.equal(paint(surfaces, 0xffffff, true).next, paint(undefined, 0xffffff, true).next);
   // A single scratch rig supplies every visible building of the same kind.
   // Include roof fittings and off-duty machinery, even when temporarily hidden.
   function triangles(model) {

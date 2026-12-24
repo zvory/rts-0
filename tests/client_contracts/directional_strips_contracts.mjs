@@ -240,6 +240,10 @@ for (const mapTilt of [35, 45]) for (const y of [100, 400, 700]) for (const x of
     { x: 40, y: 0 }, { x: -40, y: 0 }];
   const foot = tiltScreen(view, anchor);
   const corners = uprightBodyCorners(view, anchor, offsets);
+  assert.deepEqual(corners, offsets.map(offset => tiltScreen(view, {
+    x: foot.x + offset.x / foot.depth,
+    y: foot.y + offset.y / foot.depth,
+  }, true)), "prepared projections match independent inverse projections exactly");
   corners.forEach((p, i) => {
     const presented = tiltScreen(view, p);
     assert.ok(Math.abs(presented.x - foot.x - offsets[i].x / foot.depth) < 1e-8);

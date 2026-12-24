@@ -58,7 +58,7 @@ src/
   renderer/decals.js # GroundDecalLayer permanent decal texture, stamping, diagnostics, teardown
   renderer/tank_tread_layer.js # approximate authoritative history plus precise visible-tank tracks
   renderer/decals/ # SVG source manifest, generated PNG atlas metadata, worker-safe loader, deterministic selection
-  renderer/trenches.js # Authoritative trench terrain pass and deterministic nearby-trench connectors
+  renderer/trenches.js # Authoritative trench terrain pass and procedural fallback
   renderer/feedback_view_model.js # Builder for renderer feedback's narrow per-frame read model
   renderer/lab_tool_preview.js # Armed Lab unit/remove-tool cursor ghosts
   renderer/lab_ruler_overlay.js # Persistent Lab tile ruler geometry and screen-readable labels
@@ -640,11 +640,9 @@ fog-safe replacement are implemented. See [grass matting investigation](grass-ma
 export function normalizedTrenches(trenches, tileSize?)
 export function _drawTrenches(state)
 ```
-`_drawTrenches` renders the latest authoritative `state.trenches` into one persistent Pixi
-`Graphics` object on the `trenches` world layer. It clears and redraws that object each frame,
-skips malformed records, and draws deterministic connectors between nearby trench footprints so
-clustered neutral trenches read as continuous ground without allocating per-trench display objects.
-`Renderer.destroy()` removes and destroys the trench graphics object during rematch teardown.
+`_drawTrenches` shares normalized rows from the latest authoritative `state.trenches`
+snapshot between the sprite and procedural layers. It skips malformed records.
+`Renderer.destroy()` releases both layers during rematch teardown.
 
 `branch_staging.js`
 ```js
@@ -2525,21 +2523,13 @@ between terrain and trenches):
 
 Trench terrain rendering (`renderer/trenches.js`; layer `trenches` between ground decals and
 resources):
-- The latest authoritative `state.trenches` snapshot is rendered into one downsampled canvas texture
-  and mounted as one sprite, following the permanent ground-decal path used for blood and scorch
-  marks. Reconnects, replay seeks, and fog-memory updates therefore restore trench ground from
-  snapshots instead of relying on client-only historical effects.
-- The trench texture is redrawn only when the normalized trench snapshot changes. Normal frames do
-  not iterate or redraw old trench pixels, so hundreds of accumulated foxholes stay one display
-  object and one cached texture.
-- Trenches draw as separate neutral brown circular foxhole decals: opaque low-poly dirt footprints
-  with interior dark facets for depth and subdued dirt highlights. They do not draw yellow rim
-  strokes, exterior drop shadows, oval footprints, or deterministic connection strokes between
-  nearby foxholes.
-- The renderer skips invalid records and does not create per-trench display objects.
-- Occupied eligible infantry also draw a small brown rim marker around the unit using the existing
-  selection-ring pool. This marker is a provisional readability pass and does not replace selection
-  color, HP, ownership, or fog rules.
+- The renderer restores trench ground from the latest authoritative snapshot on reconnects,
+  replay seeks and fog-memory updates. It uses [projected sprite bases and occupied
+  lips](client-rendering.md) on grass and sand once the atlas is ready.
+- One downsampled canvas texture handles other terrain and missing assets. The renderer
+  excludes all sprite IDs, including offscreen bases, and redraws the canvas when the
+  remaining snapshot signature changes. Only occupants without a sprite need a separate
+  lookup for procedural shadows and lips.
 
 Smoke rendering (`renderer/feedback.js`, `_drawSmokes`; layer `smokes` between unit bodies and
 selection rings):

@@ -68,29 +68,40 @@ export class ModelOutline {
     const m = this.transform.multiplyMatrices(this.view, matrix).elements;
     const w = matrix.elements;
     const b = this.bounds;
+    // Keep all eight extrema local while scanning a rigid part. Publish them
+    // once, preserving the original projection and clipping arithmetic.
+    let minU = b[0], maxU = b[1], minV = b[2], maxV = b[3];
+    let minSum = b[4], maxSum = b[5], minDiff = b[6], maxDiff = b[7];
+    const p = this.perspective;
+    const clip = this.clip;
+    const px = p?.x, py = p?.y, scale = p?.scale;
+
     for (let i = 0; i < points.length; i += 3) {
       const x = points[i], y = points[i+1], z = points[i+2];
-      if (w[1]*x + w[5]*y + w[9]*z + w[13] < this.clip) continue;
+      if (clip !== -Infinity && w[1]*x + w[5]*y + w[9]*z + w[13] < clip) continue;
       let u = (m[0]*x + m[4]*y + m[8]*z + m[12]) / 2;
       let v = -(m[1]*x + m[5]*y + m[9]*z + m[13]) / 2;
-      const p = this.perspective;
       if (p) {
         const depth = (m[2]*x + m[6]*y + m[10]*z + m[14] - this.originZ) * this.depthScale;
-        const divisor = Math.max(.01, 1 - depth * p.scale);
-        u = (u + p.x * depth) / divisor;
-        v = (v + p.y * depth) / divisor;
+        const divisor = Math.max(.01, 1 - depth * scale);
+        u = (u + px * depth) / divisor;
+        v = (v + py * depth) / divisor;
       }
       u += .5;
       v += .5;
-      b[0] = Math.min(b[0], u);
-      b[1] = Math.max(b[1], u);
-      b[2] = Math.min(b[2], v);
-      b[3] = Math.max(b[3], v);
-      b[4] = Math.min(b[4], u+v);
-      b[5] = Math.max(b[5], u+v);
-      b[6] = Math.min(b[6], u-v);
-      b[7] = Math.max(b[7], u-v);
+      minU = Math.min(minU, u);
+      maxU = Math.max(maxU, u);
+      minV = Math.min(minV, v);
+      maxV = Math.max(maxV, v);
+      minSum = Math.min(minSum, u+v);
+      maxSum = Math.max(maxSum, u+v);
+      minDiff = Math.min(minDiff, u-v);
+      maxDiff = Math.max(maxDiff, u-v);
     }
+    b[0] = minU; b[1] = maxU;
+    b[2] = minV; b[3] = maxV;
+    b[4] = minSum; b[5] = maxSum;
+    b[6] = minDiff; b[7] = maxDiff;
   }
 }
 

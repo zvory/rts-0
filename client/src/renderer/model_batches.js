@@ -1,4 +1,4 @@
-import { sync } from "./resident_stream.js";
+import { sync, writeColor } from "./resident_stream.js";
 import { ModelOutline, supportVertices } from "./model_outline.js";
 
 // Bound per-draw palette memory. The renderer opens another group when full.
@@ -20,6 +20,9 @@ export class ModelBatches {
     this.matrix = new T.Matrix4();
     this.inner = new T.Matrix4();
     this.batches = new Map();
+    // Pages retain past construction stages and unit families. Record only
+    // the batches receiving a first instance this frame for stream updates.
+    this.active = [];
     this.plans = new WeakMap();
     this.targets = [];
   }
@@ -48,14 +51,14 @@ export class ModelBatches {
 
   // A visible part may skip models, or repeat a model for every tread shoe.
   register(batch, row, copies = 1) {
-    if (batch.streamOwner) {
-      batch.directSlots = batch.streamOwner.directSlots;
+    if (row === 0) {
+      this.active.push(batch);
       batch.directCopies = copies;
-      return;
+      batch.directSlots ??= batch.streamOwner
+        ? batch.streamOwner.directSlots
+        : new Uint16Array(batch.instanceMatrix.count / copies);
     }
-    batch.directSlots ??= new Uint16Array(batch.instanceMatrix.count / copies);
-    batch.directSlots[row] = this.targets.length - 1;
-    batch.directCopies = copies;
+    if (!batch.streamOwner) batch.directSlots[row] = this.targets.length - 1;
   }
 
   push(root, kind, instance, entrenched = false, shadow = null, pose, articulated = false) {
@@ -76,9 +79,13 @@ export class ModelBatches {
       const mesh = item.node;
       item.visible = mesh.visible && (!item.parent || item.parent.visible);
       if (!item.visible) continue;
-      if (mesh.matrixAutoUpdate) mesh.updateMatrix();
-      if (item.parent) mesh.matrixWorld.multiplyMatrices(item.parent.node.matrixWorld, mesh.matrix);
-      else mesh.matrixWorld.copy(mesh.matrix);
+      if (item.pivotOwner) {
+        mesh.matrixWorld.copy(item.pivotOwner.node.matrixWorld);
+      } else {
+        if (mesh.matrixAutoUpdate) mesh.updateMatrix();
+        if (item.parent) mesh.matrixWorld.multiplyMatrices(item.parent.node.matrixWorld, mesh.matrix);
+        else mesh.matrixWorld.copy(mesh.matrix);
+      }
       if (!mesh.isMesh) continue;
       let batch = item[slot];
       if (!batch) {
@@ -88,6 +95,10 @@ export class ModelBatches {
         batch = this.batches.get(key);
         if (!batch) {
           batch = this.createBatch(mesh, entrenched);
+          if (item.pivotOwner) {
+            batch.streamOwner = item.pivotOwner[slot];
+            batch.instanceMatrix = batch.streamOwner.instanceMatrix;
+          }
           this.batches.set(key, batch);
           this.scene.add(batch);
         }
@@ -117,10 +128,8 @@ export class ModelBatches {
         if (shadow && batch.castShadow) shadow.layer.addModelPart(item.shadowGeometry ?? batch.geometry, e, shadow);
         const row = batch.count++;
         this.register(batch, row);
-        const c = row * 3;
-        colors[c] = color.r;
-        colors[c+1] = color.g;
-        colors[c+2] = color.b;
+        writeColor(colors, row, color);
+        if (batch.streamOwner) continue;
         m.toArray(matrices, row * 16);
         if (offset) {
           matrices[row*16+12] = e[12] + offset[0];
@@ -136,7 +145,13 @@ export class ModelBatches {
     let part = 0;
     function visit(node, parent) {
       const item = { node, parent, part: node.isMesh ? part++ : -1, visible: true,
-        normal: null, trench: null };
+        normal: null, trench: null, pivotOwner: null };
+      // Baked building siblings on one pivot always have identical matrices
+      // and active rows. Keep individual draws, colors and shadow geometry.
+      if (node.userData.buildingPivot && parent) {
+        item.pivotOwner = parent.pivot ?? null;
+        parent.pivot ??= item;
+      }
       slots.push(item);
       for (const child of node.children) visit(child, item);
     }
@@ -164,6 +179,7 @@ export class ModelBatches {
     }
     if (pickable) batch.support = supportVertices(batch.geometry);
     batch.count = 0;
+    batch.visible = false;
     batch.frustumCulled = false;
     batch.castShadow = mesh.castShadow;
     batch.receiveShadow = mesh.receiveShadow;
@@ -171,19 +187,22 @@ export class ModelBatches {
   }
 
   prepareBatches() {
-    for (const batch of this.batches.values()) {
-      batch.visible = batch.count > 0;
-      if (batch.visible) {
-        if (!batch.streamOwner) sync(batch.instanceMatrix, batch.count);
-        sync(batch.instanceColor, batch.count);
-      }
+    for (const batch of this.active) {
+      batch.visible = true;
+      if (!batch.streamOwner && !batch.fixedMatrix) sync(batch.instanceMatrix, batch.count);
+      if (!batch.fixedColor && batch.instanceColor) sync(batch.instanceColor, batch.count);
     }
+    return this.active;
   }
 
   reset() {
     this.targets.length = 0;
     this.offsets = null;
-    for (const batch of this.batches.values()) batch.count = 0;
+    for (const batch of this.active) {
+      batch.count = 0;
+      batch.visible = false;
+    }
+    this.active.length = 0;
   }
 
   destroy() {
@@ -193,6 +212,7 @@ export class ModelBatches {
       batch.material.dispose();
       batch.dispose();
     }
+    this.active.length = 0;
     this.batches.clear();
     this.targets.length = 0;
   }

@@ -1,3 +1,4 @@
+import { visibleSheet } from "./map_tilt.js";
 import { DirectGpu } from "./direct_gpu.js";
 import { bodyPixels, ModelPage } from "./model_pixels.js";
 import { updateUprightUnitSprite } from "./upright_unit_sprite.js";
@@ -70,6 +71,9 @@ export class DirectModels {
 
   prepare() {
     for (const instance of this.effects) updateUprightUnitSprite(this.owner, instance);
+    const tilt = this.owner._mapTiltDegrees;
+    const { screen, resolution } = this.owner.app.renderer;
+    const crop = tilt && visibleSheet(screen.width, screen.height, tilt, resolution);
     for (const group of this.groups) {
       if (!group.targets.length) continue;
       let page = this.pages.get(group);
@@ -82,7 +86,7 @@ export class DirectModels {
         present(body, view, view.frame.width);
         // A queued page is presented before the world draw. Toggling both
         // objects off and on in between dirties Pixi's whole instruction list.
-        if (!updateUprightUnitSprite(this.owner, body)) {
+        if (!updateUprightUnitSprite(this.owner, body, null, crop)) {
           body.sprite.visible = true;
           if (body.uprightMesh) body.uprightMesh.visible = false;
           if (body.uprightGlowMesh) body.uprightGlowMesh.visible = false;

@@ -191,10 +191,10 @@ const parts = [
   ["trim", "b", [0, 6.11, 0.1], [3, 0.32, 0.2]],
 ];
 
-export function build(T, stage) {
+export function build(T, stage, surfaces) {
   const pi = Math.PI, V = T.Vector3;
   const { root, mats, texture, primitives, mesh, box, rod, post, combine, group, rotors, fan, litBay, update } =
-    createIndustrialModel(T, 0x81827b);
+    createIndustrialModel(T, 0x81827b, { surfaces });
 
   const panes = [],
     ball = new T.Group(),
@@ -369,7 +369,8 @@ export function build(T, stage) {
       const x = a.reduce((v, p) => v + p[0], 0),
         z = a.reduce((v, p) => v + p[1] + 0.3, 0);
       panes.push({ material, idle: material.color.clone(), x: x / a.length, z: z / a.length - 0.3 });
-      mesh(g, material, 0, 0, 0, root);
+      // The skylight animation changes individual colors only.
+      mesh(g, material, 0, 0, 0, root).userData.buildingPivot = true;
     }
   }
   for (const s of [-1, 1]) {

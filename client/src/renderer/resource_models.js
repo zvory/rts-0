@@ -5,6 +5,7 @@ import { createWorkerSafeCanvas, fetchImageBitmap } from "./raster_primitives.js
 // scripts/art/bake-resources.mjs stores adjacent body and owner-paint cells.
 const SOURCE_CELL = 156;
 const SPAN = 64;
+export { SPAN as RESOURCE_MODEL_SPAN };
 const CELL = modelPixels(SPAN);
 export const MIN_DEPOSIT_SCALE = 0.55;
 const MIN_CELL = modelPixels(SPAN * MIN_DEPOSIT_SCALE);

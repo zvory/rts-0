@@ -27,6 +27,32 @@ class Batch {
   reset() { this.targets.length = 0; }
   destroy() { this.destroyed = true; }
 }
+// Both regular and isolated pages track the sun without traversing the meshes.
+{
+  const scene = new T.Scene();
+  const sun = new T.DirectionalLight();
+  scene.add(sun, new T.HemisphereLight());
+  const family = new ModelGroups(Batch, T, scene, null, 192);
+  const pages = [family.create(), family.create(true)];
+  for (const page of pages) {
+    assert.equal(page.scene.matrixWorldAutoUpdate, false);
+    const lightLayers = page.scene.children[0].shadow.camera.layers;
+    assert.ok(lightLayers.isEnabled(0) && lightLayers.isEnabled(1));
+    const mesh = new T.InstancedMesh(new T.BoxGeometry(), new T.MeshBasicMaterial(), 1);
+    page.scene.add(mesh);
+    for (const x of [23, -71, 0]) {
+      sun.position.set(x, 45, -x);
+      sun.castShadow = x > 0;
+      family.start(page);
+      const before = page.scene.children.map(node => node.matrixWorld.clone());
+      assert.equal(page.scene.children[0].castShadow, sun.castShadow);
+      assert.ok(new T.Vector3().setFromMatrixPosition(before[0]).equals(sun.position));
+      page.scene.updateMatrixWorld();
+      assert.deepEqual(page.scene.children.map(node => node.matrixWorld), before);
+    }
+  }
+}
+
 // Offscreen color work can be omitted only if the next unit keeps its atlas slot.
 for (const tilt of [0, 35, 45]) {
   const units = new Container();
@@ -167,6 +193,7 @@ try {
   Object.assign(body.sprite, { x: 0, y: 0, anchor: { x: .5, y: .5, set() {} }, scale: { x: 1, y: 1, set() {} } });
   PIXI.PerspectiveMesh = class { setCorners(...points) { this.points = points; } };
   renderer.app.renderer.screen = { width: 1200, height: 800 };
+  renderer.app.renderer.resolution = 2;
   renderer.world = { scale: { x: 1 }, x: 0, y: 0 };
   renderer._mapTiltDegrees = 35;
   const queue = () => {
@@ -183,6 +210,25 @@ try {
   assert.equal(body.uprightMesh.visible, true);
   direct.prepare();
   assert.equal(body.uprightMesh.points, points);
+  body.container.x = -1800;
+  queue();
+  direct.prepare();
+  assert.equal(body.sprite.visible, false, "fully offsheet bodies never expose the flat fallback");
+  assert.equal(body.uprightMesh.visible, false);
+  assert.equal(body.uprightMesh.points, points, "skip offsheet 8×8 grid updates");
+  assert.equal(family.groups[0].targets[0], body, "preserve the body's page slot");
+  body.container.x = 600;
+  queue();
+  direct.prepare();
+  assert.equal(body.uprightMesh.visible, true, "restore an unchanged cached mesh on re-entry");
+  assert.equal(body.uprightMesh.points, points);
+  body.container.x = -1800;
+  body.sprite.filters = [{}];
+  queue();
+  direct.prepare();
+  assert.equal(body.uprightMesh.visible, true, "filters can expand a body beyond its corners");
+  body.sprite.filters = null;
+  body.container.x = 600;
   body.container.y = 5000;
   queue();
   direct.prepare();

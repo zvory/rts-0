@@ -25,6 +25,9 @@ import {
   PRESENTATION_OUTCOME,
 } from "../presentation/submission.js";
 
+// Leave room for packet construction, cloning and worker delivery without
+// locking in an entire extra frame of old input when the producer is ahead.
+const MAX_DISPATCH_LEAD_MS = 3;
 const READY_TIMEOUT_MS = 20_000;
 const MAX_TIMING_SAMPLES = 2048;
 
@@ -82,6 +85,7 @@ export class PixiWorkerPresentationAdapter {
     this._inFlight = null;
     this._second = null;
     this._backlogged = false;
+    this._nextPipelineMs = Infinity;
     this._pending = null;
     this._pendingResize = null;
     this._destroyed = false;
@@ -411,6 +415,7 @@ export class PixiWorkerPresentationAdapter {
     this._inFlight = null;
     this._second = null;
     this._backlogged = false;
+    this._nextPipelineMs = Infinity;
     this._pending = null;
     this._pendingResize = null;
     this._stats.carriedInFlight = 0;
@@ -419,7 +424,8 @@ export class PixiWorkerPresentationAdapter {
   // Worker messages execute serially. Post one successor early so the worker
   // can start it while the first acknowledgment travels back to the host.
   _canPipeline() {
-    return this.surface === "match" && !this._backlogged && !this._second && !this._pendingResize && !this._captureMode
+    return this.surface === "match" && !this._second && !this._pendingResize && !this._captureMode
+      && (!this._backlogged || epochNow() >= this._nextPipelineMs)
       && useFrameBatching(this.app.renderer);
   }
 
@@ -474,6 +480,7 @@ export class PixiWorkerPresentationAdapter {
         }
         this._post(packet, transfer);
       }
+      job.postedAtMs = epochNow();
       const mainSubmitMs = performance.now() - startedAt;
       if (countsInWindow) pushTiming(this._stats.mainSubmitMs, mainSubmitMs);
       if (this._inFlight) this._second = job;
@@ -620,6 +627,18 @@ export class PixiWorkerPresentationAdapter {
     });
     job.settled.resolve(outcome);
     if (countsInWindow) this._recordCounter("renderWorker.frames.presented");
+    // A burst used to disable overlap until an acknowledgement saw no
+    // waiting frame, which might never happen in a sustained battle. Keep
+    // pending input replaceable until a fresh submission near completion.
+    // The previous completion and the next post bound the earliest start.
+    if (this._backlogged) {
+      const { presentedAtMs, workerUpdateMs, workerPresentMs } = message.payload;
+      const cost = workerUpdateMs + workerPresentMs;
+      const earliest = this._inFlight ? this._inFlight.postedAtMs : epochNow();
+      this._nextPipelineMs = Number.isFinite(presentedAtMs)
+        ? Math.max(earliest, presentedAtMs) + cost - Math.min(MAX_DISPATCH_LEAD_MS, cost / 2)
+        : Infinity;
+    }
     if (this._inFlight) return;
     const next = this._takePending();
     this._flushResize();

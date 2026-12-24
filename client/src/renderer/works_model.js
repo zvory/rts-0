@@ -54,11 +54,11 @@ const vehicle = [
   ["local-service-pad", "b", [0, 0, 0.1], [14.8, 11.5, 0.2], 0],
   ["rear-brick-wall", "b", [0, -5.55, 2.8], [14.4, 0.25, 5.6], 0],
 ];
-export const factory = (T, stage) => build(T, vehicle, 6.55, stage),
-  steelworks = (T, stage) => build(T, gun, 7.95, stage);
-function build(T, parts, scale, stage) {
+export const factory = (T, stage, surfaces) => build(T, vehicle, 6.55, stage, surfaces),
+  steelworks = (T, stage, surfaces) => build(T, gun, 7.95, stage, surfaces);
+function build(T, parts, scale, stage, surfaces) {
   const { root, texture, mesh, box, rod, post, combine, group, rotors, fan, litBay, update } =
-    createIndustrialModel(T, parts === vehicle ? 0x798382 : 0x92644c, { works: true });
+    createIndustrialModel(T, parts === vehicle ? 0x798382 : 0x92644c, { works: true, surfaces });
 
   function finishFor(id) {
     if (/team|lifting-frame-post/.test(id)) return "blue";
