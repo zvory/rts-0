@@ -129,6 +129,12 @@ fn main_raid_tiles() -> f32 {
 fn main_raid_min() -> usize {
     param("ngmn", 3.0).max(1.0) as usize
 }
+/// `ngmt=1`: the guns come only when the main's own fighters do not beat the raid on the volley
+/// estimate. Off by default: on Afrika (2v2) the estimate gave five home Riflemen the fight against
+/// six raiders, and they never closed in.
+fn main_trade() -> bool {
+    param("ngmt", 0.0) > 0.0
+}
 /// The main's own fighters this close count against the raid.
 const MAIN_DEFENDER_TILES: f32 = 20.0;
 /// Called guns go back to the line once the main has been clear this long.
@@ -868,10 +874,11 @@ fn main_raid(
             return None;
         }
     }
-    let meth = observation
-        .upgrades
-        .contains(&UpgradeKind::Methamphetamines);
-    let ours: Vec<_> = observation
+    if main_trade() {
+        let meth = observation
+            .upgrades
+            .contains(&UpgradeKind::Methamphetamines);
+        let ours: Vec<_> = observation
         .owned
         .iter()
         .filter(|u| {
@@ -882,13 +889,17 @@ fn main_raid(
         })
         .filter_map(|u| fighter(u, meth, false))
         .collect();
-    let theirs: Vec<_> = raiders
-        .iter()
-        .filter_map(|e| fighter(e, false, false))
-        .collect();
-    let trade = estimate_trade(&ours, &theirs, 0);
-    if trade.units_killed >= theirs.len() && trade.value_lost <= trade.value_killed {
-        return None;
+        let dug_from = crate::ai_core::decision::opening_rush::EARLIEST_ENTRENCHMENT_TICK;
+        let theirs: Vec<_> = raiders
+            .iter()
+            .filter_map(|e| {
+                fighter(e, false, observation.tick >= dug_from && e.state != AiEntityState::Move)
+            })
+            .collect();
+        let trade = estimate_trade(&ours, &theirs, 0);
+        if trade.units_killed >= theirs.len() && trade.value_lost <= trade.value_killed {
+            return None;
+        }
     }
     let n = raiders.len() as f32;
     Some((
