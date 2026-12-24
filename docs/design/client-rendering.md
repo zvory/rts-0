@@ -241,15 +241,11 @@ tilts further. The four motorized vehicles use four pooled smoke puffs at
 55% and five at 25%. Each shared rig restores transforms and visibility for
 the next instance. Damage has no effect on sight, movement or firing.
 
-Pixi 8.19 submits adjacent trench bases through one container per run.
-Each retains its own projected 3×3 geometry, texture, position and draw order.
-Visibility or membership changes rebuild the run. Occupied lips remain
-separate meshes sorted among units. Other versions retain individual meshes.
-The sprite and procedural layers share normalized rows for the current snapshot.
-On a new snapshot, the renderer checks each eligible sprite against its existing
-entry before reusing the exclusion set. Equal radii share offsets within a camera
-projection. Each visible base still projects at its own anchor and supplies the
-matching corners to its occupied lip.
+Vehicle muzzle and headlight anchors read the current unshifted group matrices
+immediately after batch submission, before the shared rig poses another unit.
+Hidden flashes refresh their own transform. A hidden ancestor requires updating
+the entire chain. This leaves lamp emission, beam dimensions and shader falloff
+independent of the transform lookup.
 
 On Pixi 8.19 the smoke layer submits exhaust, engine damage and launch puffs
 as native sprite quads. Each run covers adjacent pool slots. A new effect
@@ -549,7 +545,13 @@ authoritative trench center and diameter register both layers, and the trench ID
 shape. Both layers render at 75% scale around the trench center. On load the
 worker downsamples each 276 by 210 source cell to 35 by 26 pixels, including
 both shadow variants. Bases and rims use matching nearest sampling. This leaves unit size and
-trench occupation unchanged. The model sources and packing command are recorded with the
+trench occupation unchanged. Bases and occupied rims are ordinary Pixi sprites on the same ground plane.
+The shared map projection intentionally foreshortens their artwork with tilt.
+Each rim sorts immediately in front of its occupant. Camera changes update
+visibility from the anchored sprite bounds and keep offscreen sprites resident.
+The procedural fallback and sprite layer share normalized rows. On each snapshot
+the renderer checks the eligible rows before reusing the procedural exclusion set.
+The model sources and packing command are recorded with the
 [atlas provenance](../../client/assets/entrenchments/model-earthworks-v1.json). The base sits in the ground layer. The front rim and a soft cavity shadow draw just
 ahead of the occupant in the world-Y-sorted unit layer. Selected unit headings use a lower
 cavity shadow so it covers less of the pose. The procedural trench handles the
@@ -946,7 +948,10 @@ approximate at edges and for different unit heights. The server still uses the o
 Flat views restore the baked placements.
 
 `tree_canopies.js` composites these planes on the model pixel grid and reuses the page
-while the camera, viewport and doodads are stationary. Dense or highly stretched views fit
+while the camera, viewport and doodads are stationary. The vertical trunk uses a
+6×6 perspective grid. Each horizontal layer has constant elevation, so the crown
+uses seven ordered quads in one mesh. The coarser triangulation can change which
+texel is sampled along a leaf edge. Dense or highly stretched views fit
 the projected trees into a maximum 2048×2048 page by reducing per-tree sample density.
 This presentation change leaves the baked tree placements and gameplay mask intact.
 
