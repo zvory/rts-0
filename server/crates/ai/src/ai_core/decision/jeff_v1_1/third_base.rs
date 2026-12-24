@@ -233,15 +233,25 @@ pub(in crate::ai_core::decision) fn escort(
         // 4:54-5:00 in 8 of 10 games (none before).
         // It costs base 3's Depot 23 s against Eco AI (4:58 -> 5:22 on Classic). Sending the
         // Riflemen on time and the second Tank after them lost on Schone Tage against Pressure AI.
+        // `e2hp` (testing): with `e2route`, a lone Tank below `e2hpmin` (0.9) of full health still
+        // waits for the second. On Chokes vs Pressure AI (new beta, 4 of 6 combined-build losses) the
+        // first Tank, worn to 55-77% by the opening raid, walked to the third site alone at ~4:40 and
+        // died there at 5:10-5:45 to the first Pressure Tank, then the second met the wave alone.
+        let tanks: Vec<&AiEntitySummary> = observation
+            .owned
+            .iter()
+            .filter(|unit| unit.kind == EntityKind::Tank && unit.is_complete && unit.hp > 0)
+            .collect();
+        let tank_hp = rts_rules::defs::unit_def(EntityKind::Tank).map_or(292, |def| def.stats.hp);
+        let worn_alone = !super::off("e2hp")
+            && tanks.len() == 1
+            && (tanks[0].hp as f32) < super::param("e2hpmin", 0.9) * tank_hp as f32;
         if !super::off("escort2")
-            && (super::off("e2route") || memory.jeff_v1_1.natural_on_route != Some(false))
+            && (super::off("e2route")
+                || memory.jeff_v1_1.natural_on_route != Some(false)
+                || worn_alone)
             && observation.tick < escort_two_until()
-            && observation
-                .owned
-                .iter()
-                .filter(|unit| unit.kind == EntityKind::Tank && unit.is_complete && unit.hp > 0)
-                .count()
-                < 2
+            && tanks.len() < 2
         {
             return None;
         }
