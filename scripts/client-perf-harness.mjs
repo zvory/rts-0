@@ -183,6 +183,12 @@ function reportWorkloadResult(result) {
   }
   const presentationLine = presentationConsoleLine(result.presentations);
   if (presentationLine) console.log(`  ${presentationLine}`);
+  for (const phase of result.camera?.phases || []) {
+    console.log(`  ${phase.mode}: ${phase.fps} FPS, p95 gap ${phase.intervalMs.p95 ?? "n/a"} ms, ${phase.gapsOver30FpsBudget} gaps over 33.3 ms`);
+  }
+  for (const jump of result.camera?.jumps || []) {
+    console.log(`  jump to ${jump.destination}: ${jump.acknowledgmentMs ?? "n/a"} ms to acknowledgment, gap ${jump.intervalMs ?? "n/a"} ms`);
+  }
   if (result.status !== "passed") {
     for (const error of result.errors) console.error(`  ${error}`);
   }
@@ -258,7 +264,10 @@ async function runWorkload({ workload, server, browser, outputRoot, args, chrome
     await preparePresentationWindow(page, uncapped);
     cpuProfile = await startCpuProfile(page, args.cpuProfileIntervalUs, cdpSession);
     renderWorkerCpuProfile = await startRenderWorkerProfile(page, args.cpuProfileIntervalUs);
-    uncappedPresentations = await measurePresentationWindow(page, args.durationMs, uncapped);
+    const { camera, ...measurement } = await measurePresentationWindow(
+      page, args.durationMs, uncapped, workload.setup?.cameraMode,
+    ) || {};
+    uncappedPresentations = uncapped ? measurement : null;
     cpuProfilePath = cpuProfile ? path.join(artifactDir, "cpu-profile.cpuprofile") : null;
     await stopCpuProfile(cpuProfile, cpuProfilePath);
     renderWorkerCpuProfilePath = await stopRenderWorkerProfile(renderWorkerCpuProfile, artifactDir);
@@ -333,6 +342,7 @@ async function runWorkload({ workload, server, browser, outputRoot, args, chrome
         cpuProfileIntervalUs: args.cpuProfileIntervalUs,
       },
       workloadSetup,
+      camera,
       uncappedPresentations,
       stressMatrix: args.activeMatrixCell ? serializeMatrixCell(args.activeMatrixCell) : null,
       browser: {
@@ -404,6 +414,7 @@ async function runWorkload({ workload, server, browser, outputRoot, args, chrome
       renderBudget,
       renderDiagnostics,
       presentations,
+      camera,
       topMeasuredPhase: topMeasuredPhase(renderBudget),
       matrixCell: args.activeMatrixCell ? serializeMatrixCell(args.activeMatrixCell) : null,
     };

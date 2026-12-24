@@ -64,14 +64,16 @@ export async function preparePresentationWindow(page, uncapped, warmupFrames = 3
   await resetPerfDiagnostics(page);
 }
 
-export async function runUncappedPresentationWindow(page, durationMs) {
-  return page.evaluate(async (requestedDurationMs) => {
+export async function runUncappedPresentationWindow(page, durationMs, cameraMode = null) {
+  return page.evaluate(async (requestedDurationMs, mode) => {
     const match = window.__rts?.match;
     const controller = window.__rtsUncappedPerfController;
     if (!match?.uncappedPerfBenchmark || typeof controller?.renderUncappedPerfFrame !== "function") {
       throw new Error("Uncapped Match performance controller is not active.");
     }
+    const route = mode && await import("/src/stress_test_camera.js");
     const startMs = performance.now();
+    const camera = route && route.startHellholeCamera(match, startMs, requestedDurationMs, mode === "stationary");
     const startTick = Number(match.state?.tick || 0);
     const deadlineMs = startMs + Math.max(100, Number(requestedDurationMs) || 1000);
     const active = new Set();
@@ -102,6 +104,7 @@ export async function runUncappedPresentationWindow(page, durationMs) {
       source: window.__rtsGpuCompletePresentations === true
         ? "match.liveFrame.gpuComplete"
         : "match.liveFrame.workerAcknowledged",
+      camera: camera?.finish(),
       requestedDurationMs,
       windowDurationMs: deadlineMs - startMs,
       totalElapsedMs: endedAtMs - startMs,
@@ -116,11 +119,19 @@ export async function runUncappedPresentationWindow(page, durationMs) {
       pipelineDepth: 2,
       gpuCompletion: window.__rtsGpuCompletePresentations === true ? "gl.finish" : "asynchronous",
     };
-  }, durationMs);
+  }, durationMs, cameraMode);
 }
 
-export async function measurePresentationWindow(page, durationMs, uncapped) {
-  if (uncapped) return runUncappedPresentationWindow(page, durationMs);
+export async function measurePresentationWindow(page, durationMs, uncapped, cameraMode) {
+  if (uncapped) return runUncappedPresentationWindow(page, durationMs, cameraMode);
+  if (cameraMode) {
+    return page.evaluate(async (duration, mode) => {
+      const { startHellholeCamera } = await import("/src/stress_test_camera.js");
+      const camera = startHellholeCamera(window.__rts.match, performance.now(), duration, mode === "stationary");
+      await new Promise((resolve) => setTimeout(resolve, duration));
+      return { camera: camera.finish() };
+    }, durationMs, cameraMode);
+  }
   await new Promise((resolve) => setTimeout(resolve, durationMs));
   return null;
 }

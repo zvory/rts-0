@@ -222,6 +222,8 @@ body {
 }
 
 #stress-test-status {
+  max-height: calc(100vh - 56px);
+  overflow: auto;
   position: fixed;
   top: 46px;
   right: 10px;
