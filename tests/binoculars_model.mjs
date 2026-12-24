@@ -14,6 +14,20 @@ const node = name => human.getObjectByName(name);
 const pose = equipBinoculars(T, human);
 node("Rifle").traverse(part => assert.ok(!part.isMesh, "No rifle or flash geometry"));
 node("Helmet").traverse(part => assert.ok(!part.material?.userData.teamPaint, "No painted helmet shell"));
+// Only webbing and optics take team paint. Check before batching combines meshes.
+const painted = [];
+human.traverse(part => {
+  if (part.material?.userData.teamPaint) painted.push(part);
+});
+assert.ok(painted.some(part => part.parent === node("Coat")));
+assert.equal(painted.filter(part => part.geometry.type === "CylinderGeometry").length, 4);
+assert.ok(painted.every(part => ["BoxGeometry", "CylinderGeometry"].includes(part.geometry.type)));
+assert.equal(node("Skirt").children.length, 1, "Only the waistband remains on the coat-tail joint");
+for (const side of ["l", "r"]) {
+  const [shorts, hem, leg] = node("leg_" + side).children;
+  assert.equal(shorts.scale.y, hem.scale.y);
+  assert.ok(hem.scale.y < leg.scale.y);
+}
 mergeHuman(T, human, gltf, mergeGeometries);
 const baked = bakeClips(T, human, gltf.animations, [node("shoe_l"), node("shoe_r")],
   node("MuzzleFire"), null, false, null, pose);

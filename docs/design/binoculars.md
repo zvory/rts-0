@@ -12,9 +12,9 @@ from a trench. Flank the narrow field of view or rush the unarmed observer durin
 **Tooltip** — Scouts 14 tiles in all directions. Press Z to watch a 30° arc out to 28 tiles.
 While focused, he sees only 3 tiles around him outside the arc. Cannot attack.
 
-Match Rifleman proportions. Give him short blond hair, no helmet, a WWII desert khaki
-shirt and shorts, tall socks, boots, and a team-colored shoulder panel. Oversized dark
-binoculars hang in front on a visible neck strap while running. At idle he raises them
+Match Rifleman proportions. Give him short blond hair, no helmet, a British WWII desert uniform with a
+short-sleeved khaki shirt, shorts, tall socks and ankle boots. Team color belongs on the
+crossbody strap and the binocular barrels. Oversized binoculars hang in front on a visible neck strap while running. At idle he raises them
 and turns repeatedly to scan. Stagger the scans across a group. This motion is cosmetic.
 When focused he holds the ordered bearing. Show raising and lowering distinctly, including
 inside a trench. Use the standard infantry death treatment. No weapon effects or firing sounds.
@@ -67,8 +67,8 @@ Review N/E/S/W in those two poses before expanding or selecting live art. Defer 
 
 ### Review and verification
 
-The revised local candidate uses the animated Rifleman GLB with its original face, legs,
-boots and team sleeves. A khaki tunic and trousers retain the Rifleman silhouette. Both
+The revised local candidate uses the animated Rifleman GLB with its original face, gait
+and boots. Separate shorts hems follow the thighs, leaving the knees exposed. Both
 hands follow the twin barrels, with articulated straps from the collar. The command
 portrait uses the same equipped model. The equipment glyph is for icon consumers only.
 Generated sprite work and bespoke sounds remain deferred. The local Lab capture uses Crossroads

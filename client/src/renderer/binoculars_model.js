@@ -54,11 +54,68 @@ export function equipBinoculars(T, human) {
   lock(0,.157,-.012,.164,.113,.164,0,0xd6a550);
   lock(-.047,.198,.077,.122,.066,.091,.26,0xedc26a);
   lock(.109,.178,.063,.061,.067,.094,-.38,0xbd883b);
-  // Retain team sleeves, collar and epaulettes over desert drill.
-  for (const part of [coat,joint("Skirt"),joint("leg_l"),joint("leg_r")]) {
+  // British desert drill. Keep the original clip joints, including the
+  // empty coat-tail joint sampled by the infantry fall animation.
+  const fabric = color => new T.MeshStandardMaterial({color, roughness: .92});
+  const sand = fabric(0xd8bd84), seam = fabric(0xa28855);
+  const shorts = fabric(0xb49862), skin = fabric(0xe7a56e);
+  function shirt(part) {
     for (const m of part.children) {
-      if (!m.material.userData.teamPaint || (part === coat && m !== coat.children[0])) continue;
-      m.material = new T.MeshStandardMaterial({color: m.material.userData.teamPaint < 1 ? 0x897046 : 0xc1a36b});
+      const shade = m.material.userData.teamPaint;
+      if (shade) m.material = shade < 1 ? seam : sand;
+    }
+  }
+  shirt(coat);
+  const waist = joint("Skirt");
+  waist.clear();
+  mesh(waist,new T.SphereGeometry(1,14,8),0xb49862,0,-.075,0).scale.set(.246,.14,.19);
+  for (const side of ["_l","_r"]) {
+    const arm = joint("arm"+side);
+    shirt(arm);
+    mesh(arm,new T.CylinderGeometry(.114,.115,.17,12),0xb89b64,0,.88,0);
+    const forearm = joint("sleeve"+side);
+    const [lower,cuff] = forearm.children;
+    forearm.remove(cuff);
+    lower.material = skin;
+    lower.scale.set(.84,1,.84);
+
+    // Each hem follows its own thigh. Joint-local Y goes from hip to knee.
+    const [leg,hem,knee] = joint("leg"+side).children;
+    leg.scale.set(1.04,.68,1.12);
+    leg.material = shorts;
+    hem.scale.copy(leg.scale);
+    hem.material = seam;
+    knee.material = skin;
+    knee.scale.set(.85,1,.85);
+    const shin = joint("boot"+side);
+    const [calf,turnover] = shin.children;
+    calf.material = skin;
+    calf.scale.set(.84,1,.84);
+    turnover.material = fabric(0x766b44);
+    turnover.position.y = .1;
+    mesh(shin,new T.CylinderGeometry(.084,.097,.57,12),0x98875a,0,.535,0);
+    mesh(shin,new T.CylinderGeometry(.096,.092,.34,12),0x573326,0,.868,0);
+  }
+
+  function team(m) {
+    m.material.userData.teamPaint = 1.55;
+    return m;
+  }
+  // A single webbing sling crosses the front and back over one shoulder.
+  // Follow the taper of the shirt so the strap stays visible as he turns.
+  const sling = [[-.18,.015,.07],[-.11,.106,.148],[0,.24,.19],
+    [.107,.38,.182],[.153,.456,.095],[.154,.47,0]];
+  for (const side of [-1,1]) {
+    let last;
+    for (const [x,y,z] of sling) {
+      const next = new T.Vector3(x,y,z*side);
+      if (last) {
+        const delta = next.clone().sub(last);
+        const strip = team(mesh(coat,new T.BoxGeometry(.083,delta.length()+.019,.024),0xffffff));
+        strip.position.lerpVectors(last,next,.5);
+        strip.rotation.set(Math.atan2(delta.z,delta.y),0,-Math.asin(delta.x/delta.length()));
+      }
+      last = next;
     }
   }
 
@@ -74,8 +131,8 @@ export function equipBinoculars(T, human) {
       return m;
     }
     ring(.066,.046,.054,.045,.092,0x18181b);
-    ring(.122,.149,.101,.089,.158,0x363943);
-    ring(.128,.26,.115,.084,.113,0x23262b);
+    team(ring(.122,.149,.101,.089,.158,0xffffff));
+    team(ring(.128,.26,.115,.084,.113,0xffffff));
     ring(.128,.32,.12,.12,.046,0x15161b);
     ring(.128,.346,.089,.089,.009,0x397183);
     ring(.109,.352,.031,.031,.004,0xa6dfdf).position.y = .036;
