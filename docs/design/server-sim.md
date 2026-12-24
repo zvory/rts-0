@@ -883,7 +883,9 @@ RNG replacement, replay checksums, and platform replay parity tests are outside 
   owned fog-filtered observations after committing ticks and polls for orders before advancing. A
   replaceable observation and a bounded completion channel limit backlogs. Each bot earns 2 ms of
   planning CPU time per committed tick and can bank up to 8 ms. Four bots therefore earn a combined
-  8 ms per tick at steady state. Planning is charged even when a decision produces no actions. If a
+  8 ms per tick at steady state. Workers start with the prepared match and run the one-time map
+  analysis (`AiController::prepare`) during the countdown, uncharged. Without a countdown the room
+  holds tick 0 until they finish, for at most 10 ticks. CPU debt is capped at 10 ticks until tick 300. Planning is charged even when a decision produces no actions. If a
   worker spends its credit, it drops the pending view and the room skips capturing further views
   for that seat until credit is positive. Its first new view then comes from the current committed
   state. The budget controls average work between decisions. A decision already running can continue

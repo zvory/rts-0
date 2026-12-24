@@ -18,6 +18,14 @@ pub(super) struct AsyncAi {
     workers: Vec<AiWorker>,
     stats: AsyncAiStats,
     policy: AiAlivePolicy,
+    opening_holds: u32,
+}
+
+/// What a worker needs to analyze the map before the match clock starts.
+#[derive(Clone)]
+struct Setup {
+    start: Arc<StartPayload>,
+    match_seed: u32,
 }
 
 struct Observation {
@@ -40,6 +48,8 @@ struct Completed {
 struct Inbox {
     state: Mutex<InboxState>,
     closed: AtomicBool,
+    /// Set once the worker's one-time map analysis is done.
+    prepared: AtomicBool,
     think_ns: AtomicU64,
     clock_fallbacks: AtomicU64,
     observations_discarded_budget: AtomicU64,
@@ -55,6 +65,11 @@ struct InboxState {
 // allows a short strategic turn to use idle credit from cheaper observations.
 const CPU_NS_PER_TICK: i64 = 2_000_000;
 const CPU_CREDIT_CAP_NS: i64 = 4 * CPU_NS_PER_TICK;
+/// The most ticks bot thinking may cost at the start of a match: how long the match waits at tick
+/// zero for map analysis, and how long CPU debt may keep a bot from acting during the opening.
+const OPENING_THINK_CAP_TICKS: u32 = 10;
+/// CPU debt is capped until this tick (10 seconds), so all starts open at the same time.
+const OPENING_TICKS: u32 = 300;
 
 struct CpuBudget {
     credit_ns: i64,
@@ -77,6 +92,15 @@ impl CpuBudget {
         self.refill_tick = tick;
     }
 
+    fn charge(&mut self, cost_ns: i64) {
+        self.credit_ns = self.credit_ns.saturating_sub(cost_ns);
+        if self.refill_tick < OPENING_TICKS {
+            // One nanosecond short of the full debt: credit is positive again on the capping tick.
+            let floor = 1 - i64::from(OPENING_THINK_CAP_TICKS) * CPU_NS_PER_TICK;
+            self.credit_ns = self.credit_ns.max(floor);
+        }
+    }
+
     fn can_observe(&self) -> bool {
         self.credit_ns > 0
     }
@@ -88,7 +112,7 @@ impl Inbox {
             return;
         };
         let cost = i64::try_from(think_ns).unwrap_or(i64::MAX);
-        state.budget.credit_ns = state.budget.credit_ns.saturating_sub(cost);
+        state.budget.charge(cost);
         let discarded = if state.budget.can_observe() {
             None
         } else {
@@ -113,7 +137,7 @@ struct AiWorker {
 }
 
 impl AiWorker {
-    fn start(controller: AiController) -> io::Result<Self> {
+    fn start(controller: AiController, setup: Setup) -> io::Result<Self> {
         let player_id = controller.player_id();
         #[cfg(test)]
         let profile_id = controller.profile_id();
@@ -122,7 +146,7 @@ impl AiWorker {
         let compute_inbox = inbox.clone();
         let handle = thread::Builder::new()
             .name(format!("rts-ai-{player_id}"))
-            .spawn(move || run_worker(controller, compute_inbox, sender))?;
+            .spawn(move || run_worker(controller, setup, compute_inbox, sender))?;
         // Closing the inbox and receiver wakes idle and backpressured workers. In-flight work can
         // finish on its own thread, without delaying teardown or a new match on the room task.
         Ok(Self {
@@ -161,7 +185,17 @@ impl Drop for AiWorker {
     }
 }
 
-fn run_worker(mut controller: AiController, inbox: Arc<Inbox>, sender: SyncSender<Completed>) {
+fn run_worker(
+    mut controller: AiController,
+    setup: Setup,
+    inbox: Arc<Inbox>,
+    sender: SyncSender<Completed>,
+) {
+    // The map analysis costs far more than the CPU bank. Charged to it, the analysis held back the
+    // first orders of whichever seats ran it before their first decision was due.
+    controller.prepare(setup.match_seed, &setup.start);
+    drop(setup);
+    inbox.prepared.store(true, Ordering::Release);
     let mut previous_tick = None;
     while !inbox.closed.load(Ordering::Acquire) {
         let observation = match inbox.state.lock() {
@@ -206,7 +240,8 @@ fn run_worker(mut controller: AiController, inbox: Arc<Inbox>, sender: SyncSende
                 inbox.clock_fallbacks.fetch_add(1, Ordering::Relaxed);
                 think_start.elapsed()
             });
-        inbox.charge(u64::try_from(think_time.as_nanos()).unwrap_or(u64::MAX));
+        // Coarse thread clocks can read zero; a processed observation always counts.
+        inbox.charge(u64::try_from(think_time.as_nanos()).unwrap_or(u64::MAX).max(1));
         if commands.is_empty() && chat.is_empty() {
             continue;
         }
@@ -224,7 +259,9 @@ fn run_worker(mut controller: AiController, inbox: Arc<Inbox>, sender: SyncSende
 }
 
 impl AsyncAi {
-    pub(super) fn configure(
+    /// Start the workers on their map analysis. Called when the match is prepared, so a countdown
+    /// covers it; `observe` begins play at launch.
+    pub(super) fn prepare(
         game: &Game,
         policy: AiAlivePolicy,
         controllers: Vec<AiController>,
@@ -232,21 +269,43 @@ impl AsyncAi {
         if controllers.is_empty() {
             return Ok(None);
         }
-        let mut ai = Self::start(controllers, policy)?;
-        ai.observe(game);
-        Ok(Some(ai))
+        Self::start(game, controllers, policy).map(Some)
     }
 
-    pub(super) fn start(controllers: Vec<AiController>, policy: AiAlivePolicy) -> io::Result<Self> {
+    pub(super) fn start(
+        game: &Game,
+        controllers: Vec<AiController>,
+        policy: AiAlivePolicy,
+    ) -> io::Result<Self> {
+        let setup = Setup {
+            start: Arc::new(game.start_payload()),
+            match_seed: game.seed(),
+        };
         let workers = controllers
             .into_iter()
-            .map(AiWorker::start)
+            .map(|controller| AiWorker::start(controller, setup.clone()))
             .collect::<io::Result<_>>()?;
         Ok(Self {
             workers,
             stats: AsyncAiStats::default(),
             policy,
+            opening_holds: 0,
         })
+    }
+
+    pub(super) fn is_prepared(&self) -> bool {
+        self.workers
+            .iter()
+            .all(|worker| worker.disconnected || worker.inbox.prepared.load(Ordering::Acquire))
+    }
+
+    /// Whether the match should stay at tick zero this turn because a bot is still analyzing the
+    /// map. Matches without a countdown need this; it gives up after `OPENING_THINK_CAP_TICKS`.
+    pub(super) fn hold_opening(&mut self, tick: u32) -> bool {
+        let hold =
+            tick == 0 && self.opening_holds < OPENING_THINK_CAP_TICKS && !self.is_prepared();
+        self.opening_holds += u32::from(hold);
+        hold
     }
 
     #[cfg(test)]

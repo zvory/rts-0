@@ -142,3 +142,43 @@ fn shared_static_map_hint_does_not_keep_analysis_alive() {
         crate::ai_core::map_analysis::AiMapAnalysisKey::from_start(&start)
     );
 }
+
+#[test]
+fn prepare_does_the_map_analysis_that_the_first_decision_uses() {
+    use rts_sim::game::map::Map;
+    let players = [1, 2].map(|id| rts_sim::game::PlayerInit {
+        id,
+        team_id: id,
+        faction_id: "kriegsia".to_string(),
+        name: format!("Player {id}"),
+        color: "#123456".to_string(),
+        is_ai: true,
+    });
+    let map = Map::load_for_players("Classic", &[(1, 1), (2, 2)], 0).unwrap();
+    let metadata = Map::metadata_for_name("Classic").unwrap();
+    let game = Game::new_with_random_ai_profiles_and_map_metadata(&players, 0, map, metadata);
+    let start = game.start_payload();
+    let mut mirrored = 0;
+    for player in [1, 2] {
+        let mut ai = AiController::with_profile_id(player, JEFFS_AI_V1_1_ID);
+        ai.prepare(game.seed(), &start);
+        mirrored += usize::from(matches!(ai.mirror, Some(Some(_))));
+        let prepared = std::ptr::from_ref(ai.static_map_context.current().unwrap());
+        let commands = ai.think_at_cadence(
+            AiThinkContext {
+                own_lifetime_mined: Default::default(),
+                match_seed: game.seed(),
+                start: &start,
+                snapshot: &game.snapshot_for(player),
+                alive_player_ids: &[1, 2],
+                known_losses: Default::default(),
+                retreat_commands: Vec::new(),
+            },
+            true,
+        );
+        assert!(!commands.is_empty());
+        let used = std::ptr::from_ref(ai.static_map_context.current().unwrap());
+        assert_eq!(used, prepared, "player {player} analyzed the map again");
+    }
+    assert_eq!(mirrored, 1, "one of the two starts plays the mirrored frame");
+}

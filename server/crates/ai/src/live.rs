@@ -499,15 +499,7 @@ impl AiController {
         decision_due: bool,
     ) -> Vec<SimCommand> {
         self.select_for_match(context.match_seed);
-        if self.mirror.is_none() {
-            let on = crate::ai_core::profiles::is_jeff_v1_1(self.behavior_profile_id)
-                && !crate::ai_core::profiles::jeff_v1_1_feature_off("mirror");
-            self.mirror = Some(if on {
-                mirror::mirror_for(context.start, self.player)
-            } else {
-                None
-            });
-        }
+        self.resolve_mirror(context.start);
         if let Some(Some(mirror)) = self.mirror.clone() {
             return self.think_mirrored(&mirror, context, decision_due);
         }
@@ -527,6 +519,32 @@ impl AiController {
             _ => true,
         });
         commands
+    }
+
+    /// One-time match setup: picks the behavior and analyzes the map it will decide on. A host that
+    /// limits AI computing time calls this before it starts counting, so every start position gives
+    /// its first orders at the same time. Skipping it is safe; the first `think` then does the work.
+    pub fn prepare(&mut self, match_seed: u32, start: &StartPayload) {
+        self.select_for_match(match_seed);
+        self.resolve_mirror(start);
+        let start = match &self.mirror {
+            Some(Some(mirror)) => &*mirror.start,
+            _ => start,
+        };
+        self.static_map_context.get_or_analyze(start);
+    }
+
+    fn resolve_mirror(&mut self, start: &StartPayload) {
+        if self.mirror.is_some() {
+            return;
+        }
+        let on = crate::ai_core::profiles::is_jeff_v1_1(self.behavior_profile_id)
+            && !crate::ai_core::profiles::jeff_v1_1_feature_off("mirror");
+        self.mirror = Some(if on {
+            mirror::mirror_for(start, self.player)
+        } else {
+            None
+        });
     }
 
     /// Jeff's AI V1.1 (`mirror`) off the canonical start: decides on the map and snapshot mapped

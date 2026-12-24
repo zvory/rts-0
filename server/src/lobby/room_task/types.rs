@@ -49,6 +49,8 @@ pub(super) struct PreparedLiveMatch {
     pub(super) inits: Vec<rts_sim::game::PlayerInit>,
     pub(super) seed: u32,
     pub(super) match_run_id: String,
+    /// The bots, already analyzing the map while clients load.
+    pub(super) async_ai: Option<super::super::async_ai::AsyncAi>,
 }
 
 pub(super) const MAX_LOBBY_TEAMS: TeamId = 4;
