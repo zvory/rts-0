@@ -47,6 +47,12 @@ const MAX_PATH_TILES: u32 = 90;
 const ARRIVED_TILES: f32 = 1.5;
 /// Forest shot rule (`rts_rules::terrain::CONCEALMENT_SIGHT_DEPTH_TILES`).
 const FOREST_DEPTH_TILES: u32 = rts_rules::terrain::CONCEALMENT_SIGHT_DEPTH_TILES;
+/// `tfnear=1` (testing): only a Tank this close to the raider whose shot at it the trees block.
+const TREE_TILES: f32 = 16.0;
+
+fn param(name: &str, default: f32) -> f32 {
+    crate::ai_core::profiles::jeff_v1_1_param(name).unwrap_or(default)
+}
 
 /// `treefire`: each Tank taken over, by id.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -126,6 +132,15 @@ impl Ground<'_> {
     /// block; a shot may leave its starting forest but crosses at most `FOREST_DEPTH_TILES` forest
     /// tiles and never leaves forest it entered from open ground. The target tile may be forest.
     fn clear_shot(&self, from: (f32, f32), to: (f32, f32)) -> bool {
+        self.shot(from, to, true)
+    }
+
+    /// Whether trees are what stop the shot: clear over bare ground, blocked with the forest.
+    fn tree_blocked(&self, from: (f32, f32), to: (f32, f32)) -> bool {
+        self.shot(from, to, false) && !self.shot(from, to, true)
+    }
+
+    fn shot(&self, from: (f32, f32), to: (f32, f32), trees: bool) -> bool {
         let ts = self.map.tile_size.max(1) as f32;
         let start = self.tile(from);
         let target = self.tile(to);
@@ -146,7 +161,8 @@ impl Ground<'_> {
         let mut t_max_x = first(x0, start.0, step_x, t_delta_x);
         let mut t_max_y = first(y0, start.1, step_y, t_delta_y);
         let (mut tx, mut ty) = start;
-        let mut was_forest = self.forest(start);
+        let forest = |tile: (i32, i32)| trees && self.forest(tile);
+        let mut was_forest = forest(start);
         let mut entered_from_open = false;
         let mut depth = 0u32;
         for _ in 0..512 {
@@ -174,7 +190,7 @@ impl Ground<'_> {
             if (tx, ty) != target && self.opaque((tx, ty)) {
                 return false;
             }
-            let in_forest = self.forest((tx, ty));
+            let in_forest = forest((tx, ty));
             if in_forest {
                 entered_from_open |= !was_forest;
                 depth += 1;
@@ -355,6 +371,7 @@ pub(in crate::ai_core::decision) fn finish(
         .chain(memory.jeff_v1_1.home_duel.units())
         .chain(super::fb_face::kept(memory))
         .collect();
+    let trees_only = param("tfnear", 0.0) > 0.5;
     let mut fire = std::mem::take(&mut memory.jeff_v1_1.tree_fire);
 
     // Let go of Tanks whose raid is over or that the micro should take.
@@ -403,6 +420,11 @@ pub(in crate::ai_core::decision) fn finish(
             continue;
         };
         if has_shot(unit) {
+            continue;
+        }
+        if trees_only
+            && !(within(at(raider), at(unit), TREE_TILES) && ground.tree_blocked(at(unit), at(raider)))
+        {
             continue;
         }
         fire.tanks.insert(
