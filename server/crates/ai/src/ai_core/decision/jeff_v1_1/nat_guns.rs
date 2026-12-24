@@ -24,6 +24,16 @@
 //!   no more guns are trained or taken for it. On The River against Rush AI the line lost all 9-10
 //!   guns in most losses while the Depot never went down, and every other order for those guns was
 //!   stripped while Rush broke into the main (2026-12-23).
+//! - **Main first** (`ngmain`, testing, off): a raid on the main that the main's own fighters do not
+//!   beat, while nothing comes at the line, calls the line's guns to the raid; they go back to their
+//!   posts once the main has been clear for a few seconds. On Afrika (2v2) Rush AI's opening
+//!   Riflemen went past the natural into the main while four or five guns stood idle on the line and
+//!   five Riflemen at home would not take the fight (2026-12-24).
+//! - **Home line** (`nghome`, testing, off): with no line by then, an enemy gun in sight walking at
+//!   the main (nearer it than its own start, within `nghs` tiles) by `nghb` fires the defense at the
+//!   main instead: the guns stand `nghp` tiles out from it. Against Rush AI on Chokes, The River and
+//!   Crossroads the line never fired and the main's Riflemen fell back from the guns until its
+//!   Depot went down at 3:20-3:40 (2026-12-24).
 //! - **Watcher** (`ngwatcher`, testing, off): a free Rifleman standing on the enemy's walk to the
 //!   natural, `watch_tiles` walking steps out from the enemy start, to see the first gun earlier.
 
@@ -31,6 +41,7 @@ use super::*;
 use crate::ai_core::decision::geometry::{
     building_center, clamp_to_map, dist2, normalized_direction, squared, tile_center,
 };
+use crate::ai_core::decision::opening_rush::{estimate_trade, fighter};
 use crate::ai_core::observation::AiEntityState;
 use rts_rules::math::GameplayMath as _;
 use rts_sim::game::command::SimCommand as Command;
@@ -111,6 +122,50 @@ fn fall_lost() -> u32 {
 fn fall_on() -> bool {
     !super::off("ngfall")
 }
+/// `nghome`: a late sighting of a gun walking at the main fires the defense there (testing).
+fn home_on() -> bool {
+    !super::off("nghome")
+}
+fn home_by() -> u32 {
+    (param("nghb", 165.0).max(0.0) * config::TICK_HZ as f32) as u32
+}
+fn home_seen() -> f32 {
+    param("nghs", 40.0)
+}
+fn home_post() -> f32 {
+    param("nghp", 6.0)
+}
+/// `ngmain`: a raid on the main calls the line's guns to it (testing).
+fn main_on() -> bool {
+    !super::off("ngmain")
+}
+/// `ngmr`: enemy fighters this close to the main (and nearer it than the natural) raid it.
+fn main_raid_tiles() -> f32 {
+    param("ngmr", 16.0)
+}
+/// `ngmn`: at least this many of them.
+fn main_raid_min() -> usize {
+    param("ngmn", 3.0).max(1.0) as usize
+}
+/// `ngmt=1`: the guns come only when the main's own fighters do not beat the raid on the volley
+/// estimate. Off by default: on Afrika (2v2) the estimate gave five home Riflemen the fight against
+/// six raiders, and they never closed in.
+fn main_trade() -> bool {
+    param("ngmt", 0.0) > 0.0
+}
+/// `ngmg` (default 1): a raid on the main with guns in it is met by the line re-formed in front of
+/// the main, dug in, not by the guns walking into it: on Afrika (2v2) the called guns attack-moved
+/// into Rush AI's set-up guns and died one after another (s82, 2026-12-24).
+fn main_guns_line() -> bool {
+    param("ngmg", 1.0) > 0.0
+}
+/// The main's own fighters this close count against the raid.
+const MAIN_DEFENDER_TILES: f32 = 20.0;
+/// Called guns go back to the line once the main has been clear this long.
+const CALL_CLEAR_TICKS: u32 = config::TICK_HZ * 5;
+/// Called guns are re-sent when the raid has moved this far, or this often while not firing.
+const CALL_SHIFT_TILES: f32 = 4.0;
+const CALL_REORDER_TICKS: u32 = config::TICK_HZ * 2;
 /// The fallen line's guns walk this far out from the main toward the natural.
 const FALL_FRONT_TILES: f32 = 6.0;
 /// A Depot this close to the natural site's centre counts as down there.
@@ -152,6 +207,17 @@ pub(in crate::ai_core::decision) struct NatGunsMemory {
     meth_seen: Option<u32>,
     /// When the line fell back (`ngfall`); it takes no guns after that.
     fell: Option<u32>,
+    /// `ngmain`: when the guns were called to the main, the last tick a raid stood there, where
+    /// they were last sent and when, and how many calls there were.
+    called: Option<u32>,
+    call_seen: u32,
+    /// `nghome`: the line stands in front of the main, not the natural.
+    home: bool,
+    /// `ngmg`: the line stands in front of the main for now, against a raid there with guns.
+    home_now: bool,
+    call_to: Option<(i32, i32)>,
+    call_sent: u32,
+    calls: u32,
     /// Each enemy Rifleman and gun last seen: when and where (pixels), for its speed.
     sightings: BTreeMap<u32, (u32, i32, i32)>,
 }
@@ -379,6 +445,20 @@ pub(in crate::ai_core::decision) fn finish(
             state.seen = Some(((gun.x / ts) as i32, (gun.y / ts) as i32));
         }
     }
+    // `nghome`: no line yet, and a gun walking at the main fires it there.
+    if home_on() && state.fired.is_none() && tick <= home_by() {
+        let enemy = enemy_start(observation).map(|t| tile_center(t, observation.map.tile_size));
+        if let Some(gun) = observation.visible_enemies.iter().find(|e| {
+            e.kind == EntityKind::MachineGunner
+                && e.hp > 0
+                && dist2(e.x, e.y, main.0, main.1) <= squared(home_seen() * ts)
+                && enemy.is_none_or(|s| dist2(e.x, e.y, main.0, main.1) < dist2(e.x, e.y, s.0, s.1))
+        }) {
+            state.fired = Some(tick);
+            state.home = true;
+            state.seen = Some(((gun.x / ts) as i32, (gun.y / ts) as i32));
+        }
+    }
     let mut commands: Vec<Command> = Vec::new();
     // Watcher.
     let watching = watcher_on() && state.fired.is_none() && tick <= trigger_by();
@@ -479,7 +559,12 @@ pub(in crate::ai_core::decision) fn finish(
     state.lost += (before - state.guns.len()) as u32;
     // `ngfall`: a line losing guns with no Depot down at the natural covers nothing; its guns go
     // back to the main's front and to the other systems.
-    if fall_on() && state.fired.is_some() && state.fell.is_none() && state.lost >= fall_lost() {
+    if fall_on()
+        && !state.home
+        && state.fired.is_some()
+        && state.fell.is_none()
+        && state.lost >= fall_lost()
+    {
         let depot_down = state.natural.is_some_and(|nat| {
             observation.owned.iter().any(|b| {
                 b.kind == EntityKind::ResourceDepot
@@ -569,9 +654,81 @@ pub(in crate::ai_core::decision) fn finish(
         state.sent.remove(id);
         state.retired.insert(*id);
     }
+    // `ngmain`: the main first. A raid there the main's own fighters do not beat calls the guns.
+    let mut calling = false;
+    let mut home_now = false;
+    if main_on() && state.fired.is_some() && state.fell.is_none() && !state.guns.is_empty() {
+        let raid = main_raid(observation, &state, main, ts);
+        if let Some((_, true)) = raid.filter(|_| main_guns_line()) {
+            // Guns in the raid: the line forms in front of the main instead.
+            if state.called.is_none() {
+                state.called = Some(tick);
+                state.calls += 1;
+            }
+            state.call_seen = tick;
+            home_now = true;
+        } else if let Some((center, _)) = raid {
+            if state.called.is_none() {
+                state.called = Some(tick);
+                state.calls += 1;
+                state.call_to = None;
+            }
+            state.call_seen = tick;
+            let moved = state.call_to.is_none_or(|p| {
+                dist2(p.0 as f32, p.1 as f32, center.0, center.1) > squared(CALL_SHIFT_TILES * ts)
+            });
+            let due = tick.saturating_sub(state.call_sent) >= CALL_REORDER_TICKS;
+            let ids: Vec<u32> = state
+                .guns
+                .iter()
+                .copied()
+                .filter(|id| {
+                    own_guns
+                        .get(id)
+                        .is_some_and(|g| g.state != AiEntityState::Attack && (moved || due || g.state == AiEntityState::Idle))
+                })
+                .collect();
+            if !ids.is_empty() && (moved || due) {
+                commands.push(Command::AttackMove {
+                    units: ids,
+                    x: center.0,
+                    y: center.1,
+                    queued: false,
+                });
+                state.call_to = Some((center.0 as i32, center.1 as i32));
+                state.call_sent = tick;
+            }
+            calling = true;
+        } else if state.called.is_some() {
+            if tick.saturating_sub(state.call_seen) >= CALL_CLEAR_TICKS {
+                state.called = None;
+                state.call_to = None;
+                state.slots.clear();
+                state.sent.clear();
+            } else if state.home_now {
+                home_now = true;
+            } else {
+                calling = true;
+            }
+        }
+    }
+    // The line moving between the natural and the main takes new posts.
+    if home_now != state.home_now {
+        state.home_now = home_now;
+        state.slots.clear();
+        state.sent.clear();
+        state.facing = None;
+    }
     // Posts: a line `post_out` tiles out from the natural, across the way the enemy comes at it:
     // toward the enemy fighters in sight within `FACE_TILES` of it, else down the walk field.
-    if let (false, Some(nat)) = (state.guns.is_empty(), state.natural) {
+    let at_main = state.home || home_now;
+    let anchor = if at_main {
+        Some((main.0 as i32, main.1 as i32))
+    } else {
+        state.natural
+    };
+    let out = if at_main { home_post() } else { post_out() };
+    if let (false, false, Some(nat)) = (calling, state.guns.is_empty(), anchor) {
         let nat = (nat.0 as f32, nat.1 as f32);
         let near: Vec<(f32, f32)> = observation
             .visible_enemies
@@ -632,10 +789,7 @@ pub(in crate::ai_core::decision) fn finish(
             state.faced_at = tick;
             state.slots.clear();
         }
-        let front = (
-            nat.0 + dir.0 * post_out() * ts,
-            nat.1 + dir.1 * post_out() * ts,
-        );
+        let front = (nat.0 + dir.0 * out * ts, nat.1 + dir.1 * out * ts);
         let across = (-dir.1, dir.0);
         let n = guns().max(1);
         let points: Vec<(i32, i32)> = (0..n)
@@ -730,7 +884,7 @@ pub(in crate::ai_core::decision) fn finish(
     decision.trace.notes.insert(
         0,
         format!(
-            "natguns fired={} seen={} meth={} watch={} watcher={}{} guns={} q={} adopted={} lost={} retired={} fell={}",
+            "natguns fired={} seen={} meth={} watch={} watcher={}{} guns={} q={} adopted={} lost={} retired={} fell={} called={} calls={} home={} rd={}",
             state.fired.map_or("-".to_string(), |t| t.to_string()),
             state.seen.map_or("-".to_string(), |s| format!("{},{}", s.0, s.1)),
             state.meth_seen.map_or("-".to_string(), |t| t.to_string()),
@@ -743,9 +897,92 @@ pub(in crate::ai_core::decision) fn finish(
             state.lost,
             state.retired.len(),
             state.fell.map_or("-".to_string(), |t| t.to_string()),
+            state.called.map_or("-".to_string(), |t| t.to_string()),
+            state.calls,
+            state.home,
+            memory.raid_defense.note,
         ),
     );
     memory.jeff_v1_1.nat_guns = state;
+}
+
+/// `ngmain`: the centre of a raid on the main that the main's own fighters do not beat, while
+/// nothing comes at the line. Raiders are enemy fighters within `ngmr` tiles of the main and nearer
+/// it than the natural; the main's side is every other fighter of Jeff's near it.
+fn main_raid(
+    observation: &AiObservation,
+    state: &NatGunsMemory,
+    main: (f32, f32),
+    ts: f32,
+) -> Option<((f32, f32), bool)> {
+    let armed = |e: &AiEntitySummary| {
+        e.hp > 0
+            && e.kind.is_unit()
+            && !matches!(e.kind, EntityKind::Worker | EntityKind::Golem)
+            && rts_rules::combat::default_weapon_profile(e.kind).is_some()
+    };
+    let nat = state.natural.map(|n| (n.0 as f32, n.1 as f32));
+    let raiders: Vec<&AiEntitySummary> = observation
+        .visible_enemies
+        .iter()
+        .filter(|e| {
+            armed(e)
+                && dist2(e.x, e.y, main.0, main.1) <= squared(main_raid_tiles() * ts)
+                && nat.is_none_or(|n| dist2(e.x, e.y, main.0, main.1) < dist2(e.x, e.y, n.0, n.1))
+        })
+        .collect();
+    if raiders.len() < main_raid_min() {
+        return None;
+    }
+    // Something coming at the line keeps it there.
+    if let Some(n) = nat {
+        let reach = squared((post_out() + FIGHT_TILES) * ts);
+        if observation
+            .visible_enemies
+            .iter()
+            .any(|e| armed(e) && dist2(e.x, e.y, n.0, n.1) <= reach && !raiders.iter().any(|r| r.id == e.id))
+        {
+            return None;
+        }
+    }
+    if main_trade() {
+        let meth = observation
+            .upgrades
+            .contains(&UpgradeKind::Methamphetamines);
+        let ours: Vec<_> = observation
+        .owned
+        .iter()
+        .filter(|u| {
+            armed(u)
+                && u.is_complete
+                && !state.guns.contains(&u.id)
+                && dist2(u.x, u.y, main.0, main.1) <= squared(MAIN_DEFENDER_TILES * ts)
+        })
+        .filter_map(|u| fighter(u, meth, false))
+        .collect();
+        let dug_from = crate::ai_core::decision::opening_rush::EARLIEST_ENTRENCHMENT_TICK;
+        let theirs: Vec<_> = raiders
+            .iter()
+            .filter_map(|e| {
+                fighter(e, false, observation.tick >= dug_from && e.state != AiEntityState::Move)
+            })
+            .collect();
+        let trade = estimate_trade(&ours, &theirs, 0);
+        if trade.units_killed >= theirs.len() && trade.value_lost <= trade.value_killed {
+            return None;
+        }
+    }
+    let n = raiders.len() as f32;
+    let guns = raiders
+        .iter()
+        .any(|e| matches!(e.kind, EntityKind::MachineGunner | EntityKind::AntiTankGun));
+    Some((
+        (
+            raiders.iter().map(|e| e.x).sum::<f32>() / n,
+            raiders.iter().map(|e| e.y).sum::<f32>() / n,
+        ),
+        guns,
+    ))
 }
 
 /// Whether the gun line stands guard on the natural site: at least `COVER_GUNS` of the defense's
@@ -759,7 +996,7 @@ pub(in crate::ai_core::decision) fn covering(
         return false;
     }
     let state = &memory.jeff_v1_1.nat_guns;
-    if state.fired.is_none() {
+    if state.fired.is_none() || state.home {
         return false;
     }
     let ts = observation.map.tile_size as f32;
