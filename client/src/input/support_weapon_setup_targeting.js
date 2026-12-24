@@ -10,7 +10,7 @@ export function supportWeaponSetupTargets(weapons, rawTarget, tileSize = 32) {
   const list = Array.isArray(weapons) ? weapons : [];
   if (!finitePoint(rawTarget) || !(tileSize > 0)) return literalTargets(list, rawTarget);
   const observers = list.filter((e) => e?.kind === KIND.BINOCULARS && finitePoint(e));
-  if (observers.length) {
+  if (observers.length && !list.some(e => e?.kind === KIND.ANTI_TANK_GUN)) {
     const cx = observers.reduce((sum,e) => sum + e.x, 0) / observers.length;
     const cy = observers.reduce((sum,e) => sum + e.y, 0) / observers.length;
     const dx = rawTarget.x - cx, dy = rawTarget.y - cy;
@@ -41,7 +41,7 @@ export function supportWeaponSetupTargets(weapons, rawTarget, tileSize = 32) {
   const dy = rawTarget.y - centroid.y;
   const distance = Math.hypot(dx, dy);
   const convergeEnd = SETUP_CONVERGENCE_END_TILES * tileSize;
-  if (!(distance > convergeEnd)) return literalTargets(list, rawTarget);
+  if (distance <= convergeEnd && !observers.length) return literalTargets(list, rawTarget);
 
   const forwardFacing = Math.atan2(dy, dx);
   const convergence = smoothstep(remap01(
@@ -57,8 +57,8 @@ export function supportWeaponSetupTargets(weapons, rawTarget, tileSize = 32) {
   const fanAngleById = rankedFanAngles(guns, forwardFacing);
   const rayLength = SETUP_RAY_LENGTH_TILES * tileSize;
 
-  return list.map((weapon) => {
-    if (weapon?.kind !== KIND.ANTI_TANK_GUN || !finitePoint(weapon)) {
+  const targets = list.map((weapon) => {
+    if (distance <= convergeEnd || weapon?.kind !== KIND.ANTI_TANK_GUN || !finitePoint(weapon)) {
       return { id: weapon?.id, x: rawTarget.x, y: rawTarget.y };
     }
     const literalFacing = Math.atan2(rawTarget.y - weapon.y, rawTarget.x - weapon.x);
@@ -71,6 +71,21 @@ export function supportWeaponSetupTargets(weapons, rawTarget, tileSize = 32) {
       facing,
     };
   });
+  if (observers.length) {
+    const ranked = lateralOrder(guns, forwardFacing);
+    const byId = new Map(targets.map(target => [target.id, target]));
+    lateralOrder(observers, forwardFacing).forEach((observer, index) => {
+      const rank = observers.length === 1 ? Math.floor((guns.length - 1) / 2)
+        : Math.round(index * (guns.length - 1) / (observers.length - 1));
+      const gun = ranked[rank];
+      const target = byId.get(gun.id);
+      const facing = target.facing ?? Math.atan2(target.y - gun.y, target.x - gun.x);
+      Object.assign(byId.get(observer.id), {
+        facing, x: observer.x + (target.x - gun.x), y: observer.y + (target.y - gun.y),
+      });
+    });
+  }
+  return targets;
 }
 
 export function supportWeaponsWithSetupTargets(weapons, rawTarget, tileSize = 32) {
@@ -82,14 +97,18 @@ export function supportWeaponsWithSetupTargets(weapons, rawTarget, tileSize = 32
   });
 }
 
-function rankedFanAngles(guns, forwardFacing) {
+function lateralOrder(guns, forwardFacing) {
   const rightX = -Math.sin(forwardFacing);
   const rightY = Math.cos(forwardFacing);
-  const ranked = guns.slice().sort((left, right) => {
+  return guns.slice().sort((left, right) => {
     const leftProjection = left.x * rightX + left.y * rightY;
     const rightProjection = right.x * rightX + right.y * rightY;
     return leftProjection - rightProjection || left.id - right.id;
   });
+}
+
+function rankedFanAngles(guns, forwardFacing) {
+  const ranked = lateralOrder(guns, forwardFacing);
   const angles = new Map();
   for (let index = 0; index < ranked.length; index += 1) {
     const normalized = ranked.length === 1 ? 0 : (index / (ranked.length - 1)) * 2 - 1;
