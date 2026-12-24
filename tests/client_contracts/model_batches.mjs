@@ -2,6 +2,7 @@ import { isDiscipleKind } from "../../client/src/protocol.js";
 import { groupDiscipleParts } from "../../client/src/renderer/disciple_parts.js";
 import { mergeGeometries } from "../../client/assets/experiments/rifleman-live-3d/three/utils/BufferGeometryUtils.js";
 import { VehicleBatches } from "../../client/src/renderer/vehicle_batches.js";
+import { ModelGroups } from "../../client/src/renderer/model_groups.js";
 import { createModelLighting, MODEL_CAMERA_ELEVATION } from "../../client/src/renderer/model_lighting.js";
 import { frameStripShadowOverrides } from "../../client/src/renderer/frame_strip_shadow_overrides.js";
 import { DEFAULT_MAP_SUN } from "../../client/src/config.js";
@@ -224,7 +225,8 @@ for (const [kind, build, limit] of repeatedModels) {
   assert.deepEqual(actual.rows, expected.rows);
   assert.deepEqual(actual.parts, expected.parts);
 }
-const lighting = createModelLighting(T, new T.Scene());
+const scene = new T.Scene();
+const lighting = createModelLighting(T, scene);
 const classic = { azimuthDegrees: 315, elevationDegrees: 35 };
 const low = { azimuthDegrees: 90, elevationDegrees: 10 };
 for (const sun of [classic, low, { azimuthDegrees: 180, elevationDegrees: 89 }, undefined, classic]) {
@@ -244,6 +246,25 @@ for (const sun of [classic, low, { azimuthDegrees: 180, elevationDegrees: 89 }, 
   for (const { id } of entities) {
     assert.deepEqual(overrides.get(id), { volumes: [], model: true }, id + " uses mesh shadows at every elevation");
   }
+}
+
+// Lab imports can switch lighting while the same model page is still resident.
+{
+  const groups = new ModelGroups(ModelBatches, T, scene, new T.OrthographicCamera(), 80);
+  const page = groups.create();
+  const [sky, key, fill] = page.scene.children;
+  const shadow = key.shadow;
+  for (const night of [false, true, false]) {
+    assert.equal(lighting.sync(classic, night), !night);
+    groups.start(page);
+    assert.equal(key.shadow, shadow);
+    assert.equal(sky.groundColor.getHex(), night ? 0xb5a58d : 0x403b38);
+    assert.equal(fill.color.getHex(), night ? 0xe5efff : 0xb7d4f3);
+    assert.equal(key.color.getHex(), night ? 0xebeefe : 0xffecd4);
+    assert.deepEqual([sky.intensity, key.intensity, fill.intensity],
+      night ? [3.7, 2.4, 2.6] : [1.35, 4.3, 0.6]);
+  }
+  page.destroy();
 }
 
 console.log("Model batch slots, map sunlight, capacity, reuse and teardown passed");
