@@ -232,7 +232,8 @@ mod tests {
             &[
                 EntityKind::Rifleman,
                 EntityKind::MachineGunner,
-                EntityKind::Panzerfaust
+                EntityKind::Panzerfaust,
+                EntityKind::Binoculars,
             ]
         );
         assert_eq!(
@@ -255,6 +256,12 @@ mod tests {
         );
 
         assert!(train_requirement_met(EntityKind::Rifleman, &[]));
+        assert!(!train_requirement_met(EntityKind::Binoculars, &[]));
+        assert!(train_requirement_met(
+            EntityKind::Binoculars,
+            &[EntityKind::TrainingCentre]
+        ));
+        assert_eq!(cost(EntityKind::Binoculars), (50, 50));
         assert!(train_requirement_met(EntityKind::Panzerfaust, &[]));
         assert!(!train_requirement_met(EntityKind::MachineGunner, &[]));
         assert!(!train_requirement_met(EntityKind::MortarTeam, &[]));

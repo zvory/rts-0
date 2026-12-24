@@ -488,9 +488,9 @@ await withFakeDocument(async () => {
     "LabPanel spawn palette excludes the ability-only Kriegsia Scout Plane",
   );
   assert(
-    STATS[KIND.BARRACKS].trains.length === 3 &&
-      labSpawnUnitKindsForFaction(DEFAULT_FACTION_ID).includes(KIND.PANZERFAUST),
-    "LabPanel exposes the standalone Panzerfaust unit from the Barracks catalog",
+    STATS[KIND.BARRACKS].trains.length === 4 &&
+      [KIND.BINOCULARS, KIND.PANZERFAUST].every(kind => labSpawnUnitKindsForFaction(DEFAULT_FACTION_ID).includes(kind)),
+    "LabPanel exposes Binoculars and Panzerfaust units from the Barracks catalog",
   );
   assertDeepEqual(
     labSpawnUnitKindsForFaction("ekat"),

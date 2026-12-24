@@ -104,7 +104,7 @@ replays, Lab sessions, and the Map Editor retain their wider overview ranges.
 
 Matches and Lab require live Three.js models for the Worker, Tank, Scout Car,
 Command Car, Scout Plane, Anti-Tank Gun, Mortar, Artillery, Rocket Launcher, Rifleman,
-Machine Gunner and Panzerfaust, plus the Sword Disciple, Bow Novice, Wind Adept,
+Binoculars, Machine Gunner and Panzerfaust, plus the Sword Disciple, Bow Novice, Wind Adept,
 Magic Adept and War Adept. Masters retain their sprites.
 The Map Editor skips unit models, unit textures and building atlases. In matches and Lab,
 the worker loads every model family before reporting readiness. A failed model import or

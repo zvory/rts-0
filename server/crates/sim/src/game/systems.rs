@@ -253,6 +253,7 @@ pub(crate) fn run_tick(
             tick,
             smokes,
             ability_runtime,
+            Some(fog),
         );
     });
     coordinator.begin_pathing_diagnostics("promote_queued_orders", entities);

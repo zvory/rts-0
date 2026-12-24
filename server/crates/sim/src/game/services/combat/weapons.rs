@@ -143,6 +143,10 @@ pub(super) fn tick_deployed_weapon_setup(
     if !requires_weapon_setup(e.kind) {
         return;
     }
+    if e.kind == EntityKind::Binoculars {
+        e.tick_binoculars();
+        return;
+    }
     rotate_support_weapon_toward_setup_facing(e, turn_allowed);
     maybe_begin_support_weapon_setup_after_alignment(e);
     e.tick_weapon_setup();

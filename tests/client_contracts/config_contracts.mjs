@@ -236,7 +236,8 @@ import { CommandInteraction } from "../../client/src/command_interaction.js";
     "Panzerfaust shot stats and timing mirror server",
   );
   assert(
-    STATS[KIND.BARRACKS].trains.length === 3 &&
+    STATS[KIND.BARRACKS].trains.length === 4 &&
+      trainableUnitsForFaction("kriegsia", KIND.BARRACKS).includes(KIND.BINOCULARS) &&
       STATS[KIND.BARRACKS].trains.includes(KIND.PANZERFAUST) &&
       trainableUnitsForFaction("kriegsia", KIND.BARRACKS).includes(KIND.PANZERFAUST),
     "Barracks exposes the standalone Panzerfaust unit",

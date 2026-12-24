@@ -18,6 +18,7 @@ function box(entity = unit, facing = 0, scale = 1, trench = false, mounted = fal
 assert.equal(box({ ...unit, shotReveal: true }), undefined);
 assert.equal(box({ ...unit, visionOnly: true }), undefined);
 const rifle = box();
+assert.deepEqual(box({ ...unit, kind: "binoculars" }, Math.PI / 3), rifle, "scanning keeps the Rifleman click area");
 assert.deepEqual(box(unit, Math.PI), rifle, "a weapon swing keeps the same click area");
 assert.deepEqual(box(unit, 0, 2).slice(2), rifle.slice(2).map(x => 2 * x));
 const gunner = { ...unit, kind: "machine_gunner" };

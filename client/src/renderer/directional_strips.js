@@ -33,6 +33,7 @@ export function _vehicleFrameStrip(entity) {
 export function _infantryFrameStrip(entity, renderContext) {
   const context = renderContext ?? this._unitRenderContexts?.get(entity?.id) ?? {};
   switch (entity?.kind ?? KIND.RIFLEMAN) {
+    case KIND.BINOCULARS:
     case KIND.RIFLEMAN: return { strip: scaledRifleman };
     case KIND.MACHINE_GUNNER: {
       const trench = context.occupiedTrench || Number(entity.occupiedTrenchId) > 0;

@@ -108,7 +108,7 @@ export function _issueTargetedCommand(p, ev = {}) {
     if (!world) return false;
     const supportWeapons = selectedOwnSupportWeaponEntities(this);
     if (supportWeapons.length > 0) {
-      const queued = !!ev.shiftKey;
+      const queued = !!ev.shiftKey || setupPreviewQueued(this, clientIntent(this));
       this.commandInteraction.issueCommand(cmd.setupAntiTankGuns(
         supportWeapons.map((e) => e.id),
         world.x,
@@ -584,7 +584,7 @@ export function _selectedOwnAntiTankGunIds() {
 function selectedOwnSupportWeaponEntities(input) {
   return selectedEntities(input.state)
     .filter((e) => ownOwner(input.state, e.owner, input.controlPolicy) && (
-      e.kind === KIND.ANTI_TANK_GUN ||
+      e.kind === KIND.BINOCULARS || e.kind === KIND.ANTI_TANK_GUN ||
       e.kind === KIND.ARTILLERY));
 }
 
@@ -797,7 +797,7 @@ export function _refreshAntiTankGunSetupPreview() {
   const guns = this.state
     .selectedEntities()
     .filter((e) => ownOwner(this.state, e.owner, this.controlPolicy) && (
-      e.kind === KIND.ANTI_TANK_GUN ||
+      e.kind === KIND.BINOCULARS || e.kind === KIND.ANTI_TANK_GUN ||
       e.kind === KIND.ARTILLERY))
     .map((e) => supportWeaponSetupPreviewEntity(plannedEntityForIntent(intent, e), setupPreviewQueued(this, intent)));
   if (guns.length === 0) {

@@ -21,13 +21,27 @@ function sampleClip(root, clip) {
 
 // Bake the existing rigid clips in model coordinates, without entity yaw.
 // Subdivide authored intervals to limit error when interpolating rotations.
-export function bakeClips(T, human, clips, shoes, muzzle, kit, gunner, gestures) {
+export function bakeClips(T, human, clips, shoes, muzzle, kit, gunner, gestures, glasses) {
   // Keep interpolants to reconstruct the final pose when a visible soldier dies.
   const actions = new Map(clips.map(clip => [clip.name, {
     duration: clip.duration,
     once: gunner && ["setup", "shoot", "trench"].includes(clip.name),
     sample: sampleClip(human, clip),
   }]));
+  if (glasses) {
+    const idle = actions.get("idle").sample;
+    const run = actions.get("run");
+    const stride = run.sample;
+    actions.clear();
+    actions.set("run", { duration: run.duration, sample(time) {
+      stride(time);
+      glasses(0, Math.sin(time * 4 * Math.PI / run.duration));
+    } });
+    actions.set("focus", { duration: 1, once: true, steps: 60, sample(lift) {
+      idle(.1);
+      glasses(lift);
+    } });
+  }
   const { tube, head } = kit ?? {};
   const BODY = 1, TUBE = 2, HEAD = 4, FLASH = 8, TRIPOD = 16, LEGS = 32, SMOKE = 64;
   function group(node) {
