@@ -372,6 +372,9 @@ pub(in crate::ai_core::decision) fn finish(
         .chain(super::fb_face::kept(memory))
         .collect();
     let trees_only = param("tfnear", 0.0) > 0.5;
+    // `tfmax=N` (testing): more raiders than this is an attack for the army, not a raid.
+    let max_raiders = param("tfmax", 0.0).max(0.0) as usize;
+    let attack = max_raiders > 0 && raiders.len() > max_raiders;
     let mut fire = std::mem::take(&mut memory.jeff_v1_1.tree_fire);
 
     // Let go of Tanks whose raid is over or that the micro should take.
@@ -392,6 +395,9 @@ pub(in crate::ai_core::decision) fn finish(
                     && tick.saturating_sub(taken.seen) <= LOST_TICKS
             })
     });
+    if attack {
+        fire.tanks.clear();
+    }
 
     // Tanks with no shot at any enemy Tank near a raider they could answer.
     let taken_now: BTreeSet<u32> = fire.tanks.keys().copied().collect();
@@ -399,6 +405,7 @@ pub(in crate::ai_core::decision) fn finish(
         unit.kind == EntityKind::Tank
             && unit.is_complete
             && unit.hp > 0
+            && !attack
             && !taken_now.contains(&unit.id)
             && !reserved.contains(&unit.id)
     }) {
