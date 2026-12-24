@@ -959,6 +959,15 @@ pub(super) fn issue_expansion_containment_wave(
                     } else {
                         hold_containment_tanks(actions, observation, memory, tanks.iter().copied());
                     }
+                } else if let Some(at) = jeff_v1_1::push::close_in(
+                    observation,
+                    memory,
+                    live_jeff && push_uses_available_armor,
+                    contact_target,
+                ) {
+                    // `pushclose` (testing): see `push::close_in`.
+                    memory.containment.stationary_since = None;
+                    actions::attack_move_units(actions, tanks.iter().copied(), at.0, at.1);
                 } else if endgame_search_active {
                     memory.endgame_search_waypoint =
                         (memory.endgame_search_waypoint + 1) % ENDGAME_SEARCH_OFFSETS.len();

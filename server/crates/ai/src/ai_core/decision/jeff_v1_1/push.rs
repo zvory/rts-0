@@ -1339,6 +1339,31 @@ fn enemy_army(observation: &AiObservation, memory: &AiDecisionMemory) -> f32 {
         .sum()
 }
 
+/// `pushclose` (testing): where a push that stopped on contact but has nothing in range closes in.
+///
+/// The push stops once an enemy Tank or anti-Tank unit is within `contact_stop_tiles` (18) of it,
+/// and its Tanks then shoot only what stands inside their 14-tile reach, else hold. On Crossroads as
+/// player 2 against Pressure AI (s81) the launched push of 9 Tanks, worth 6,810 against 1,580 of
+/// enemy fighters remembered, held at (72,36) for 80 s with Pressure's Tanks and Panzerfausts 14-18
+/// tiles off, while Pressure (five bases to Jeff's three) built back to 6,210 and beat it. With the
+/// push worth at least `pcl` (default 2) times every enemy fighter remembered, it attack-moves onto
+/// the unit it stopped for.
+pub(in crate::ai_core::decision) fn close_in(
+    observation: &AiObservation,
+    memory: &AiDecisionMemory,
+    live: bool,
+    contact: Option<u32>,
+) -> Option<(f32, f32)> {
+    if !live || super::off("pushclose") {
+        return None;
+    }
+    let enemy = observation
+        .visible_enemies
+        .iter()
+        .find(|enemy| Some(enemy.id) == contact && enemy.hp > 0)?;
+    (value_lead(observation, memory) >= super::param("pcl", 2.0)).then_some((enemy.x, enemy.y))
+}
+
 /// `svalue` (testing): the push's own value over every enemy fighter remembered.
 pub(in crate::ai_core::decision) fn value_lead(
     observation: &AiObservation,
