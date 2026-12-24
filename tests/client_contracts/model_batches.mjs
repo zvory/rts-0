@@ -1,7 +1,7 @@
 import { isDiscipleKind } from "../../client/src/protocol.js";
 import { groupDiscipleParts } from "../../client/src/renderer/disciple_parts.js";
 import { mergeGeometries } from "../../client/assets/experiments/rifleman-live-3d/three/utils/BufferGeometryUtils.js";
-import { VehicleBatches } from "../../client/src/renderer/vehicle_batches.js";
+import { posedGroupMatrix, VehicleBatches } from "../../client/src/renderer/vehicle_batches.js";
 import { ModelGroups } from "../../client/src/renderer/model_groups.js";
 import { createModelLighting, MODEL_CAMERA_ELEVATION } from "../../client/src/renderer/model_lighting.js";
 import { frameStripShadowOverrides } from "../../client/src/renderer/frame_strip_shadow_overrides.js";
@@ -149,6 +149,10 @@ import { ModelBatches, MODEL_BATCH_CAPACITY } from "../../client/src/renderer/mo
       const instance = { model };
       casters.clear();
       models.push(model.root, "rocket_launcher", instance, false, shadow);
+      const [lampBase] = model.lights;
+      const posed = posedGroupMatrix(lampBase).clone();
+      lampBase.updateWorldMatrix(true, false);
+      assert.deepEqual(posed, lampBase.matrixWorld, "rocket truck lamp pose");
       assert.equal(casters.size, count, "flash masks retain a separate identity per visible truck part");
     }
     models.prepareBatches();
