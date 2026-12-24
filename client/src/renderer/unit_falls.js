@@ -1,3 +1,4 @@
+import { drawCoals } from "./night_fire.js";
 import { updateItemRadiance } from "./item_radiance.js";
 import { KIND } from "../protocol.js";
 
@@ -30,6 +31,9 @@ export function unitFallsFor(renderer) {
       return true;
     },
     reset() {
+      renderer.coals?.destroy();
+      renderer.coals = null;
+      renderer.nightBurns?.clear();
       for (const [id, entry] of pending) finish(id, entry);
       for (const instance of pool()?.values() ?? []) instance.lastPose = null;
     },
@@ -48,6 +52,12 @@ export function unitFallsFor(renderer) {
         if (live) {
           entry.pose = instance.lastPose;
           continue;
+        }
+        if (renderer._night && !entry.quiet && entry.start === null &&
+            [KIND.TANK, KIND.SCOUT_CAR, KIND.ROCKET_LAUNCHER].includes(pose.kind)) {
+          const { x, y } = instance.container;
+          const scale = pose.kind === KIND.TANK ? 1 : pose.kind === KIND.SCOUT_CAR ? .68 : .89;
+          (renderer.nightBurns ??= new Map()).set(id, { x, y, start: now, facing: pose.facing ?? 0, scale });
         }
         entry.start ??= now;
         instance.lastPose = null;
@@ -75,6 +85,7 @@ export function unitFallsFor(renderer) {
         }
         renderer._seen.liveUnitRigs.add(id);
       }
+      if (renderer._night) drawCoals(renderer, now);
     },
   };
 }

@@ -617,9 +617,11 @@ Sent when a live match begins and when replay playback is rebuilt, including aft
     // tile per two absolute elevation levels, capped at four; zero-sight buildings stay visionless,
     // and elevation does not block sight or alter combat LOS.
     elevation?: number[],
-    // Required when elevation varies and optional on flat maps. Azimuth is compass degrees in map space
+    // Required for daytime relief. Optional on flat maps and at night. Azimuth is compass degrees in map space
     // (0=north/-Y, 90=east); elevation is degrees above the horizon; warmth is 0-100.
     sun?: { azimuthDegrees: u16, elevationDegrees: u8, warmth: u8 },
+    night?: bool,         // defaults to false
+    moonDirection?: u16,  // compass degrees from north, clockwise, 0–359, default 315
     // All neutral resource nodes (static, never move). Sent so the client can
     // render them on the minimap before fog-of-war reveals them.
     resources: [ { id: u32, kind: "steel"|"oil", x: f32, y: f32, golden?: boolean } ],
@@ -1664,6 +1666,8 @@ POST /api/map-handoffs
     terrain: u8[],
     elevation: u8[],
     sun?: { azimuthDegrees: u16, elevationDegrees: u8, warmth: u8 },
+    night?: bool,         // defaults to false
+    moonDirection?: u16,  // compass degrees from north, clockwise, 0–359, default 315
     starts: LabMapTile[],
     baseSites: { x: u32, y: u32, steelPatches: u32, oilPatches: u32, goldenSteelPatches?: u32, goldenOilPatches?: u32 }[],
     doodads: { id: u32, typeId: string, x: u32, y: u32, color?: string }[],
@@ -1684,9 +1688,15 @@ POST /api/map-handoffs/{handoffId}
 ```
 `AuthoredMapV10` declares independent `width` and `height` tile dimensions, whose product must
 exactly match the row-major terrain body. Its optional `elevation` digit rows must have the same
-shape. Varying elevation requires a `sun` record (`azimuthDegrees` 0–359,
-`elevationDegrees` 1–89, `warmth` 0–100); flat maps may also include one to opt into authored
-atmosphere and directional unit shadows. `sun` is presentation-only; local elevation direction affects
+shape. Daytime maps with varying elevation require a `sun` record (`azimuthDegrees` 0–359,
+`elevationDegrees` 1–89, `warmth` 0–100). Night maps can omit `sun` even with varying elevation. Flat maps may include `sun` to opt into authored
+atmosphere and directional unit shadows. The optional top-level fields `"night": true` and
+`"moonDirection": 90` select a night scene with the moon to the east. Night defaults to false.
+Moon direction must be an integer from 0 to 359 degrees clockwise from map north and defaults to
+315 (northwest). The editor can preserve a moon direction while a map is set to daytime. These
+fields round-trip through Lab drafts and checkpoints, participate in map identity, and must match
+on both sides of an editor handoff. Omitting them preserves existing daytime map hashes.
+Lighting has no effect on visibility, movement, or combat. Local elevation direction affects
 authoritative movement speed as defined in `balance.md`. The schema also has flat `startLocations`, `baseSites`, and required
 `doodads`, `forestSpans`, `concealmentTiles`, `noVehicleTiles`, `noBuildingTiles`,
 `noEntrenchmentTiles`, `damageReductionTiles`, and `slowMovementTiles` arrays. A forest span is the compact encoding of the first-class composite

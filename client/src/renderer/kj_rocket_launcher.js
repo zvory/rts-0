@@ -264,5 +264,5 @@ export function build(T, kind, mergeGeometries) {
     flash.visible = wreckMs == null && fire > 0.84;
     flash.position.x = rounds[Math.max(0, spent - 1)].position.x;
   }
-  return { root, update };
+  return { root, lights: [chassis, 7.1, 11, 23], update };
 }

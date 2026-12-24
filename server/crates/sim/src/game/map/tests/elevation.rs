@@ -32,7 +32,25 @@ fn authored_relief_requires_valid_sun_and_round_trips_it() {
         75
     );
 
+    assert!(!map.night);
+    assert_eq!(map.moon_direction, 315);
+    authored["night"] = serde_json::json!(true);
+    authored["moonDirection"] = serde_json::json!(0);
+    let night = Map::from_authored_json(1, &authored.to_string(), 0).unwrap();
+    assert!(night.night);
+    assert_eq!(night.moon_direction, 0);
+    assert_ne!(night.materialized_hash(), map.materialized_hash());
+    authored["moonDirection"] = serde_json::json!(360);
+    assert!(Map::from_authored_json(1, &authored.to_string(), 0)
+        .unwrap_err()
+        .contains("moonDirection"));
+    authored.as_object_mut().unwrap().remove("moonDirection");
     authored.as_object_mut().unwrap().remove("sun");
+    let moonlit = Map::from_authored_json(1, &authored.to_string(), 0)
+        .expect("moonlit relief may omit daytime sun");
+    assert_eq!(moonlit.elevation, map.elevation);
+    assert_eq!(moonlit.moon_direction, 315);
+    authored["night"] = serde_json::json!(false);
     let error = Map::from_authored_json(1, &authored.to_string(), 0)
         .expect_err("varying elevation without sun must be rejected");
     assert!(error.contains("must specify sun"));

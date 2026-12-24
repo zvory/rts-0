@@ -911,8 +911,9 @@ impl RoomTask {
             return;
         }
 
-        let prior_roster = matches!(&op, LabClientOp::ImportScenario { .. })
-            .then(|| self.live_game().map(Game::player_inits))
+        let start_metadata = |game: &Game| (game.player_inits(), game.lab_map_lighting());
+        let prior_start = matches!(&op, LabClientOp::ImportScenario { .. })
+            .then(|| self.live_game().map(start_metadata))
             .flatten();
         let mut refresh_snapshot_after_result = false;
         let result = match op {
@@ -951,7 +952,7 @@ impl RoomTask {
             self.send_lab_result_to(player_id, result);
             if imported_setup {
                 self.ground_decal_request_times.clear();
-                if prior_roster != self.live_game().map(Game::player_inits) {
+                if prior_start != self.live_game().map(start_metadata) {
                     self.send_lab_start_payloads_to_all(true);
                 }
             }

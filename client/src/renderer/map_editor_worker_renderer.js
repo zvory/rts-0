@@ -65,6 +65,8 @@ export class MapEditorWorkerRenderer {
         terrain: update.terrain,
         elevation: update.elevation,
         sun: update.sun,
+        night: update.night,
+        moonDirection: update.moonDirection,
       });
     } else {
       this.renderer.updateStaticTerrainTiles(update.changes);

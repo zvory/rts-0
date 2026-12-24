@@ -407,6 +407,7 @@ export class Renderer {
 
   present(nowMs = this.visualNow()) {
     if (this._destroyed) throw new Error("Cannot present a destroyed Pixi renderer.");
+    if (this._night) this._night.now = nowMs;
     updateTerrainMaterials(this, nowMs);
     this._sandLayer?.update(nowMs);
     const present = () => presentBattlefield(this);
@@ -603,6 +604,7 @@ export class Renderer {
     onGroundDecalsStaged = null,
   } = {}) {
     this._beginRenderFrame();
+    this._night?.beginFrame();
     reconcileGrassLayer(this, visualGrassTechnique);
     reconcileShorelineLayer(this, visualShorelineTechnique);
     this._profiler = profiler || null;
@@ -842,7 +844,7 @@ export class Renderer {
       const shells = feedbackView.liveMortarShells();
       this._drawSafely("vehicleExhaust", () => this._vehicleExhaust.update(regularEntities, shells, this.visualNow(), projectPoint));
       this._drawSafely("rocketTruckVisuals", () => this._rocketTruckVisuals.update(
-        [], shells, colorByOwner, this.visualNow(), this._feedbackGfx, { directionalRacks: true, projectPoint },
+        [], shells, colorByOwner, this.visualNow(), this._feedbackGfx, { directionalRacks: true, projectPoint, night: this._night },
       ));
       this._drawSafely("mortarImpacts", () => this._drawMortarImpacts(feedbackView));
       this._drawSafely("artilleryLaunches", () => this._drawArtilleryLaunches(feedbackView));
@@ -1327,6 +1329,8 @@ export class Renderer {
     this._trenchDecals = null;
     this._visualSamples?.destroy();
     this._visualSamples = null;
+    this._night?.destroy();
+    this._night = null;
     this._projectedUnitShadows?.destroy();
     this._projectedUnitShadows = null;
     this._gpuShadowTimer?.destroy?.();

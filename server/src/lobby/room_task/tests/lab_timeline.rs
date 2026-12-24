@@ -1077,6 +1077,30 @@ fn lab_timeline_resets_on_scenario_import() {
         3
     );
 
+    // Switching from a moonlit map to the saved daytime setup must refresh
+    // the viewer even when every player is unchanged.
+    let Phase::InGame(game) = &mut task.phase else {
+        panic!("expected live Lab");
+    };
+    let players = game.player_inits();
+    let mut draft = game.export_lab_map();
+    draft.night = true;
+    game.apply_lab_op(rts_sim::game::lab::LabOp::ApplyMapDraft(Box::new(draft)))
+        .unwrap();
+    assert_eq!(players, game.player_inits());
+    task.on_lab_request(
+        99,
+        45,
+        LabClientOp::ImportScenario {
+            scenario: Box::new(scenario.clone()),
+        },
+    );
+    let messages: Vec<_> = std::iter::from_fn(|| writer.reliable_rx.try_recv().ok()).collect();
+    assert!(messages.iter().any(|msg| matches!(
+        msg,
+        ServerMessage::Start(payload) if !payload.map.night
+    )));
+
     let mut changed_roster = scenario;
     let crate::protocol::LabScenarioPayload::Checkpoint(setup) = &mut changed_roster;
     let mut checkpoint: serde_json::Value =

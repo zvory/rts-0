@@ -12,6 +12,7 @@ import { createModelLighting, MODEL_CAMERA_ELEVATION, VEHICLE_MODEL_SPAN as span
 import { outlineDirection, recordModelOutline } from "./model_outline.js";
 import { VehicleBatches } from "./vehicle_batches.js";
 import { pintlePitch } from "./pintle.js";
+import { uprightWorldPoint } from "./upright_unit_sprite.js";
 import { modelMuzzle } from "./model_perspective.js";
 import { ModelGroups } from "./model_groups.js";
 import { modelScale } from "./lab_model_render.js";
@@ -123,13 +124,13 @@ export function createKjExperiment() {
       }
       model.update(time, hexToInt(color), entity);
       model.assemble?.(entity.buildProgress);
-      const fits = lighting.sync(renderer._map?.sun);
+      const fits = lighting.sync(renderer._map?.sun, renderer._map?.night);
       sun.castShadow = groups.selfShadow =
         renderer._castShadowsEnabled && fits;
       groups.push(renderer, extractor ? model.root : stage, modelKind, instance, false, null, null);
     },
     render(renderer, entity, options) {
-      const selfShadow = lighting.sync(renderer._map?.sun);
+      const selfShadow = lighting.sync(renderer._map?.sun, renderer._map?.night);
       const { kind } = entity;
       const pool = renderer._liveRigPools[options.poolName];
       let instance = pool.get(entity.id);
@@ -206,6 +207,18 @@ export function createKjExperiment() {
       applyWorldYDepth(instance.container, entity);
       instance.radiant = !!itemRadianceTier;
       groups.push(renderer, stage, kind, instance, false, shadow, pose);
+      // The same rig can also be drawn as a fog reveal or an outline.
+      // Collect only the visible, live body once.
+      if (renderer._night && instance.model.lights && !entity.dead && options.poolName === "liveUnitRigs") {
+        const [base, x, y, z] = instance.model.lights;
+        for (const side of [-1, 1]) {
+          const point = modelMuzzle(base.localToWorld(tip.set(side * x, y, z)), camera, instance);
+          const pos = uprightWorldPoint(renderer, instance.container.position, point);
+          renderer._night.lamps.push({ ...pos, facing, kind, id: entity.id });
+        }
+        const body = renderer._night.bodies.get(entity.id);
+        if (body) body.angle = facing;
+      }
       if (instance.model.muzzle) {
         instance.muzzle = modelMuzzle(instance.model.muzzle.getWorldPosition(tip), camera, instance);
         if (instance.model.pintleMuzzle) {
@@ -237,7 +250,11 @@ export function createKjExperiment() {
         wreckMs: age, wreckVariant: pose.variant, quietWreck,
       });
       groups.push(renderer, stage, kind, instance, false, shadow, null);
-      if (!quietWreck) drawWreckEffect(instance, kind, pose.variant, age);
+      if (renderer._night && model.lights && instance.container.alpha > .4) {
+        const { x, y } = instance.container;
+        renderer._night.bodies.set(instance, { id: instance, kind, x, y, angle: facing });
+      }
+      if (!quietWreck) drawWreckEffect(instance, kind, pose.variant, age, renderer._night);
       return;
     }
     // Shared builders update only the axes animated by their regular clips.

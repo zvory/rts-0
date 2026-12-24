@@ -7,13 +7,13 @@ mod base_clearance;
 use base_clearance::validate_base_clearance;
 mod forest_spans;
 mod team_groups;
-use team_groups::{parse_team_groups, AuthoredStartLocation};
+use team_groups::{parse_start_locations, parse_team_groups, AuthoredStartLocation};
 
 use forest_spans::{merge_overlay_locations, parse_forest_spans};
 
 use super::{
-    supported_map_version, AuthoredMapData, BaseResourceCounts, Map, StartAssignmentPlayer,
-    CURRENT_MAP_VERSION,
+    supported_map_version, validate_map_lighting, AuthoredMapData, BaseResourceCounts, Map,
+    StartAssignmentPlayer, CURRENT_MAP_VERSION,
 };
 use crate::protocol::terrain;
 use rts_protocol::{MapSun, MAX_OIL_PATCHES_PER_BASE, MAX_STEEL_PATCHES_PER_BASE};
@@ -87,6 +87,8 @@ pub(super) fn load_for_players(
         terrain: materialized.terrain,
         elevation: materialized.elevation,
         sun: materialized.sun,
+        night: materialized.night,
+        moon_direction: materialized.moon_direction,
         starts,
         base_sites: materialized.base_sites,
         base_resource_counts: materialized.base_resource_counts,
@@ -117,9 +119,9 @@ pub(super) fn materialize(player_count: usize, json: &str) -> Result<AuthoredMap
         ));
     }
     let elevation = parse_elevation(&authored.elevation, width, height)?;
-    super::validate_elevation_sun(&elevation, authored.sun)?;
-    let start_locations =
-        team_groups::parse_start_locations(width, height, &authored.start_locations)?;
+    let (sun, night, moon_direction) = (authored.sun, authored.night, authored.moon_direction);
+    validate_map_lighting(&elevation, sun, night, moon_direction)?;
+    let start_locations = parse_start_locations(width, height, &authored.start_locations)?;
     let start_team_groups = parse_team_groups(&authored.start_locations)?;
     let base_sites = parse_base_sites(width, height, &authored.base_sites)?;
     let base_locations: Vec<_> = base_sites.iter().map(|site| (site.x, site.y)).collect();
@@ -222,7 +224,9 @@ pub(super) fn materialize(player_count: usize, json: &str) -> Result<AuthoredMap
         height,
         terrain,
         elevation,
-        sun: authored.sun,
+        sun,
+        night,
+        moon_direction,
         starts: start_locations,
         start_team_groups,
         base_sites: base_locations,
@@ -255,6 +259,10 @@ struct AuthoredMap {
     elevation: Vec<String>,
     #[serde(default)]
     sun: Option<MapSun>,
+    #[serde(default)]
+    night: bool,
+    #[serde(default = "rts_contract::default_moon_direction")]
+    moon_direction: u16,
     start_locations: Vec<AuthoredStartLocation>,
     base_sites: Vec<AuthoredBaseSite>,
     #[serde(default)]

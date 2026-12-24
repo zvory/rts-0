@@ -252,5 +252,5 @@ export function build(T, kind) {
     flash.visible = wreckMs == null && fire > 0.84;
     flash.rotation.z = time * 28;
   }
-  return { root, update, muzzle: flash };
+  return { root, lights: [hull, .725, 1.148, 2.24], update, muzzle: flash };
 }

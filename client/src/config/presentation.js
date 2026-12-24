@@ -190,5 +190,16 @@ export const DEFAULT_MAP_SUN = Object.freeze({
   warmth: 23,
 });
 
+// Compass degrees clockwise from map north. Keep in sync with rts_contract.
+export const DEFAULT_MOON_DIRECTION = 315;
+
+export function validateMapNight({ night, moonDirection }) {
+  if (night !== undefined && typeof night !== "boolean") throw new TypeError("night must be boolean");
+  if (moonDirection !== undefined &&
+      (!Number.isInteger(moonDirection) || moonDirection < 0 || moonDirection > 359)) {
+    throw new RangeError("moonDirection must be an integer between 0 and 359");
+  }
+}
+
 // Approved shallow depth, in unscaled upright body pixels.
 export const INFANTRY_TRENCH = Object.freeze({ sinkPx: 15, clipY: 4, scale: 0.85 });

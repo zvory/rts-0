@@ -166,5 +166,12 @@ const rejected = await bridge.call("spawn", { spawns: [{ owner: 1, kind: "riflem
 assert.equal(rejected.error.details.failedIndex, 0, "bridge preserves failedIndex on rejection");
 assert.equal(rejected.error.details.suggestions[0].x, 32, "bridge preserves placement suggestions on rejection");
 
+labClient.importScenario = async () => {
+  bridge.app.match = { ...match, state: { ...state, tick: 37, currRecvTime: 1 } };
+  return { ok: true, op: "importScenario" };
+};
+const imported = await bridge.importSetup({ scenario: { map: { night: true } } });
+assert.equal(imported.result.snapshotTick, 37, "lighting imports follow the replacement Lab viewer");
+
 bridge.destroy();
 console.log("✅ interact_bulk_contracts.mjs: plural mutation and structured error contracts passed");

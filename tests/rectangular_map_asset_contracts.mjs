@@ -37,9 +37,16 @@ const materializedHash = (data) => fnv1a64([
   u32le(data.width),
   u32le(data.height),
   Buffer.from(data.terrain),
-  ...(data.sun ? [
+  ...(data.sun || data.elevation?.some(level => level !== 0) ? [
     Buffer.from("elevation"),
     Buffer.from(data.elevation),
+  ] : []),
+  ...(data.night || (data.moonDirection ?? 315) !== 315 ? [
+    Buffer.from("moon"),
+    Buffer.from([data.night ? 1 : 0]),
+    u16le(data.moonDirection ?? 315),
+  ] : []),
+  ...(data.sun ? [
     Buffer.from("sun"),
     u16le(data.sun.azimuthDegrees),
     Buffer.from([data.sun.elevationDegrees, data.sun.warmth]),

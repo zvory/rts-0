@@ -43,6 +43,7 @@ const EXPECTED_CONFIG_EXPORT_NAMES = Object.freeze([
   "DAO_WAR_RANGE_TILES",
   "DAO_WIND_DASH_RANGE_TILES",
   "DEFAULT_MAP_SUN",
+  "DEFAULT_MOON_DIRECTION",
   "DIRECTIONAL_INFANTRY_SIZE_MULTIPLIER",
   "DISCIPLE_EVOLVED_INSIGHT_CAP",
   "DISCIPLE_INSIGHT_REQUIRED",
@@ -164,6 +165,7 @@ const EXPECTED_CONFIG_EXPORT_NAMES = Object.freeze([
   "statsForFaction",
   "trainableUnitsForFaction",
   "unitSelectionPadding",
+  "validateMapNight",
   "workerBuildCardSlotsForFaction",
   "workerBuildablesForFaction",
 ]);

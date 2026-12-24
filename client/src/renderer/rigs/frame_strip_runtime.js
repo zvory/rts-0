@@ -77,6 +77,7 @@ export function renderFrameStripUnit(renderer, entity, strip, texture, options =
     mapTiltDegrees: renderer._mapTiltDegrees || 0,
     diagnostics: (label, amount = 1) => renderer._recordRenderDiagnostic?.(label, amount),
   });
+  if (instance.groundShadow) instance.groundShadow.visible = !renderer._night;
   if (strip.tankDirectionalParts && !instance.silhouetteShadow) {
     updateTankEightParts(renderer, instance, entity, renderContext);
   } else {

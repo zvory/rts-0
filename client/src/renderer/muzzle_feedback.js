@@ -124,6 +124,8 @@ export function _drawMuzzleFlashes(state, colorByOwner) {
         modelDepth: height * Math.sin(MODEL_CAMERA_ELEVATION),
       });
     }
+    this._night?.flashes.push([origin.x, origin.y, style.cannonFlare ? 154 : 25,
+      style.cannonFlare ? 2.87 : .35, age, style.cannonFlare ? 164 : 70]);
     const mx = origin.x;
     const my = origin.y;
     this._grassLayer?.bendAt(mx, my, baseR * 4, fade);
@@ -162,14 +164,14 @@ export function _drawMuzzleFlashes(state, colorByOwner) {
       const duration = contact?.durationMs ?? distance / 2.7;
       const head = duration > 0 ? distance * Math.min(1, age / duration) : distance;
       if (vehicleHit) drawBulletSparks(g, f, targetPos, sx, sy, age - duration);
-      if (age < duration + 7.5 / 2.7) drawBullet(g, sx, sy, dx, dy, distance, head, 12);
+      if (age < duration + 7.5 / 2.7) drawBullet(g, sx, sy, dx, dy, distance, head, 12, this._night);
     } else if (targetPos) {
       if (vehicleHit) drawBulletSparks(g, f, targetPos, mx, my, age);
       gfxStrokeLine(g, mx, my, targetPos.x, targetPos.y,
-        style.tracerWidth, style.tracerColor, style.tracerAlpha * fade);
+        style.tracerWidth, style.tracerColor, style.tracerAlpha * fade * (this._night ? .38 : 1));
       if (style.tracerCoreWidth > 0) {
         gfxStrokeLine(g, mx, my, targetPos.x, targetPos.y,
-          style.tracerCoreWidth, style.tracerCoreColor, style.tracerCoreAlpha * fade);
+          style.tracerCoreWidth, style.tracerCoreColor, style.tracerCoreAlpha * fade * (this._night ? .36 : 1));
       }
 
     }
@@ -191,6 +193,13 @@ export function _drawMuzzleFlashes(state, colorByOwner) {
     const head = (now - start) / (end - start);
     const distance = Math.hypot(dx, dy);
     if (distance <= 0 || head <= 0) continue;
+    if (this._night) {
+      this._night.flashes.push([x + dx * head, y + dy * head, 76, 1.16, 0, 1]);
+      for (let i = 1; i <= 7; i++) {
+        const t = head - i * 5 / distance;
+        if (t >= 0) this._night.flashes.push([x + dx * t, y + dy * t, 21, .49 * (1 - i / 10), 0, 1]);
+      }
+    }
     const streak = (length, width, color, alpha) => {
       const tail = Math.max(0, head - length / distance);
       gfxStrokeLine(g, x + dx * tail, y + dy * tail, x + dx * head, y + dy * head,
@@ -202,7 +211,7 @@ export function _drawMuzzleFlashes(state, colorByOwner) {
   }
   for (const {x, y, dx, dy, start, end} of rifles.values()) {
     const distance = Math.hypot(dx, dy);
-    drawBullet(g, x, y, dx, dy, distance, distance * (now - start) / (end - start), 0);
+    drawBullet(g, x, y, dx, dy, distance, distance * (now - start) / (end - start), 0, this._night);
   }
 }
 
@@ -233,11 +242,12 @@ function drawBulletSparks(g, flash, {x, y}, sx, sy, age) {
   }
 }
 
-function drawBullet(g, x, y, dx, dy, distance, head, offset) {
-  const tail = Math.max(offset, head - 7.5);
+function drawBullet(g, x, y, dx, dy, distance, head, offset, night) {
+  const tail = Math.max(offset, head - (night ? 5 : 7.5));
   if (distance > 0 && head > tail) {
     gfxStrokeLine(g, x + dx * tail / distance, y + dy * tail / distance,
-      x + dx * head / distance, y + dy * head / distance, 1.1, 0xffd84a, 0.98);
+      x + dx * head / distance, y + dy * head / distance,
+      night ? .76 : 1.1, night ? 0xe6aa55 : 0xffd84a, night ? .54 : .98);
   }
 }
 

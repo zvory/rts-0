@@ -21,6 +21,8 @@ export {
   directionalInfantryGroundOffset,
   INFANTRY_TRENCH,
   DEFAULT_MAP_SUN,
+  DEFAULT_MOON_DIRECTION,
+  validateMapNight,
   MORTAR_IMPACT_DURATION_MS,
   ESCAPE_TRAIL_DURATION_MS,
   COLORS,

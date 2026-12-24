@@ -78,6 +78,15 @@ export class RocketTruckVisuals {
         this.projectiles.set(key, sprite);
       }
       const pose = rocketFlightPose(shot, now, options.projectPoint);
+      // Follow the hot core of drawRocketExhaust through the rack slide and curved flight.
+      const scene = options.night;
+      if (scene && now >= shot.createdAt) {
+        scene.rockets.push({
+          x: pose.x - pose.ux * 6,
+          y: pose.y - pose.uy * 6,
+          angle: pose.facing,
+        });
+      }
       sprite.position.set(pose.x, pose.y);
       sprite.rotation = pose.facing;
       sprite.tint = lightenColor(colors.get(shot.owner) ?? 0x6d89b8, 0.18);

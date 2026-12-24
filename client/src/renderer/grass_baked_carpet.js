@@ -7,7 +7,7 @@ const FRAMES = 8;
 const CLUMPS_PER_AXIS = 69;
 const WIND_SIZE = 128;
 
-function fragment(terrainLighting) { return `#version 300 es
+function fragment(terrainLighting, night) { return `#version 300 es
 precision highp float;
 in vec2 vWorld;
 out vec4 finalColor;
@@ -38,7 +38,11 @@ void main(){
  float index=floor(phase);
  vec3 color=mix(pose(p/${SIZE}.,index),pose(p/${SIZE}.,index+1.),fract(phase));
  // Atmospheric scale/motion must not inherit the repeating blade-wind texture.
+ ${night ? `float gust=dot(p,vec2(.015,.007))-uTime*1.32+field.r*2.;
+ float shine=smoothstep(.67,1.,sin(gust+.7*noise(p/34.)));
+ float tip=smoothstep(.37,.55,color.g);` : ""}
  color=grassAtmosphere(p,color,1.);
+ ${night ? "color+=vec3(.06,.19,.28)*shine*tip*(.32+.68*noise(p/65.));" : ""}
  ${terrainLighting ? "color*=texture(uTerrainLight,p/uMapWorldSize).rgb*(255./128.);" : ""}
  const float opacity=.90;
  finalColor=vec4(color*uTint*opacity,opacity);
@@ -237,7 +241,7 @@ function windCanvas() {
 }
 
 /** Default grass: bake static art once and blend current-frame wind poses. */
-export function createGrassBakedCarpetMaterial(pixi, terrainLighting = false) {
+export function createGrassBakedCarpetMaterial(pixi, terrainLighting = false, night = false) {
   const canvas = createWorkerSafeCanvas(SIZE, SIZE * FRAMES);
   const ctx = canvas.getContext("2d");
   const image = ctx.createImageData(SIZE, SIZE);
@@ -254,7 +258,7 @@ export function createGrassBakedCarpetMaterial(pixi, terrainLighting = false) {
   wind.source.scaleMode = "linear";
   wind.source.addressMode = "repeat";
   return {
-    fragment: fragment(terrainLighting),
+    fragment: fragment(terrainLighting, night),
     resources: { uGrassPoses: grass.source, uWind: wind.source },
     textureBytes: SIZE * SIZE * FRAMES * 4 + WIND_SIZE * WIND_SIZE * 4,
     destroy() { grass.destroy(true); wind.destroy(true); },

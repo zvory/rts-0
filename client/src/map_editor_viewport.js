@@ -90,7 +90,7 @@ export function mapEditorSymmetryGuideCentre(dimensions, symmetry) {
   return { x: width * TILE_SIZE / 2, y: height * TILE_SIZE / 2 };
 }
 
-export function mapEditorSunDirectionPreview(dimensions, azimuthDegrees) {
+export function mapEditorSunDirectionPreview(dimensions, azimuthDegrees, night = false) {
   const { width, height } = mapDimensions(dimensions);
   const degrees = Math.max(0, Math.min(359, Math.trunc(Number(azimuthDegrees)) || 0));
   const radians = degrees * Math.PI / 180;
@@ -103,7 +103,7 @@ export function mapEditorSunDirectionPreview(dimensions, azimuthDegrees) {
     toX: centreX + Math.sin(radians) * length,
     toY: centreY - Math.cos(radians) * length,
     azimuthDegrees: degrees,
-    label: `Sun source · ${degrees}° ${compassPoint(degrees)}`,
+    label: `${night ? "Moon" : "Sun"} source · ${degrees}° ${compassPoint(degrees)}`,
   };
 }
 
@@ -350,6 +350,13 @@ export class MapEditorViewport {
     return true;
   }
 
+  previewMoonDirection(moonDirection) {
+    if (!this.session.draft?.night) return false;
+    this.previewSunDirection(moonDirection);
+    this.queueTerrainReplacement({ ...this.session.materialized(), moonDirection });
+    return true;
+  }
+
   previewSunDirection(azimuthDegrees) {
     this.sunDirectionPreviewDegrees = Math.max(0, Math.min(359, Math.trunc(Number(azimuthDegrees)) || 0));
     this.drawOverlay();
@@ -374,6 +381,8 @@ export class MapEditorViewport {
       terrain: materialized.terrain,
       elevation: materialized.elevation,
       sun: materialized.sun,
+      ...(materialized.night && { night: true }),
+      ...(materialized.moonDirection !== undefined && { moonDirection: materialized.moonDirection }),
     };
     const worldWidth = materialized.width * TILE_SIZE;
     const worldHeight = materialized.height * TILE_SIZE;
@@ -477,7 +486,7 @@ export class MapEditorViewport {
       doodadBrushPreview: this.doodadBrushPreviewRecord?.() || null,
       sunDirectionPreview: this.sunDirectionPreviewDegrees == null
         ? null
-        : mapEditorSunDirectionPreview(dimensions, this.sunDirectionPreviewDegrees),
+        : mapEditorSunDirectionPreview(dimensions, this.sunDirectionPreviewDegrees, draft.night),
     };
   }
 

@@ -98,7 +98,11 @@ function unitVehicleBody(kind, stat) {
 }
 
 export function _drawUnit(e, colorByOwner, state, pools = {}) {
-  const projectedShadow = Boolean(pools.projectedShadow && hasProjectedUnitShadow(e.kind));
+  if (this._night && !e.dead && !pools.liveRigUnit && !e.shotReveal && !e.aboveFogReveal && e.kind !== KIND.SCOUT_PLANE) {
+    this._night.bodies.set(e.id, { id: e.id, kind: e.kind, x: e.x, y: e.y, angle: e.facing || 0 });
+  }
+  // Suppress the native fallback as well when the solar shadow pass is off.
+  const projectedShadow = !!this._night || Boolean(pools.projectedShadow && hasProjectedUnitShadow(e.kind));
   const visualOverride = pools.visualOverride || null;
   const rigKey = liveRigKeyForEntity(e);
   const definition = visualOverride?.definition || liveRigDefinitionFor(this._liveRigDefinitionsByKind, rigKey);
