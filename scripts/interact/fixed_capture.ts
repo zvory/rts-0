@@ -78,7 +78,7 @@ export async function createFixedCaptureEncoder({
         throw new InteractRecordingError("mediaProbeFailed", `Fixed capture media did not preserve mobile H.264 MP4/${fps} FPS/${actualFrameCount} frames.`);
       }
       if (losslessPath) {
-        const raw = await processRunner.run(tools.ffprobe, ["-v", "error", "-count_frames", "-select_streams", "v:0", "-show_entries", "stream=codec_name,nb_read_frames", "-of", "json", losslessPath], { timeoutMs: 30_000, signal });
+        const raw = await processRunner.run(tools.ffprobe, ["-v", "error", "-count_frames", "-select_streams", "v:0", "-show_entries", "stream=codec_name,nb_read_frames", "-of", "json", losslessPath], { timeoutMs: 120_000, signal });
         const source = parseProbe(raw.stdout).streams?.[0];
         if (raw.status !== 0 || source?.codec_name !== "ffv1" || Number(source?.nb_read_frames) !== actualFrameCount) throw new InteractRecordingError("mediaProbeFailed", "Lossless capture source was truncated or invalid.");
       }
