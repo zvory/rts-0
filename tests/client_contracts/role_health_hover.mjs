@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { KIND } from "../../client/src/protocol.js";
 import { ClientIntent } from "../../client/src/client_intent.js";
 import { createOrthographicProjectionSnapshot } from "../../client/src/camera_projection.js";
 import { withModelOutlines } from "../../client/src/input/model_click.js";
@@ -73,7 +74,7 @@ const roleIcon = {
 };
 const slot = { roleIcon, renderable: false };
 const icons = Object.create(HealthIcons.prototype);
-icons.views = new Map([[unit.kind, { x: 10, offset: 3, texture: {} }]]);
+icons.views = new Map([[unit.kind, { x: 10, y: 0, offset: 3, texture: {} }]]);
 const draw = (fraction, show = true) => icons.draw(slot, unit.kind, 1, 15, 3, fraction, 0x445566, show);
 assert.equal(draw(1), 1);
 const fullWidth = clip.frame.width;
@@ -89,4 +90,13 @@ assert.equal(draw(0.05, false), 0.05);
 assert.equal(roleIcon.visible, false);
 assert.equal(draw(1), 1);
 assert.equal(clip.frame.width, fullWidth);
+const workerView = { x: 0, y: 0, offset: 3.5, texture: {} };
+const serfView = { ...workerView, y: 192, texture: {} };
+icons.views.set(KIND.WORKER, workerView);
+icons.views.set("serf", serfView);
+for (const [faction, view] of [["cultivators", serfView], ["kriegsia", workerView]]) {
+  assert.equal(icons.draw(slot, KIND.WORKER, 1, 15, 3, 0.5, 1, true, faction), 0.5);
+  assert.equal(roleIcon.empty.texture, view.texture);
+  assert.equal(clip.frame.y, view.y);
+}
 console.log("role_health_hover: ok");

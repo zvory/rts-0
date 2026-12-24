@@ -366,6 +366,8 @@ export function _hpBar(g, e, status = null, ownerColor = null, showHp = true, ow
         + (this._unitRenderContexts?.get?.(e.id)?.occupiedTrench ? INFANTRY_TRENCH.sinkPx * (strip.infantryVisualScale ?? 1) * scale : 0) - 8;
     } else if (!renderedTop) topY = e.y - 48 * scale;
   }
+  // Workers have upright models but no authored frame strip clearance.
+  if (e.kind === KIND.WORKER && !directional) topY -= 25;
   const barH = 4;
   if (isDiscipleKind(e.kind) || (e.kind === KIND.WORKER && ownerFactionId === "cultivators")) topY += barH / 2;
   const maxHp = Number.isFinite(e.maxHp) && e.maxHp > 0 ? e.maxHp : 0;
@@ -405,7 +407,7 @@ export function _hpBar(g, e, status = null, ownerColor = null, showHp = true, ow
   }
   if (e.kind === KIND.HEALING_SEAL) color = 0x46eb81;
   const fillFraction = this._healthIcons?.draw(g, e.kind, this.world.scale.x,
-    halfW, segmentCount, frac, color, showHp && !e.shotReveal && !e.visionOnly && !e.aboveFogReveal) ?? frac;
+    halfW, segmentCount, frac, color, showHp && !e.shotReveal && !e.visionOnly && !e.aboveFogReveal, ownerFactionId) ?? frac;
   if (g.rtsBatch) {
     if (g.rtsBackground) g.rtsBackground.visible = g.rtsFill.visible = g.rtsTicks.visible = false;
     g.rtsBatchVisible = showHp;

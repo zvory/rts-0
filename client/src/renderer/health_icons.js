@@ -3,10 +3,11 @@ import { createWorkerSafeCanvas } from "./raster_primitives.js";
 
 // Coordinates relative to each icon center, in CSS pixels at 1× zoom.
 // The offset locates that center just left of the first cell, with the
-// silhouette extending onto the fill. All nine marks share a single atlas.
+// silhouette extending onto the fill. All marks share a single atlas.
 const SIZE = 24;
 const DENSITY = 8;
 const CELL = SIZE * DENSITY;
+const COLUMNS = 8;
 const roles = new Map([
   [KIND.RIFLEMAN, { offset: 2.9, path: "M-5.8 3.1L-3.5 5.5 -2 2.7 0 1.3 1 2.3 2 1.3 1 .3 3 -1.8 2.8 -2 5.8 -4.7 4.8 -5.7 2 -3 1.6 -3.3 -2 .1 -3.3 1Z" }],
   [KIND.MACHINE_GUNNER, { offset: 3.3, path: "M-6 -2.6L-4.5 -5 -1.5 -3 -.6 -3.7 3 -.5 2.6 .1 6 2.6 5.3 3.8 3 2.3 4.3 5 3 5 1.9 2 .8 5 -.6 5 .8 1 -1 .2 -1 2.5 -3.8 2.5 -3.8 -.7 -2.8 -.7Z" }],
@@ -17,6 +18,13 @@ const roles = new Map([
   [KIND.ROCKET_LAUNCHER, { offset: 4.5, path: [-4, 0, 4].map(y => `M-6 ${y - 1.6}l2.4 .6h6.8v-.7l3.4 1.7 -3.4 1.7v-.7h-6.8l-2.4 .6Z`).join(" ") }],
   [KIND.SCOUT_CAR, { offset: 4, path: "M5.2 0A5.2 5.2 0 1 1 -5.2 0A5.2 5.2 0 1 1 5.2 0 M2.7 0A2.7 2.7 0 1 0 -2.7 0A2.7 2.7 0 1 0 2.7 0 M1 0A1 1 0 1 1 -1 0A1 1 0 1 1 1 0" }],
   [KIND.COMMAND_CAR, { offset: 3.8, path: "M-6 -2L0 -4.8 6 -2 4 1 -4 1Z M-4 2H4L2.2 4H-2.2Z" }],
+  [KIND.WARRIOR, { offset: 3.2, path: "M-6.6 5.7L-3.65 2.75L-5.25 1.15L-4.45 .35L-2.75 2.05Q2.3 -1.55 6.5 -6.9Q4.2 -2.2 -1.85 2.95L-.15 4.65L-.95 5.45L-2.65 3.75L-5.6 6.7Z" }],
+  [KIND.BOW_NOVICE, { offset: 3, path: "M-7.5 -2.4Q-2.02 -5.83 1.94 -2.86L2.51 -3.43L1.17 -4.77L6.12 -6.12L4.77 -1.17L3.43 -2.51L2.86 -1.94Q5.83 2.02 2.4 7.5L-4.28 5.2L-5.55 6.47L-5.41 5.41L-6.47 5.55L-5.2 4.28Z M-4.45 3.54L0.74 -1.66Q-1.94 -3.64 -6.12 -1.66Z M-3.54 4.45L1.66 6.12Q3.64 1.94 1.66 -0.74Z" }],
+  [KIND.WAR_ADEPT, { offset: 4, path: "M-6.5 .1L-4.8 -1H4.8L6.5 .1 5.1 1.1H-5.1Z M-4.9 1.7L-6.8 4.6 -2.5 5.7 -2.5 1.7Z M4.9 1.7L6.8 4.6 2.5 5.7 2.5 1.7Z M-4.5 -1Q0 -6 4.5 -1Z M-6.4 -6.8Q0 .2 6.4 -6.8Q4.4 -.7 0 -.9Q-4.4 -.7 -6.4 -6.8Z" }],
+  [KIND.MAGIC_ADEPT, { offset: 3.5, path: "M-1.7 -6.06C-0.32 -1.18 -0.32 -1.4 3.6 0.3C-0.32 1.68 -0.32 1.89 -1.7 6.66C-3.08 1.78 -3.08 1.78 -7 0.3C-3.08 -1.18 -3.08 -1.18 -1.7 -6.06Z M3.9 -6.74C4.54 -4.49 4.54 -4.58 6.35 -3.8C4.54 -3.16 4.54 -3.06 3.9 -0.86C3.26 -3.11 3.26 -3.11 1.45 -3.8C3.26 -4.49 3.26 -4.49 3.9 -6.74Z M4.1 1.16C4.54 2.72 4.54 2.66 5.8 3.2C4.54 3.64 4.54 3.71 4.1 5.24C3.66 3.68 3.66 3.68 2.4 3.2C3.66 2.72 3.66 2.72 4.1 1.16Z" }],
+  [KIND.WIND_ADEPT, { offset: 4.5, path: "M-6.7 0C-6.4 -6.2 .9 -8.3 5.1 -4.3C8.4 -.6 6.3 5 2.7 6.4C5.4 2.8 5.1 -.9 2.4 -2.7C-1 -5.1 -4.8 -2.5 -4.4 .1C-4.1 3.7 .8 4.2 1.2 1.6C1.4 0 -.9 -.2 -1 1.2Q-3 .2 -1.4 -1.5Q2.7 -3.1 3.4 1.2C3.7 8.1 -7.4 8.1 -6.7 0Z" }],
+  ["serf", { offset: 3.5, path: "M-6.7 5.2L-4.6 7 -1.3 3.8C6.7 4 9.4 -5.9 -.7 -6.7C5.1 -4.2 2.9 3.6 -3.4 .4L-4.8 1.7 -3.4 2.6Z" }],
+  [KIND.WORKER, { offset: 3.5, path: "M-4.56 2.79L-0.25 -1.52C-1.52 -4.42 1.34 -7.99 4.84 -7.18L2.37 -4.7L2.93 -2.93L4.7 -2.37L7.18 -4.84C7.99 -1.34 4.42 1.52 1.52 0.25L-2.79 4.56C-2.55 6.93 -5.09 7.64 -6.36 6.36C-7.64 5.09 -6.93 2.55 -4.56 2.79Z M-5.48 4.35Q-4.91 3.78 -4.35 4.35Q-3.78 4.91 -4.35 5.48Q-4.91 6.05 -5.48 5.48Q-6.05 4.91 -5.48 4.35Z" }],
 ]);
 
 // Only the last segment stretches across the icon. Earlier HP losses
@@ -30,14 +38,15 @@ export class HealthIcons {
   constructor(P) {
     this.pixi = P;
     this.views = new Map();
-    const canvas = createWorkerSafeCanvas(CELL * roles.size, CELL);
+    const canvas = createWorkerSafeCanvas(CELL * COLUMNS, CELL * Math.ceil(roles.size / COLUMNS));
     const ctx = canvas.getContext("2d");
     ctx.lineJoin = "round";
     ctx.lineWidth = 2.2;
     ctx.fillStyle = "white";
     for (const [kind, role] of roles) {
-      const x = this.views.size * CELL;
-      ctx.setTransform(DENSITY, 0, 0, DENSITY, x + CELL / 2, CELL / 2);
+      const x = this.views.size % COLUMNS * CELL;
+      const y = Math.floor(this.views.size / COLUMNS) * CELL;
+      ctx.setTransform(DENSITY, 0, 0, DENSITY, x + CELL / 2, y + CELL / 2);
       if (kind === KIND.PANZERFAUST) ctx.rotate(-39 * Math.PI / 180);
       const path = new Path2D(role.path);
       ctx.stroke(path);
@@ -49,18 +58,18 @@ export class HealthIcons {
         ctx.fill();
         ctx.fillStyle = "white";
       }
-      this.views.set(kind, { x, offset: role.offset });
+      this.views.set(kind, { x, y, offset: role.offset });
     }
     this.atlas = P.Texture.from(canvas);
     for (const view of this.views.values()) {
       view.texture = new P.Texture({
-        source: this.atlas.source, frame: new P.Rectangle(view.x, 0, CELL, CELL),
+        source: this.atlas.source, frame: new P.Rectangle(view.x, view.y, CELL, CELL),
       });
     }
   }
 
-  draw(slot, kind, zoom, halfWidth, cells, fraction, color, show) {
-    const view = show && this.views.get(kind);
+  draw(slot, kind, zoom, halfWidth, cells, fraction, color, show, factionId) {
+    const view = show && this.views.get(kind === KIND.WORKER && factionId === "cultivators" ? "serf" : kind);
     if (!view) {
       if (slot.roleIcon) slot.roleIcon.visible = false;
       return fraction;
@@ -70,7 +79,7 @@ export class HealthIcons {
       const icon = slot.roleIcon = new P.Container();
       icon.empty = new P.Sprite(view.texture);
       const clip = new P.Texture({
-        source: this.atlas.source, frame: new P.Rectangle(view.x, 0, CELL, CELL), dynamic: true,
+        source: this.atlas.source, frame: new P.Rectangle(view.x, view.y, CELL, CELL), dynamic: true,
       });
       icon.fill = new P.Sprite(clip);
       icon.once("destroyed", () => clip.destroy(false));
@@ -83,8 +92,9 @@ export class HealthIcons {
     const end = roleFillEnd(halfWidth * 2, cells, fraction, (view.offset + 5.8) * scale);
     const width = Math.min(CELL, (SIZE / 2 + view.offset + end / scale) * DENSITY);
     const clip = icon.fill.texture;
-    if (clip.frame.x !== view.x || clip.frame.width !== width) {
+    if (clip.frame.x !== view.x || clip.frame.y !== view.y || clip.frame.width !== width) {
       clip.frame.x = view.x;
+      clip.frame.y = view.y;
       clip.frame.width = width;
       clip.update();
     }

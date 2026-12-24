@@ -2721,8 +2721,10 @@ presentation, ownership, capture, backend, parity-gate, and benchmark contracts 
   remain visible across camera scales and display resolutions; every seventh existing divider uses
   a heavier 1.5-world-pixel mark to identify approximately 105 HP without adding another mark.
   Riflemen, Machine Gunners, Panzerfausts, Mortar Teams, Tanks, Anti-Tank Guns, Rocket Launchers,
-  Scout Cars and Command Cars have an owner-colored silhouette joined to the left end of a visible
-  health bar. The last remaining cell drains through the silhouette from right to left. Its extra
+  Scout Cars, Command Cars, Engineers, Serfs, Sword and Bow Disciples and War, Magic and Wind Adepts
+  have an owner-colored silhouette joined to the left end of a visible health bar. Workers use the
+  owner's faction to choose a wrench or sickle and clear the top of the upright model.
+  The last remaining cell drains through the silhouette from right to left. Its extra
   width leaves the other cell boundaries and the visibility setting unchanged.
   Hovering a live unit in the viewport immediately brightens visible models of its exact kind and
   owner with a subtle ivory edge. This works on opponents too. It never selects or issues an order.
