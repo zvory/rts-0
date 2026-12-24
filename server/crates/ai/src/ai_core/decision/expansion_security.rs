@@ -583,7 +583,13 @@ pub(super) fn prepare<F: FnMut(EntityKind, u32, u32) -> bool>(
         security.build_attempt_worker = None;
         security.retry_builder = None;
     }
-    if is_jeff_v1_1(profile.id) && !jeff_v1_1::off("natmove") {
+    // `nmschone` (testing): `natmove` only on Schone Tage, where the side-2 natural is camped by Rush
+    // AI's guns from 3:00 and a south base stands free; on The River vs Rush moving the natural at
+    // 2:14 lost 4 of 18 games it had won (natguns and ngfall defend the natural there).
+    if is_jeff_v1_1(profile.id)
+        && !jeff_v1_1::off("natmove")
+        && (jeff_v1_1::off("nmschone") || jeff_v1_1::south_route::way(profile.id, observation).is_some())
+    {
         let due = expansion_is_next(observation, facts, profile)
             && facts.building_count(EntityKind::ResourceDepot) < 2;
         let security = &mut memory.expansion_security;
