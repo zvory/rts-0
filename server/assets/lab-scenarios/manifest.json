@@ -123,7 +123,7 @@
     {
       "id": "battle-showcase-day",
       "title": "Battle Showcase - Day",
-      "description": "Green and orange armies clash across two trench lines on Classic. Watch the Panzerfaust rush, twin rocket barrages and staggered mortar fire in daylight.",
+      "description": "Scout cars flank the anti-tank guns and rocket trucks on Classic while infantry rush the trenches under rocket and mortar fire.",
       "map": "Classic",
       "playerCount": 2,
       "filename": "battle-showcase-day.json"
@@ -131,7 +131,7 @@
     {
       "id": "battle-showcase-night",
       "title": "Battle Showcase - Night",
-      "description": "Green and orange armies clash across two trench lines on Classic. Watch the Panzerfaust rush, twin rocket barrages and staggered mortar fire in the light of four scout cars.",
+      "description": "Follow the headlights of four scout cars as they flank the guns and rocket trucks on Classic during a nighttime trench battle.",
       "map": "Classic",
       "playerCount": 2,
       "filename": "battle-showcase-night.json"

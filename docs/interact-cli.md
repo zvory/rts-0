@@ -22,12 +22,14 @@ For scripted Lab stills and videos start with the [batch recipe](#batch-recipe-c
 
 Open **Battle Showcase - Day** or **Battle Showcase - Night** in the Lab catalog.
 Both start on Classic with green and orange armies, 20 entrenched infantry per side,
-an advancing Panzerfaust wave, armor, guns and angled scout cars. The rocket trucks
-and mortars fire automatically. Reopen the bundled scenario to reset the battle.
+an advancing Panzerfaust wave, armor and guns. Green scout cars sweep around the north
+flank and orange scout cars around the south. Both pairs fire on the move as they circle
+behind the guns and rocket trucks. The rocket trucks and mortars fire automatically.
+Reopen the bundled scenario to reset the battle.
 
-Run `node scripts/battle-showcase.mjs` from the repository root to record both nine-second
+Run `node scripts/battle-showcase.mjs` from the repository root to record both 14-second
 WebMs. Add `day` or `night` for a single recording. The recipe uses the same opening
-tick, camera, 1600 × 900 output (DPR 2) and 30 FPS for either light setting.
+tick, camera, 992 × 592 output (DPR 2) and 30 FPS for either light setting.
 Use `battle-showcase-day` or `battle-showcase-night` as the `scenario` in other Lab recipes.
 
 ## Commands
