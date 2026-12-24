@@ -2,6 +2,19 @@ use super::{Entity, EntityKind, WeaponSetup};
 use crate::config;
 
 impl Entity {
+    pub(in crate::game) fn tick_binoculars(&mut self) {
+        self.tick_weapon_setup();
+        if self.weapon_setup() == WeaponSetup::Packed {
+            if let Some(facing) = self.emplacement_facing() {
+                self.set_facing(facing);
+                self.set_weapon_facing(facing);
+                self.set_weapon_setup(WeaponSetup::SettingUp {
+                    ticks: config::BINOCULARS_TRANSITION_TICKS,
+                });
+            }
+        }
+    }
+
     /// The cone grows during setup and stays at full reach through teardown.
     pub fn binocular_bearing(&self) -> Option<f32> {
         if self.kind == EntityKind::Binoculars

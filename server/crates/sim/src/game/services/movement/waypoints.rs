@@ -105,7 +105,7 @@ pub(super) fn advance_moving_units(
                             target.hp > 0
                                 && teams.is_enemy_owner(e.owner, target.owner)
                                 && (target.is_unit() || target.is_building())
-                                && (x - e.pos_x()).powi(2) + (y - e.pos_y()).powi(2)
+                                && (x - e.pos_x()).det_powi(2) + (y - e.pos_y()).det_powi(2)
                                     <= radius * radius
                                 && team_visible_world(e.owner, x, y, fog, &teams)
                                 && !entity_hidden_by_concealment_from_team(
