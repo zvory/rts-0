@@ -11,7 +11,7 @@ import { collapse, savePose } from "./articulated_fall.js";
 import { isDiscipleKind, KIND } from "../protocol.js";
 import { cultivatorItemTier, updateItemRadiance, destroyItemRadiance } from "./item_radiance.js";
 import { createModelLighting, MODEL_CAMERA_ELEVATION, VEHICLE_MODEL_SPAN as span } from "./model_lighting.js";
-import { outlineDirection, recordModelOutline } from "./model_outline.js";
+import { recordModelOutline } from "./model_outline.js";
 import { VehicleBatches } from "./vehicle_batches.js";
 import { pintlePitch } from "./pintle.js";
 import { uprightWorldPoint } from "./upright_unit_sprite.js";
@@ -88,7 +88,7 @@ export function createKjExperiment() {
   const ground = new THREE.Vector3().project(camera);
 
   const tip = new THREE.Vector3();
-  const groups = new ModelGroups(VehicleBatches, THREE, scene, camera, span, -Infinity, mergeGeometries);
+  const groups = new ModelGroups(VehicleBatches, THREE, scene, camera, span, mergeGeometries);
   const instances = new Set();
   const shared = new Map();
   const surfaces = new Map();
@@ -159,7 +159,7 @@ export function createKjExperiment() {
       const fits = lighting.sync(renderer._map?.sun, renderer._map?.night);
       sun.castShadow = groups.selfShadow =
         renderer._castShadowsEnabled && fits;
-      groups.push(renderer, extractor ? model.root : stage, modelKind, instance, false, null, null);
+      groups.push(renderer, extractor ? model.root : stage, modelKind, instance, false, null);
     },
     render(renderer, entity, options) {
       const selfShadow = lighting.sync(renderer._map?.sun, renderer._map?.night);
@@ -190,7 +190,7 @@ export function createKjExperiment() {
       sun.castShadow = groups.selfShadow =
         renderer._castShadowsEnabled && selfShadow;
       const params = {
-        gpuTracks: true,
+        gpuTracks: !renderer._projectedUnitShadows || !!renderer._projectedUnitShadows.addRig,
         time: context.now / 1000,
         ...motion,
         moving: context.frameStripMoving,
@@ -213,16 +213,6 @@ export function createKjExperiment() {
       instance.container.scale.set(context.visualScale || 1);
       const shadow = renderer._projectedUnitShadows?.modelShadow(entity.id, options.poolName,
         entity.x, entity.y, instance.container.scale.x);
-      // Ignore cosmetic tread motion, breathing and recoil. The tank turret
-      // is excluded from the click body even when independently aimed.
-      const heading = outlineDirection(facing);
-      const aim = kind === KIND.TANK ? 0 : outlineDirection(context.weaponVisualFacing);
-      const setup = Math.round((motion.setupProgress ?? 0) * 8);
-      // Six bits per direction, four for deployment, three flags, then rack count.
-      const pose = heading | (aim << 6) | (setup << 12) |
-        (context.frameStripMoving ? 1 << 16 : 0) | (context.busy ? 1 << 17 : 0) |
-        (motion.shotAge < 0.8 ? 1 << 18 : 0) | (motion.rocketRackCount << 19) |
-        ((params.wear ?? 0) << 24) | (params.hitSide < 0 ? 1 << 26 : 0);
       instance.container.alpha = context.shotRevealAlpha ?? options.alpha ?? 1;
       const itemRadianceTier = disciple ? cultivatorItemTier(entity) : 0;
       if (options.poolName === "liveUnitRigs") {
@@ -238,7 +228,7 @@ export function createKjExperiment() {
       instance.container.visible = true;
       applyWorldYDepth(instance.container, entity);
       instance.radiant = !!itemRadianceTier;
-      groups.push(renderer, stage, kind, instance, false, shadow, pose);
+      groups.push(renderer, stage, kind, instance, false, shadow);
       // The same rig can also be drawn as a fog reveal or an outline.
       // Collect only the visible, live body once.
       if (renderer._night && instance.model.lights && !entity.dead && options.poolName === "liveUnitRigs") {
@@ -263,7 +253,7 @@ export function createKjExperiment() {
         instance.visualTopY = entity.y - clearance * modelScale[kind] * instance.container.scale.x;
         updateItemRadiance(instance, entity, context.now);
       }
-      recordModelOutline(renderer, entity, instance);
+      recordModelOutline(renderer, entity, instance, facing);
       return instance;
     },
     destroy,
@@ -281,7 +271,7 @@ export function createKjExperiment() {
         ...params, moving: false, fire: 0, pintleFire: 0, shotAge: Infinity, turretKick: 0,
         wreckMs: age, wreckVariant: pose.variant, quietWreck,
       });
-      groups.push(renderer, stage, kind, instance, false, shadow, null);
+      groups.push(renderer, stage, kind, instance, false, shadow);
       if (renderer._night && model.lights && instance.container.alpha > .4) {
         const { x, y } = instance.container;
         renderer._night.bodies.set(instance, { id: instance, kind, x, y, angle: facing });
@@ -294,7 +284,7 @@ export function createKjExperiment() {
     try {
       model.update(params);
       collapse(THREE, kind, model, age);
-      groups.push(renderer, stage, kind, instance, false, shadow, null);
+      groups.push(renderer, stage, kind, instance, false, shadow);
     } finally {
       restore();
     }

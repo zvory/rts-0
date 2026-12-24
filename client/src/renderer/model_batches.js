@@ -1,14 +1,12 @@
 import { sync, writeColor } from "./resident_stream.js";
-import { ModelOutline, supportVertices } from "./model_outline.js";
 
 // Bound per-draw palette memory. The renderer opens another group when full.
 const SHADOW_SIDE = 15;
 export const MODEL_BATCH_CAPACITY = SHADOW_SIDE ** 2;
 
 export class ModelBatches {
-  constructor(T, scene, camera, size, soilY = -Infinity, mergeGeometries) {
+  constructor(T, scene, camera, size, mergeGeometries) {
     this.mergeGeometries = mergeGeometries;
-    this.outline = new ModelOutline(T, camera, soilY);
     this.T = T;
     this.scene = scene;
     this.camera = camera;
@@ -27,11 +25,10 @@ export class ModelBatches {
     this.targets = [];
   }
 
-  begin(instance, entrenched, pose, shadow) {
+  begin(instance, shadow) {
     const index = this.targets.length;
     if (index >= this.capacity) throw new RangeError("Model batch is full");
     this.targets.push(instance);
-    this.outline.begin(instance, entrenched, pose);
     if (shadow) shadow.groundScale = this.groundScale;
     // Only directional self-shading needs spatial separation. The screen
     // shader removes these offsets, and terrain casts use local coordinates.
@@ -61,13 +58,12 @@ export class ModelBatches {
     if (!batch.streamOwner) batch.directSlots[row] = this.targets.length - 1;
   }
 
-  push(root, kind, instance, entrenched = false, shadow = null, pose, articulated = false) {
-    const offset = this.begin(instance, entrenched, pose, shadow);
+  push(root, kind, instance, entrenched = false, shadow = null, articulated = false) {
+    const offset = this.begin(instance, shadow);
     // Vehicles reuse the stage but swap its child. Infantry poses the
     // same root repeatedly. Each builder fixes its hierarchy at creation.
     if (root.baked && !articulated) {
       root.baked.push(this, kind, entrenched, shadow);
-      instance.modelBounds = this.outline.bounds;
       return;
     }
     const source = instance.model?.root ?? root;
@@ -123,7 +119,6 @@ export class ModelBatches {
           mesh.getMatrixAt(i, this.inner);
           m = this.matrix.multiplyMatrices(m, this.inner);
         }
-        if (this.outline.sampling && batch.support) this.outline.add(batch.support, m);
         const e = m.elements;
         if (shadow && batch.castShadow) shadow.layer.addModelPart(item.shadowGeometry ?? batch.geometry, e, shadow);
         const row = batch.count++;
@@ -137,7 +132,6 @@ export class ModelBatches {
         }
       }
     }
-    instance.modelBounds = this.outline.bounds;
   }
 
   compile(source, root, kind) {
@@ -171,13 +165,6 @@ export class ModelBatches {
     const capacity = this.capacity * copies;
     const batch = new this.T.InstancedMesh(mesh.geometry.clone(), material, capacity);
     batch.setColorAt(0, mesh.material.color); // Allocate Three’s instanceColor buffer once.
-    // Exclude transient emissive flashes and transparent effects.
-    // Static builder tags apply to an entire attachment, including nested parts.
-    let pickable = !material.isMeshBasicMaterial && !material.transparent;
-    for (let part = mesh; pickable && part; part = part.parent) {
-      if (part.userData.excludeFromPicking) pickable = false;
-    }
-    if (pickable) batch.support = supportVertices(batch.geometry);
     batch.count = 0;
     batch.visible = false;
     batch.frustumCulled = false;

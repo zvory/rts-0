@@ -36,32 +36,21 @@ function rigLayer() {
   };
   return layer;
 }
-// A second push with the same stance must skip support projection, including
-// track shoes, even when using the CPU terrain-caster fallback.
-function checkOutlineReuse(models, model, kind) {
+function checkShadowReplay(models, model, kind) {
   const instance = { model };
-  const capture = pose => {
+  const capture = () => {
     const parts = [];
     const layer = { addModelPart(geometry, matrix) {
       parts.push([geometry.attributes.position.count, ...matrix]);
     } };
-    models.push(model, kind, instance, false, { layer }, pose);
+    models.push(model, kind, instance, false, { layer });
     models.reset();
     return parts;
   };
-  const parts = capture(0);
-  const bounds = instance.modelBounds;
-  assert.ok(parts.length && bounds.every(Number.isFinite));
-  models.outline.add = () => assert.fail(kind + " resampled a cached shape");
-  assert.deepEqual(capture(0), parts);
-  assert.equal(instance.modelBounds, bounds);
-  assert.deepEqual(capture(null), parts, "unpickable models still cast all shadows");
-  assert.equal(instance.modelBounds, null);
-  delete models.outline.add;
-  capture(0);
-  assert.deepEqual(instance.modelBounds, bounds, "resuming picking samples a fresh outline");
-  capture(1);
-  assert.notEqual(instance.modelBounds, bounds);
+  const parts = capture();
+  assert.ok(parts.length);
+  assert.deepEqual(capture(), parts, kind + " replays every CPU shadow caster");
+  assert.equal("modelBounds" in instance, false);
 }
 
 const camera = new T.OrthographicCamera(-65, 65, 65, -65, 0.01, 500);
@@ -72,7 +61,7 @@ camera.updateMatrixWorld();
 // An MSAA shadow lookup can sample a different light-grid tile. Hidden
 // buildings keep their geometry and exact Float32 pose, even on a mixed page.
 {
-  const page = new VehicleBatches(T, new T.Scene(), camera, 192, -Infinity, mergeGeometries);
+  const page = new VehicleBatches(T, new T.Scene(), camera, 192, mergeGeometries);
   page.selfShadow = true;
   const stage = new T.Group(), root = new T.Group();
   stage.add(root);
@@ -87,7 +76,7 @@ camera.updateMatrixWorld();
   rotor.setMatrixAt(0, new T.Matrix4().makeTranslation(1.25, 0, 0));
   rotor.setMatrixAt(1, new T.Matrix4().makeTranslation(-1.25, 0, 0));
   const instance = { model: { root } };
-  page.begin({}, false, null, null);
+  page.begin({}, null);
   page.pushBuildingDepth(stage, instance);
   rotor.visible = false;
   page.pushBuildingDepth(stage, instance);
@@ -114,7 +103,7 @@ camera.updateMatrixWorld();
     assert.equal(rig.data[rig.stride + 16 * index + 15], i === 0 ? 1 : 0);
   }
   page.reset();
-  page.push(stage, "test-building", instance, false, null, null);
+  page.push(stage, "test-building", instance, false, null);
   assert.ok(page.prepareBatches().every(mesh => mesh.layers.test(camera.layers)));
   assert.equal(depth.visible, false);
   page.destroy();
@@ -123,7 +112,7 @@ camera.updateMatrixWorld();
 for (const kind of ["tank", "scout_car", "command_car", "artillery", "mortar_team", "anti_tank_gun"]) {
   const { build } = await import("../../client/src/renderer/kj_" + kind + ".js");
   const reference = new ModelBatches(T, new T.Scene(), camera, 320);
-  const models = new VehicleBatches(T, new T.Scene(), camera, 320, -Infinity, mergeGeometries);
+  const models = new VehicleBatches(T, new T.Scene(), camera, 320, mergeGeometries);
   const model = build(T, kind, mergeGeometries);
   model.root.traverse(n => {
     if (n.isMesh) n.castShadow = n.receiveShadow = !n.material.isMeshBasicMaterial && !n.material.transparent;
@@ -147,7 +136,6 @@ for (const kind of ["tank", "scout_car", "command_car", "artillery", "mortar_tea
     if (!detailed) model.update({ ...opts, gpuTracks: true });
     models.push(stage, kind, actual, false, detailed ? shadow(after) : null);
     assert.deepEqual(after.sort(), before.sort(), kind + " terrain casters");
-    assert.deepEqual(actual.modelBounds, expected.modelBounds, kind + " picking");
     if (kind === "tank") {
       const rig = models.rigs.get(kind);
       const belt = rig.joints.find(j => j.belt);
@@ -241,7 +229,7 @@ for (const kind of ["tank", "scout_car", "command_car", "artillery", "mortar_tea
   for (const batch of [first,last]) {
     assert.ok(batch.source.disposed && batch.shader.disposed && batch.mesh.geometry.disposed);
   }
-  checkOutlineReuse(models, stage, kind);
+  checkShadowReplay(models, stage, kind);
   let disposed = false;
   rig.texture.addEventListener("dispose", () => disposed = true);
   models.destroy();
@@ -326,7 +314,7 @@ for (const kind of ["rifleman", "machine-gunner", "panzerfaust"]) {
     }
   }
   bytes += baked.texture.image.data.byteLength;
-  const models = new ModelBatches(T, new T.Scene(), camera, 192, 1.21, mergeGeometries);
+  const models = new ModelBatches(T, new T.Scene(), camera, 192, mergeGeometries);
   const layer = rigLayer();
   human.traverse(n=>{if(n.isMesh)n.castShadow=!n.material.isMeshBasicMaterial&&!n.material.transparent;});
   const mixer = new T.AnimationMixer(human);
@@ -366,7 +354,6 @@ for (const kind of ["rifleman", "machine-gunner", "panzerfaust"]) {
       assert.equal(caster.data[6] & 4, loaded && !launch ? 4 : 0);
       assert.ok(caster.mesh.geometry.indexBuffer.length>0);
       layer.modelBatches.flush({render(){}},null);
-      assert.ok(instance.modelBounds.every(Number.isFinite));
       let drawn = 0;
       for (const batch of models.batches.values()) drawn += batch.count * batch.geometry.index.count;
       assert.equal(drawn, indices, kind + " " + name + " part visibility");
@@ -375,7 +362,7 @@ for (const kind of ["rifleman", "machine-gunner", "panzerfaust"]) {
   }
   // A second draw group shares the baked animation but owns its own
   // counts and buffers, even when the same scratch rig feeds both groups.
-  const overflow = new ModelBatches(T, new T.Scene(), camera, 192, 1.21, mergeGeometries);
+  const overflow = new ModelBatches(T, new T.Scene(), camera, 192, mergeGeometries);
   const paints = new Map();
   human.traverse(node => {
     if (node.material?.userData.teamPaint) paints.set(node.material.color, node.material.color.clone());
@@ -433,6 +420,9 @@ for (const kind of ["rifleman", "machine-gunner", "panzerfaust"]) {
         },
       } });
       assert.ok(masks.length >= 2);
+      models.reset();
+      // CPU shadow fallback materializes the matrices checked below.
+      models.push(human, kind, instance, false, { layer: { addModelPart() {} } });
       pads.forEach((mesh, j) => {
         if (!i) planted.push(mesh.matrixWorld.clone());
         assert.ok(mesh.matrixWorld.elements.every((v, k) => Math.abs(v - planted[j].elements[k]) < 1e-5),
@@ -460,7 +450,7 @@ for (const kind of ["rifleman", "machine-gunner", "panzerfaust"]) {
       human.rotation.y = yaw;
       const turn = gunnerTurn(T, instance, yaw, t, 4300 + i * 16);
       baked.pose(setup, t, false, false, true, turn);
-      models.push(human, kind, instance);
+      models.push(human, kind, instance, false, { layer: { addModelPart() {} } });
       const center = new T.Vector3().setFromMatrixPosition(mount.matrixWorld.clone().multiply(joint));
       assert.ok(center.distanceTo(new T.Vector3().setFromMatrixPosition(cradle.matrixWorld)) < 1e-5,
         "folding tripod stays attached at the cradle");
@@ -470,15 +460,14 @@ for (const kind of ["rifleman", "machine-gunner", "panzerfaust"]) {
       models.reset();
     }
   }
-  checkOutlineReuse(models, human, kind);
+  checkShadowReplay(models, human, kind);
   if (kind === "rifleman") {
     const captureFall = (action, age) => {
       action.sample(action.duration * 0.43);
       if (age === null) muzzle.visible = false;
       else fallPose(T, human, age);
       const instance = {};
-      models.push(human, kind, instance, false, null, undefined, true);
-      assert.ok(instance.modelBounds.every(Number.isFinite));
+      models.push(human, kind, instance, false, null, true);
       assert.equal(muzzle.visible, false);
       const matrices = [];
       human.traverseVisible(node => {
@@ -546,4 +535,4 @@ for (const kind of ["rifleman", "machine-gunner", "panzerfaust"]) {
   baked.texture.dispose();
 }
 assert.ok(bytes < 21_000_000, "retain only the compact pose palette for all three rigs");
-console.log("GPU unit poses, anchors, picking, shadows and teardown passed");
+console.log("GPU unit poses, anchors, shadows and teardown passed");
