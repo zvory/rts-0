@@ -713,6 +713,10 @@ pub(super) fn finish_trace(
     let before = final_labels(decision);
     jeff_v1_1::home_duel::finish(decision, observation, memory);
     tag_final(decision, before, "homeduel");
+    // Jeff's AI V1.1's home Tanks with no shot through forest at a raider (`treefire`) drive to one.
+    let before = final_labels(decision);
+    jeff_v1_1::tree_fire::finish(decision, observation, map_analysis, memory);
+    tag_final(decision, before, "treefire");
     // Jeff's AI V1.1's Panzerfaust pack (`pfpack`) owns its Panzerfausts, over every other order.
     let before = final_labels(decision);
     jeff_v1_1::faust_pack::finish(decision, observation, memory);
