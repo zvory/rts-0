@@ -75,7 +75,7 @@ const roleIcon = {
 const slot = { roleIcon, renderable: false };
 const icons = Object.create(HealthIcons.prototype);
 icons.views = new Map([[unit.kind, { x: 10, y: 0, offset: 3, texture: {} }]]);
-const draw = (fraction, show = true) => icons.draw(slot, unit.kind, 1, 15, 3, fraction, 0x445566, show);
+const draw = (fraction, show = true) => icons.draw(slot, unit.kind, 15, 3, fraction, 0x445566, show);
 assert.equal(draw(1), 1);
 const fullWidth = clip.frame.width;
 assert(slot.renderable && roleIcon.visible && !roleIcon.empty.visible);
@@ -95,7 +95,7 @@ const serfView = { ...workerView, y: 192, texture: {} };
 icons.views.set(KIND.WORKER, workerView);
 icons.views.set("serf", serfView);
 for (const [faction, view] of [["cultivators", serfView], ["kriegsia", workerView]]) {
-  assert.equal(icons.draw(slot, KIND.WORKER, 1, 15, 3, 0.5, 1, true, faction), 0.5);
+  assert.equal(icons.draw(slot, KIND.WORKER, 15, 3, 0.5, 1, true, faction), 0.5);
   assert.equal(roleIcon.empty.texture, view.texture);
   assert.equal(clip.frame.y, view.y);
 }

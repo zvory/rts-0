@@ -1,10 +1,11 @@
 import { KIND } from "../protocol.js";
 import { createWorkerSafeCanvas } from "./raster_primitives.js";
 
-// Coordinates relative to each icon center, in CSS pixels at 1× zoom.
+// Coordinates relative to each icon center, before the world transform.
 // The offset locates that center just left of the first cell, with the
 // silhouette extending onto the fill. All marks share a single atlas.
 const SIZE = 24;
+const ICON_SCALE = 0.8;
 const DENSITY = 8;
 const CELL = SIZE * DENSITY;
 const COLUMNS = 8;
@@ -68,7 +69,7 @@ export class HealthIcons {
     }
   }
 
-  draw(slot, kind, zoom, halfWidth, cells, fraction, color, show, factionId) {
+  draw(slot, kind, halfWidth, cells, fraction, color, show, factionId) {
     const view = show && this.views.get(kind === KIND.WORKER && factionId === "cultivators" ? "serf" : kind);
     if (!view) {
       if (slot.roleIcon) slot.roleIcon.visible = false;
@@ -88,9 +89,8 @@ export class HealthIcons {
       slot.addChild(icon);
     }
     const icon = slot.roleIcon;
-    const scale = 0.8 * Math.max(1, Math.min(1.6, Math.sqrt(zoom))) / zoom;
-    const end = roleFillEnd(halfWidth * 2, cells, fraction, (view.offset + 5.8) * scale);
-    const width = Math.min(CELL, (SIZE / 2 + view.offset + end / scale) * DENSITY);
+    const end = roleFillEnd(halfWidth * 2, cells, fraction, (view.offset + 5.8) * ICON_SCALE);
+    const width = Math.min(CELL, (SIZE / 2 + view.offset + end / ICON_SCALE) * DENSITY);
     const clip = icon.fill.texture;
     if (clip.frame.x !== view.x || clip.frame.y !== view.y || clip.frame.width !== width) {
       clip.frame.x = view.x;
@@ -102,8 +102,8 @@ export class HealthIcons {
     icon.empty.visible = width < CELL;
     icon.fill.tint = color;
     icon.visible = slot.renderable = true;
-    icon.scale.set(scale / DENSITY, scale * 1.16 / DENSITY);
-    icon.position.set(-halfWidth - (view.offset + SIZE / 2) * scale, 2 - SIZE / 2 * scale * 1.16);
+    icon.scale.set(ICON_SCALE / DENSITY, ICON_SCALE * 1.16 / DENSITY);
+    icon.position.set(-halfWidth - (view.offset + SIZE / 2) * ICON_SCALE, 2 - SIZE / 2 * ICON_SCALE * 1.16);
     return Math.max(0, end) / (2 * halfWidth);
   }
 

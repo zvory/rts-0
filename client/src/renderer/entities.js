@@ -406,8 +406,8 @@ export function _hpBar(g, e, status = null, ownerColor = null, showHp = true, ow
     color = COLORS.hpGood;
   }
   if (e.kind === KIND.HEALING_SEAL) color = 0x46eb81;
-  const fillFraction = this._healthIcons?.draw(g, e.kind, this.world.scale.x,
-    halfW, segmentCount, frac, color, showHp && !e.shotReveal && !e.visionOnly && !e.aboveFogReveal, ownerFactionId) ?? frac;
+  const fillFraction = this._healthIcons?.draw(g, e.kind, halfW, segmentCount, frac, color,
+    showHp && !e.shotReveal && !e.visionOnly && !e.aboveFogReveal, ownerFactionId) ?? frac;
   if (g.rtsBatch) {
     if (g.rtsBackground) g.rtsBackground.visible = g.rtsFill.visible = g.rtsTicks.visible = false;
     g.rtsBatchVisible = showHp;
