@@ -60,6 +60,8 @@ const COVERED_TILES: f32 = 7.5;
 /// The raid runs only to extractors at least this far from every chaser, else this far away.
 const RUN_CLEAR_TILES: f32 = 8.0;
 const RUN_TILES: f32 = 12.0;
+/// `raidrear`: the far-side point behind the enemy Depot when no Steel is known there.
+const REAR_TILES: f32 = 6.0;
 const RAID_TICKS: u32 = config::TICK_HZ * 90;
 /// `raidcamp`: the squad waits within this of the bare field's middle.
 const CAMP_TILES: f32 = 3.0;
@@ -178,6 +180,8 @@ pub(in crate::ai_core::decision) struct MethStrikeMemory {
     flank: Option<(i32, i32)>,
     passed_side: bool,
     passed_flank: bool,
+    /// `raidrear`: the raid has been to the enemy main's rear field.
+    passed_rear: bool,
     raid_since: Option<u32>,
     /// Why the strike went home, for the decision log.
     why: &'static str,
@@ -812,6 +816,19 @@ fn raid(
                 .any(|unit| dist2(unit.x, unit.y, enemy.x, enemy.y) <= squared(CHASE_TILES * ts))
         })
         .collect();
+    // `raidrear` (testing): with no extractor in sight, the raid makes for the enemy main's far
+    // field first. Since 9d26d7028 a player's Engineers start behind its Depot, opposite the
+    // Riflemen's line, which faces the nearest enemy main, so the first Steel Mines stand on the far
+    // side: on Wald des Todes as player 2 against Pressure AI the raid reached the flank point at
+    // 1:15 with no Mine in sight, fled Pressure's four home Riflemen to the map edge and died there
+    // without one kill (10 of 10 games, all lost; before, 7-8 extractors killed and 10 of 10 won).
+    let rear = (!super::off("raidrear"))
+        .then(|| rear_field(observation, enemy_main))
+        .flatten();
+    if rear.is_some_and(|at| dist2(mid.0, mid.1, at.0, at.1) <= squared(PASSED_TILES * ts)) {
+        state.passed_rear = true;
+    }
+    let rear = rear.filter(|_| !state.passed_rear && targets.is_empty());
     // `raidfight`: chasers the squad beats with `raidwin` or more left are fought, not run from. A
     // whole squad raiding at 1:35 ran from Pressure AI's first two home Riflemen, gathered six more
     // behind it 8-10 tiles back, and fled across the map for a minute without one kill.
@@ -882,6 +899,7 @@ fn raid(
                     .then(b.id.cmp(&a.id))
             })
             .map(|target| (target.x, target.y))
+            .or_else(|| rear.filter(|at| clear(at.0, at.1)))
             .unwrap_or_else(|| away(threat, mid, RUN_TILES * ts, observation));
         if let Some(units) = actions::move_units(actions, ids, run.0, run.1) {
             intents.push(AiIntent::Assemble { units });
@@ -905,6 +923,12 @@ fn raid(
     if let Some(target) = target {
         if let Some(units) = actions::attack_units(actions, ids, target.id) {
             intents.push(AiIntent::Attack { units });
+        }
+        return;
+    }
+    if let Some(at) = rear.filter(|_| state.field.is_none()) {
+        if let Some(units) = actions::move_units(actions, ids.clone(), at.0, at.1) {
+            intents.push(AiIntent::Assemble { units });
         }
         return;
     }
@@ -1266,6 +1290,40 @@ fn center<'a>(units: impl Iterator<Item = &'a AiEntitySummary>) -> (f32, f32) {
 }
 
 /// The point `length` from `from`, straight away from `threat`.
+/// `raidrear`: the centre of the enemy main's Steel on its far side from Jeff's main, where its
+/// Engineers start; `REAR_TILES` behind its Depot when no Steel is known there.
+fn rear_field(observation: &AiObservation, enemy_main: (f32, f32)) -> Option<(f32, f32)> {
+    let ts = observation.map.tile_size as f32;
+    let own = tile_center(observation.own_start_tile, observation.map.tile_size);
+    let dx = enemy_main.0 - own.0;
+    let dy = enemy_main.1 - own.1;
+    let length = dx.det_hypot(dy);
+    if length <= f32::EPSILON {
+        return None;
+    }
+    let back = (dx / length, dy / length);
+    let reach = (config::START_RESOURCE_MAX_DIST_TILES + 1.5) * ts;
+    let nodes: Vec<(f32, f32)> = observation
+        .resources
+        .iter()
+        .filter(|node| node.kind == EntityKind::Steel)
+        .filter(|node| dist2(node.x, node.y, enemy_main.0, enemy_main.1) <= squared(reach))
+        .filter(|node| (node.x - enemy_main.0) * back.0 + (node.y - enemy_main.1) * back.1 > 0.0)
+        .map(|node| (node.x, node.y))
+        .collect();
+    if nodes.is_empty() {
+        return Some((
+            enemy_main.0 + back.0 * REAR_TILES * ts,
+            enemy_main.1 + back.1 * REAR_TILES * ts,
+        ));
+    }
+    let count = nodes.len() as f32;
+    Some((
+        nodes.iter().map(|node| node.0).sum::<f32>() / count,
+        nodes.iter().map(|node| node.1).sum::<f32>() / count,
+    ))
+}
+
 fn away(
     threat: (f32, f32),
     from: (f32, f32),
