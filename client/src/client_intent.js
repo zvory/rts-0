@@ -45,6 +45,7 @@ export class ClientIntent {
     this.attackTargetPreview = null;
     /** @type {null | {resourceId:number, resourceX:number, resourceY:number, anchorId:number, anchorX:number, anchorY:number, inRange:boolean}} */
     this.resourceMiningPreview = null;
+    this.hoverUnitId = null;
     this.shopDeliveryPreview = null;
     /** @type {null | {building:string, tileX:number, tileY:number, valid:boolean}} */
     this.contextualBuildPreview = null;
@@ -247,6 +248,10 @@ export class ClientIntent {
    */
   updateAttackTargetPreview(preview) {
     this.attackTargetPreview = preview;
+  }
+
+  updateHoverUnit(id) {
+    this.hoverUnitId = Number.isSafeInteger(id) && id > 0 ? id : null;
   }
 
   /** Set the footprint for the build that a normal right-click would issue. */

@@ -238,13 +238,15 @@ export function _hpBarSlot(id, poolName = "hpBars") {
     this._recordRenderDiagnostic?.(`renderer.pixi.displayObject.reused.${poolName}`);
   }
   container.rtsBatch = poolName === "hpBars" && !!this._hpBatch?.active;
-  container.renderable = !container.rtsBatch;
+  container.renderable = !container.rtsBatch || !!container.roleIcon;
   container.rtsBatchVisible = false;
   if (!container.rtsBatch && !container.rtsBackground) {
     container.rtsBackground = new PIXI.Graphics();
     container.rtsFill = new PIXI.Graphics();
     container.rtsTicks = new PIXI.Graphics();
     container.addChild(container.rtsBackground, container.rtsFill, container.rtsTicks);
+    // A batched bar may already own a mark when a Disciple joins the view.
+    if (container.roleIcon) container.addChild(container.roleIcon);
   }
   this._seen[poolName].add(id);
   container.visible = true;
@@ -364,6 +366,8 @@ export function _hpBar(g, e, status = null, ownerColor = null, showHp = true, ow
         + (this._unitRenderContexts?.get?.(e.id)?.occupiedTrench ? INFANTRY_TRENCH.sinkPx * (strip.infantryVisualScale ?? 1) * scale : 0) - 8;
     } else if (!renderedTop) topY = e.y - 48 * scale;
   }
+  // Workers have upright models but no authored frame strip clearance.
+  if (e.kind === KIND.WORKER && !directional) topY -= 25;
   const barH = 4;
   if (isDiscipleKind(e.kind) || (e.kind === KIND.WORKER && ownerFactionId === "cultivators")) topY += barH / 2;
   const maxHp = Number.isFinite(e.maxHp) && e.maxHp > 0 ? e.maxHp : 0;
@@ -402,17 +406,20 @@ export function _hpBar(g, e, status = null, ownerColor = null, showHp = true, ow
     color = COLORS.hpGood;
   }
   if (e.kind === KIND.HEALING_SEAL) color = 0x46eb81;
+  const fillFraction = this._healthIcons?.draw(g, e.kind, this.world.scale.x,
+    halfW, segmentCount, frac, color, showHp && !e.shotReveal && !e.visionOnly && !e.aboveFogReveal, ownerFactionId) ?? frac;
   if (g.rtsBatch) {
+    if (g.rtsBackground) g.rtsBackground.visible = g.rtsFill.visible = g.rtsTicks.visible = false;
     g.rtsBatchVisible = showHp;
     g.rtsHalfWidth = halfW;
     g.rtsBarHeight = barH;
-    g.rtsFraction = frac;
+    g.rtsFraction = fillFraction;
     g.rtsColor = color;
     return;
   }
   g.rtsBackground.visible = g.rtsFill.visible = g.rtsTicks.visible = showHp;
   g.rtsFill.tint = color;
-  g.rtsFill.scale.set(frac, 1);
+  g.rtsFill.scale.set(fillFraction, 1);
   // Most health bars never need Dao overlays. Allocate them only for Disciples,
   // retaining the same child order so their radiance stays behind the HP bar.
   if (!isDiscipleKind(e.kind)) {
