@@ -50,6 +50,8 @@ pub(super) fn advance_moving_units(
     occ: &Occupancy,
     spatial: &SpatialIndex,
     tick: u32,
+    fog: Option<&crate::game::fog::Fog>,
+    smokes: &crate::game::smoke::SmokeCloudStore,
 ) {
     let teams = TeamRelations::from_player_teams(players.iter().map(|p| (p.id, p.team_id)));
     let mut blockers = UnitBlockers::new(entities);
@@ -89,6 +91,33 @@ pub(super) fn advance_moving_units(
                 Some(e) if e.is_unit() && (!e.path_is_empty() || barrage_target.is_some()) => e,
                 _ => continue,
             };
+            if e.kind == EntityKind::Binoculars && matches!(e.order(), Order::AttackMove(_)) {
+                use crate::rules::projection::{
+                    entity_hidden_by_concealment_from_team, team_visible_world,
+                };
+                let radius = (config::BINOCULARS_STANDOFF_TILES * config::TILE_SIZE) as f32;
+                if fog.is_some_and(|fog| {
+                    spatial
+                        .ids_in_circle_bbox(e.pos_x(), e.pos_y(), radius)
+                        .filter_map(|id| entities.get(id))
+                        .any(|target| {
+                            let (x, y) = (target.pos_x(), target.pos_y());
+                            target.hp > 0
+                                && teams.is_enemy_owner(e.owner, target.owner)
+                                && (target.is_unit() || target.is_building())
+                                && (x - e.pos_x()).powi(2) + (y - e.pos_y()).powi(2)
+                                    <= radius * radius
+                                && team_visible_world(e.owner, x, y, fog, &teams)
+                                && !entity_hidden_by_concealment_from_team(
+                                    e.owner, target, map, fog, &teams,
+                                )
+                                && (!smokes.point_inside(x, y)
+                                    || smokes.units_have_melee_visibility(e, target))
+                        })
+                }) {
+                    continue;
+                }
+            }
             let post_shot_locked = e
                 .combat
                 .as_ref()

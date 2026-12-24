@@ -376,6 +376,7 @@ pub const CULTIVATORS_LOADOUT: FactionLoadout = FactionLoadout {
 const DEFAULT_UNITS: &[EntityKind] = &[
     EntityKind::Worker,
     EntityKind::Rifleman,
+    EntityKind::Binoculars,
     EntityKind::Panzerfaust,
     EntityKind::MachineGunner,
     EntityKind::AntiTankGun,

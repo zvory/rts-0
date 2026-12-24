@@ -30,6 +30,41 @@ pub(super) fn target_groups(
         return vec![literal_group(units, raw_x, raw_y)];
     }
 
+    // Focus is a separate card action. Mixed selections leave support weapons alone.
+    let observers: Vec<_> = units
+        .iter()
+        .filter_map(|id| {
+            let e = entities.get(*id)?;
+            (e.owner == player && e.kind == crate::game::entity::EntityKind::Binoculars)
+                .then(|| (*id, setup_origin(e, queued)))
+        })
+        .collect();
+    if !observers.is_empty() {
+        let n = observers.len() as f32;
+        let cx = observers.iter().map(|(_, p)| p.0).sum::<f32>() / n;
+        let cy = observers.iter().map(|(_, p)| p.1).sum::<f32>() / n;
+        let (dx, dy) = (raw_x - cx, raw_y - cy);
+        let distance = dx.det_hypot(dy);
+        if distance < 0.001 || !distance.is_finite() {
+            return Vec::new();
+        }
+        let forward = dy.det_atan2(dx);
+        let limit = std::f32::consts::FRAC_PI_3;
+        let ray = FACING_RAY_TILES * config::TILE_SIZE as f32;
+        return observers
+            .into_iter()
+            .map(|(id, (x, y))| {
+                let lateral = (y - cy) * forward.det_cos() - (x - cx) * forward.det_sin();
+                let angle = forward + lateral.det_atan2(distance).clamp(-limit, limit);
+                SetupTargetGroup {
+                    units: vec![id],
+                    x: x + ray * angle.det_cos(),
+                    y: y + ray * angle.det_sin(),
+                }
+            })
+            .collect();
+    }
+
     let mut guns: Vec<(u32, f32, f32)> = units
         .iter()
         .filter_map(|id| {

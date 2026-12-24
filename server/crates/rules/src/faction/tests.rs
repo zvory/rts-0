@@ -30,7 +30,8 @@ fn default_catalog_routes_current_tech_tree() {
         vec![
             EntityKind::Rifleman,
             EntityKind::MachineGunner,
-            EntityKind::Panzerfaust
+            EntityKind::Panzerfaust,
+            EntityKind::Binoculars,
         ]
     );
     assert_eq!(

@@ -143,6 +143,19 @@ pub(super) fn tick_deployed_weapon_setup(
     if !requires_weapon_setup(e.kind) {
         return;
     }
+    if e.kind == EntityKind::Binoculars {
+        e.tick_weapon_setup();
+        if e.weapon_setup() == WeaponSetup::Packed {
+            if let Some(facing) = e.emplacement_facing() {
+                e.set_facing(facing);
+                e.set_weapon_facing(facing);
+                e.set_weapon_setup(WeaponSetup::SettingUp {
+                    ticks: config::BINOCULARS_TRANSITION_TICKS,
+                });
+            }
+        }
+        return;
+    }
     rotate_support_weapon_toward_setup_facing(e, turn_allowed);
     maybe_begin_support_weapon_setup_after_alignment(e);
     e.tick_weapon_setup();

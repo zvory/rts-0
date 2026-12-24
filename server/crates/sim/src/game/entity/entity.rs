@@ -156,7 +156,7 @@ impl Entity {
             last_damage_tick: None,
             last_damage_pos: None,
             movement: Some(MovementState::default()),
-            combat: if s.dmg > 0 || kind == EntityKind::Artillery {
+            combat: if s.dmg > 0 || supports_manual_emplacement(kind) {
                 Some(initial_combat_state(kind))
             } else {
                 None
@@ -1129,6 +1129,10 @@ impl Entity {
         if self.kind == EntityKind::Artillery {
             self.reset_artillery_blanket_sequence();
         }
+        if self.kind == EntityKind::Binoculars {
+            self.lower_binoculars();
+            return matches!(self.weapon_setup(), WeaponSetup::Packed);
+        }
         if supports_manual_emplacement(self.kind) {
             self.set_emplacement_facing(None);
             self.set_pending_redeploy_facing(None);
@@ -1328,8 +1332,40 @@ impl Entity {
         }
     }
 
-    /// Sight radius in tiles for fog computation.
+    /// Only a fully raised observer contributes directional vision, including during teardown.
+    pub fn binocular_bearing(&self) -> Option<f32> {
+        if self.kind == EntityKind::Binoculars
+            && matches!(
+                self.weapon_setup(),
+                WeaponSetup::Deployed
+                    | WeaponSetup::TearingDown { .. }
+                    | WeaponSetup::TearingDownToRedeploy { .. }
+            )
+        {
+            self.emplacement_facing()
+        } else {
+            None
+        }
+    }
+
+    pub(in crate::game) fn lower_binoculars(&mut self) {
+        self.set_pending_redeploy_facing(None);
+        let next = match self.weapon_setup() {
+            WeaponSetup::Packed | WeaponSetup::SettingUp { .. } => WeaponSetup::Packed,
+            WeaponSetup::TearingDown { ticks } | WeaponSetup::TearingDownToRedeploy { ticks } => {
+                WeaponSetup::TearingDown { ticks }
+            }
+            WeaponSetup::Deployed => WeaponSetup::TearingDown {
+                ticks: config::BINOCULARS_TRANSITION_TICKS,
+            },
+        };
+        self.set_weapon_setup(next);
+    }
+
     pub fn sight_tiles(&self) -> u32 {
+        if self.binocular_bearing().is_some() {
+            return config::BINOCULARS_RANGE_TILES;
+        }
         if let Some(s) = config::unit_stats(self.kind) {
             s.sight_tiles
                 + if self.tank_plus() {

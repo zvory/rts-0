@@ -282,6 +282,11 @@ impl Fog {
                 continue;
             };
             let is_post = e.kind == EntityKind::ObservationPost || e.has_observation_post();
+            // A directional stamp depends on bearing as well as position and radius.
+            if e.binocular_bearing().is_some() {
+                stamp_sight(grid, width, height, e, map, &los);
+                continue;
+            }
             if let Some(cache) = cache.as_deref_mut() {
                 let sight = sight_tiles_at_elevation(map, e.pos_x(), e.pos_y(), e.sight_tiles());
                 if sight > 0 {

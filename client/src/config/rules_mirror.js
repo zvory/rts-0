@@ -87,6 +87,11 @@ export const MINING_ANCHOR_RANGE_TILES = 11.0;
 export const OIL_LOAD = 2;
 export const HARVEST_TICKS = 40;
 export const ANTI_TANK_GUN_DEPLOYED_RANGE_TILES = 22;
+export const BINOCULARS_RANGE_TILES = 28;
+export const BINOCULARS_NEAR_TILES = 3;
+export const BINOCULARS_ARC_RAD = Math.PI / 6;
+export const BINOCULARS_TRANSITION_TICKS = TICK_HZ;
+export const BINOCULARS_STANDOFF_TILES = 6;
 export const ANTI_TANK_GUN_FIELD_OF_FIRE_RAD = 40 * Math.PI / 180;
 export const ARTILLERY_MIN_RANGE_TILES = 10;
 export const ARTILLERY_MAX_RANGE_TILES = 35;
@@ -198,6 +203,9 @@ export const STATS = Object.freeze({
   [KIND.RIFLEMAN]: { armored: false, label: "Rifleman", icon: "RF", size: 9.9, sight: 11,
     rangeTiles: 5, cost: { steel: 35, oil: 0 }, supply: 1, buildTicks: 300,
     description: "Standard infantry." },
+  [KIND.BINOCULARS]: { armored: false, label: "Binoculars", icon: "BI", size: 9.9, sight: 14,
+    rangeTiles: 0, cost: { steel: 50, oil: 50 }, supply: 1, buildTicks: 300, requires: KIND.TRAINING_CENTRE,
+    description: "Unarmed scout. Z focuses 14-tile sight into a 28-tile, 30° cone with 3 tiles around him." },
   [KIND.PANZERFAUST]: { armored: false, label: "Panzerfaust", icon: "PF", size: 9.9, sight: 11,
     rangeTiles: 5, cost: { steel: 55, oil: 10 }, supply: 1, buildTicks: 300,
     upgradeRequires: UPGRADE.PANZERFAUSTS,
@@ -295,7 +303,7 @@ export const STATS = Object.freeze({
   [KIND.DEPOT]: { label: "Supply Depot", icon: "SD", footW: 2, footH: 2, sight: 1,
     cost: { steel: 100, oil: 0 }, buildTicks: 300, trains: [] },
   [KIND.BARRACKS]: { label: "Barracks", icon: "BK", footW: 3, footH: 2, sight: 1,
-    cost: { steel: 150, oil: 0 }, buildTicks: 200, trains: [KIND.RIFLEMAN, KIND.MACHINE_GUNNER, KIND.PANZERFAUST], requires: KIND.RESOURCE_DEPOT,
+    cost: { steel: 150, oil: 0 }, buildTicks: 200, trains: [KIND.RIFLEMAN, KIND.MACHINE_GUNNER, KIND.PANZERFAUST, KIND.BINOCULARS], requires: KIND.RESOURCE_DEPOT,
     description: "Build infantry." },
   [KIND.OBSERVATION_POST]: { label: "Observation Post", icon: "OP", footW: 2, footH: 2, sight: 30,
     cost: { steel: 150, oil: 0 }, buildTicks: TICK_HZ * 15, trains: [],

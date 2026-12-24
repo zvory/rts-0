@@ -232,7 +232,8 @@ mod tests {
             &[
                 EntityKind::Rifleman,
                 EntityKind::MachineGunner,
-                EntityKind::Panzerfaust
+                EntityKind::Panzerfaust,
+                EntityKind::Binoculars,
             ]
         );
         assert_eq!(

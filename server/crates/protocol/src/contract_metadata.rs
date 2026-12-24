@@ -69,6 +69,7 @@ pub mod kinds {
     pub const WAR_ADEPT: &str = "war_adept";
     pub const MAGIC_ADEPT: &str = "magic_adept";
     pub const RIFLEMAN: &str = "rifleman";
+    pub const BINOCULARS: &str = "binoculars";
     pub const PANZERFAUST: &str = "panzerfaust";
     pub const MACHINE_GUNNER: &str = "machine_gunner";
     pub const ANTI_TANK_GUN: &str = "anti_tank_gun";
@@ -446,6 +447,7 @@ const KIND_CODES: &[(&str, u8)] = &[
     (kinds::WAR_ADEPT, 36),
     (kinds::MAGIC_ADEPT, 37),
     (kinds::RIFLEMAN, 2),
+    (kinds::BINOCULARS, 43),
     (kinds::PANZERFAUST, 24),
     (kinds::MACHINE_GUNNER, 3),
     (kinds::ANTI_TANK_GUN, 4),
@@ -838,6 +840,7 @@ fn kind_vocabulary() -> BTreeMap<&'static str, &'static str> {
         ("WAR_ADEPT", kinds::WAR_ADEPT),
         ("MAGIC_ADEPT", kinds::MAGIC_ADEPT),
         ("RIFLEMAN", kinds::RIFLEMAN),
+        ("BINOCULARS", kinds::BINOCULARS),
         ("PANZERFAUST", kinds::PANZERFAUST),
         ("MACHINE_GUNNER", kinds::MACHINE_GUNNER),
         ("ANTI_TANK_GUN", kinds::ANTI_TANK_GUN),

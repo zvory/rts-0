@@ -77,7 +77,11 @@ fn next_moving_step(game: &mut Game, id: u32) -> f32 {
 
 #[test]
 fn removed_methamphetamines_immediately_clears_rifle_infantry_speed_boost() {
-    for kind in [EntityKind::Rifleman, EntityKind::Panzerfaust] {
+    for kind in [
+        EntityKind::Rifleman,
+        EntityKind::Panzerfaust,
+        EntityKind::Binoculars,
+    ] {
         let (mut game, unit, _goal) = meth_movement_fixture(kind);
         let base_speed = config::unit_stats(kind)
             .expect("rifle infantry stats")
