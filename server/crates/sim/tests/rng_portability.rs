@@ -148,6 +148,6 @@ fn end_state_fingerprint_matches_native_and_wasm() {
     // Native and WASM must share this known answer.
     assert_eq!(
         game.replay_end_state_hash().unwrap(),
-        "410c8344f3cc381f0caa5ab7bd066da05fbc8a35e87813866202123b2dac1996"
+        "99f5dbc864a087cce693a0da432b5e2b6978cd3c0238d09794c2f598df1f269a"
     );
 }

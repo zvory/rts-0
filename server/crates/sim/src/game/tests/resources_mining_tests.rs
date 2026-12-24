@@ -328,14 +328,14 @@ fn active_mining_waits_and_resumes_when_nearby_resource_depot_is_rebuilt() {
         .state
         .entities
         .iter()
-        .filter(|e| e.is_node())
+        .filter(|e| e.kind == EntityKind::Steel)
         .min_by(|a, b| {
             let da = (a.pos_x() - worker_x).det_powi(2) + (a.pos_y() - worker_y).det_powi(2);
             let db = (b.pos_x() - worker_x).det_powi(2) + (b.pos_y() - worker_y).det_powi(2);
             da.total_cmp(&db).then_with(|| a.id.cmp(&b.id))
         })
         .map(|e| e.id)
-        .expect("starting resource node");
+        .expect("starting steel patch");
 
     set_internal_gather_order(&mut game, worker, node);
     for _ in 0..600 {
