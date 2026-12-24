@@ -105,7 +105,7 @@ export class MediaFinisher {
     } finally { fs.rmSync(work, { recursive: true, force: true }); }
   }
   async probe(file: string): Promise<Probe> {
-    const result = await this.run(this.ffprobe, ["-v", "error", "-count_frames", "-select_streams", "v:0", "-show_entries", "stream=width,height,codec_name,r_frame_rate,nb_read_frames:format=duration", "-of", "json", file], 30_000);
+    const result = await this.run(this.ffprobe, ["-v", "error", "-count_frames", "-select_streams", "v:0", "-show_entries", "stream=width,height,codec_name,r_frame_rate,nb_read_frames:format=duration", "-of", "json", file], file.endsWith(".mkv") ? 120_000 : 30_000);
     const data = JSON.parse(result.stdout), stream = data.streams?.[0];
     const [n,d] = String(stream?.r_frame_rate).split("/").map(Number);
     const probe = { width: Number(stream?.width), height: Number(stream?.height), fps:n/d,

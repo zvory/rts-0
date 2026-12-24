@@ -119,6 +119,22 @@
       "map": "Classic",
       "playerCount": 2,
       "filename": "tank625.json"
+    },
+    {
+      "id": "battle-showcase-day",
+      "title": "Battle Showcase - Day",
+      "description": "Green and orange armies clash across two trench lines on Classic. Watch the Panzerfaust rush, twin rocket barrages and staggered mortar fire in daylight.",
+      "map": "Classic",
+      "playerCount": 2,
+      "filename": "battle-showcase-day.json"
+    },
+    {
+      "id": "battle-showcase-night",
+      "title": "Battle Showcase - Night",
+      "description": "Green and orange armies clash across two trench lines on Classic. Watch the Panzerfaust rush, twin rocket barrages and staggered mortar fire in the light of four scout cars.",
+      "map": "Classic",
+      "playerCount": 2,
+      "filename": "battle-showcase-night.json"
     }
   ]
 }

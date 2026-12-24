@@ -1005,6 +1005,11 @@ RNG replacement, replay checksums, and platform replay parity tests are outside 
   and operation-log rules as accepted operator work; direct benchmark and snapshot-stream tools
   apply the same typed actions through the public `Game` Lab APIs without room or WebSocket state.
   A rejected scripted action logs a warning and does not stop later actions or the room tick.
+  The Classic Lab setups `battle-showcase-day` and `battle-showcase-night` share the same
+  opening at tick 258 with god mode off. Their [one-shot schedule](../../server/src/lobby/lab_scenario_driver/battle_showcase.rs)
+  orders both rocket trucks at offset 14, then the northern and southern mortar pairs at
+  offsets 35 and 61. The schedule addresses the saved crews by entity ID. When replacing
+  the checkpoints, verify those IDs and the opening tick together.
 - Dev scenario watch rooms are a special-case room mode inside the same task model: they own a
   normal `Game`, drive authored scenario setup and optional scripted movement, and use the shared
   projection and fanout helpers to send watchers full-world snapshots for the configured view
