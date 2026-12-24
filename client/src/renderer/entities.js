@@ -99,13 +99,13 @@ export function _slot(poolName, id) {
   g.visible = true;
   g.alpha = 1;
   g.rtsStaticRedraw = true;
-  delete g.rtsStaticRenderKey;
+  g.rtsStaticRenderKey = undefined;
   this._recordRenderDiagnostic?.(`renderer.graphics.clear.${poolName}`);
   gfxReset(g.clear());
   return g;
 }
 
-export function _staticSlot(poolName, id, renderKey, parentForNewSlot) {
+export function _staticSlot(poolName, id, renderKey, parentForNewSlot, visible = true) {
   const pool = this._pools[poolName];
   let g = pool.get(id);
   if (!g) {
@@ -116,7 +116,7 @@ export function _staticSlot(poolName, id, renderKey, parentForNewSlot) {
     this._recordRenderDiagnostic?.(`renderer.pixi.displayObject.created.${poolName}`);
   }
   this._seen[poolName].add(id);
-  g.visible = true;
+  g.visible = visible;
   g.alpha = 1;
 
   g.rtsStaticRedraw = g.rtsStaticRenderKey !== renderKey;
@@ -126,7 +126,9 @@ export function _staticSlot(poolName, id, renderKey, parentForNewSlot) {
     if (g.parent?.rtsTrapContacts && g.parent.renderGroup) {
       g.parent.renderGroup.structureDidChange = true;
     }
-    delete g.rtsStaticRenderKey;
+    // Invalidate before drawing, without deleting a property on the pooled
+    // Graphics object every time the cached geometry changes.
+    g.rtsStaticRenderKey = undefined;
     this._recordRenderDiagnostic?.(`renderer.cache.miss.${poolName}`);
     this._recordRenderDiagnostic?.(`renderer.graphics.clear.${poolName}`);
     gfxReset(g.clear());

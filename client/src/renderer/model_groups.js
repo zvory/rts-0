@@ -10,6 +10,9 @@ export class ModelGroups {
     this.lights = scene.children.filter(child => child.isLight);
     this.create = (isolated = false) => {
       const target = new T.Scene();
+      // Page meshes stay at identity. All pose transforms live in instance
+      // data or joint palettes, so only the lights need a world matrix update.
+      target.matrixWorldAutoUpdate = false;
       for (const light of this.lights) target.add(light.clone());
       const group = new Batches(T, target, camera, size, soilY, merge);
       if (isolated || size === VEHICLE_MODEL_SPAN) {
@@ -19,6 +22,8 @@ export class ModelGroups {
         const factor = isolated ? 1 / 8 : 8 / 15;
         for (const {shadow} of target.children) {
           if (!shadow) continue;
+          // The light sees both color meshes and out-of-view casters.
+          shadow.camera.layers.enable(1);
           shadow.mapSize.multiplyScalar(factor).floor();
           for (const edge of ["left", "right", "top", "bottom"]) shadow.camera[edge] *= factor;
           shadow.camera.updateProjectionMatrix();
@@ -36,6 +41,7 @@ export class ModelGroups {
       const light = this.lights[i], copy = group.scene.children[i];
       copy.position.copy(light.position);
       copy.castShadow = light.castShadow;
+      copy.updateMatrixWorld();
     }
   }
 
@@ -67,9 +73,17 @@ export class ModelGroups {
     // Keep the page dimensions, tile addresses and painter order identical.
     // A building has no unit pick outline. Its pose and ground cast are
     // updated independently, even when the complete color tile is offscreen.
-    if (instance.building && !group.selfShadow && !shadow && buildingOutsideView(renderer, instance)) {
-      group.begin(instance, entrenched, pose, null);
-      return;
+    if (instance.building && !shadow && buildingOutsideView(renderer, instance)) {
+      if (!group.selfShadow) {
+        group.begin(instance, entrenched, pose, null);
+        return;
+      }
+      // At an MSAA edge, the pixel center can lie far outside the
+      // covered triangle. Its shadow lookup can reach a distant caster.
+      if (group.pushBuildingDepth) {
+        group.pushBuildingDepth(root, instance);
+        return;
+      }
     }
     group.push(root, kind, instance, entrenched, shadow, pose, articulated);
   }

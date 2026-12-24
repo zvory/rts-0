@@ -69,22 +69,29 @@ function install(batch, T, uniforms) {
 }
 
 function update(group, uniforms, views) {
-  group.prepareBatches();
-  for (const batch of group.scene.children) {
-    if (!batch.visible || !batch.directSlots) continue;
+  for (const batch of group.prepareBatches()) {
+    if (batch.shadowOnly) continue;
     const { box, depth, lens } = batch.display ??= install(batch, group.T, uniforms);
     if (batch.streamOwner) continue;
-    for (let i = 0; i < batch.count / batch.directCopies; ++i) {
+    const frames = box.array, lenses = lens.array, depths = depth.array;
+    const count = batch.count / batch.directCopies;
+    for (let i = 0; i < count; ++i) {
       const slot = batch.directSlots[i];
       const body = group.targets[slot];
       const { x, y, width, height } = views[slot].frame;
-      box.setXYZW(i, x, y, x + width, y + height);
+      frames[4*i] = x;
+      frames[4*i+1] = y;
+      frames[4*i+2] = x + width;
+      frames[4*i+3] = y + height;
       const p = body.perspective;
-      lens.setXYZ(i, p?.x ?? 0, p?.y ?? 0, p?.scale ?? 0);
+      lenses[3*i] = p?.x ?? 0;
+      lenses[3*i+1] = p?.y ?? 0;
+      lenses[3*i+2] = p?.scale ?? 0;
       const offset = group.offsets?.[slot];
-      depth.setXYZ(i, offset?.[0] ?? 0, offset?.[1] ?? 0, body.damageWord ?? 0);
+      depths[3*i] = offset?.[0] ?? 0;
+      depths[3*i+1] = offset?.[1] ?? 0;
+      depths[3*i+2] = body.damageWord ?? 0;
     }
-    const count = batch.count / batch.directCopies;
     sync(box, count);
     sync(lens, count);
     sync(depth, count);

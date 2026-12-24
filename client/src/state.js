@@ -16,6 +16,7 @@ import {
 } from "./prediction_frame.js";
 import { KIND, MOVEMENT_PATH_DIAGNOSTICS, isBuilding, isResource, isUnit } from "./protocol.js";
 import { admitControlGroupIds } from "./state_control_groups.js";
+import { interpolateEntity } from "./state_interpolation.js";
 import { GroundDecalBuffer } from "./state_ground_decals.js";
 import { autoBuild as ab } from "./state_auto_build.js";
 import { pruneSelection, replaceSelection } from "./state_selection.js";
@@ -37,38 +38,8 @@ import { VisualEffectBackedState, VisualEffectBuffers } from "./state_visual_eff
 import { markActionableFiringReveal } from "./state_firing_reveal.js";
 import { resetAuthoritativeRuntime } from "./state_runtime_reset.js";
 
-const TWO_PI = Math.PI * 2;
 const PREDICTION_SMOOTH_MS = 120;
 const PREDICTION_SMOOTH_MAX_PX = 96;
-
-function normalizeAngle(a) {
-  let out = (a + Math.PI) % TWO_PI;
-  if (out < 0) out += TWO_PI;
-  return out - Math.PI;
-}
-
-function shortestAngleDelta(from, to) {
-  return normalizeAngle(to - from);
-}
-
-function lerpAngle(from, to, t) {
-  return normalizeAngle(from + shortestAngleDelta(from, to) * t);
-}
-
-function interpolateEntity(entity, prior, alpha) {
-  if (!prior || entity.kind === KIND.SHOP_DELIVERY) return { ...entity };
-  const next = {
-    ...entity,
-    x: prior.x + (entity.x - prior.x) * alpha,
-    y: prior.y + (entity.y - prior.y) * alpha,
-  };
-  for (const key of ["facing", "weaponFacing", "commanderFacing"]) {
-    if (typeof prior[key] === "number" && typeof entity[key] === "number") {
-      next[key] = lerpAngle(prior[key], entity[key], alpha);
-    }
-  }
-  return next;
-}
 
 export class GameState extends VisualEffectBackedState {
   /**
@@ -423,17 +394,20 @@ export class GameState extends VisualEffectBackedState {
     const authoritativeEntities = [];
     for (const entity of this._cur.entities || []) {
       const prior = this._prevById.get(entity.id);
-      const interpolated = interpolateEntity(entity, prior, t);
+      // Compute the latest sample once, before prediction. Each distinct view
+      // still gets its own record, even when the render alpha has reached one.
+      const authoritative = interpolateEntity(entity, prior, 1);
+      const current = { ...authoritative };
+      const interpolated = t === 1 ? current : interpolateEntity(entity, prior, t);
       interpolatedEntities.push(
         this._applyDisplayEntity(this._applyPredictedEntity(interpolated, renderNow), renderNow),
       );
       if (t !== 1) {
-        const current = interpolateEntity(entity, prior, 1);
         currentEntities.push(
           this._applyDisplayEntity(this._applyPredictedEntity(current, currentNow), currentNow),
         );
       }
-      authoritativeEntities.push(interpolateEntity(entity, prior, 1));
+      authoritativeEntities.push(authoritative);
     }
     return {
       interpolatedEntities,

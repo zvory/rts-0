@@ -52,8 +52,8 @@ const buildingBuilders = {
   [KIND.ENGINEERING_COMPLEX]: engineeringComplex,
   [KIND.FACTORY]: factory,
   [KIND.STEELWORKS]: steelworks,
-  [KIND.RESOURCE_DEPOT]: (T, stage) => resourceDepot(T, false, stage),
-  depot_lookout: (T) => resourceDepot(T, true),
+  [KIND.RESOURCE_DEPOT]: (T, stage, surfaces) => resourceDepot(T, false, stage, surfaces),
+  depot_lookout: (T, stage, surfaces) => resourceDepot(T, true, stage, surfaces),
   [KIND.BARRACKS]: barracks,
   [KIND.TRAINING_CENTRE]: trainingCentre,
 };
@@ -89,6 +89,7 @@ export function createKjExperiment() {
   const groups = new ModelGroups(VehicleBatches, THREE, scene, camera, span, -Infinity, mergeGeometries);
   const instances = new Set();
   const shared = new Map();
+  const surfaces = new Map();
   return {
     supports: (kind, entity) => !entity?.daoMaster && Object.hasOwn(builders, kind),
     groups,
@@ -271,13 +272,16 @@ export function createKjExperiment() {
     for (const instance of [...instances]) instance.destroy();
     for (const rig of shared.values()) rig.dispose();
     shared.clear();
+    surfaces.clear();
     groups.destroy();
     sun.shadow.dispose();
   }
   function buildRig(kind, constructionKind) {
-    const model = constructionKind
-      ? buildingBuilders[constructionKind](THREE, (root, combine) => stageBuilding(THREE, root, constructionKind, combine))
-      : buildingBuilders[kind]?.(THREE) ?? builders[kind](THREE, kind, mergeGeometries);
+    const stage = constructionKind
+      ? (root, combine) => stageBuilding(THREE, root, constructionKind, combine)
+      : undefined;
+    const model = buildingBuilders[constructionKind || kind]?.(THREE, stage, surfaces)
+      ?? builders[kind](THREE, kind, mergeGeometries);
     if (isDiscipleKind(kind)) groupDiscipleParts(model.root);
     const assets = new Set();
     model.root.traverse((part) => {

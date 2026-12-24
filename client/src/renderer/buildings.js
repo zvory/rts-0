@@ -70,7 +70,7 @@ export function isModeledProductionBuilding(kind) {
     || kind === KIND.STEELWORKS || kind === KIND.ENGINEERING_COMPLEX;
 }
 
-export function _drawBuilding(e, colorByOwner, state) {
+export function _drawBuilding(e, colorByOwner, state, resourceBounds) {
   if (e.kind === KIND.HEALING_SEAL) {
     const g = this._slot("buildingShadows", e.id);
     g.position.set(e.x, e.y);
@@ -102,7 +102,7 @@ export function _drawBuilding(e, colorByOwner, state) {
   const cultivator = cultivatorBuilding(e);
   const extractor = isExtractorKind(e.kind);
   if (cultivator || isModeledProductionBuilding(e.kind) || e.kind === KIND.RESOURCE_DEPOT) {
-    drawBuildingSoil(this, e, 1);
+    drawBuildingSoil(this, e, 1, resourceBounds);
     if (!cultivator && e.kind === KIND.RESOURCE_DEPOT && !underConstruction) {
       drawResourceDepotGrounding(this, e, bodyAlpha);
     }

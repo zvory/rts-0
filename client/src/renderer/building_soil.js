@@ -65,10 +65,15 @@ function acquireMaterial(renderer) {
     }
   } };
 }
-export function drawBuildingSoil(renderer, entity, alpha = 1) {
+export function drawBuildingSoil(renderer, entity, alpha = 1, bounds = null) {
   const span = BUILDING_SOIL_SPANS[entity.kind] ?? 160;
   const key = `building-noise-soil-v3|${entity.kind}|${entity.x}|${entity.y}|${alpha}`;
-  const slot = renderer._staticSlot('buildingShadows', `buildingSoil:${entity.id}`, key);
+  // The ground sprite and stencil share this slot. Retain their order and
+  // terrain updates while hidden. The deposit bounds add a tile of slack.
+  const half = span / 2;
+  const inView = !bounds || !(entity.x + half < bounds.left || entity.x - half > bounds.right ||
+    entity.y + half < bounds.top || entity.y - half > bounds.bottom);
+  const slot = renderer._staticSlot('buildingShadows', `buildingSoil:${entity.id}`, key, undefined, inView);
   slot.position.set(0, 0);
   if (!slot.rtsBuildingSoil) {
     const material = acquireMaterial(renderer); slot.rtsBuildingSoil = material;
@@ -78,7 +83,7 @@ export function drawBuildingSoil(renderer, entity, alpha = 1) {
   }
   const sprite = slot.rtsBuildingSoil.sprite;
   sprite.width = sprite.height = span;
-  sprite.position.set(entity.x - span / 2, entity.y - span / 2);
+  sprite.position.set(entity.x - half, entity.y - half);
   sprite.alpha = alpha;
   maskBuildingSoil(renderer, slot, sprite, entity, span);
   slot.rtsStaticRenderKey = key;

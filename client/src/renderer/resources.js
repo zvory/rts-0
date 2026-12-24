@@ -1,4 +1,5 @@
-import { MIN_DEPOSIT_SCALE } from "./resource_models.js";
+import { visibleSheet } from "./map_tilt.js";
+import { MIN_DEPOSIT_SCALE, RESOURCE_MODEL_SPAN } from "./resource_models.js";
 import { gfxNoFill, gfxCircle, gfxRect, gfxStrokePaths, gfxFill, gfxStroke } from "./native_graphics.js";
 import {
   COLORS,
@@ -48,19 +49,48 @@ import {
   terrainOverlayColor,
 } from "./terrain_palette.js";
 
-export function _drawResource(e, fog) {
+// Deposits and their markers are flat ground art within the model square.
+// Keep a physical pixel beyond the full tilted sheet, including its overscan.
+export function resourceViewBounds(renderer) {
+  const { screen, resolution } = renderer.app?.renderer ?? {};
+  const { x, y, scale } = renderer.world;
+  if (!screen || !(resolution > 0) || !(scale?.x > 0)) return null;
+  const { width, height } = screen;
+  const crop = renderer._mapTiltDegrees
+    ? visibleSheet(width, height, renderer._mapTiltDegrees, resolution)
+    : { x: 0, y: 0, width, height };
+  const pad = RESOURCE_MODEL_SPAN / 2 + 1 / (resolution * scale.x);
+  return {
+    left: (crop.x - x) / scale.x - pad,
+    top: (crop.y - y) / scale.x - pad,
+    right: (crop.x + crop.width - x) / scale.x + pad,
+    bottom: (crop.y + crop.height - y) / scale.x + pad,
+  };
+}
+
+export function _drawResource(e, fog, bounds) {
   const ts = (this._map && this._map.tileSize) || 32;
   const visible = !fog || fog.isVisible(Math.floor(e.x / ts), Math.floor(e.y / ts));
   const alpha = visible ? 1 : 0.7;
 
   const mined = !!(this._miningNodes && this._miningNodes.has(e.id));
-  const remainingKey = Number.isFinite(e.remaining) ? e.remaining : "full";
   const models = this._resourceModels?.sheet ? this._resourceModels : null;
-  const renderKey = `${models ? "model" : "fallback"}|${e.kind}|${e.golden ? 1 : 0}|${remainingKey}|${mined ? 1 : 0}`;
+  // A wire amount is u32. Multiplication leaves four bits for the visual
+  // variant without truncating the high bits through a JS bitwise shift.
+  const flags = (models ? 1 : 0) | (e.golden ? 2 : 0) | (mined ? 4 : 0) | (e.kind === KIND.OIL ? 8 : 0);
+  const renderKey = (e.kind === KIND.STEEL || e.kind === KIND.OIL) &&
+    Number.isInteger(e.remaining) && e.remaining >= 0 && e.remaining <= 0xffffffff
+    ? e.remaining * 16 + flags
+    : `${e.kind}|${Number.isFinite(e.remaining) ? e.remaining : "full"}|${flags}`;
+  // Keep slot order and cached art current while hidden. Set visibility only
+  // once per frame so offscreen slots don't invalidate Pixi's display list.
+  const inView = !bounds || !(e.x < bounds.left || e.x > bounds.right || e.y < bounds.top || e.y > bounds.bottom);
   const g = this._staticSlot?.(
     "resources",
     e.id,
     renderKey,
+    undefined,
+    inView,
   ) || this._slot("resources", e.id);
   g.position.set(e.x, e.y);
   g.alpha = alpha;

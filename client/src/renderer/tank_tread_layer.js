@@ -11,6 +11,11 @@ const COVERAGE_CELL_WORLD_SIZE = 8;
 const COVERAGE_HEADING_BINS = 32;
 const MAX_LIVE_COVERAGE_CELLS = 65_536;
 const TREAD_OPACITY_SCALE = 0.42;
+const BELT_OFFSET = 11.8;
+const SHOE_HALF_LENGTH = 1.15;
+const SHOE_HALF_WIDTH = 4.1;
+const CONTACT_REACH = 25 + SHOE_HALF_LENGTH;
+const SHEAR_WIDTH = 2.1;
 
 /**
  * Renders approximate checkpointed tread history plus precise live marks for every tank currently
@@ -273,6 +278,12 @@ export class TankTreadLayer {
       for (let tx = firstTx; tx <= lastTx; tx += 1) {
         const tile = this._tile(tx, ty);
         if (!tile) continue;
+        dirty.add(tile);
+        painted = true;
+        // Retain tile allocation and upload order even when this map-cell
+        // clip belongs entirely to another backing canvas.
+        if (clip && (clip.x >= (tx + 1) * TILE_WORLD_SIZE || clip.x + clip.width <= tx * TILE_WORLD_SIZE ||
+            clip.y >= (ty + 1) * TILE_WORLD_SIZE || clip.y + clip.height <= ty * TILE_WORLD_SIZE)) continue;
         tile.ctx.save();
         tile.ctx.translate(-(tx * TILE_WORLD_SIZE) / DOWNSAMPLE, -(ty * TILE_WORLD_SIZE) / DOWNSAMPLE);
         if (clip) {
@@ -285,11 +296,9 @@ export class TankTreadLayer {
           );
           tile.ctx.clip();
         }
-        stampTankTreads(tile.ctx, segment, DOWNSAMPLE);
+        stampTankTreads(tile.ctx, segment, DOWNSAMPLE, clip);
         this._clearRoadPixels(tile.ctx, tx, ty, minX, minY, maxX, maxY, clip);
         tile.ctx.restore();
-        dirty.add(tile);
-        painted = true;
       }
     }
     return painted;
@@ -435,8 +444,8 @@ function treadPose(x, y, facing, previous = null) {
     x,
     y,
     facing,
-    treadPhaseLeft: previous.treadPhaseLeft + forwardTravel - turn * 11.8,
-    treadPhaseRight: previous.treadPhaseRight + forwardTravel + turn * 11.8,
+    treadPhaseLeft: previous.treadPhaseLeft + forwardTravel - turn * BELT_OFFSET,
+    treadPhaseRight: previous.treadPhaseRight + forwardTravel + turn * BELT_OFFSET,
   };
 }
 
@@ -497,34 +506,57 @@ function normalizedHeadingBin(facing) {
   return Math.round(normalized * COVERAGE_HEADING_BINS / (Math.PI * 2)) % COVERAGE_HEADING_BINS;
 }
 
-function stampTankTreads(ctx, segment, downsample) {
+function stampTankTreads(ctx, segment, downsample, clip) {
   const turn = shortestAngleDelta(segment.previousFacing, segment.facing);
   const travel = Math.hypot(segment.x - segment.previousX, segment.y - segment.previousY);
   const steps = Math.max(1, Math.min(48, Math.ceil((travel + Math.abs(turn) * 29) / 1.25)));
   const middleFacing = segment.previousFacing + turn * 0.5;
   const forwardTravel = (segment.x - segment.previousX) * Math.cos(middleFacing) +
     (segment.y - segment.previousY) * Math.sin(middleFacing);
-  const leftDelta = forwardTravel - turn * 11.8;
-  const rightDelta = forwardTravel + turn * 11.8;
+  const leftDelta = forwardTravel - turn * BELT_OFFSET;
+  const rightDelta = forwardTravel + turn * BELT_OFFSET;
   const previousLeft = segment.treadPhaseLeft - leftDelta;
   const previousRight = segment.treadPhaseRight - rightDelta;
   const rng = mulberry32(segment.seed || 1);
 
+  // Both beds and both rows of shoes use the same pose. Restore the bed
+  // paint with the transform after each step, preserving the order of fills.
+  const churn = Math.min(1, Math.abs(turn) * 9);
+  ctx.fillStyle = rgba(0x544828, ((0.19 + churn * 0.035) / steps) * TREAD_OPACITY_SCALE);
   for (let step = 1; step <= steps; step += 1) {
     const t = step / steps;
     const pose = interpolatedPose(segment, turn, t);
-    const churn = Math.min(1, Math.abs(turn) * 9);
-    ctx.fillStyle = rgba(0x544828,
-      ((0.19 + churn * 0.035) / steps) * TREAD_OPACITY_SCALE);
-    stampContactBed(ctx, pose, downsample, -11.8);
-    stampContactBed(ctx, pose, downsample, 11.8);
+    // Project a historical visibility tile onto the two tread axes. Keep
+    // a texel of slack around all rotated fills. Live sweeps have no clip.
+    let lo = -Infinity, hi = Infinity;
+    let left = true, right = true;
+    const shade = rng(); // Consume even culled samples so later marks keep their color.
+    if (clip) {
+      const dx = clip.x + clip.width / 2 - pose.x;
+      const dy = clip.y + clip.height / 2 - pose.y;
+      const cos = Math.cos(pose.facing), sin = Math.sin(pose.facing);
+      const forward = dx * cos + dy * sin;
+      const lateral = dy * cos - dx * sin;
+      const extent = (Math.abs(cos) + Math.abs(sin)) * Math.max(clip.width, clip.height) / 2 + downsample;
+      lo = forward - extent;
+      hi = forward + extent;
+      left = Math.abs(lateral + BELT_OFFSET) <= extent + SHOE_HALF_WIDTH;
+      right = Math.abs(lateral - BELT_OFFSET) <= extent + SHOE_HALF_WIDTH;
+      if ((!left && !right) || lo > CONTACT_REACH || hi < -CONTACT_REACH) continue;
+    }
+    ctx.save();
+    ctx.translate(pose.x / downsample, pose.y / downsample);
+    ctx.rotate(pose.facing);
+    if (left) stampContactBed(ctx, downsample, -BELT_OFFSET);
+    if (right) stampContactBed(ctx, downsample, BELT_OFFSET);
     ctx.fillStyle = rgba(0x241a10,
-      ((0.035 + rng() * 0.008) / Math.sqrt(steps)) * TREAD_OPACITY_SCALE);
-    stampShoes(ctx, pose, downsample, -11.8, lerp(previousLeft, segment.treadPhaseLeft, t));
-    stampShoes(ctx, pose, downsample, 11.8, lerp(previousRight, segment.treadPhaseRight, t));
+      ((0.035 + shade * 0.008) / Math.sqrt(steps)) * TREAD_OPACITY_SCALE);
+    if (left) stampShoes(ctx, downsample, -BELT_OFFSET, lerp(previousLeft, segment.treadPhaseLeft, t), lo, hi);
+    if (right) stampShoes(ctx, downsample, BELT_OFFSET, lerp(previousRight, segment.treadPhaseRight, t), lo, hi);
+    ctx.restore();
   }
-  stampShear(ctx, segment, downsample, -11.8, leftDelta, rng);
-  stampShear(ctx, segment, downsample, 11.8, rightDelta, rng);
+  stampShear(ctx, segment, downsample, -BELT_OFFSET, leftDelta, rng, clip);
+  stampShear(ctx, segment, downsample, BELT_OFFSET, rightDelta, rng, clip);
 }
 
 function interpolatedPose(segment, turn, t) {
@@ -535,28 +567,21 @@ function interpolatedPose(segment, turn, t) {
   };
 }
 
-function stampContactBed(ctx, pose, downsample, lateral) {
-  ctx.save();
-  ctx.translate(pose.x / downsample, pose.y / downsample);
-  ctx.rotate(pose.facing);
+function stampContactBed(ctx, downsample, lateral) {
   ctx.fillRect(-25 / downsample, (lateral - 3.7) / downsample, 50 / downsample, 7.4 / downsample);
-  ctx.restore();
 }
 
-function stampShoes(ctx, pose, downsample, lateral, phase) {
+function stampShoes(ctx, downsample, lateral, phase, lo, hi) {
   const spacing = 7;
   const first = -25 + positiveModulo(-phase + 25, spacing);
-  ctx.save();
-  ctx.translate(pose.x / downsample, pose.y / downsample);
-  ctx.rotate(pose.facing);
   for (let longitudinal = first; longitudinal <= 25; longitudinal += spacing) {
-    ctx.fillRect((longitudinal - 1.15) / downsample, (lateral - 4.1) / downsample,
-      2.3 / downsample, 8.2 / downsample);
+    if (longitudinal + SHOE_HALF_LENGTH < lo || longitudinal - SHOE_HALF_LENGTH > hi) continue;
+    ctx.fillRect((longitudinal - SHOE_HALF_LENGTH) / downsample, (lateral - SHOE_HALF_WIDTH) / downsample,
+      2 * SHOE_HALF_LENGTH / downsample, 2 * SHOE_HALF_WIDTH / downsample);
   }
-  ctx.restore();
 }
 
-function stampShear(ctx, segment, downsample, lateral, beltDelta, rng) {
+function stampShear(ctx, segment, downsample, lateral, beltDelta, rng, clip) {
   const before = { x: segment.previousX, y: segment.previousY, facing: segment.previousFacing };
   const after = { x: segment.x, y: segment.y, facing: segment.facing };
   for (let longitudinal = -22; longitudinal <= 22; longitudinal += 11) {
@@ -564,9 +589,15 @@ function stampShear(ctx, segment, downsample, lateral, beltDelta, rng) {
     const to = treadPoint(after, longitudinal - beltDelta, lateral);
     const slip = Math.hypot(to.x - from.x, to.y - from.y);
     if (slip < 0.08) continue;
+    const shade = rng();
+    const pad = downsample + SHEAR_WIDTH / 2;
+    if (clip && (Math.min(from.x, to.x) > clip.x + clip.width + pad ||
+        Math.max(from.x, to.x) < clip.x - pad ||
+        Math.min(from.y, to.y) > clip.y + clip.height + pad ||
+        Math.max(from.y, to.y) < clip.y - pad)) continue;
     ctx.fillStyle = rgba(0x2c2014,
-      Math.min(0.16, 0.025 + slip * 0.045) * (0.88 + rng() * 0.24) * TREAD_OPACITY_SCALE);
-    stampSweptRect(ctx, from, to, 2.1, downsample);
+      Math.min(0.16, 0.025 + slip * 0.045) * (0.88 + shade * 0.24) * TREAD_OPACITY_SCALE);
+    stampSweptRect(ctx, from, to, slip, SHEAR_WIDTH, downsample);
   }
 }
 
@@ -579,10 +610,9 @@ function treadPoint(pose, longitudinal, lateral) {
   };
 }
 
-function stampSweptRect(ctx, from, to, width, downsample) {
+function stampSweptRect(ctx, from, to, length, width, downsample) {
   const dx = to.x - from.x;
   const dy = to.y - from.y;
-  const length = Math.hypot(dx, dy);
   ctx.save();
   ctx.translate((from.x + to.x) / (2 * downsample), (from.y + to.y) / (2 * downsample));
   ctx.rotate(Math.atan2(dy, dx));

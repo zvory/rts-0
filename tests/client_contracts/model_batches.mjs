@@ -13,7 +13,38 @@ import { build as buildWorker } from "../../client/src/renderer/kj_worker.js";
 import { build as buildPlane } from "../../client/src/renderer/kj_scout_plane.js";
 import { build as buildTank } from "../../client/src/renderer/kj_tank.js";
 import { build as buildCommandCar } from "../../client/src/renderer/kj_command_car.js";
+import { combineBuildingParts } from "../../client/src/renderer/building_geometry.js";
 import { ModelBatches, MODEL_BATCH_CAPACITY } from "../../client/src/renderer/model_batches.js";
+
+{
+  const scene = new T.Scene();
+  const camera = new T.OrthographicCamera(-5, 5, 5, -5, 0.01, 50);
+  camera.rotation.x = -0.7;
+  const page = new ModelBatches(T, scene, camera, 192);
+  page.selfShadow = true;
+  const root = new T.Group();
+  const pivot = new T.Group();
+  const paint = new T.MeshStandardMaterial();
+  pivot.add(new T.Mesh(new T.BoxGeometry(), paint), new T.Mesh(new T.BoxGeometry(), new T.MeshStandardMaterial()));
+  combineBuildingParts(T, pivot);
+  root.add(pivot);
+  for (let i = 0; i < 3; i++) {
+    pivot.visible = i !== 1;
+    pivot.position.y = i * 2;
+    paint.color.setHex(i ? 0xff0000 : 0x00ff00);
+    page.push(root, "yard", {}, false, null, null);
+  }
+  const [first, second] = page.prepareBatches();
+  assert.deepEqual(scene.children, [first, second], "preserve distinct draws in order");
+  assert.equal(second.streamOwner, first);
+  assert.equal(second.instanceMatrix, first.instanceMatrix);
+  assert.equal(second.instanceMatrix.array[16 + 13], 4);
+  assert.equal(second.directSlots, first.directSlots);
+  assert.deepEqual([...second.directSlots.slice(0, second.count)], [0, 2]);
+  assert.deepEqual([...first.instanceColor.array.slice(0, 6)], [0, 1, 0, 1, 0, 0]);
+  assert.deepEqual([...second.instanceColor.array.slice(0, 6)], [1, 1, 1, 1, 1, 1]);
+  page.destroy();
+}
 
 {
   const camera = new T.OrthographicCamera(-5, 5, 5, -5, 0.01, 50);
@@ -36,7 +67,7 @@ import { ModelBatches, MODEL_BATCH_CAPACITY } from "../../client/src/renderer/mo
     flash.visible = i === 0;
     models.push(root, "tank", unit);
   }
-  models.prepareBatches();
+  assert.deepEqual(models.prepareBatches(), scene.children, "one update per batch, including repeated track rows");
   for (const unit of units) {
     assert.ok(Math.abs(unit.modelBounds[1] - 0.75) < 1e-6,
       "picking includes the translated track and excludes the flash");
@@ -49,8 +80,10 @@ import { ModelBatches, MODEL_BATCH_CAPACITY } from "../../client/src/renderer/mo
   assert.equal(trackBatch.directSlots[n*3-1], n-1);
   assert.throws(() => models.push(root, "tank", {}), RangeError);
   models.reset();
+  assert.equal(models.prepareBatches().length, 0, "a reset page has no active projection streams");
+  assert.ok(scene.children.every(m => !m.visible && m.count === 0));
   models.push(root, "tank", units[4]);
-  models.prepareBatches();
+  assert.deepEqual(models.prepareBatches(), [bodyBatch, trackBatch], "exclude the inactive flash");
   assert.deepEqual(scene.children.filter(mesh => mesh.visible).map(mesh => mesh.count), [1,3]);
   assert.equal(trackBatch.directSlots[2], 0);
   models.reset();

@@ -347,6 +347,35 @@ assert(
       layer.children[1].texture.sourceUpdateCount === 1,
     "treads upload one bounded tile without modifying the whole-map permanent decal texture");
 
+    // At a backing-canvas corner only the southeast map cell is visible.
+    // The tank moves due east, with its left belt entirely north of the clip.
+    const corner = new GroundDecalLayer({
+      layer: new PIXI.Container(),
+      createCanvas() {
+        const canvas = new OffscreenCanvas(1, 1);
+        const ctx = canvas.getContext("2d");
+        ctx.fills = [];
+        ctx.fillRect = (...args) => ctx.fills.push(args);
+        return canvas;
+      },
+    });
+    corner.resetForMap({ width: 32, height: 32, tileSize: 32 });
+    corner.stampBatch([{
+      id: 90, decalClass: "tankTreads", poses: [[2048, 2048, 0], [2064, 2048, 0]],
+    }], { fog: { isVisible: (tx, ty) => tx === 16 && ty === 16 } });
+    const tiles = corner.tankTreads.tiles;
+    assert(tiles.size === 4 && corner.tankTreads.textureUpdateCount === 4,
+      "historical culling preserves backing canvas allocation and upload cadence");
+    for (const [key, { ctx }] of tiles) {
+      if (key === "1:1") {
+        assert(ctx.fills.length > 4 && ctx.fills.every(([, y]) => y > 0),
+          "only the visible right belt paints contact beds and shoes");
+      } else {
+        assert(ctx.fills.length === 0, "no fills reach canvases disjoint from the visibility clip");
+      }
+    }
+    corner.destroy();
+
     const roadMap = {
       width: 4,
       height: 4,

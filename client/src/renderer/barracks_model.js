@@ -1,9 +1,9 @@
 import { fieldBuilding } from "./field_building.js";
-export function build(T, stage) {
+export function build(T, stage, surfaces) {
   const pi = Math.PI,
     root = new T.Group();
   const { mats, mesh, box, post, combine, rand, texture, finish } =
-    fieldBuilding(T, root, 942);
+    fieldBuilding(T, root, 942, surfaces);
   finish("roof", 0x979891);
   finish("wall", 0xbcb59e, 32);
   finish("steel", 0x9c9e99);

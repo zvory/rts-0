@@ -118,6 +118,11 @@ renderer._drawUnit = (unit, _colors, _state, options) => calls.push([unit.id, op
 renderer._attachForestUnitOutline = () => {};
 const contexts = new Map([[2, { now: 1000 }]]);
 assert.equal(_drawConcealmentTileUnitOutlines.call(renderer, [post, entity], {}, new Map(), { renderContexts: contexts }), 1);
+assert.equal(_drawConcealmentTileUnitOutlines.call(renderer, [entity], {}, new Map(),
+  { renderContexts: contexts, posts: [post] }), 1, "the renderer can supply admitted posts separately");
+assert.equal(_drawConcealmentTileUnitOutlines.call(renderer, [entity], {}, new Map(),
+  { renderContexts: contexts, posts: [] }), 0, "a retained tower rig alone cannot trigger an outline");
+assert.deepEqual(calls.map(([id]) => id), [entity.id, entity.id]);
 assert.equal(calls[0][1].omitShadow, true);
 assert.equal(calls[0][1].omitEffects, true);
 assert.equal(calls[0][1].liveRigUnit, "forestUnitOutlineRigs");

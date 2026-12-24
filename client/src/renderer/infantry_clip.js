@@ -1,3 +1,4 @@
+import { writeColor } from "./resident_stream.js";
 import { addGestures } from "./infantry_gestures.js";
 import { gunnerShiftSampler } from "./gunner_deployment.js";
 import { supportVertices } from "./model_outline.js";
@@ -162,9 +163,13 @@ export function bakeClips(T, human, clips, shoes, muzzle, kit, gunner, gestures)
       for (const batch of list) {
         if (!(batch.mask & visible)) continue;
         const index = batch.count++;
+        if (!batch.instanceColor) batch.setColorAt(index, batch.paint);
+        else if (!batch.fixedColor) writeColor(batch.instanceColor.array, index, batch.paint);
+        if (batch.streamOwner) {
+          if (index === 0) models.register(batch, index);
+          continue;
+        }
         models.register(batch, index);
-        batch.setColorAt(index, batch.paint);
-        if (batch.streamOwner) continue;
         const { matrix, row, weight } = transform(batch.mask);
         batch.setMatrixAt(index, matrix);
         const a = batch.instanceMatrix.array;
@@ -260,12 +265,16 @@ function compile(models, kind, parts, texture, entrenched) {
     };
     const batch = new T.InstancedMesh(geometry, material, models.capacity);
     batch.count = 0;
+    batch.visible = false;
     batch.frustumCulled = false;
     batch.mask = group[0].mask;
     // Parts with the same visibility mask also share the pose and roster.
     batch.streamOwner = batches.find(part => part.mask === batch.mask);
     if (batch.streamOwner) batch.instanceMatrix = batch.streamOwner.instanceMatrix;
-    batch.paint = original.userData.teamPaint ? original.color : new T.Color(0xffffff);
+    // Fixed colors live in the vertices. Three initializes every instance
+    // multiplier to white on the first setColorAt, including unused rows.
+    batch.fixedColor = !original.userData.teamPaint;
+    batch.paint = batch.fixedColor ? material.color : original.color;
     batches.push(batch);
     models.scene.add(batch);
     models.batches.set(kind + ":clip:" + entrenched + ":" + key, batch);

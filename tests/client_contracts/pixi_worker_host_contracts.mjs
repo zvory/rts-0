@@ -207,7 +207,7 @@ async function pipelineContracts() {
   await b;
   assert(sent() === "1,2,4", "the freshest job is posted once both predecessors drain");
   const discarded = submit(4);
-  assert(sent() === "1,2,4", "live dispatch stays serial until caught up");
+  assert(sent() === "1,2,4", "without completion timestamps a burst still drains serially");
   adapter.enterFixedCapture();
   assert((await discarded).status === PRESENTATION_OUTCOME.SUPERSEDED, "capture discards unsent live work");
   const capture = submit(5);
@@ -223,6 +223,49 @@ async function pipelineContracts() {
   adapter.destroy();
   assert((await Promise.all(last)).every(x => x.status === PRESENTATION_OUTCOME.DESTROYED),
     "teardown settles both posted jobs and the unsent job");
+}
+
+async function sustainedPipelineContracts() {
+  const savedPerformance = globalThis.performance;
+  let now = 0;
+  globalThis.performance = { timeOrigin: 1000, now: () => now };
+  try {
+    for (const cost of [4, 10]) {
+      const { adapter, worker, assembler } = createFixture();
+      const frames = Array.from({ length: 7 }, (_, i) => assemble(assembler, i + 1));
+      const submit = i => adapter.render(frames[i]).settled;
+      const sent = () => worker.frameMessages().map(m => m.payload.frame.frameId).join(",");
+      const first = submit(0), second = submit(1), waiting = submit(2);
+      now += cost;
+      const completed = now;
+      now += 1; // Acknowledgement arrives after the worker started the second frame.
+      worker.present(frames[0], { presentedAtMs: 1000 + completed, workerUpdateMs: cost - 1 });
+      await first;
+      now = completed + cost - Math.min(3, cost / 2) - 0.1;
+      const newer = submit(3);
+      assert((await waiting).status === PRESENTATION_OUTCOME.SUPERSEDED && sent() === "1,2",
+        "input remains replaceable early in the next worker frame");
+      now += 0.2;
+      const latest = submit(4);
+      assert((await newer).status === PRESENTATION_OUTCOME.SUPERSEDED && sent() === "1,2,5",
+        "a fresh submission reaches the worker shortly before expected completion");
+      const queued = submit(5);
+      now = completed + cost;
+      worker.present(frames[1], { presentedAtMs: 1000 + now, workerUpdateMs: cost - 1 });
+      await second;
+      assert(sent() === "1,2,5", "an acknowledgement never posts the waiting job as a second frame");
+      now += cost;
+      worker.present(frames[4], { presentedAtMs: 1000 + now, workerUpdateMs: cost - 1 });
+      await latest;
+      assert(sent() === "1,2,5,6", "the latest pending job still proceeds without new input");
+      const early = submit(6);
+      assert(sent() === "1,2,5,6", "the new estimate also guards a just-dispatched pending job");
+      adapter.destroy();
+      await Promise.all([queued, early]);
+    }
+  } finally {
+    restoreGlobal("performance", savedPerformance);
+  }
 }
 
 async function generationAndFatalContracts() {
@@ -644,6 +687,7 @@ try {
   await requiredModelFailureContract();
   await queueAndLifecycleContracts();
   await pipelineContracts();
+  await sustainedPipelineContracts();
   await captureBarrierContracts();
   await largeSurfaceContracts();
   await independentTankRecoilContracts();

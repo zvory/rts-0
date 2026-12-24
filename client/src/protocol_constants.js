@@ -258,8 +258,10 @@ export const BUILDING_KINDS = Object.freeze([
 ]);
 export const RESOURCE_KINDS = Object.freeze([KIND.STEEL, KIND.OIL]);
 
-export const isUnit = (k) => UNIT_KINDS.includes(k);
-export const isBuilding = (k) => BUILDING_KINDS.includes(k);
+const UNIT_KIND_SET = new Set(UNIT_KINDS);
+const BUILDING_KIND_SET = new Set(BUILDING_KINDS);
+export const isUnit = (k) => UNIT_KIND_SET.has(k);
+export const isBuilding = (k) => BUILDING_KIND_SET.has(k);
 export const isResource = (k) => RESOURCE_KINDS.includes(k);
 
 // --- Entity states (must match protocol::states) ---

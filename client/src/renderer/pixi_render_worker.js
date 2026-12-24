@@ -10,7 +10,9 @@ import { readFramebufferPixels } from "./framebuffer_readback.js";
 import { installPixiBatchBufferStreaming } from "./pixi_streamed_batch_buffers.js";
 import { createWorkerPresentationState } from "./worker_rehydration.js";
 import { ensureUnitModels } from "./unit_model_loader.js";
+import { GpuFrameQueue } from "./gpu_frame_queue.js";
 
+let gpuQueue = null;
 let renderer = null;
 let adapter = null;
 let surface = "match";
@@ -69,6 +71,7 @@ async function handleMessage(candidate) {
       break;
     case RENDER_WORKER_MESSAGE.RESET_GENERATION:
       generation = message.generation;
+      gpuQueue?.clear();
       presentation.reset(generation);
       break;
     case RENDER_WORKER_MESSAGE.MAP_GENERATION:
@@ -160,6 +163,7 @@ async function initialize(message) {
     await renderer.ensureGraphicsAssets();
   }
   const gl = renderer.app.renderer.gl;
+  if (surface === "match" && gl?.fenceSync) gpuQueue = new GpuFrameQueue(gl);
   respond(RENDER_WORKER_RESPONSE.READY, generation, {
     backend: "webgl",
     pixiVersion: pixi.VERSION,
@@ -176,6 +180,9 @@ async function initialize(message) {
 
 async function presentFrame(message) {
   if (!adapter) throw new Error("Pixi render worker received a frame before initialization.");
+  const queue = message.payload.capturePixels ? null : gpuQueue;
+  if (queue) await queue.beforeFrame();
+  if (destroyed) return;
   const startedAt = performance.now();
   const startedAtEpochMs = epochNow();
   let frameId;
@@ -222,6 +229,7 @@ async function presentFrame(message) {
     response.height = pixels.height;
     transfer.push(pixels.rgba.buffer);
   }
+  queue?.submitted();
   respond(RENDER_WORKER_RESPONSE.PRESENTED, message.generation, response, transfer);
 }
 
@@ -311,6 +319,8 @@ function safeGlParameter(gl, parameter) {
 function destroy(responseGeneration) {
   if (destroyed) return;
   destroyed = true;
+  gpuQueue?.clear();
+  gpuQueue = null;
   try { adapter?.destroy?.(); } catch {}
   adapter = null;
   renderer = null;

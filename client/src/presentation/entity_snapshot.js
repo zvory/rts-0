@@ -14,8 +14,11 @@ export const PRESENTATION_ENTITY_FIELDS = Object.freeze([
   "weaponRangeTiles", "weaponRangeProfile", "aboveFogReveal", "shotRevealCreatedAt", "shotRevealExpiresAt",
 ]);
 
-const ENTITY_FIELDS = new Set(PRESENTATION_ENTITY_FIELDS);
-const PREPARED_ENTRIES = new WeakSet();
+// The clone already visits each key. Keep its allowlist membership private to
+// the prepared entry so sparse records need not probe every optional field.
+const ENTITY_FIELDS = new Map(PRESENTATION_ENTITY_FIELDS.map((field, index) => [field, index]));
+const FIELD_WORDS = Math.ceil(PRESENTATION_ENTITY_FIELDS.length / 32);
+const PREPARED_ENTRIES = new WeakMap();
 const EMPTY_ENTITIES = Object.freeze([]);
 const ADMITTED_ERROR = "Prepared entity contains unsupported admitted presentation data.";
 
@@ -34,10 +37,11 @@ export function prepareEntitySnapshots(entities) {
   for (let index = 0; index < list.length; index += 1) {
     const source = list[index];
     state.seen.clear();
+    const fields = new Array(FIELD_WORDS).fill(0);
     state.presentationError = null;
     let interaction = null;
     try {
-      interaction = cloneRoot(source, state);
+      interaction = cloneRoot(source, state, fields);
     } catch (error) {
       state.presentationError = error instanceof Error
         ? error.message
@@ -48,7 +52,7 @@ export function prepareEntitySnapshots(entities) {
       interaction,
       presentationError: state.presentationError,
     });
-    PREPARED_ENTRIES.add(entry);
+    PREPARED_ENTRIES.set(entry, fields);
     entries.push(entry);
   }
   state.seen.clear();
@@ -71,15 +75,22 @@ export function preparedPresentationEntityRecordWithFrozenDerived(prepared, deri
 }
 
 function buildPreparedRecord(prepared, derived, freezeNested) {
-  if (!PREPARED_ENTRIES.has(prepared) || prepared.presentationError) {
+  const fields = PREPARED_ENTRIES.get(prepared);
+  if (!fields || prepared.presentationError) {
     throw new TypeError(prepared?.presentationError || "Prepared presentation entity is invalid.");
   }
   const interaction = prepared.interaction;
   const record = { type: derived.type };
-  for (let index = 0; index < PRESENTATION_ENTITY_FIELDS.length; index += 1) {
-    const field = PRESENTATION_ENTITY_FIELDS[index];
-    const value = interaction[field];
-    if (value !== undefined) record[field] = value;
+  // Clearing the lowest set bit each step preserves allowlist order, including
+  // bit 31 and the transitions between consecutive 32-bit words.
+  for (let word = 0; word < fields.length; word++) {
+    for (let bits = fields[word]; bits; bits &= bits - 1) {
+      const ordinal = 32 * word + 31 - Math.clz32(bits & -bits);
+      if (ordinal >= PRESENTATION_ENTITY_FIELDS.length) break;
+      const field = PRESENTATION_ENTITY_FIELDS[ordinal];
+      const value = interaction[field];
+      if (value !== undefined) record[field] = value;
+    }
   }
   record.x = derived.x;
   record.y = derived.y;
@@ -93,8 +104,11 @@ function buildPreparedRecord(prepared, derived, freezeNested) {
   return Object.freeze(record);
 }
 
-function cloneRoot(source, state) {
-  if (source == null || typeof source !== "object") return source;
+function cloneRoot(source, state, fields) {
+  if (source == null || typeof source !== "object") {
+    fields.fill(-1);
+    return source;
+  }
   const interaction = Array.isArray(source) ? [] : {};
   state.seen.set(source, interaction);
   if (Array.isArray(source)) state.debug.interactionArrays += 1;
@@ -105,7 +119,12 @@ function cloneRoot(source, state) {
   for (let index = 0; index < keys.length; index += 1) {
     const key = keys[index];
     const value = values[index];
-    const admittedField = ENTITY_FIELDS.has(key);
+    const ordinal = ENTITY_FIELDS.get(key);
+    const admittedField = ordinal !== undefined;
+    if (admittedField) fields[ordinal >>> 5] |= 1 << (ordinal & 31);
+    // A legacy key can change the clone's prototype. Preserve the original
+    // lookup behavior for inherited allowlisted values in this unusual case.
+    else if (key === "__proto__") fields.fill(-1);
     if (value === null || typeof value !== "object") {
       // Primitive fast path: identical to cloneValue + validatePresentationValue for
       // non-object values, without resetting the nested-traversal scratch.

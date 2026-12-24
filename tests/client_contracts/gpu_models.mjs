@@ -69,6 +69,57 @@ camera.position.set(0, 140, 145);
 camera.lookAt(0, 0, 0);
 camera.updateMatrixWorld();
 
+// An MSAA shadow lookup can sample a different light-grid tile. Hidden
+// buildings keep their geometry and exact Float32 pose, even on a mixed page.
+{
+  const page = new VehicleBatches(T, new T.Scene(), camera, 192, -Infinity, mergeGeometries);
+  page.selfShadow = true;
+  const stage = new T.Group(), root = new T.Group();
+  stage.add(root);
+  const material = new T.MeshStandardMaterial();
+  const base = new T.Mesh(new T.BoxGeometry(), material);
+  const rotor = new T.InstancedMesh(new T.BoxGeometry(), material, 2);
+  const pane = new T.Mesh(new T.PlaneGeometry(), new T.MeshBasicMaterial());
+  base.castShadow = rotor.castShadow = true;
+  root.add(base, rotor, pane);
+  root.rotation.y = 0.715;
+  rotor.position.y = 8;
+  rotor.setMatrixAt(0, new T.Matrix4().makeTranslation(1.25, 0, 0));
+  rotor.setMatrixAt(1, new T.Matrix4().makeTranslation(-1.25, 0, 0));
+  const instance = { model: { root } };
+  page.begin({}, false, null, null);
+  page.pushBuildingDepth(stage, instance);
+  rotor.visible = false;
+  page.pushBuildingDepth(stage, instance);
+  const [depth] = page.prepareBatches();
+  assert.equal(page.active.length, 1);
+  assert.equal(depth.count, 2);
+  assert.equal(depth.layers.test(camera.layers), false);
+  assert.ok(depth.castShadow && depth.customDepthMaterial);
+  assert.equal(depth.geometry.index.count, 3 * 36);
+  const rig = page.rigs.get(root);
+  const joints = depth.geometry.getAttribute("jointIndex");
+  const indices = [...new Set(joints.array)];
+  assert.equal(indices.length, 3);
+  for (const [i, index] of indices.entries()) {
+    const m = i === 0 ? base.matrixWorld.clone() : rotor.matrixWorld.clone();
+    if (i) {
+      const inner = new T.Matrix4();
+      rotor.getMatrixAt(i - 1, inner);
+      m.multiply(inner);
+    }
+    m.elements[12] += page.offsets[1][0];
+    m.elements[14] += page.offsets[1][1];
+    assert.deepEqual(rig.data.slice(16 * index, 16 * index + 16), Float32Array.from(m.elements));
+    assert.equal(rig.data[rig.stride + 16 * index + 15], i === 0 ? 1 : 0);
+  }
+  page.reset();
+  page.push(stage, "test-building", instance, false, null, null);
+  assert.ok(page.prepareBatches().every(mesh => mesh.layers.test(camera.layers)));
+  assert.equal(depth.visible, false);
+  page.destroy();
+}
+
 for (const kind of ["tank", "scout_car", "command_car", "artillery", "mortar_team", "anti_tank_gun"]) {
   const { build } = await import("../../client/src/renderer/kj_" + kind + ".js");
   const reference = new ModelBatches(T, new T.Scene(), camera, 320);
@@ -108,7 +159,7 @@ for (const kind of ["tank", "scout_car", "command_car", "artillery", "mortar_tea
   models.prepareBatches();
   assert.equal(rig.texture.image.height, 32);
   const version = rig.texture.version;
-  models.prepareBatches();
+  assert.deepEqual(models.prepareBatches(), rig.batches.map(b => b.mesh), "repeated preparation keeps one entry per material");
   assert.equal(rig.texture.version, version, "unchanged palette stays on GPU");
   for (const { mesh, copies } of rig.batches) {
     assert.equal(mesh.directCopies, copies);
@@ -127,6 +178,7 @@ for (const kind of ["tank", "scout_car", "command_car", "artillery", "mortar_tea
   }
   models.reset();
   assert.equal(rig.count, 0);
+  assert.ok(rig.batches.every(({ mesh }) => !mesh.visible && !mesh.count));
   for (let i=0;i<129;i++) {
     model.update({wheelTravel:i,time:i/30,moving:true,gpuTracks:true,
       aim:i * 0.1, turretKick:0.33, shotAge:0.065});
@@ -324,12 +376,31 @@ for (const kind of ["rifleman", "machine-gunner", "panzerfaust"]) {
   // A second draw group shares the baked animation but owns its own
   // counts and buffers, even when the same scratch rig feeds both groups.
   const overflow = new ModelBatches(T, new T.Scene(), camera, 192, 1.21, mergeGeometries);
+  const paints = new Map();
+  human.traverse(node => {
+    if (node.material?.userData.teamPaint) paints.set(node.material.color, node.material.color.clone());
+  });
+  for (const color of paints.keys()) color.setRGB(1, 0, 0);
   overflow.push(human, kind, {});
+  for (const color of paints.keys()) color.setRGB(0, 0, 1);
   overflow.push(human, kind, {});
+  for (const [color, initial] of paints) color.copy(initial);
   overflow.prepareBatches();
   const active = overflow.scene.children.filter(mesh => mesh.visible);
   assert.ok(active.length);
+  assert.deepEqual(overflow.prepareBatches(), active, "include shared streams once per active material");
   assert.ok(active.every(mesh => mesh.count === 2 && mesh.directSlots[1] === 1));
+  assert.ok(active.some(mesh => mesh.fixedColor) && active.some(mesh => !mesh.fixedColor));
+  for (const mesh of active) {
+    const rgb = mesh.instanceColor.array;
+    if (mesh.fixedColor) {
+      assert.ok(rgb.every(x => x === 1), "fixed vertex colors keep a neutral multiplier across capacity");
+      assert.equal(mesh.instanceColor.version, 0, "no per-frame upload for fixed multipliers");
+    } else {
+      assert.deepEqual([...rgb.slice(0, 6)], [1, 0, 0, 0, 0, 1], "team paint follows each instance");
+    }
+    if (mesh.streamOwner) assert.equal(mesh.directSlots, mesh.streamOwner.directSlots);
+  }
   assert.ok(models.scene.children.every(mesh => mesh.count === 0));
   overflow.destroy();
   for (const batch of models.batches.values()) {

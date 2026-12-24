@@ -12,7 +12,11 @@ import {
   createGridSnapshot,
   gridSnapshotValue,
 } from "../../client/src/presentation/grid_snapshot.js";
-import { prepareEntitySnapshots } from "../../client/src/presentation/entity_snapshot.js";
+import {
+  PRESENTATION_ENTITY_FIELDS,
+  prepareEntitySnapshots,
+  preparedPresentationEntityRecord,
+} from "../../client/src/presentation/entity_snapshot.js";
 import { PRESENTATION_OUTCOME, immediatePresentationSubmission } from "../../client/src/presentation/submission.js";
 import {
   PRESENTATION_LAYER_DESCRIPTORS,
@@ -158,6 +162,29 @@ const frame = assembler.assemble({
   visualTimeMs: 1500,
   sourceTick: 22,
 });
+
+// Exercise every allowlisted field, especially sign bits and word boundaries,
+// in reverse input order and mixed with omitted and unadmitted values.
+{
+  const fields = PRESENTATION_ENTITY_FIELDS;
+  const source = Object.fromEntries([...fields].reverse().map((key, index) => [key, index]));
+  source.abilities = undefined;
+  source.localOnly = "excluded";
+  const sparse = { shotRevealExpiresAt: 1, id: 8, orderPlan: [{ targetId: 42 }] };
+  const [a, b] = prepareEntitySnapshots([source, sparse]).entries;
+  const derived = { type: "entity", x: 3, y: 4, owner: 5, selected: true };
+  sparse.orderPlan[0].targetId = 99;
+  const denseRecord = preparedPresentationEntityRecord(a, derived);
+  const sparseRecord = preparedPresentationEntityRecord(b, derived);
+  const admitted = fields.filter(key => source[key] !== undefined);
+  assert(Object.keys(denseRecord).slice(1, 1 + admitted.length).join() === admitted.join(),
+    "presentation field order follows the allowlist across words");
+  assert(!("abilities" in denseRecord) && !("localOnly" in denseRecord) && denseRecord.x === 3,
+    "undefined and unadmitted values stay absent, derived values win");
+  assert(sparseRecord.shotRevealExpiresAt === 1 && sparseRecord.orderPlan[0].targetId === 42 &&
+    !("kind" in sparseRecord) && Object.isFrozen(sparseRecord.orderPlan[0]),
+    "sparse presentation fields remain detached without inheriting adjacent records");
+}
 
 const preparedEntities = prepareEntitySnapshots([normal, invalid, intel, reveal]);
 const preparedFrame = new PresentationFrameAssembler({
