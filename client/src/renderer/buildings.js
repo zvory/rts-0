@@ -107,10 +107,10 @@ export function _drawBuilding(e, colorByOwner, state, resourceBounds) {
       drawResourceDepotGrounding(this, e, bodyAlpha);
     }
     this._kjExperiment.renderBuilding(this, e, this._tintFor(e.owner, colorByOwner), rendererVisualNow(this) / 1000);
-  } else if (extractor && !underConstruction && this._kjExperiment) {
-    this._kjExperiment.renderBuilding(this, e, this._tintFor(e.owner, colorByOwner), rendererVisualNow(this) / 1000);
   } else if (extractor && this._resourceModels?.sheet) {
     this._resourceModels.extractor(this, e, this._tintFor(e.owner, colorByOwner), rendererVisualNow(this), underConstruction);
+  } else if (extractor && !underConstruction && this._kjExperiment) {
+    this._kjExperiment.renderBuilding(this, e, this._tintFor(e.owner, colorByOwner), rendererVisualNow(this) / 1000);
   } else {
     drawBuildingBody.call(this, e, colorByOwner, state, ts, w, h, underConstruction, bodyAlpha);
   }
