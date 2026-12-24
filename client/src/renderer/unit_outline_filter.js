@@ -93,3 +93,79 @@ export function createUnitOutlineFilter(pixi = globalThis.PIXI, options = {}) {
   filter.antialias = "on";
   return filter;
 }
+
+const HOVER_FRAGMENT = `
+in vec2 vTextureCoord;
+out vec4 finalColor;
+uniform sampler2D uTexture;
+uniform highp vec4 uInputSize;
+const float uAmount = 0.67;
+
+void main(void) {
+  vec4 body = texture(uTexture, vTextureCoord);
+  float boundary = 0.0;
+  for (int i = 0; i < 12; i++) {
+    float a = float(i) * 0.523598776;
+    vec2 delta = vec2(cos(a), sin(a)) * uInputSize.zw;
+    boundary = max(boundary, texture(uTexture, vTextureCoord + 1.35 * delta).a);
+  }
+  float rim = max(0.0, boundary - body.a) * (0.69 * uAmount);
+  vec3 ivory = vec3(1.0, 0.955, 0.79);
+  vec3 lifted = body.rgb * (1.0 + 0.22 * uAmount) + ivory * (body.a * 0.055 * uAmount);
+  finalColor = vec4(min(lifted, vec3(body.a)) + ivory * rim, body.a + rim);
+}
+`;
+
+function createHoverFilter() {
+  return new PIXI.Filter({
+    glProgram: PIXI.GlProgram.from({
+      vertex: UNIT_OUTLINE_VERTEX, fragment: HOVER_FRAGMENT, name: "unit-hover",
+    }),
+    padding: 3,
+    resolution: "inherit",
+  });
+}
+
+// Keep a single immutable filter for all current matches. Reconcile the rigs
+// after drawing so replacements, fog transitions and death poses lose it too.
+export class UnitHover {
+  constructor() {
+    this.active = new Map();
+    this.frame = 0;
+  }
+
+  update(units, rigs, id) {
+    const target = id == null ? null : units.find(e => e.id === id && eligible(e));
+    ++this.frame;
+    if (target) {
+      for (const e of units) {
+        if (e.kind !== target.kind || e.owner !== target.owner || !eligible(e)) continue;
+        const body = rigs.get(e.id)?.container;
+        if (!body || body.destroyed || !body.visible) continue;
+        const entry = this.active.get(body);
+        if (entry) {
+          entry.frame = this.frame;
+          continue;
+        }
+        this.filter ??= createHoverFilter();
+        const previous = body.filters ?? null;
+        body.filters = previous ? [...previous, this.filter] : [this.filter];
+        this.active.set(body, { previous, frame: this.frame });
+      }
+    }
+    for (const [body, entry] of this.active) {
+      if (entry.frame === this.frame) continue;
+      if (!body.destroyed) body.filters = entry.previous;
+      this.active.delete(body);
+    }
+  }
+
+  destroy() {
+    this.update([], null, null);
+    this.filter?.destroy();
+  }
+}
+
+function eligible(e) {
+  return e.hp > 0 && !e.shotReveal && !e.aboveFogReveal && !e.visionOnly;
+}

@@ -2,6 +2,7 @@ import { feedbackMesh } from "./feedback_mesh.js";
 import { installWorldProjection } from "./world_projection.js";
 import { resetUnitModels, destroyUnitModels } from "./unit_model_loader.js";
 import { configureOverlayBatching } from "./frame_batching.js";
+import { HealthIcons } from "./health_icons.js";
 import { HpBarBatch } from "./hp_bar_batch.js";
 import { destroyCliffLoam } from "./cliff_loam.js";
 import { TrenchSpriteLayer } from "./trench_sprites.js";
@@ -117,7 +118,7 @@ import {
 import { ResourceModels } from "./resource_models.js";
 import { _drawResource, resourceViewBounds } from "./resources.js";
 import { DoodadLayer } from "./doodad_layer.js";
-import { createUnitOutlineFilter } from "./unit_outline_filter.js";
+import { createUnitOutlineFilter, UnitHover } from "./unit_outline_filter.js";
 import {
   _attachForestUnitOutline,
   _destroyForestUnitOutlineGroup,
@@ -234,6 +235,8 @@ export class Renderer {
     configureOverlayBatching(this);
     this.layers.units.sortableChildren = true;
     this.layers.forestUnitOutlines.sortableChildren = true;
+    this._unitHover = new UnitHover();
+    if (typeof Path2D === "function") this._healthIcons = new HealthIcons(PIXI);
     this._forestUnitOutlineGroups = new Map();
     this._concealmentUnitOutlineFilter = createUnitOutlineFilter(PIXI);
     this.layers.concealmentUnitOutlines.filters = [this._concealmentUnitOutlineFilter];
@@ -783,6 +786,7 @@ export class Renderer {
         });
       }
     });
+    this._drawSafely("unitHover", () => this._unitHover?.update(units, this._liveRigPools.liveUnitRigs, feedbackView.hoverUnitId));
     this._drawSafely("unitFalls", () => this._groundDecals?.falls?.draw(this.visualNow()));
     this._drawSafely("modelShadows", () => this._projectedUnitShadows?.flushModelShadows());
     time("renderer.forestUnitOutlines", () => {
@@ -1302,6 +1306,8 @@ export class Renderer {
       for (const t of this._missToastPool.values()) t.destroy();
       this._missToastPool.clear();
     }
+    this._healthIcons?.destroy();
+    this._unitHover?.destroy();
     this._hpBatch?.destroy();
     this._unseen.clear();
     this._fogRenderFog = null;

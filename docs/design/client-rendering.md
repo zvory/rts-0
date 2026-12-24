@@ -843,6 +843,14 @@ Tank Point crosses `tacticalFeedback` as a detached `pointTargetPreview` contain
 controllable tanks’ centroid and the cursor world point. The Pixi worker draws a center dot and
 an outlined heading arrow, with no simulation or protocol changes.
 
+Input rechecks the viewport pointer against the last presented selection proxies every frame,
+including under a stationary cursor. Only the nullable `hoverUnitId` crosses the detached feedback
+context. The worker checks it against this frame's live visible units, excluding temporary reveals
+and vision-only records. Matching owner/kind rigs share one filter, restoring earlier filters on
+exit, disappearance or rig replacement. The health bar pool retains clipped sprites from one
+worker-owned silhouette atlas. Each visible mark overlaps the first cell of its existing bar.
+Only that cell's fill range extends into the mark, in both the batch and Graphics paths.
+
 The detached feedback context also carries the observer-only all-unit-range preference. When it is
 enabled, Pixi draws the existing range profile for every currently visible, non-reveal unit record,
 independent of selection or owner; remembered intel and transient shot reveals never gain ranges.
