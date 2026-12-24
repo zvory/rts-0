@@ -53,8 +53,9 @@ Review N/E/S/W in those two poses before expanding or selecting live art. Defer 
   distance using atan2(lateral offset, forward distance), capped at 60° each way.
   A farther cursor tightens toward parallel. A nearer cursor opens the fan. One observer
   points straight at the cursor. Ignore zero-distance commands.
-- Focus is stationary, free and has no cooldown. Raising takes 30 ticks with normal sight
-  until completion. Lowering takes 30 ticks with focused sight until completion. Never
+- Focus is stationary, free and has no cooldown. Raising immediately narrows peripheral sight
+  to 3 tiles. The cone grows from 14 to 28 tiles over 30 ticks, reaching 21 at tick 15.
+  Round forward reach down to whole tiles. Lowering takes 30 ticks with focused sight until completion. Never
   combine both footprints during a transition. Stop lowers and clears the queue. A move,
   attack-move or changed bearing lowers first, then executes. Queued follow-ups proceed
   after setup. Cancel incomplete raising back to normal sight. Repeated orders cannot skip or

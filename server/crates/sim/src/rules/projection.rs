@@ -399,6 +399,14 @@ pub fn project_entity(
         && (owner_or_ally || public_deployed_anti_tank_facing)
     {
         view.setup_facing = entity.emplacement_facing();
+        if entity.kind == EntityKind::Binoculars
+            && matches!(
+                entity.weapon_setup(),
+                crate::game::entity::WeaponSetup::SettingUp { .. }
+            )
+        {
+            view.binocular_range_tiles = Some(entity.sight_tiles());
+        }
     }
 
     if entity.kind == EntityKind::ProvenGrounds && owner_or_ally {

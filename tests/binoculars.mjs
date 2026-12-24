@@ -38,6 +38,15 @@ for (const [setupState, setupFacing, front, back, side] of [
   }
 }
 
+for (let tick = 0; tick < 30; tick++) {
+  const reach = 14 + Math.floor(14 * tick / 30);
+  fog.update([{...observers[1], setupState: SETUP.SETTING_UP, setupFacing: 0, binocularRangeTiles: reach}], 32);
+  assert.equal(visible(reach, 0), 1);
+  assert.equal(visible(reach + 1, 0), 0);
+  assert.equal(visible(0, 4), 0);
+  assert.equal(visible(0, 3), 1);
+}
+
 const barracks = { id: 8, owner: 1, kind: KIND.BARRACKS };
 function card(entity, hasCentre) {
   return buildCommandCardDescriptors({

@@ -135,9 +135,11 @@ export class Fog {
       const sourceStampGeneration = ++this._sourceStampGeneration;
       for (const e of ownEntities) {
         const stat = STATS[e.observationPost === true ? "observation_post" : e.kind];
-        const bearing = e.kind === "binoculars" && ["deployed", "tearing_down"].includes(e.setupState)
+        const raising = e.setupState === "setting_up" && Number.isFinite(e.binocularRangeTiles);
+        const bearing = e.kind === "binoculars" && (raising || e.setupState === "deployed" || e.setupState === "tearing_down")
           && Number.isFinite(e.setupFacing) ? e.setupFacing : null;
-        const sight = bearing == null ? (stat?.sight || DEFAULT_SIGHT_TILES) : BINOCULARS_RANGE_TILES;
+        const sight = bearing == null ? (stat?.sight || DEFAULT_SIGHT_TILES)
+          : raising ? Math.min(BINOCULARS_RANGE_TILES, e.binocularRangeTiles) : BINOCULARS_RANGE_TILES;
         const cx = e.x / tileSize;
         const cy = e.y / tileSize;
         const sourceId = e.id;

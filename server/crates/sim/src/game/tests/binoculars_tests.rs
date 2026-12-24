@@ -72,8 +72,18 @@ fn binoculars_dig_while_focused_and_move_only_after_lowering() {
             queued: false,
         },
     );
-    for _ in 0..100 {
+    for tick in 1..=100 {
         game.tick();
+        if tick == 15 || tick == 35 {
+            let snapshot = game.snapshot_for(1);
+            let view = snapshot.entities.iter().find(|e| e.id == id).unwrap();
+            let observer = game.state.entities.get(id).unwrap();
+            assert_eq!(
+                view.binocular_range_tiles,
+                (tick == 15).then(|| observer.sight_tiles())
+            );
+            assert!(view.setup_facing.is_some());
+        }
     }
     let observer = game.state.entities.get(id).unwrap();
     assert!(observer.binocular_bearing().is_some());

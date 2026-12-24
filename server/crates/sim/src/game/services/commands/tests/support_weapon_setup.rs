@@ -60,18 +60,22 @@ fn binoculars_focus_and_lower_take_thirty_ticks_without_side_vision() {
         .spawn_unit(1, EntityKind::Binoculars, x, y)
         .unwrap();
     let mut fog = crate::game::fog::Fog::new(80, 80);
-    let mut check = |entities: &EntityStore, focused: bool| {
+    let mut check = |entities: &EntityStore, range: Option<u32>| {
         fog.recompute(&[1], entities, &map);
+        let focused = range.is_some();
+        let reach = range.unwrap_or(14);
+        assert!(fog.is_visible(1, 36 + reach, 36));
+        assert!(!fog.is_visible(1, 37 + reach, 36));
         assert!(fog.is_visible(1, 33, 36));
         assert_eq!(fog.is_visible(1, 22, 36), !focused);
         assert_eq!(fog.is_visible(1, 32, 36), !focused);
-        assert_eq!(fog.is_visible(1, 64, 36), focused);
+        assert_eq!(fog.is_visible(1, 64, 36), reach == 28);
         assert!(!fog.is_visible(1, 65, 36));
-        assert_eq!(fog.is_visible(1, 56, 41), focused);
+        assert_eq!(fog.is_visible(1, 56, 41), reach >= 21);
         assert!(!fog.is_visible(1, 56, 42));
         assert!(!entities.get(id).unwrap().can_attack());
     };
-    check(&entities, false);
+    check(&entities, None);
     apply(
         &map,
         &mut entities,
@@ -87,7 +91,7 @@ fn binoculars_focus_and_lower_take_thirty_ticks_without_side_vision() {
     );
     for tick in 1..=30 {
         entities.get_mut(id).unwrap().tick_weapon_setup();
-        check(&entities, tick == 30);
+        check(&entities, Some(14 + 14 * tick / 30));
     }
     for tick in 1..=30 {
         if tick == 1 || tick == 15 {
@@ -98,6 +102,6 @@ fn binoculars_focus_and_lower_take_thirty_ticks_without_side_vision() {
             );
         }
         entities.get_mut(id).unwrap().tick_weapon_setup();
-        check(&entities, tick < 30);
+        check(&entities, (tick < 30).then_some(28));
     }
 }

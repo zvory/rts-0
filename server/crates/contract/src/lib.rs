@@ -1028,6 +1028,8 @@ pub struct EntityView {
     /// Owner/allies, plus actionable visible deployed enemy Anti-Tank Guns.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub setup_facing: Option<f32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub binocular_range_tiles: Option<u32>,
 
     #[serde(skip_serializing_if = "Option::is_none")]
     pub rally: Option<[f32; 2]>,
@@ -1125,6 +1127,7 @@ impl EntityView {
             target_id: None,
             setup_state: None,
             setup_facing: None,
+            binocular_range_tiles: None,
             rally: None,
             rally_plan: Vec::new(),
             order_plan: Vec::new(),

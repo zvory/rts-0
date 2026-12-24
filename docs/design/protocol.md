@@ -960,7 +960,9 @@ safe for the recipient or the recipient is an owner/spectator/full-world viewer.
 MessagePack compact binary snapshot frames are the live WebSocket snapshot path. Each binary frame
 starts with the ASCII magic `RTSM`, a one-byte snapshot codec version (`1`), then a MessagePack map
 containing the same compact snapshot object shape shown below. The active snapshot codec is
-`messagepack-compact`, codec version 1, compact snapshot version 80. The client also accepts compact
+`messagepack-compact`, codec version 1, compact snapshot version 81. Version 81 appends owner/allied
+slot 57 for the expanding binocular cone during setup. Version 80 remains decodable.
+The client also accepts compact
 snapshot versions 51 through 62: version 52 only appends a kind code, version 53 appends the
 optional `unitsKilled` entity slot, version 54 appends an optional `rocket` style bit to mortar
 launch/impact event records, and version 55 adds the `artilleryIncoming` event code, so the older
@@ -998,7 +1000,7 @@ adds an explicit application compression envelope.
 ```
 {
   "t": "snapshot",
-  "v": 80,
+  "v": 81,
   "gr": groundDecalRevision, // omitted when zero
   "gd": [afterRevision, [    // omitted when this tick has no discovered/created revision
     [id, decalClass, sourceKindCode, x, y, owner, seed, facing, weaponFacing, radiusTiles]
@@ -1016,7 +1018,7 @@ adds an explicit application compression envelope.
       visionOnly?, debugPath?, rallyPlan?, prodUpgrade?, buildActive?, deconstructProgress?,
       weaponRangeTiles?, occupiedTrenchId?, scoutPlane?, prodScoutPlaneQueued?,
       panzerfaustLoaded?, prodRepeatKinds?, prodWaiting?, breakthroughAuraTicks?, extractorActive?,
-      prodUpgradeQueue?, panzerfaustWindupProgress?, unitsKilled?, rocketRackCount?, commanderFacing?, insight?, dao?, daoReady?, daoAdvanceTicks?, chosenDao?, tournamentEntrants?, daoTrainingQueue?, daoMaster?, escapeTreasure?, itemRadianceTier?, chargeActive?, observationPost?
+      prodUpgradeQueue?, panzerfaustWindupProgress?, unitsKilled?, rocketRackCount?, commanderFacing?, insight?, dao?, daoReady?, daoAdvanceTicks?, chosenDao?, tournamentEntrants?, daoTrainingQueue?, daoMaster?, escapeTreasure?, itemRadianceTier?, chargeActive?, observationPost?, binocularRangeTiles?
     ]
   ],
   "r": [[id, remaining]],         // omitted when empty
@@ -1298,6 +1300,7 @@ events, and positioned notices remain fog-gated and are withheld when smoke hide
     { kind: "move"|"attackMove", x: f32, y: f32 }
   ],
   // compact slot 19 remains null after retirement of movement-oil telemetry
+  binocularRangeTiles?: u32,    // owner/allied reach while raising binoculars, compact v81 slot 57
   setupFacing?: f32,             // anti_tank_gun/artillery/binoculars: owner/allied deployed arc center; compact slot 20
   orderPlan?: [                  // current + queued order stages; owner-private except full-world diagnostics
     { kind: "move"|"attackMove"|"holdPosition"|"attack"|"gather"|"build"|"repair"|"deconstruct"|"smoke"|"mortarFire"|"pointFire"|"blanketFire"|"breakthrough"|"scoutPlane"|"dismissScoutPlane"|"ekatTeleport"|"ekatLineShot"|"ekatMagicAnchor"|"ekatConsumeGolem"|"barrage"|"setupAntiTankGuns", x: f32, y: f32, buildingKind?: string }

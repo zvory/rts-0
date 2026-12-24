@@ -1332,12 +1332,13 @@ impl Entity {
         }
     }
 
-    /// Only a fully raised observer contributes directional vision, including during teardown.
+    /// The cone grows during setup and stays at full reach through teardown.
     pub fn binocular_bearing(&self) -> Option<f32> {
         if self.kind == EntityKind::Binoculars
             && matches!(
                 self.weapon_setup(),
-                WeaponSetup::Deployed
+                WeaponSetup::SettingUp { .. }
+                    | WeaponSetup::Deployed
                     | WeaponSetup::TearingDown { .. }
                     | WeaponSetup::TearingDownToRedeploy { .. }
             )
@@ -1363,10 +1364,16 @@ impl Entity {
     }
 
     pub fn sight_tiles(&self) -> u32 {
-        if self.binocular_bearing().is_some() {
-            return config::BINOCULARS_RANGE_TILES;
-        }
         if let Some(s) = config::unit_stats(self.kind) {
+            if self.binocular_bearing().is_some() {
+                let full = config::BINOCULARS_RANGE_TILES;
+                if let WeaponSetup::SettingUp { ticks } = self.weapon_setup() {
+                    let duration = config::BINOCULARS_TRANSITION_TICKS;
+                    let elapsed = u32::from(duration.saturating_sub(ticks));
+                    return s.sight_tiles + (full - s.sight_tiles) * elapsed / u32::from(duration);
+                }
+                return full;
+            }
             s.sight_tiles
                 + if self.tank_plus() {
                     config::TANK_PLUS_SIGHT_BONUS
