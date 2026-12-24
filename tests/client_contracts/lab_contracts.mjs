@@ -489,8 +489,7 @@ await withFakeDocument(async () => {
   );
   assert(
     STATS[KIND.BARRACKS].trains.length === 4 &&
-      labSpawnUnitKindsForFaction(DEFAULT_FACTION_ID).includes(KIND.BINOCULARS) &&
-      labSpawnUnitKindsForFaction(DEFAULT_FACTION_ID).includes(KIND.PANZERFAUST),
+      [KIND.BINOCULARS, KIND.PANZERFAUST].every(kind => labSpawnUnitKindsForFaction(DEFAULT_FACTION_ID).includes(kind)),
     "LabPanel exposes Binoculars and Panzerfaust units from the Barracks catalog",
   );
   assertDeepEqual(
