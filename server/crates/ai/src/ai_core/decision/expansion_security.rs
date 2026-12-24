@@ -67,6 +67,8 @@ pub(super) struct ExpansionSecurity {
     pub(super) contested_tick: Option<u32>,
     contest_point: Option<(i32, i32)>,
     contest_armor: bool,
+    /// Whether a second Depot has stood (`nmstood`).
+    natural_stood: bool,
     /// The live Jeff's Tanks sent to clear the natural.
     pub(super) clearers: Vec<u32>,
     /// `natmove` (testing): since when the natural at this site has been due.
@@ -516,6 +518,7 @@ pub(super) fn prepare<F: FnMut(EntityKind, u32, u32) -> bool>(
     // succeeded. Do not retain its timeout: if that Depot is destroyed later, stale attempt
     // state must not reject the proven site or retry the old builder immediately.
     if active_depot_count >= 2 {
+        memory.expansion_security.natural_stood = true;
         memory.expansion_security.build_attempt_tick = None;
         memory.expansion_security.build_attempt_worker = None;
         memory.expansion_security.retry_builder = None;
@@ -588,8 +591,14 @@ pub(super) fn prepare<F: FnMut(EntityKind, u32, u32) -> bool>(
     // `nmschone` (testing): `natmove` only on Schone Tage, where the side-2 natural is camped by Rush
     // AI's guns from 3:00 and a south base stands free; on The River vs Rush moving the natural at
     // 2:14 lost 4 of 18 games it had won (natguns and ngfall defend the natural there).
+    // `nmstood` (testing): only a natural that never stood moves. On Schone Tage as player 1 vs Rush
+    // AI (s80, s81, s89) the natural stood at 2:36 and fell at 3:46-4:06 to the guns camped on it; the
+    // move sent the builder to the far south and middle bases, none of which stood, and the natural
+    // Tank clear, which follows only the current site, never went back: Jeff stayed on one base to
+    // 8:00 in 2 of the 3 games, where without `natmove` the old site stood again by 8:00.
     if is_jeff_v1_1(profile.id)
         && !jeff_v1_1::off("natmove")
+        && (jeff_v1_1::off("nmstood") || !memory.expansion_security.natural_stood)
         && (jeff_v1_1::off("nmschone") || jeff_v1_1::south_route::way(profile.id, observation).is_some())
     {
         let due = expansion_is_next(observation, facts, profile)
