@@ -1,5 +1,5 @@
 import { useFrameBatching } from "./frame_batching.js";
-import { KIND, WEAPON_KIND } from "../protocol.js";
+import { compatibilitySnapshot } from "./worker_rehydration.js";
 import {
   createCompleteGroundDecalTransitionMessage,
   createCaptureMessage,
@@ -9,7 +9,6 @@ import {
   createFrameMessages,
   createInitializeMessage,
   createMapGenerationMessage,
-  createPresentationPreferencesMessage,
   createRenderWorkerWireState,
   createResetGroundDecalsMessage,
   createResetDiagnosticsMessage,
@@ -48,11 +47,6 @@ export class PixiWorkerPresentationAdapter {
     try {
       const offscreen = canvas.transferControlToOffscreen();
       const workerUrl = new URL("./pixi_render_worker.js", import.meta.url);
-      if (globalThis.location?.pathname === "/lab") {
-        const params = new URLSearchParams(globalThis.location.search);
-        if (params.get("rtsRifleman3d") === "0") workerUrl.searchParams.set("rifleman3d", "0");
-        if (params.get("rtsKj3d") === "0") workerUrl.searchParams.set("kj3d", "0");
-      }
       worker = new Worker(workerUrl, { type: "module" });
       adapter = new PixiWorkerPresentationAdapter(canvasParent, canvas, worker, sources, options);
       await adapter._initialize(offscreen, { widthCssPx, heightCssPx, dpr });
@@ -72,15 +66,12 @@ export class PixiWorkerPresentationAdapter {
     gpuShadowTiming = false,
     gpuCompletePresentations = false,
     castShadowsEnabled = true,
-    experimentalGraphicsEnabled = false,
   } = {}) {
     this.id = "pixi";
     this.surface = surface === "mapEditor" ? "mapEditor" : "match";
     this._gpuShadowTimingEnabled = gpuShadowTiming === true && this.surface === "match";
     this._gpuCompletePresentations = gpuCompletePresentations === true && this.surface === "match";
     this._castShadowsEnabled = castShadowsEnabled !== false;
-    this._projectedUnitShadowsEnabled = true;
-    this._experimentalGraphicsEnabled = experimentalGraphicsEnabled === true;
     this._parent = canvasParent;
     this._canvas = canvas;
     this._worker = worker;
@@ -216,24 +207,6 @@ export class PixiWorkerPresentationAdapter {
 
   setRenderClock() {}
 
-  setProjectedUnitShadowsEnabled(enabled) {
-    if (this._destroyed || this._fatal || this.surface !== "match") return;
-    this._projectedUnitShadowsEnabled = !!enabled;
-    this._post(createPresentationPreferencesMessage(this._generation, {
-      projectedUnitShadowsEnabled: !!enabled,
-      experimentalGraphicsEnabled: this._experimentalGraphicsEnabled,
-    }));
-  }
-
-  setExperimentalGraphicsEnabled(enabled) {
-    if (this._destroyed || this._fatal || this.surface !== "match") return;
-    this._experimentalGraphicsEnabled = !!enabled;
-    this._post(createPresentationPreferencesMessage(this._generation, {
-      projectedUnitShadowsEnabled: this._projectedUnitShadowsEnabled,
-      experimentalGraphicsEnabled: this._experimentalGraphicsEnabled,
-    }));
-  }
-
   enterFixedCapture() {
     this._captureMode = true;
     if (this._pending) this._settleSuperseded(this._takePending());
@@ -253,6 +226,8 @@ export class PixiWorkerPresentationAdapter {
       throw new Error(`Cannot capture worker frame ${frameId}; visible frame is ${this._lastPresentedFrameId}.`);
     }
     if (this._lastCapturedPixels?.frameId === frameId) return this._lastCapturedPixels;
+    // A later read of a non-preserved WebGL buffer may already be empty.
+    if (this._captureMode) throw new Error(`Missing presentation pixels for fixed frame ${frameId}.`);
     this._captureId += 1;
     const captureId = this._captureId;
     const request = deferred();
@@ -358,7 +333,9 @@ export class PixiWorkerPresentationAdapter {
           }
         } else if (message.type === RENDER_WORKER_RESPONSE.FAILED) {
           cleanup();
-          reject(new Error(message.payload.message || "Pixi render worker failed to initialize."));
+          const error = new Error(message.payload.message || "Pixi render worker failed to initialize.");
+          error.code = message.payload.code;
+          reject(error);
         }
       };
       const onError = (event) => {
@@ -380,7 +357,6 @@ export class PixiWorkerPresentationAdapter {
           gpuShadowTiming: this._gpuShadowTimingEnabled,
           gpuCompletePresentations: this._gpuCompletePresentations,
           castShadowsEnabled: this._castShadowsEnabled,
-          experimentalGraphicsEnabled: this._experimentalGraphicsEnabled,
         },
       }));
     });
@@ -482,18 +458,21 @@ export class PixiWorkerPresentationAdapter {
         : this._framePackets(job.frame);
       const submittedAtMs = job.enqueuedAtMs;
       for (const packet of packets) {
+        let transfer = packet.transfer;
         if (packet.message.type === RENDER_WORKER_MESSAGE.FRAME) {
           packet.message.payload.submittedAtMs = submittedAtMs;
           packet.message.payload.capturePixels = this._captureMode;
           if (packet.message.payload.frame) {
-            packet.message.payload.frame.pixiCompatibility = compatibilitySnapshot(job.frame, this._sources?.state?.());
+            const snapshot = compatibilitySnapshot(job.frame, this._sources?.state?.());
+            packet.message.payload.frame.pixiCompatibility = snapshot;
+            if (snapshot.samples.length) transfer = [...transfer, snapshot.samples.buffer];
             packet.message.payload.frame.visualProfile = cloneOptional(this._sources?.visualProfile?.());
           }
         }
         if (countsInWindow) {
-          this._stats.clonedBytes += packet.transfer.reduce((sum, item) => sum + (item?.byteLength || 0), 0);
+          this._stats.clonedBytes += transfer.reduce((sum, item) => sum + (item?.byteLength || 0), 0);
         }
-        this._post(packet);
+        this._post(packet, transfer);
       }
       const mainSubmitMs = performance.now() - startedAt;
       if (countsInWindow) pushTiming(this._stats.mainSubmitMs, mainSubmitMs);
@@ -733,9 +712,8 @@ export class PixiWorkerPresentationAdapter {
     this._canvas.remove();
   }
 
-  _post(packet) {
+  _post(packet, transfer = packet?.transfer || []) {
     const message = packet?.message || packet;
-    const transfer = packet?.transfer || [];
     this._worker.postMessage(message, transfer);
   }
 
@@ -859,53 +837,8 @@ function createEditorJob(record, generation) {
   };
 }
 
-const COMPATIBILITY_ENTITY_TYPES = new Set(["entity", "intelEntity", "shotRevealEntity"]);
-
-function compatibilitySnapshot(frame, state) {
-  const entities = [];
-  for (const records of Object.values(frame.layers || {})) {
-    for (const record of records || []) {
-      if (COMPATIBILITY_ENTITY_TYPES.has(record?.type)) entities.push(record);
-    }
-  }
-  const poses = [];
-  for (const entity of entities) {
-    const current = finitePose(state?._curById?.get?.(entity.id));
-    const previous = finitePose(state?._prevById?.get?.(entity.id));
-    let recoil = 0;
-    let recoilPhase = 0;
-    let recoilKind = null;
-    let coaxRecoil = 0;
-    let coaxRecoilPhase = 0;
-    try {
-      if (entity.kind === KIND.TANK) {
-        coaxRecoil = finiteOrZero(state?.weaponRecoil?.(entity.id, entity.kind, frame.visualTimeMs, WEAPON_KIND.TANK_COAX));
-        coaxRecoilPhase = state?.weaponRecoilPhase?.(entity.id, entity.kind, frame.visualTimeMs, WEAPON_KIND.TANK_COAX);
-      }
-      recoil = finiteOrZero(state?.weaponRecoil?.(entity.id, entity.kind, frame.visualTimeMs));
-      recoilPhase = finiteOrZero(state?.weaponRecoilPhase?.(entity.id, entity.kind, frame.visualTimeMs));
-      if (recoil > 0) recoilKind = state?.weaponRecoilKind?.(entity.id) || null;
-    } catch {}
-    if (current || previous || recoil || recoilPhase || recoilKind || coaxRecoil) {
-      poses.push({ id: entity.id, current, previous, recoil, recoilPhase, recoilKind, coaxRecoil, coaxRecoilPhase });
-    }
-  }
-  return {
-    oil: Number.isFinite(state?.resources?.oil) ? state.resources.oil : null,
-    poses,
-  };
-}
-
 function cloneOptional(value) {
   return value == null ? null : structuredClone(value);
-}
-
-function finitePose(value) {
-  return Number.isFinite(value?.x) && Number.isFinite(value?.y) ? { x: value.x, y: value.y } : null;
-}
-
-function finiteOrZero(value) {
-  return Number.isFinite(value) ? value : 0;
 }
 
 function assertWorkerCapabilities() {

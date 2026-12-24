@@ -7,7 +7,7 @@ import { installFakePixi } from './pixi_fakes.mjs';
 import fs from 'node:fs';
 import {PNG} from 'pngjs';
 import {KIND} from '../../client/src/protocol.js';
-import {createBuildingPngRigAtlases, tankTrapAtlasVariant, experimentalTankTrapReady} from '../../client/src/renderer/rigs/building_png.js';
+import {createBuildingPngRigAtlases, tankTrapAtlasVariant, tankTrapReady} from '../../client/src/renderer/rigs/building_png.js';
 import {TANK_TRAP_SHADOW_PARTS, TANK_TRAP_ANGLES, TANK_TRAP_SCALES} from '../../client/src/renderer/rigs/tank_trap_shadow_geometry.js';
 import {drawTankTrapContactPatches, tankTrapContactPatches} from '../../client/src/renderer/tank_trap_contact_patches.js';
 const root=new URL('../../client/assets/rigs/tank-trap-grounded-v2/',import.meta.url);
@@ -25,9 +25,11 @@ for(const part of TANK_TRAP_SHADOW_PARTS){
 const atlas=createBuildingPngRigAtlases().get(KIND.TANK_TRAP),pixels=PNG.sync.read(fs.readFileSync(new URL('atlas.png',root)));
 for(let variant=0;variant<4;variant++){
  const selected=tankTrapAtlasVariant(atlas,variant);assert.equal(selected,tankTrapAtlasVariant(atlas,variant+4));
- assert.equal(selected.sprites[0].frame.x,variant*256);assert.equal(selected.sprites[0].tintSlot,'fixed');
+ const frame=selected.sprites[0].frame;
+ assert.equal(frame.originY/frame.h,165.5/256);
+ assert.equal(frame.x,variant*57);assert.equal(selected.sprites[0].tintSlot,'fixed');
  let left=256,right=0,top=256,bottom=0;for(let y=0;y<256;y++)for(let x=0;x<256;x++)if(pixels.data[(y*1024+variant*256+x)*4+3]>64){left=Math.min(left,x);right=Math.max(right,x);top=Math.min(top,y);bottom=Math.max(bottom,y);}
- assert.equal((right-left+1)/selected.sprites[0].frame.pixelsPerUnitX,32,'every view spans a full tile without changing footprint');
+ assert.equal((right-left+1)*frame.w/256/frame.pixelsPerUnitX,32,'every view spans a full tile without changing footprint');
  assert(left>0&&right<255&&top>0&&bottom<255,'all beam tips retain a transparent border without atlas clipping');
  const feet=tankTrapContactPatches({id:variant,x:100,y:200});
  contacts.forEach((contact,i)=>{
@@ -36,9 +38,8 @@ for(let variant=0;variant<4;variant++){
   assert(Math.abs(feet[i].y-200-(x*Math.sin(a)+y*Math.cos(a))*scale)<1e-9);
  });
 }
-assert.equal(experimentalTankTrapReady({_experimentalGraphicsEnabled:false,_buildingPngRigAtlasTextures:new Map([[KIND.TANK_TRAP,{}]])}),false);
-assert.equal(experimentalTankTrapReady({_experimentalGraphicsEnabled:true,_buildingPngRigAtlasTextures:new Map()}),false);
-assert.equal(experimentalTankTrapReady({_experimentalGraphicsEnabled:true,_buildingPngRigAtlasTextures:new Map([[KIND.TANK_TRAP,{}]])}),true);
+assert.equal(tankTrapReady({_buildingPngRigAtlasTextures:new Map()}),false);
+assert.equal(tankTrapReady({_buildingPngRigAtlasTextures:new Map([[KIND.TANK_TRAP,{}]])}),true);
 let polygons=0,creases=0;const g={position:{set(){}},poly(){polygons++;return this;},fill(){return this;},moveTo(){return this;},lineTo(){return this;},stroke(){creases++;return this;}};
 const renderer={visualNow(){throw Error('approved grounding must never blink');},_staticSlot(){g.rtsStaticRedraw=true;return g;}};
 drawTankTrapContactPatches(renderer,{id:21,x:528,y:432});assert.equal(polygons,12);assert.equal(creases,3);

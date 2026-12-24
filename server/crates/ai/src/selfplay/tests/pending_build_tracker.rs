@@ -30,6 +30,8 @@ fn pending_tracker_start_payload() -> StartPayload {
             terrain: vec![terrain::GRASS; 96 * 96],
             elevation: vec![0; 96 * 96],
             sun: None,
+            night: false,
+            moon_direction: rts_contract::default_moon_direction(),
             resources: Vec::new(),
             doodads: Vec::new(),
             concealment_tiles: Vec::new(),

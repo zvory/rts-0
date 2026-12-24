@@ -1,3 +1,4 @@
+import { productionActive } from "./production_activity.js";
 import { createIndustrialModel } from "./industrial_model.js";
 
 // Engineering Complex geometry from industrial-buildings-v1/references.
@@ -190,7 +191,7 @@ const parts = [
   ["trim", "b", [0, 6.11, 0.1], [3, 0.32, 0.2]],
 ];
 
-export function build(T) {
+export function build(T, stage) {
   const pi = Math.PI, V = T.Vector3;
   const { root, mats, texture, primitives, mesh, box, rod, post, combine, group, rotors, fan, litBay, update } =
     createIndustrialModel(T, 0x81827b);
@@ -223,12 +224,12 @@ export function build(T) {
     const hole = new T.Path();
     hole.absarc(0, 0.3, 4.48, 0, 2 * pi, false);
     slab.holes.push(hole);
-    const geo = new T.ExtrudeGeometry(slab, { depth: 0.25, bevelEnabled: false, curveSegments: 24 });
+    const geo = new T.ExtrudeGeometry(slab, { depth: 0.25, bevelEnabled: false, curveSegments: 16 });
     geo.rotateX(-pi / 2);
     mesh(geo, "roof", 0, 5.1, 0);
-    for (let j = 0; j < 48; j++) {
-      const a = (j * pi) / 24;
-      box(4.59 * Math.sin(a), 5.48, 4.59 * Math.cos(a) - 0.3, 0.63, 0.33, 0.24, "steel").rotation.y = a;
+    for (let j = 0; j < 32; j++) {
+      const a = (j * pi) / 16;
+      box(4.59 * Math.sin(a), 5.48, 4.59 * Math.cos(a) - 0.3, 0.94, 0.33, 0.24, "steel").rotation.y = a;
     }
   }
   function furnishLab() {
@@ -259,7 +260,7 @@ export function build(T) {
       box(x, 7.04, -1.32, 0.98, 0.7, 1.14, "olive");
       box(x, 7.42, -1.32, 0.76, 0.085, 0.92, "dark");
       post(x, -1.46, 7.47, 0.04, 0.27, "mint");
-      for (let i = -1; i <= 1; i++) post(x + i * 0.23, -1.04, 7.47, 0.07, 0.063, "lamp");
+      box(x, 7.50, -1.04, 0.56, 0.07, 0.1, "lamp");
       box(x, 6.76, 1.04, 0.86, 0.14, 0.96, "wood");
       for (const dx of [-0.21, 0.21])
         for (const z of [0.79, 1.29]) {
@@ -279,7 +280,6 @@ export function build(T) {
     box(0, 6.64, 2.66, 3.46, 0.1, 1.22, "dark");
     for (let i = -2; i <= 2; i++) {
       post(i * 0.6, 2.46, 6.7, 0.07, 0.21, "lamp");
-      box(i * 0.6, 6.8, 2.46, 0.032, 0.035, 0.33, "door").rotation.y = i * 0.63;
       box(i * 0.6, 6.73, 2.99, 0.29, 0.08, 0.14, i % 2 ? "mint" : "amber");
     }
     post(0, -0.3, 5.7, 0.22, 1.22, "dark");
@@ -324,7 +324,7 @@ export function build(T) {
       axis = new V(0, 1, 0);
     return (time, e) => {
       // Research is the only production action at this building.
-      const active = e?.prodProgress > 0 && e.prodProgress < 1 && !e.prodWaiting;
+      const active = productionActive(e);
       lights.visible = active;
       ball.rotation.y = active ? time * 2.1 : 0;
       for (const { material, idle } of panes) material.color.copy(idle);
@@ -392,10 +392,13 @@ export function build(T) {
   box(0, 3.39, 6.13, 3.07, 0.28, 0.125, "blue");
   litBay(0, 3.1, 5.54);
   box(-5.7, 5.43, -3.8, 0.65, 0.27, 0.65, "dark");
-  for (const g of [root, ...rotors]) combine(g);
+  if (!stage) combine(root);
+  for (const g of rotors) combine(g);
+  const assemble = stage?.(root, combine);
   root.scale.setScalar(7.8);
   return {
     root,
+    assemble,
     update(time, color, entity) {
       animateLab(time, entity);
       update(time, color);

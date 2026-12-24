@@ -1,3 +1,4 @@
+import { createPixiBackendBundle } from "../../client/src/renderer/backend_bundle.js";
 import { HUD } from "../../client/src/hud.js";
 import { FACTION_CATALOGS, CULTIVATORS_FACTION_ID, PLAYER_PALETTE } from "../../client/src/config.js";
 import { DEFAULT_FACTION_ID } from "../../client/src/protocol.js";
@@ -7,6 +8,8 @@ import { KIND } from "../../client/src/protocol.js";
 import { assert } from "./assertions.mjs";
 import { withFakeHudDocument } from "./fakes.mjs";
 
+const { unitIconMarkupForKind } = createPixiBackendBundle();
+
 withFakeHudDocument(({ FakeElement }) => {
   const panel = new FakeElement("section");
   const tanks = Array.from({ length: 3 }, (_, index) => ({
@@ -14,7 +17,8 @@ withFakeHudDocument(({ FakeElement }) => {
     owner: 1,
     kind: KIND.TANK,
   }));
-  const iconMarkup = '<svg data-test-unit-icon="tank"></svg>';
+  const iconMarkup = unitIconMarkupForKind(KIND.TANK, { teamColor: "#0072b2" });
+  assert(iconMarkup.includes("command-portrait"), "Tank selection uses the shared model portrait");
   const iconOptions = [];
   let teamColor = "#0072b2";
   const selectionPanel = new HudSelectionPanel(
@@ -26,7 +30,7 @@ withFakeHudDocument(({ FakeElement }) => {
     null,
     (kind, options) => {
       iconOptions.push(options);
-      return kind === KIND.TANK ? iconMarkup : "";
+      return unitIconMarkupForKind(kind, options);
     },
   );
 
@@ -61,7 +65,7 @@ for (const faction of [DEFAULT_FACTION_ID, CULTIVATORS_FACTION_ID]) {
 }
 function trainIcon(kind, color) {
   return HUD.prototype._descriptorButtonOptions.call({
-    unitIconMarkupForKind: liveUnitIconMarkupFor,
+    unitIconMarkupForKind,
     _selectedOwnerColor: () => color,
   }, { unitIconKind: kind }).unitIconMarkup;
 }
@@ -69,6 +73,8 @@ for (const kind of trainable) {
   for (const color of PLAYER_PALETTE) {
     const icon = trainIcon(kind, color);
     assert(icon.includes("command-portrait"), `Training portrait for ${kind} ${color}`);
+    assert(icon === unitIconMarkupForKind(kind, { teamColor: color }) && !icon.includes("<image"),
+      `Selection, Tab and training share one compact portrait for ${kind} ${color}`);
     assert(!portraits.has(icon), `Distinct portrait cell for ${kind} ${color}`);
     portraits.add(icon);
   }
@@ -76,4 +82,9 @@ for (const kind of trainable) {
 }
 for (const [kind, teamColor] of [[KIND.GOLEM, "#0072b2"], [KIND.STEEL_MINE, "#0072b2"], [KIND.TANK, "#123456"]]) {
   assert(trainIcon(kind, teamColor) === liveUnitIconMarkupFor(kind, { teamColor }), "Unmapped training icons use rig fallback");
+}
+for (const kind of [KIND.WIND_ADEPT, KIND.WAR_ADEPT, KIND.MAGIC_ADEPT]) {
+  const options = { teamColor: "#d55e00", daoMaster: true };
+  assert(unitIconMarkupForKind(kind, options) === liveUnitIconMarkupFor(kind, options),
+    `Master ${kind} keeps its distinct artwork`);
 }

@@ -10,6 +10,7 @@ export {
 
 export {
   CAMERA,
+  VEHICLE_HULLS,
   INFANTRY_SELECTION_OVAL_FLATTENING,
   DIRECTIONAL_INFANTRY_SIZE_MULTIPLIER,
   infantrySpriteTuning,
@@ -18,8 +19,10 @@ export {
   infantryTrenchScaleRatio,
   unitSelectionPadding,
   directionalInfantryGroundOffset,
-  EXPERIMENTAL_RIFLEMAN_TRENCH,
+  INFANTRY_TRENCH,
   DEFAULT_MAP_SUN,
+  DEFAULT_MOON_DIRECTION,
+  validateMapNight,
   MORTAR_IMPACT_DURATION_MS,
   ESCAPE_TRAIL_DURATION_MS,
   COLORS,

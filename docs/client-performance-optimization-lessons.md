@@ -1021,6 +1021,69 @@ vertex/index references per frame across passes. The CPU still calculates live
 transforms and compares them with retained copies. This tests upload avoidance
 and sharing, leaving GPU-side simulation and draw generation untested.
 
+## Rocket Truck instancing
+
+Rocket Trucks now share draws for identical boxes and cylinders with the
+same material. The 368 meshes use at most 69 batches per page. Each copy
+keeps its own matrix, visibility, color and destination tile.
+
+On the expanded Hellhole stream, four 12-second uncapped 4K runs alternated
+candidate (3003070c7), baseline (450b9c364), baseline and candidate. Chrome
+159 on M5 Pro used 1920 × 1080 at DPR 2, experimental graphics and full
+shadows. After discarding the first 12 frames, nonblocking GPU fences
+measured 48.71, 37.90, 38.99 and 48.82 completions/s respectively (+26.8%
+on average). Mean p95 time between worker starts fell from 30.58 to 23.82 ms.
+All 12 deterministic UHD captures matched exactly (seed `rocket-palette`).
+
+An earlier vehicle palette prototype changed a few body pixels. Combining
+terrain casters also changed overlapping impact flashes because each mask
+write replaces the previous opacity. Keep a separate shadow key per source
+part and page until batching preserves that order.
+
+### Rocket Truck shadows
+
+The sunlight mask writes solid coverage, so identical shapes can share a
+draw across model pages. The flash pass still visits each part in its
+original order using row indices into those shared buffers. Within the
+frame it reuses light projections at matching ground coordinates.
+
+Four order-balanced pairs on the same 4K setup above compared fe7e1e32f
+with cac132422. Nonblocking GPU fence throughput rose from 48.14 to 52.58
+completions/s (+9.2%). Mean p95 worker start interval fell from 24.08 to
+22.31 ms. All four pairs improved. A separate instrumented comparison
+measured 2,928 versus 1,685 WebGL draws per frame across the whole scene.
+Twelve deterministic frames matched exactly (seed `rocket-shadows`).
+
+## Animated Steel Mines and Pump Jacks
+
+At `eb4d7130d`, the original Hellhole profile measured 4.2 ms average
+main-thread frame work and 8 ms p95. It contained no saturated perimeter
+economy. Compare the following tests separately. The render change is
+`d02c304fd`. All throughput numbers count full-frame WebGL fences polled
+without blocking on an M5 Pro at 1440 × 900 CSS pixels, DPR 2.
+
+- **Paused Classic at tick 9466.** Six depots, 150 supply, 68 active mines,
+  18 active pumps. At 1× centered on (736, 576), 22 extractors needed
+  body slots instead of 86. The shared vehicle and building pass used two
+  pages instead of three. A page with both kinds and visible debris used
+  four extractor batches instead of 17. Seven-second runs in candidate,
+  baseline, baseline, candidate order measured 242.95, 243.94, 229.24 and
+  260.68 completions/s. The two-run means rose from 236.59 to 251.82/s.
+  Worker update medians in run order were 2.7, 2.8, 3.0 and 2.7 ms. Present
+  medians were 0.6, 0.7, 0.8 and 0.6 ms. Panning away for over 60 frames
+  and back recovered all visible textures, including at full zoom-out.
+- **Hellhole with 90 active extractors.** Two baseline runs bracketing two
+  candidate runs measured 81.85, 83.86, 80.60 and 64.57 completions/s over
+  7.5 seconds each. Concurrent builds made this too variable to infer a
+  general speedup. A separate experiment using smaller 112-pixel extractor
+  pages gave little benefit at full zoom-out, so retain 192-pixel cells.
+
+The requested visual tolerance allowed small differences from batching
+and tile reassignment. Twelve deterministic Hellhole frames at 1440 × 900,
+DPR 1, visual time 120000 ms and seed `six-saturated` differed at 4,141 of
+15,552,000 pixels (0.0266%). Mean absolute RGB error was 0.000854 on the
+0–255 scale. Animation timing and geometry were unchanged.
+
 ## Do not repeat these mistakes
 
 - Do not treat full SVG source parts or bindings as live PNG-route work.

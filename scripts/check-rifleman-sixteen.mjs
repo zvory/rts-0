@@ -109,7 +109,7 @@ try {
   const run=riflemanPoseFrame(instance,moved,{now:90});assert.equal(Math.floor(run/16),direction);assert.ok(run%16>=2&&run%16<=7);
   for(const scale of [.5,1,2]){
    const bar=_hpBarSlot.call({_pools:{hpBars:new Map()},_seen:{hpBars:new Set()},layers:{hpBars:new PIXI.Container()}},1);
-   const renderer={_experimentalRiflemanFrameStrip:()=>({strip}),_unitRenderContexts:new Map([[1,{visualScale:scale}]])};
+   const renderer={_infantryFrameStrip:()=>({strip}),_unitRenderContexts:new Map([[1,{visualScale:scale}]])};
    _hpBar.call(renderer,bar,e,null,0x0072b2);
    for(let pose=0;pose<16;pose++){
     const top=e.y+(strip.poseGeometry.frameBounds[direction*16+pose].y-112)*.45*scale;
@@ -124,7 +124,7 @@ try {
    _hpBar.call(renderer,bar,e,null,0x0072b2);
    assert.equal(bar.y,72,'visible HP must keep following the visible sprite');
   }
-  assert.equal(_ringRadius.call({_experimentalRiflemanFrameStrip:()=>({strip})},e).cy,0);
+  assert.equal(_ringRadius.call({_infantryFrameStrip:()=>({strip})},e).cy,0);
  }
 } finally {restore();}
 console.log('Sixteen-heading review checks passed: 256 poses, foot anchors, HP clearance, team masks, clipping, south size, and 60/144/240Hz movement/heading stability.');

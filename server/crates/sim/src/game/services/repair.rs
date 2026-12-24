@@ -6,16 +6,51 @@ use crate::game::entity::{EntityKind, EntityStore, Order};
 use crate::game::PlayerState;
 use crate::rules::economy::ResourceCost;
 
+const AUTO_RADIUS: f32 = 6.0 * config::TILE_SIZE as f32;
+
+// Run after queued orders promote. Use the normal coordinator for footprint routing and moving targets.
+pub(in crate::game) fn acquire_repairs(
+    entities: &mut EntityStore,
+    spatial: &super::spatial::SpatialIndex,
+    coordinator: &mut super::move_coordinator::MoveCoordinator<'_>,
+) {
+    let jobs: Vec<_> = entities
+        .iter()
+        .filter(|w| {
+            w.auto_repair_enabled()
+                && w.hp > 0
+                && matches!(w.order(), Order::Idle)
+                && w.queued_orders().is_empty()
+        })
+        .filter_map(|w| {
+            let (x, y) = (w.pos_x(), w.pos_y());
+            let (_, target) = spatial
+                .ids_in_circle_bbox(x, y, AUTO_RADIUS)
+                .filter_map(|id| entities.get(id))
+                .filter(|t| t.can_be_repaired_by(w.owner))
+                .map(|t| (dist2(x, y, t.pos_x(), t.pos_y()), t.id))
+                .filter(|(d, _)| *d <= AUTO_RADIUS * AUTO_RADIUS)
+                .min_by(|a, b| a.0.total_cmp(&b.0).then(a.1.cmp(&b.1)))?;
+            Some((w.id, target))
+        })
+        .collect();
+    for (id, target) in jobs {
+        coordinator.order_repair(entities, id, target, true);
+    }
+}
+
 pub(in crate::game) fn repair_system(entities: &mut EntityStore, players: &mut [PlayerState]) {
     let mut workers: Vec<_> = entities
         .iter()
         .filter_map(|w| match w.order() {
-            Order::Repair(order) if w.hp > 0 => Some((w.id, w.owner, order.intent.target)),
+            Order::Repair(order) if w.hp > 0 => {
+                Some((w.id, w.owner, order.intent.target, order.automatic))
+            }
             _ => None,
         })
         .collect();
     workers.sort_unstable_by_key(|worker| worker.0);
-    for &(id, owner, target) in &workers {
+    for &(id, owner, target, automatic) in &workers {
         let valid = matches!(entities.get(id), Some(w) if w.kind == EntityKind::Worker)
             && matches!(entities.get(target), Some(t) if t.can_be_repaired_by(owner));
         if !valid {
@@ -27,7 +62,14 @@ pub(in crate::game) fn repair_system(entities: &mut EntityStore, players: &mut [
         let in_range = match (entities.get(id), entities.get(target)) {
             (Some(w), Some(t)) => {
                 let range = interact_range_for_kind(t.kind);
-                dist2(w.pos_x(), w.pos_y(), t.pos_x(), t.pos_y()) <= range * range
+                let distance = dist2(w.pos_x(), w.pos_y(), t.pos_x(), t.pos_y());
+                if automatic && distance > AUTO_RADIUS * AUTO_RADIUS {
+                    if let Some(w) = entities.get_mut(id) {
+                        w.clear_active_order();
+                    }
+                    continue;
+                }
+                distance <= range * range
             }
             _ => false,
         };
@@ -82,7 +124,7 @@ pub(in crate::game) fn repair_system(entities: &mut EntityStore, players: &mut [
     }
     // Release every repairer together when the final worker finishes the target, so queued
     // orders can promote on the next tick regardless of worker iteration order.
-    for (id, _, target) in workers {
+    for (id, _, target, _) in workers {
         if entities.get(target).is_none_or(|t| t.hp >= t.max_hp) {
             if let Some(w) = entities.get_mut(id) {
                 w.clear_active_order();

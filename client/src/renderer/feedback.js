@@ -717,6 +717,7 @@ export function _drawMortarLaunches(state) {
 
   for (const launch of launches) {
     if (launch.rocket) continue;
+    this._night?.flashes.push([launch.x, launch.y, 62, .88, now - launch.createdAt, 190]);
     const age = now - launch.createdAt;
     drawMortarDust(this, launch, clamp01(age / 360));
   }

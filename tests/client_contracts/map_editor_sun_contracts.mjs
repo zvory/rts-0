@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
+import { withFakeDocument } from "./fakes.mjs";
 
 import { createMapEditorPresentation } from "../../client/src/map_editor_presentation.js";
 import {
+  createMapEditorSunSettings,
   commitMapEditorStalingradTime,
   commitMapEditorSunField,
   previewMapEditorStalingradTime,
@@ -24,6 +26,7 @@ import { MapEditorWorkerRenderer } from "../../client/src/renderer/map_editor_wo
 import { TERRAIN } from "../../client/src/protocol.js";
 import {
   authoredMapFromMaterialized,
+  materializedMapsEqual,
   MapEditorSession,
   MAP_EDITOR_DEFAULT_SUN,
 } from "../../client/src/map_editor_session.js";
@@ -164,5 +167,78 @@ assert.throws(() => createMapEditorPresentation({
     terrain: [0, 0, 0, 0], elevation: [0, 1], sun: null,
   },
 }), /elevation shape/, "editor presentation rejects malformed relief data");
+
+withFakeDocument((elements) => {
+  const nightSession = new MapEditorSession();
+  nightSession.loadAuthoredMap(authored);
+  const view = Object.assign(Object.create(MapEditorViewport.prototype), {
+    ...viewport, session: nightSession, drawOverlay() {},
+  });
+  const day = nightSession.materialized();
+  assert.equal(day.night, undefined);
+  assert.equal(day.moonDirection, undefined);
+  assert(materializedMapsEqual(day, { ...day, night: false, moonDirection: 315 }));
+  createMapEditorSunSettings(nightSession, view);
+  const mode = elements.find((el) => el.tagName === "SELECT");
+  assert.equal(mode.value, "Day");
+  mode.value = "Night";
+  mode.listeners.change();
+  assert.equal(nightSession.exportMap().night, true);
+  assert.equal(nightSession.exportMap().moonDirection, undefined);
+  assert(!materializedMapsEqual(day, nightSession.materialized()));
+  elements.length = 0;
+  createMapEditorSunSettings(nightSession, view);
+  const slider = elements.find((el) => el["aria-label"] === "Moon direction");
+  assert.equal(slider.value, "315");
+  assert(!elements.some((el) => el["aria-label"] === "Stalingrad daylight time"));
+  slider.value = "90";
+  slider.listeners.input();
+  assert.equal(view.pendingTerrainUpdate.moonDirection, 90);
+  assert.equal(view.pendingTerrainUpdate.night, true);
+  MapEditorWorkerRenderer.prototype._applyTerrain.call(worker, view.pendingTerrainUpdate);
+  assert.equal(builtMap.night, true);
+  assert.equal(builtMap.moonDirection, 90);
+  assert.equal(view.sunDirectionPreviewDegrees, 90);
+  assert.equal(mapEditorSunDirectionPreview(authored, 90, true).label, "Moon source · 90° E");
+  assert.equal(nightSession.undoStack.length, 1);
+  assert.equal(nightSession.draft.moonDirection, undefined);
+  slider.listeners.pointercancel();
+  assert.equal(view.pendingTerrainUpdate.moonDirection, undefined);
+  assert.equal(view.sunDirectionPreviewDegrees, null);
+  assert.equal(slider.value, "315");
+  slider.value = "0";
+  slider.listeners.input();
+  slider.listeners.change();
+  assert.equal(nightSession.undoStack.length, 2);
+  assert.equal(nightSession.exportMap().moonDirection, 0);
+  assert.equal(nightSession.materialized().moonDirection, 0);
+  assert(!materializedMapsEqual(nightSession.materialized(), { ...day, night: true }));
+  const restored = new MapEditorSession();
+  restored.initializeFromScenario({ map: { name: day.name, data: nightSession.materialized() } });
+  assert(materializedMapsEqual(restored.materialized(), nightSession.materialized()));
+  nightSession.undo();
+  assert.equal(nightSession.draft.moonDirection, undefined);
+  nightSession.undo();
+  assert.equal(nightSession.hasUnsavedChanges, false);
+  nightSession.redo();
+  nightSession.redo();
+  const toggle = elements.find((el) => el.tagName === "SELECT");
+  toggle.value = "Day";
+  toggle.listeners.change();
+  assert.equal(nightSession.exportMap().night, undefined);
+  view.rebuildTerrain();
+  MapEditorWorkerRenderer.prototype._applyTerrain.call(worker, view.pendingTerrainUpdate);
+  assert.equal(builtMap.night, undefined, "daylight clears the worker's night mode");
+  assert.equal(builtMap.moonDirection, 0);
+  assert.equal(nightSession.exportMap().moonDirection, 0);
+  assert.deepEqual(nightSession.exportMap().sun, authored.sun);
+  for (const invalid of [{ night: 1 }, { night: null }, { moonDirection: 360 },
+    { moonDirection: -1 }, { moonDirection: 1.1 }, { moonDirection: "90" }, { moonDirection: null }]) {
+    assert.throws(() => nightSession.loadAuthoredMap({ ...authored, ...invalid }), /night|moonDirection/);
+    assert.throws(() => createMapEditorPresentation({
+      frameId: 1, camera: { x: 0, y: 0, zoom: 1 }, terrainUpdate: { ...view.pendingTerrainUpdate, ...invalid },
+    }), /night|moonDirection/);
+  }
+});
 
 console.log("✅ map_editor_sun_contracts.mjs: authored controls and live worker lighting passed");

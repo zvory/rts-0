@@ -3,6 +3,7 @@ import {
   PRESENTATION_FRAME_VERSION,
   STATIC_MAP_PRESENTATION_VERSION,
 } from "../presentation/frame.js";
+import { validateMapNight } from "../config.js";
 import { MAP_EDITOR_PRESENTATION_VERSION } from "../map_editor_presentation.js";
 
 export const RENDER_WORKER_MESSAGE_VERSION = 1;
@@ -14,7 +15,6 @@ export const RENDER_WORKER_MESSAGE = Object.freeze({
   FRAME: "frame",
   RESIZE: "resize",
   CAPTURE: "capture",
-  PRESENTATION_PREFERENCES: "presentationPreferences",
   RESET_GROUND_DECALS: "resetGroundDecals",
   COMPLETE_GROUND_DECAL_TRANSITION: "completeGroundDecalTransition",
   RESET_DIAGNOSTICS: "resetDiagnostics",
@@ -63,6 +63,8 @@ export function createMapGenerationMessage(staticMap) {
       terrain: gridRecord(staticMap.terrain, terrain),
       elevation: gridRecord(staticMap.elevation, elevation),
       sun: clonePlain(staticMap.sun),
+      night: staticMap.night,
+      moonDirection: staticMap.moonDirection,
       resourceSites: clonePlain(staticMap.resourceSites || []),
       doodads: clonePlain(staticMap.doodads || []),
       concealmentTiles: clonePlain(staticMap.concealmentTiles || []),
@@ -169,16 +171,6 @@ export function createCaptureMessage({ generation, frameId, captureId, readPixel
   });
 }
 
-export function createPresentationPreferencesMessage(generation, {
-  projectedUnitShadowsEnabled = false,
-  experimentalGraphicsEnabled = false,
-} = {}) {
-  return request(RENDER_WORKER_MESSAGE.PRESENTATION_PREFERENCES, generation, {
-    projectedUnitShadowsEnabled: !!projectedUnitShadowsEnabled,
-    experimentalGraphicsEnabled: !!experimentalGraphicsEnabled,
-  });
-}
-
 export function createResetGenerationMessage(generation) {
   return request(RENDER_WORKER_MESSAGE.RESET_GENERATION, generation, {});
 }
@@ -212,16 +204,13 @@ export function validateRenderWorkerRequest(message, { requireCanvas = false } =
         && typeof payload.configuration.castShadowsEnabled !== "boolean") {
         throw new TypeError("initialize castShadowsEnabled must be boolean");
       }
-      if (payload?.configuration?.experimentalGraphicsEnabled != null
-        && typeof payload.configuration.experimentalGraphicsEnabled !== "boolean") {
-        throw new TypeError("initialize experimentalGraphicsEnabled must be boolean");
-      }
       if (requireCanvas && !payload?.canvas) throw new TypeError("initialize requires a transferred canvas");
       break;
     case RENDER_WORKER_MESSAGE.MAP_GENERATION:
       validateGrid(payload?.map?.terrain, "terrain");
       validateGrid(payload?.map?.elevation, "elevation");
       validateMapSun(payload?.map?.sun);
+      validateMapNight(payload.map);
       requireId(payload?.map?.revision, "map revision", { allowZero: false });
       validateDoodads(payload?.map?.doodads);
       break;
@@ -266,14 +255,6 @@ export function validateRenderWorkerRequest(message, { requireCanvas = false } =
       requireId(payload?.captureId, "capture id", { allowZero: false });
       if (payload?.readPixels != null && typeof payload.readPixels !== "boolean") {
         throw new TypeError("readPixels must be boolean");
-      }
-      break;
-    case RENDER_WORKER_MESSAGE.PRESENTATION_PREFERENCES:
-      if (typeof payload?.projectedUnitShadowsEnabled !== "boolean") {
-        throw new TypeError("projectedUnitShadowsEnabled must be boolean");
-      }
-      if (payload?.experimentalGraphicsEnabled != null && typeof payload.experimentalGraphicsEnabled !== "boolean") {
-        throw new TypeError("experimentalGraphicsEnabled must be boolean");
       }
       break;
     default:

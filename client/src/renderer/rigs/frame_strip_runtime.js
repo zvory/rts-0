@@ -10,10 +10,10 @@ import { updateUprightUnitSprite } from "../upright_unit_sprite.js";
 import { sharedFrameTexture } from "./frame_texture_cache.js";
 import { tankEightDirection, updateTankEightParts, destroyTankEightParts } from "./tank_eight_animation.js";
 import { teamPaintTextureFor } from "./team_paint.js";
-import { supportWeaponTeamColor } from "./support_weapon_team_color.js";
+import { unitTeamColor } from "./unit_team_color.js";
 import { updateItemRadiance, destroyItemRadiance } from "../item_radiance.js";
 import { goldenAttackTrailFrame } from "./golden_attack_strip.js";
-import { EXPERIMENTAL_RIFLEMAN_TRENCH, infantryTrenchScaleRatio } from "../../config.js";
+import { INFANTRY_TRENCH, infantryTrenchScaleRatio } from "../../config.js";
 import { KIND, SETUP, STATE } from "../../protocol.js";
 import { hexToInt, lightenColor } from "../shared.js";
 import { rigContainerScale } from "./animation.js";
@@ -21,7 +21,6 @@ import { applyWorldYDepth } from "../world_y_depth.js";
 import { infantryFrameAlignmentY, infantryGroundShadowAlignmentY, infantryGroundAnchor, infantryTrenchFrameTuning, isDirectionalInfantryStrip } from './infantry_ground_alignment.js';
 
 export function infantryModelFor(renderer, entity) {
-  if (!renderer._experimentalGraphicsEnabled) return null;
   if (entity.kind === KIND.PANZERFAUST || (entity.kind === KIND.RIFLEMAN && entity.panzerfaustLoaded))
     return renderer._panzerfaust3dExperiment;
   if (entity.kind === KIND.RIFLEMAN || entity.kind === KIND.MACHINE_GUNNER)
@@ -31,14 +30,14 @@ export function infantryModelFor(renderer, entity) {
 
 export function renderFrameStripUnit(renderer, entity, strip, texture, options = {}) {
   if (!strip || !options.poolName || !options.layerName) return null;
-  const model = !options.silhouetteShadow && infantryModelFor(renderer, entity);
+  const model = !options.visualReview && !options.silhouetteShadow && infantryModelFor(renderer, entity);
   if (model) return model.render(renderer, entity, options);
   if (!texture) return null;
   const pool = renderer._liveRigPools?.[options.poolName];
   if (!pool) return null;
   const renderContext = options.renderContext || {};
   const sourceTexture = texture;
-  if (strip.teamPaint) texture = teamPaintTextureFor(texture, supportWeaponTeamColor(renderContext.teamColor, entity.kind));
+  if (strip.teamPaint) texture = teamPaintTextureFor(texture, unitTeamColor(renderContext.teamColor, entity.kind));
   if (typeof options.alpha === "number") renderContext.shotRevealAlpha = options.alpha;
 
   let instance = pool.get(entity.id);
@@ -78,6 +77,7 @@ export function renderFrameStripUnit(renderer, entity, strip, texture, options =
     mapTiltDegrees: renderer._mapTiltDegrees || 0,
     diagnostics: (label, amount = 1) => renderer._recordRenderDiagnostic?.(label, amount),
   });
+  if (instance.groundShadow) instance.groundShadow.visible = !renderer._night;
   if (strip.tankDirectionalParts && !instance.silhouetteShadow) {
     updateTankEightParts(renderer, instance, entity, renderContext);
   } else {
@@ -460,7 +460,7 @@ class FrameStripUnitInstance {
     setPoint(this.sprite.scale, worldScale, worldScale);
     const spriteOffset = frameStripSpriteOffset(this.strip, frameIndex, renderContext, entity);
     if (this.strip.trenchOccupant && renderContext.occupiedTrench) {
-      spriteOffset.y += EXPERIMENTAL_RIFLEMAN_TRENCH.sinkPx * (this.strip.infantryVisualScale ?? 1);
+      spriteOffset.y += INFANTRY_TRENCH.sinkPx * (this.strip.infantryVisualScale ?? 1);
     }
     if (this.strip.riflemanEightAnimation || this.strip.mgHumanAnimation || this.strip.panzerfaustCardinalAnimation || this.strip.directional?.setupFrames > 0) {
       const top = this.strip.poseGeometry.frameBounds[frameIndex].y;
@@ -586,7 +586,7 @@ function updateTrenchMask(instance, context) {
   const occupied = context.occupiedTrench;
   if (occupied && !instance.silhouetteShadow && !instance.trenchMask) {
     const mask = instance._pixiFactory.createGraphics();
-    mask.rect(-100, -150, 200, 150 + EXPERIMENTAL_RIFLEMAN_TRENCH.clipY).fill({ color: 0xffffff });
+    mask.rect(-100, -150, 200, 150 + INFANTRY_TRENCH.clipY).fill({ color: 0xffffff });
     instance.container.addChild(mask);
     instance.trenchMask = mask;
   }

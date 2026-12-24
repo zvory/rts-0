@@ -46,7 +46,7 @@ import { ClientIntent } from "./client_intent.js";
 import { CommandInteraction } from "./command_interaction.js";
 import { createControlPolicyProjection } from "./control_policy_projection.js";
 import { CAMERA, INTERP_DELAY_MS, SNAPSHOT_MS } from "./config.js";
-import { EVENT, KIND, S } from "./protocol.js";
+import { EVENT, S } from "./protocol.js";
 import { dom, isTextEntry } from "./bootstrap.js";
 import { createMatchCommandIssuer } from "./match_command_issuer.js";
 
@@ -256,11 +256,7 @@ export class Match {
     );
     if (!options.rendererInstance) throw new TypeError("Match.create() must prepare the renderer.");
     this.renderer = options.rendererInstance;
-    this.renderer.setProjectedUnitShadowsEnabled?.(
-      this.state.showProjectedUnitShadowsEnabled,
-    );
-    this.camera.setMapTilt?.(matchMapTilt(this, this.state.experimentalGraphicsEnabled, this.camera.mapTilt));
-    this.renderer.setExperimentalGraphicsEnabled?.(this.state.experimentalGraphicsEnabled);
+    this.camera.setMapTilt?.(matchMapTilt(this));
     this.fog = this._timeInit(
       "match.fog",
       () => options.preparedBattlefield?.fog || new Fog(this.state.map.width, this.state.map.height, this.state.map.terrain),
@@ -290,7 +286,6 @@ export class Match {
         unitAnimation: options.preparedBattlefield ? null : createMinimapAnimation(),
         loadModelSheet: loadMinimapModelSheet,
         loadUnitIcon: createMinimapUnitIconLoader(liveUnitIconMarkupFor, dom.minimap),
-        artilleryIconMarkup: liveUnitIconMarkupFor(KIND.ARTILLERY),
       }),
     );
     this.noticePresenter = this._timeInit(

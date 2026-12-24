@@ -237,7 +237,7 @@ fn repair_rejects_consumable_healing_capacity_without_spending_resources() {
         .entities
         .get_mut(worker)
         .unwrap()
-        .set_order(Order::repair(seal));
+        .set_order(Order::repair(seal, false));
     for _ in 0..30 {
         game.tick();
     }

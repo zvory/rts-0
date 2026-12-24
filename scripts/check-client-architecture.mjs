@@ -94,6 +94,7 @@ const AREA_BY_FILE = new Map(Object.entries({
   "state_selection.js": "model",
   "state_queries.js": "model",
   "state_ground_decals.js": "model",
+  "state_vehicle_hits.js": "model",
   "state_visual_effects.js": "model",
   "weapon_recoil_cycle.js": "model",
   "apm_tracker.js": "model",
@@ -110,8 +111,6 @@ const AREA_BY_FILE = new Map(Object.entries({
   "preferred_color_control.js": "ui",
   "unit_range_settings.js": "platform",
   "health_bar_settings.js": "platform",
-  "unit_shadow_settings.js": "platform",
-  "experimental_graphics_settings.js": "platform",
   "exclusive_fullscreen_settings.js": "platform",
 
   "net.js": "transport",
@@ -243,6 +242,7 @@ const ALLOWED_CROSS_AREA_IMPORTS = new Map(Object.entries({
   "renderer/worker_messages.js -> presentation/frame.js": "The future worker wire pins and validates the renderer-neutral presentation and static-map versions.",
   "renderer/worker_messages.js -> map_editor_presentation.js": "The worker host pins the detached Map Editor presentation version before cloning it across the boundary.",
   "renderer/map_editor_worker_renderer.js -> map_editor_presentation.js": "The worker-owned Pixi Map Editor renderer validates the detached editor record it consumes.",
+  "renderer/forest_fit.js -> map_authoring/forests.js": "Tilted forest placement reuses the pure brush ownership check to preserve manually positioned trees.",
   "renderer/map_editor_worker_renderer.js -> map_authoring/layers.js": "The Map Editor worker consumes the pure shared UI/CLI layer vocabulary to classify presentation-only visibility without importing editor state.",
   "renderer/pixi_worker_host.js -> presentation/submission.js": "The sole main-thread Pixi host exposes the renderer-neutral asynchronous presentation lifecycle.",
   "renderer/rigs/animation.js -> weapon_recoil_cycle.js": "The visual rig samples the same pure recoil curve for the shorter hull cycle.",
@@ -280,7 +280,7 @@ const LARGE_FILE_BASELINES = new Map(Object.entries({
   // Death decals add a narrow browser-local decal queue owned by GameState.
   // WASM display progress replaces the parallel JS calculator with sparse baseline-validated
   // progress patches composed at GameState's existing display-overlay seam.
-  "state.js": 31845, // Cosmic Energy authoritative resource mirror.
+  "state.js": 32107, // Prune visible hull hits and attach the sampled display value.
   // Lab MVP2 Phase 5 routes lab setup-tool cancellation through the input controller.
   // Shop delivery preview logic lives in a focused input collaborator.
   "input/index.js": 40954,

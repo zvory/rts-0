@@ -1,3 +1,4 @@
+import { productionActive } from "./production_activity.js";
 import { createIndustrialModel } from "./industrial_model.js";
 import { build as tank } from "./kj_tank.js";
 import { build as scoutCar } from "./kj_scout_car.js";
@@ -53,10 +54,10 @@ const vehicle = [
   ["local-service-pad", "b", [0, 0, 0.1], [14.8, 11.5, 0.2], 0],
   ["rear-brick-wall", "b", [0, -5.55, 2.8], [14.4, 0.25, 5.6], 0],
 ];
-export const factory = (T) => build(T, vehicle, 6.55),
-  steelworks = (T) => build(T, gun, 7.95);
-function build(T, parts, scale) {
-  const { root, mesh, box, rod, post, combine, group, rotors, fan, litBay, update } =
+export const factory = (T, stage) => build(T, vehicle, 6.55, stage),
+  steelworks = (T, stage) => build(T, gun, 7.95, stage);
+function build(T, parts, scale, stage) {
+  const { root, texture, mesh, box, rod, post, combine, group, rotors, fan, litBay, update } =
     createIndustrialModel(T, parts === vehicle ? 0x798382 : 0x92644c, { works: true });
 
   function finishFor(id) {
@@ -107,7 +108,7 @@ function build(T, parts, scale) {
       box(s * 7.17, 1.01, 3, 0.35, 0.13, 5, "trim");
     }
     for (const x of [3.19, 6.41]) {
-      const tire = mesh(new T.TorusGeometry(0.363, 0.119, 8, 24), "door", x, 0.393, 5.88);
+      const tire = mesh(new T.TorusGeometry(0.363, 0.119, 5, 12), "door", x, 0.393, 5.88);
       tire.rotation.x = Math.PI / 2;
       post(x, 5.88, 0.24, 0.21, 0.279, "steel");
       post(x, 5.88, 0.45, 0.055, 0.181, "dark");
@@ -184,7 +185,7 @@ function build(T, parts, scale) {
       for (const u of [0.14, 0.56, 0.83, 0.97]) post(x, z, 4.65 + u * (height - 4.65), 0.145, 1.06 - u * 0.35, "dark");
       post(x, z, height - 0.99, 0.45, 0.714, "trim");
       post(x, z, height - 0.2, 0.28, 0.79, "soot");
-      const lip = mesh(new T.TorusGeometry(0.67, 0.105, 8, 32), "steel", x, height + 0.1, z);
+      const lip = mesh(new T.TorusGeometry(0.67, 0.105, 6, 16), "steel", x, height + 0.1, z);
       lip.rotation.x = Math.PI / 2;
       post(x, z, height + 0.08, 0.014, 0.588, new T.MeshBasicMaterial({ color: 0x191715 }));
     }
@@ -211,7 +212,7 @@ function build(T, parts, scale) {
     for (let j = 0; j < 4; j++) box(-4.17, 2.55 + j * 0.3, 3.65, 2.51, 0.235, 0.12, "steel");
     // Loose wheels, hubs, spare recoil cylinders, and a breech on timber blocks.
     function wheel(x, z, r) {
-      const tire = mesh(new T.TorusGeometry(r * 0.83, r * 0.17, 8, 24), "door", x, 0.2 + r * 0.17, z);
+      const tire = mesh(new T.TorusGeometry(r * 0.83, r * 0.17, 5, 12), "door", x, 0.2 + r * 0.17, z);
       tire.rotation.x = Math.PI / 2;
       post(x, z, 0.2, 0.18, r * 0.72, "olive");
       for (let i = 0; i < 4; i++) box(x, 0.345, z, r * 1.44, 0.1, 0.08, "steel").rotation.y = (i * Math.PI) / 4;
@@ -252,7 +253,8 @@ function build(T, parts, scale) {
     for (const x of [0, 1.5]) box(x, 4.29, 4.48, 0.354, 0.69, 0.59, "gold");
     for (const x of [-2, 3.3]) box(x, 1.32, 4.48, 0.29, 1.41, 0.28, "dark");
   }
-  for (const g of [root, up, chains, ...rotors]) combine(g);
+  if (!stage) combine(root);
+  for (const g of [up, chains, ...rotors]) combine(g);
   const parked = [];
   if (parts === vehicle) {
     for (const x of [-4.8, 0, 4.8]) {
@@ -264,12 +266,16 @@ function build(T, parts, scale) {
       parked.push({ model, aim: x === 0 ? -0.26 : -x * 0.095 });
     }
   }
+  const assemble = stage?.(root, combine);
   root.scale.setScalar(scale);
+  const weld = weldingArc(T, root, texture, parts === vehicle);
   let lastPaint;
   return {
     root,
-    update(time, color) {
+    assemble,
+    update(time, color, entity) {
       update(time, color);
+      weld(time, entity);
       if (color !== lastPaint) {
         for (const { model, aim } of parked) model.update({ color, aim });
         lastPaint = color;
@@ -280,5 +286,51 @@ function build(T, parts, scale) {
         chains.position.y = 4.1 * (1 - chains.scale.y);
       }
     },
+  };
+}
+
+// A depth-tested arc just inside the open bay, with sparks thrown toward the apron.
+function weldingArc(T, root, texture, vehicleBay) {
+  const arc = new T.Group();
+  root.add(arc);
+  const map = texture((ctx, n) => {
+    const r = n / 2;
+    const light = ctx.createRadialGradient(r, r, 0, r, r, r);
+    light.addColorStop(0, "#ffffff");
+    light.addColorStop(0.11, "#dcffff");
+    light.addColorStop(0.26, "#69cfffbb");
+    light.addColorStop(1, "#197aff00");
+    ctx.fillStyle = light;
+    ctx.fillRect(0, 0, n, n);
+  }, 64);
+  const glow = new T.Mesh(new T.PlaneGeometry(3.3, 3.3), new T.MeshBasicMaterial({
+    map, transparent: true, blending: T.AdditiveBlending, depthWrite: false,
+  }));
+  glow.rotation.x = -0.94;
+  arc.add(glow);
+  const sparks = new T.InstancedMesh(new T.BoxGeometry(0.045, 0.18, 0.045),
+    new T.MeshBasicMaterial({ color: 0xffce72 }), 8);
+  arc.add(sparks);
+  const pose = new T.Object3D();
+  return (time, entity) => {
+    const clock = time + (entity?.id ?? 0) * 0.37;
+    const burst = Math.floor(clock / 1.7);
+    const t = clock % 1.7;
+    arc.visible = productionActive(entity) && t < 0.77;
+    if (!arc.visible) return;
+    const x = vehicleBay ? [-3.55, 1.4, 3.55][burst % 3] : (burst % 2 ? 1.92 : -0.78);
+    arc.position.set(x + 0.36 * t, vehicleBay ? 1.38 : 1.04, vehicleBay ? 4.16 : 3.44);
+    glow.scale.setScalar(Math.min(1, t * 16, (0.77 - t) * 6) * (0.9 + 0.16 * Math.sin(t * 37)));
+    for (let i = 0; i < sparks.count; i++) {
+      const age = (t + i * 0.053) % 0.4;
+      const vx = 3.5 * Math.sin(i * 4);
+      const vy = 2 + (i % 3);
+      pose.position.set(vx * age, age * (vy - 10 * age), age * 2.4);
+      pose.rotation.z = -Math.atan2(vx, vy - 20 * age);
+      pose.scale.setScalar(1 - age * 2);
+      pose.updateMatrix();
+      sparks.setMatrixAt(i, pose.matrix);
+    }
+    sparks.instanceMatrix.needsUpdate = true;
   };
 }

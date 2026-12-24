@@ -135,6 +135,7 @@ function fakePerspective({ groundAtScreen = true } = {}) {
   const viewport = Object.freeze({ widthCssPx: 400, heightCssPx: 300 });
   return Object.freeze({
     version: 1,
+    camera: Object.freeze({ framingScale: 1 }),
     viewport,
     project(point) {
       const depth = 200 + point.y;
@@ -205,6 +206,7 @@ function scene(entities, projection = orthographic(), options = {}) {
 
   const depthProjection = Object.freeze({
     version: 1,
+    camera: Object.freeze({ framingScale: 1 }),
     viewport: Object.freeze({ widthCssPx: 200, heightCssPx: 200 }),
     project(point) {
       const depth = point.y + 100;

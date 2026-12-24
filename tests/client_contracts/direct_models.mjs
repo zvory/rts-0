@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import * as T from "../../client/assets/experiments/rifleman-live-3d/three/three.module.js";
 import { MODEL_BATCH_CAPACITY } from "../../client/src/renderer/model_batches.js";
+import { buildingOutsideView } from "../../client/src/renderer/upright_building_sprite.js";
 import { ModelGroups } from "../../client/src/renderer/model_groups.js";
 
 class Container {
@@ -26,6 +27,59 @@ class Batch {
   reset() { this.targets.length = 0; }
   destroy() { this.destroyed = true; }
 }
+// Offscreen color work can be omitted only if the next unit keeps its atlas slot.
+for (const tilt of [0, 35, 45]) {
+  const units = new Container();
+  const renderer = {
+    layers: { units }, app: { renderer: { screen: { width: 1200, height: 800 }, resolution: 1.5 } },
+    world: { x: 0, y: 0, scale: { x: 2 } }, _mapTiltDegrees: tilt,
+    _directModels: { groups: [] },
+  };
+  const submitted = [];
+  class BuildingBatch extends Batch {
+    begin(instance) { this.targets.push(instance); }
+    push(_, kind, instance) { submitted.push(this.targets.length); this.begin(instance); }
+  }
+  const family = new ModelGroups(BuildingBatch, T, new T.Scene(), null, 192);
+  const distant = { building: true, modelAnchor: .5, modelSize: 192, container: new Container(units) };
+  const centerX = tilt ? 600 : 300;
+  distant.container.y = tilt ? 400 : 200;
+  distant.container.x = centerX - 1200;
+  const edge = { ...distant, container: new Container(units) };
+  edge.container.x = centerX - 395; // Two CSS pixels of a zoomed 192px tile are still in view.
+  edge.container.y = distant.container.y;
+  family.push(renderer, {}, "barracks", distant);
+  family.push(renderer, {}, "factory", edge);
+  family.push(renderer, {}, "factory", distant, false, {});
+  family.push(renderer, {}, "tank", { ...distant, building: false });
+  assert.deepEqual(submitted, [1, 2, 3], "keep partial tiles, casters and units");
+  assert.equal(family.groups[0].targets[0], distant);
+  family.reset();
+  family.selfShadow = true;
+  family.push(renderer, {}, "barracks", distant);
+  assert.equal(submitted.length, 4, "self-shadow grid still includes distant geometry");
+  family.reset();
+  family.selfShadow = false;
+  renderer.world.x = 2400;
+  family.push(renderer, {}, "barracks", distant);
+  assert.equal(submitted.length, 5, "re-entry draws immediately");
+  assert.equal(buildingOutsideView(renderer, distant), false);
+  const cached = distant.tileVisibility;
+  assert.equal(buildingOutsideView(renderer, distant), false);
+  assert.equal(distant.tileVisibility, cached, "reuse unchanged projection");
+  renderer.world.scale.x = 0.25;
+  assert.equal(buildingOutsideView(renderer, distant), true, "zoom invalidates the tile test");
+  renderer.world.scale.x = 2;
+  assert.equal(buildingOutsideView(renderer, distant), false, "return to visible without a stale frame");
+  if (tilt) {
+    family.reset();
+    distant.container.y = 5000;
+    family.push(renderer, {}, "barracks", distant);
+    assert.equal(submitted.length, 6, "keep fallback body when projection crosses the horizon");
+  }
+  family.destroy();
+}
+
 const previous = globalThis.PIXI;
 const events = [];
 const disposed = [];
@@ -60,17 +114,41 @@ try {
   faded.container.y = 1.5;
   faded.container.alpha = .35;
   family.push(renderer, {}, "rifleman", faded);
+  assert.deepEqual(events, [], "opacity alone does not require an extra pass");
+  const halo = {container: new Container(units), radiant: true, modelAnchor: .5, modelSize: 80};
+  family.push(renderer, {}, "warrior", halo);
   assert.deepEqual(events, [[1, 1]]);
   assert.equal(family.effect.targets.length, 0);
-  assert.equal(faded.sprite.texture.scaleMode, "nearest");
+  assert.equal(halo.sprite.texture.scaleMode, "nearest");
   bodies[1].container.scale.x = .85;
   direct.prepare();
-  assert.deepEqual(events.slice(1), [[225,225],[2,2]]);
+  assert.deepEqual(events.slice(1), [[225,225],[3,3]]);
+  assert.equal(faded.container.alpha, .35);
+  assert.equal(faded.sprite.texture.source, bodies.at(-1).sprite.texture.source);
+  assert.notEqual(faded.sprite.texture, bodies.at(-1).sprite.texture);
   assert.equal(bodies[0].sprite.texture.source, bodies[1].sprite.texture.source);
   assert.notEqual(bodies[0].sprite.texture.source, bodies.at(-1).sprite.texture.source);
   assert.deepEqual({...bodies[1].sprite.texture.frame}, {x:80,y:0,width:68,height:68});
   assert.equal(bodies[1].strip.frameWidth, 68);
   assert.equal(bodies[15].sprite.texture.frame.y, 80);
+  direct.reset();
+  family.reset();
+  family.selfShadow = true;
+  family.push(renderer, {}, "rifleman", faded);
+  assert.deepEqual(events.slice(3), [[1, 1]], "a self-shadowed fade keeps its own light grid");
+  assert.equal(family.effect.selfShadow, true);
+  assert.equal(faded.sprite.texture.scaleMode, "nearest");
+  family.selfShadow = false;
+  direct.reset();
+  family.reset();
+  const external = {container: new Container(new Container()), modelAnchor: .5, modelSize: 80};
+  external.container.alpha = .4;
+  family.push(renderer, {}, "rifleman", external);
+  assert.deepEqual(direct.effects, [external], "out-of-layer fades still render immediately");
+  assert.equal(family.effect.selfShadow, false);
+  assert.equal(external.sprite.visible, true);
+  assert.equal(external.container.alpha, .4);
+  assert.equal(direct.groups.length, 0);
   direct.reset();
   family.reset();
   faded.container.alpha = 1;
@@ -82,6 +160,39 @@ try {
   assert.equal(bodies[1].strip.frameWidth, 80);
   assert.equal(bodies[1].sprite.texture.frame.width, 80);
   assert.equal(direct.groups.length, 1);
+  // Queued bodies retain their visibility until the page resolves. Avoid
+  // dirtying the sorted scene twice between presentations of a stable view.
+  const body = bodies[1];
+  Object.assign(body.container, { x: 600, y: 400 });
+  Object.assign(body.sprite, { x: 0, y: 0, anchor: { x: .5, y: .5, set() {} }, scale: { x: 1, y: 1, set() {} } });
+  PIXI.PerspectiveMesh = class { setCorners(...points) { this.points = points; } };
+  renderer.app.renderer.screen = { width: 1200, height: 800 };
+  renderer.world = { scale: { x: 1 }, x: 0, y: 0 };
+  renderer._mapTiltDegrees = 35;
+  const queue = () => {
+    direct.reset();
+    family.reset();
+    family.push(renderer, {}, "rifleman", body);
+  };
+  queue();
+  direct.prepare();
+  assert.equal(body.sprite.visible, false);
+  assert.equal(body.uprightMesh.visible, true);
+  const points = body.uprightMesh.points;
+  queue();
+  assert.equal(body.uprightMesh.visible, true);
+  direct.prepare();
+  assert.equal(body.uprightMesh.points, points);
+  body.container.y = 5000;
+  queue();
+  direct.prepare();
+  assert.equal(body.sprite.visible, true);
+  assert.equal(body.uprightMesh.visible, false);
+  renderer._mapTiltDegrees = 0;
+  queue();
+  assert.equal(body.sprite.visible, true);
+  direct.prepare();
+  assert.equal(body.uprightMesh.visible, false);
   const vehicles = new ModelGroups(Batch, T, new T.Scene(), null, 192);
   for (let i=0; i<65; i++) {
     const container = new Container(units);
@@ -103,4 +214,4 @@ try {
   if (previous === undefined) delete globalThis.PIXI;
   else globalThis.PIXI = previous;
 }
-console.log("Direct model pixel density, overflow and isolated opacity passed");
+console.log("Direct model pixel density, overflow and batched opacity and isolated effects passed");

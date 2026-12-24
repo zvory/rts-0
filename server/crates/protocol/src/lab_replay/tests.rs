@@ -61,6 +61,8 @@ fn checkpoint_scenario(entity_ids: &[u32], next_id: u32) -> LabCheckpointScenari
                 terrain: vec![terrain::GRASS; 6],
                 elevation: Vec::new(),
                 sun: None,
+                night: false,
+                moon_direction: rts_contract::default_moon_direction(),
                 starts: vec![
                     LabScenarioTile { x: 0, y: 0 },
                     LabScenarioTile { x: 1, y: 1 },

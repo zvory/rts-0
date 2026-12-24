@@ -5,7 +5,6 @@ import {
   snapshotStreamLaunchConfig,
   stressTestLaunchConfig,
 } from "./bootstrap.js";
-import { MapEditorApp } from "./map_editor_app.js";
 import { mapEditorLaunchConfig } from "./map_editor_launch.js";
 import { mapPreviewLaunchConfig } from "./map_preview_launch.js";
 import { SnapshotStreamNet } from "./snapshot_stream_net.js";
@@ -22,7 +21,7 @@ async function start() {
       ? null
       : stressTestLaunch || snapshotStreamLaunchConfig();
     app = mapEditorLaunchConfig()
-      ? new MapEditorApp()
+      ? new (await import("./map_editor_app.js")).MapEditorApp()
       : new App({
         mapPreviewLaunch,
         net: snapshotStreamLaunch

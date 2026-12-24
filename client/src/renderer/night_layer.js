@@ -1,0 +1,62 @@
+import { makeNight } from "./night_gpu.js";
+
+// Insert the composite between battlefield art and informational overlays.
+// Fog, reveal ghosts, health bars, orders and editor controls stay in Pixi's
+// normal draw order and never participate in the shadow-caster list.
+export function installNight(renderer) {
+  renderer._night?.destroy();
+  renderer._night = null;
+  if (!renderer._map?.night || !globalThis.PIXI?.RenderContainer || !renderer.app?.renderer?.gl) return;
+
+  const node = new PIXI.RenderContainer({ render: () => draw(renderer, scene) });
+  const scene = {
+    lamps: [],
+    flashes: [],
+    rockets: [],
+    bodies: new Map(),
+    gpu: null,
+    now: 0,
+    disabled: false,
+    beginFrame() {
+      this.lamps.length = this.flashes.length = this.rockets.length = 0;
+      this.bodies.clear();
+    },
+    destroy() {
+      node.parent?.removeChild(node);
+      node.destroy();
+      this.gpu?.destroy();
+      this.gpu = null;
+    },
+  };
+  renderer._night = scene;
+  renderer.world.addChildAt(node, renderer.world.getChildIndex(renderer.layers.buildingOverlays));
+}
+
+function draw(renderer, scene) {
+  const pixi = renderer.app.renderer;
+  const { gl, renderTarget: system } = pixi;
+  const { renderTarget, renderSurface, viewport } = system;
+  // Never composite into offscreen passes such as unit masks or minimap textures.
+  if (scene.disabled || !renderTarget.isRoot || gl.isContextLost()) return;
+  const { width, height, x = 0, y = 0 } = viewport;
+  try {
+    scene.gpu ??= makeNight(gl);
+    scene.gpu.render(renderer, scene, scene.now);
+  } catch (error) {
+    // Keep the original battlefield visible on unsupported or exhausted hardware.
+    scene.gpu?.destroy();
+    scene.gpu = null;
+    scene.disabled = true;
+    renderer._recordRenderError?.("nightLighting", error);
+  } finally {
+    // Match the direct-model pass when returning control to Pixi mid-frame.
+    gl.bindVertexArray(null);
+    gl.useProgram(null);
+    gl.activeTexture(gl.TEXTURE0);
+    pixi.resetState();
+    system.renderTarget = renderTarget;
+    system.renderSurface = renderSurface;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.viewport(x, y, width, height);
+  }
+}

@@ -40,7 +40,7 @@ const atlas = new Texture({});
 Object.assign(atlas, { width: 828, height: 630, source: {} });
 const meshes = [];
 const renderer = {
-  _experimentalGraphicsEnabled: true,
+
   _mapTiltDegrees: 35,
   app: { renderer: { screen: { width: 800, height: 600 } } },
   world: { x: 0, y: 0, scale: { x: 1 } },
@@ -98,8 +98,7 @@ sprites.draw([trenches[1]], map, 32);
 assert.equal(grass.destroyed, true, "fog-filtered trench removal releases both meshes");
 assert.equal(grassLip.destroyed, true);
 assert.equal(sand.destroyed, undefined);
-renderer._experimentalGraphicsEnabled = false;
-assert.equal(sprites.draw(trenches, map, 32), null);
+sprites.reset();
 assert.equal(sand.destroyed, true);
 const frameTextures = [...sprites.cells];
 sprites.destroy();

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import crypto from 'node:crypto';
-import { experimentalTankShadowVolumes } from '../../client/src/renderer/tank_shadow_pose.js';
+import { vehicleShadowVolumes } from '../../client/src/renderer/tank_shadow_pose.js';
 import { TANK_SHADOW_MODEL as model } from '../../client/src/renderer/rigs/tank_shadow_metadata.js';
 import { TANK_EIGHT_STRIP as strip } from '../../client/src/renderer/rigs/tank_eight_metadata.js';
 import { modelTriangles } from '../../scripts/art/unit-pose-guide/geometry.mjs';
@@ -9,7 +9,7 @@ import { renderFrameStripUnit } from '../../client/src/renderer/rigs/frame_strip
 import { createInspectionPngPixiFactory, FakeContainer } from '../helpers/rig_inspection_pixi.mjs';
 const record=JSON.parse(fs.readFileSync('client/assets/rigs/kriegsia-tank-eight-review-v1/shadow-model.json'));
 assert.equal(model.parts.length,3,'bounded three-box model; no per-wheel or cosmetic shadow meshes');
-assert.equal(experimentalTankShadowVolumes({kind:'worker'}),null);
+assert.equal(vehicleShadowVolumes({kind:'worker'}),null);
 for(const source of record.sources){assert.equal(crypto.createHash('sha256').update(fs.readFileSync(source.file)).digest('hex'),source.sha256);}
 const sourceModels=record.sources.map(s=>JSON.parse(fs.readFileSync(s.file)));
 for(const part of record.parts){
@@ -26,7 +26,7 @@ const count=strip.directional.directionCount;
 for(let b=0;b<count;b++)for(let w=0;w<count;w++){
  const body=-Math.PI/2+b*Math.PI*2/count,weapon=-Math.PI/2+w*Math.PI*2/count;
  const entity={kind:'tank',x:240,y:350,facing:body,weaponFacing:weapon};
- const volumes=experimentalTankShadowVolumes(entity),ring=rotate(model.rotationPivot[0]*ppu,model.rotationPivot[1]*ppu,body);
+ const volumes=vehicleShadowVolumes(entity),ring=rotate(model.rotationPivot[0]*ppu,model.rotationPivot[1]*ppu,body);
  assert.equal(volumes[0].facing,body);assert.equal(volumes[1].facing,weapon);
  assert.deepEqual(volumes[0].center,model.parts[0].center.map(value=>value*ppu));
  for(let i=0;i<3;i++)assert.deepEqual(volumes[i].size,model.parts[i].size.map(value=>value*ppu));
@@ -36,7 +36,7 @@ for(let b=0;b<count;b++)for(let w=0;w<count;w++){
   assert(Math.abs(actual[1]-(entity.y+ring[1]+around[1]))<1e-8);
   assert.equal(actual[2],p.center[2]*ppu);
  }
- assert.deepEqual(volumes,experimentalTankShadowVolumes({...entity,facing:body+.1,weaponFacing:weapon-.1}), 'shadow uses same snapped direction as art between 22.5-degree steps');
+ assert.deepEqual(volumes,vehicleShadowVolumes({...entity,facing:body+.1,weaponFacing:weapon-.1}), 'shadow uses same snapped direction as art between 22.5-degree steps');
  const instance=renderFrameStripUnit(harness,{...entity,id:1},strip,texture,{poolName:'units',layerName:'units',renderContext:{}});
  assert.equal(instance.groundShadow,undefined,'the tank strip has no oval contact shadow');
 }

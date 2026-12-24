@@ -1,4 +1,3 @@
-import { commandPortrait } from "./command_portraits.js";
 import { spriteRasterSource, teamPaintComponents } from "./png_icon_source.js";
 import { KIND, SETUP } from "../../protocol.js";
 import { lightenColor } from "../shared.js";
@@ -8,7 +7,7 @@ import { createLivePngRigAtlases } from "./png_routing.js";
 import { resolvePngSpriteTransform } from "./png_transform.js";
 import { RASTER_RIG_DEFINITIONS } from "./raster_rig_definitions.js";
 import { createRigRenderContext, sampleRigAnimation } from "./animation.js";
-import { supportWeaponTeamColor } from "./support_weapon_team_color.js";
+import { unitTeamColor } from "./unit_team_color.js";
 
 const LIVE_FRAME_STRIPS = createLiveFrameStrips();
 const LIVE_PNG_ATLASES = createLivePngRigAtlases();
@@ -20,15 +19,11 @@ const ICON_COMPOSITION_STATE = Object.freeze({
 });
 
 /**
- * Return trusted HUD markup backed by the live renderer's preferred production asset.
+ * Return rig markup for animated icons, minimap parts and units without a baked portrait.
  * PNG frame strips/atlases are authoritative for raster units. SVG portraits are used only for
  * units that do not yet have a PNG route.
  */
-export function liveUnitIconMarkupFor(kind, { teamColor = "#0072b2", minimapPart = null, daoMaster = false, commandCard = false } = {}) {
-  if (commandCard) {
-    const portrait = commandPortrait(kind, teamColor);
-    if (portrait) return portrait;
-  }
+export function liveUnitIconMarkupFor(kind, { teamColor = "#0072b2", minimapPart = null, daoMaster = false } = {}) {
   const tintColor = normalizeTeamColor(teamColor, kind);
   const rankedKey = liveFrameStripKeyForEntity({ kind, daoMaster: daoMaster || minimapPart?.startsWith("master:") });
   const rigKey = kind === KIND.PANZERFAUST
@@ -753,7 +748,7 @@ function normalizeTeamColor(value, kind = null) {
   const color = String(value || "").trim();
   const normalized = /^#[0-9a-fA-F]{6}$/.test(color) ? color.toLowerCase() : "#0072b2";
   return kind == null ? normalized
-    : `#${supportWeaponTeamColor(normalized, kind).toString(16).padStart(6, "0")}`;
+    : `#${unitTeamColor(normalized, kind).toString(16).padStart(6, "0")}`;
 }
 
 function tintRigIconMarkup(markup, teamColor) {

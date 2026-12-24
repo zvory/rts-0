@@ -27,7 +27,7 @@ const liveUnitRigs = new Map([[12, instance]]);
 const renderer = {
   _liveRigPools: { liveUnitRigs },
   _seen: { liveUnitRigs: new Set() },
-  _experimentalGraphicsEnabled: true,
+
   visualNow: () => 100,
 };
 const falls = unitFallsFor(renderer);
@@ -117,7 +117,6 @@ for (const kind of [KIND.WIND_ADEPT, KIND.MAGIC_ADEPT, KIND.WAR_ADEPT]) {
   instance.lastPose = { owner: 1, kind, master: true };
   instance.sprite = {}; // Masters still dissolve as sprites.
   instance.dissolve = graphics;
-  renderer._experimentalGraphicsEnabled = false;
   assert(falls.start({ ...mark, kind }));
   for (const now of [110, 410, 830]) {
     renderer._seen.liveUnitRigs.clear();

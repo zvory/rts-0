@@ -1,14 +1,16 @@
+import { RoadLayer } from "./road.js";
 import { buildCliffGroundMap } from "./cliff_ground.js";
 import { cliffLoamField } from "./cliff_loam_field.js";
 import { addCliffLoam, destroyCliffLoam } from "./cliff_loam.js";
 import { rebuildCliffs } from "./cliff_contour.js";
-import { rebuildSandLayer, destroySandLayer } from "./sand.js";
+import { SandLayer } from "./sand.js";
 import { reconcileShorelineLayer, destroyShorelineLayer } from "./shoreline.js";
 import { reconcileGrassLayer, destroyGrassLayer } from "./grass.js";
-import { terrainLightingPixels } from "./terrain_lighting.js";
+import { TerrainLighting, terrainLightingPixels } from "./terrain_lighting.js";
 import { WaterLayer } from "./water.js";
-import { COLORS } from "../config.js";
-import { TERRAIN } from "../protocol.js";
+import { installNight } from "./night_layer.js";
+import { COLORS, DEFAULT_MOON_DIRECTION } from "../config.js";
+import { TERRAIN, isRoadTerrain } from "../protocol.js";
 import { hash2 } from "./shared.js";
 import { createWorkerSafeCanvas } from "./raster_primitives.js";
 import {
@@ -143,7 +145,16 @@ function drawElevationRelief(ctx, map, tilePixels, sun) {
 
 function paintTerrainSurface(ctx, map, tilePixels, { bakeLongShadows = true, captureLighting = false } = {}) {
   for (let ty = 0; ty < map.height; ty++) {
-    for (let tx = 0; tx < map.width; tx++) drawTerrainTile(ctx, map, tx, ty, tilePixels);
+    for (let tx = 0; tx < map.width; tx++) {
+      // The road mesh supplies paint and shoulders. Keep plain soil underneath
+      // chipped corners instead of baking the palette preview's grass dither.
+      if (isRoadTerrain((map.cliffGroundMap || map).terrain[ty * map.width + tx])) {
+        ctx.fillStyle = "#685d47";
+        ctx.fillRect(tx * tilePixels, ty * tilePixels, tilePixels, tilePixels);
+      } else {
+        drawTerrainTile(ctx, map, tx, ty, tilePixels);
+      }
+    }
   }
   if (!hasElevationRelief(map) || !map.sun) return null;
   const before = captureLighting ? ctx.getImageData(0, 0, map.width * tilePixels, map.height * tilePixels) : null;
@@ -467,6 +478,28 @@ function drawRoadMarking(ctx, code, x, y, size) {
   }
 }
 
+export function destroyTerrainMaterials(renderer) {
+  destroyShorelineLayer(renderer);
+  renderer._roadLayer?.destroy();
+  renderer._roadLayer = null;
+  renderer._sandLayer?.destroy();
+  renderer._sandLayer = null;
+  destroyGrassLayer(renderer);
+  renderer._waterLayer?.destroy();
+  renderer._waterLayer = null;
+  renderer._terrainLighting?.destroy();
+  renderer._terrainLighting = null;
+}
+
+// Existing terrain and model shading share one direction. Keep the authored sun
+// intact on the wire, replacing it only on the private renderer copy.
+export function rendererMapLighting(map) {
+  if (map.night !== true) return { sun: map.sun ? { ...map.sun } : null };
+  const moonDirection = Number.isInteger(map.moonDirection) && map.moonDirection >= 0 &&
+    map.moonDirection < 360 ? map.moonDirection : DEFAULT_MOON_DIRECTION;
+  return { night: true, moonDirection, sun: { azimuthDegrees: moonDirection, elevationDegrees: 55, warmth: 0 } };
+}
+
 export function buildStaticMap(map, {
   preserveMapLayers = false,
   bakeLongShadows = true,
@@ -483,13 +516,13 @@ export function buildStaticMap(map, {
     concealmentTiles,
     _concealmentTileKeys: new Set(concealmentTiles.map((tile) => `${tile.x},${tile.y}`)),
     elevation: Array.from(map.elevation || new Uint8Array(map.width * map.height)),
-    sun: map.sun ? { ...map.sun } : null,
+    ...rendererMapLighting(map),
   };
+  installNight(this);
+  if (this._map.night) bakeLongShadows = false;
   destroyCliffLoam(this);
-  const loamField = this._experimentalGraphicsEnabled ? cliffLoamField(this._map) : null;
-  if (this._experimentalGraphicsEnabled) {
-    this._map.cliffGroundMap = buildCliffGroundMap(this._map, loamField?.painted);
-  }
+  const loamField = cliffLoamField(this._map);
+  this._map.cliffGroundMap = buildCliffGroundMap(this._map, loamField?.painted);
   const ts = map.tileSize;
   const textureTileSize = Math.max(1, Math.round(ts / TERRAIN_TEXTURE_DOWNSAMPLE));
   const reusable = this._terrainCanvas
@@ -505,15 +538,11 @@ export function buildStaticMap(map, {
   this._terrainCanvas = canvas;
   this._terrainContext = ctx;
   this._terrainTextureTileSize = textureTileSize;
-  this._terrainBakeLongShadows = bakeLongShadows;
-  this._grassLightingField = paintTerrainSurface(ctx, this._map, textureTileSize, { bakeLongShadows, captureLighting: true });
+  destroyTerrainMaterials(this);
+  const lighting = paintTerrainSurface(ctx, this._map, textureTileSize, { bakeLongShadows, captureLighting: true });
+  this._terrainLighting = new TerrainLighting(PIXI, lighting);
   this.world.tint = worldSunTint(this._map.sun);
 
-  destroyShorelineLayer(this);
-  destroyGrassLayer(this);
-  destroySandLayer(this);
-  this._waterLayer?.destroy();
-  this._waterLayer = null;
   const layer = this.layers.terrain;
   if (reusable) {
     this._terrainSprite.texture.source.update();
@@ -530,10 +559,11 @@ export function buildStaticMap(map, {
   }
   rebuildWaterLayer(this, this._map);
   reconcileGrassLayer(this);
-  rebuildSandLayer(this);
+  this._sandLayer = new SandLayer(PIXI, layer, this._map.cliffGroundMap, this.world.tint, this._terrainLighting);
+  this._roadLayer = new RoadLayer(PIXI, layer, this._map, this.world.tint, this._terrainLighting);
   reconcileShorelineLayer(this);
   if (loamField) addCliffLoam(this, this._map, loamField);
-  rebuildCliffs(this,this._experimentalGraphicsEnabled ? this._map : null);
+  rebuildCliffs(this, this._map);
   if (!preserveMapLayers) {
     this._initGroundDecalsForMap?.(map);
     this._initTrenchesForMap?.(map);
@@ -549,25 +579,19 @@ export function previewStaticTerrain(map) {
   return buildStaticMap.call(this, map, { preserveMapLayers: true });
 }
 
-/** Patch changed terrain tiles plus adjacent edge tiles into the existing canvas/texture. */
+/** Apply editor changes and rebuild the connected terrain layers. */
 export function updateStaticTerrainTiles(changes) {
   const map = this._map;
   const ctx = this._terrainContext;
   const textureTileSize = this._terrainTextureTileSize;
   if (!map || !ctx || !textureTileSize || !this._terrainSprite || !Array.isArray(changes)) return 0;
   const dirty = new Set();
-  let waterChanged = false;
-  let grassChanged = false;
-  let sandChanged = false;
   for (const change of changes) {
     const x = Math.trunc(Number(change?.x));
     const y = Math.trunc(Number(change?.y));
     const code = Number(change?.code);
     if (x < 0 || y < 0 || x >= map.width || y >= map.height || !Number.isInteger(code)) continue;
     const index = y * map.width + x;
-    sandChanged ||= (map.terrain[index] === TERRAIN.DIRT_C) !== (code === TERRAIN.DIRT_C);
-    grassChanged ||= (map.terrain[index] === TERRAIN.GRASS) !== (code === TERRAIN.GRASS);
-    waterChanged ||= (map.terrain[index] === TERRAIN.WATER) !== (code === TERRAIN.WATER);
     map.terrain[index] = code;
     dirty.add(`${x},${y}`);
     dirty.add(`${x - 1},${y}`);
@@ -577,34 +601,9 @@ export function updateStaticTerrainTiles(changes) {
   }
   // A changed boundary can change a whole continuous component and its underlay.
   // Rebuild from the authoritative cells rather than leaving stale cliff art/casters.
-  if (dirty.size && this._experimentalGraphicsEnabled) {
-    previewStaticTerrain.call(this,map);
-    this._projectedUnitShadows?.setMap(this._map);
-    return dirty.size;
-  }
-  const hasRelief = hasElevationRelief(map);
-  if (hasRelief && dirty.size) {
-    // This path is editor-only in practice; repainting avoids stacking the alpha-free relief pass.
-    this._grassLightingField = paintTerrainSurface(ctx, map, textureTileSize, {
-      bakeLongShadows: this._terrainBakeLongShadows, captureLighting: true,
-    });
-  } else {
-    for (const key of dirty) {
-      const [x, y] = key.split(",").map(Number);
-      drawTerrainTile(ctx, map, x, y, textureTileSize);
-    }
-  }
   if (dirty.size) {
-    destroyShorelineLayer(this);
-    this._terrainSprite.texture.source.update();
-    if (waterChanged) rebuildWaterLayer(this, map);
-    if (grassChanged || hasRelief) {
-      const technique = this._grassTechnique;
-      destroyGrassLayer(this);
-      reconcileGrassLayer(this, technique);
-    }
-    if (sandChanged || hasRelief) rebuildSandLayer(this);
-    reconcileShorelineLayer(this);
+    previewStaticTerrain.call(this, map);
+    this._projectedUnitShadows?.setMap(this._map);
   }
   return dirty.size;
 }

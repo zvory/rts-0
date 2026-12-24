@@ -166,7 +166,7 @@ pub(super) fn scaffold_id(
         .map(|entity| entity.id)
 }
 
-pub(super) fn target(
+pub(in crate::game) fn target(
     map: &Map,
     entities: &EntityStore,
     producer_id: u32,

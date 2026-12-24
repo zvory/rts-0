@@ -1,6 +1,5 @@
 import fs from 'node:fs';
 import { runCli } from '../interact/cli.ts';
-process.env.RTS_INTERACT_EXPERIMENTAL_GRAPHICS = '1';
 const dest = 'target/art-review/scout-scale';
 fs.mkdirSync(dest, {recursive:true});
 const evidence = {};

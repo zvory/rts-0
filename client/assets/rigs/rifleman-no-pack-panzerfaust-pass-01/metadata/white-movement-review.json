@@ -26,7 +26,7 @@
   ],
   "rejected": {
     "reason": "Generated movement frame mirrored the shoulder and hand assignment.",
-    "directory": "client/assets/rigs/rifleman-no-pack-panzerfaust-pass-01/generated/white/rejected"
+    "archivedDirectory": "9b1d57abba7e09a8005d7e0d0334f7f896a83e99:client/assets/rigs/rifleman-no-pack-panzerfaust-pass-01/generated/white/rejected"
   },
   "notes": [
     "The upper review row is the normal Rifleman; the lower row carries the Panzerfaust.",

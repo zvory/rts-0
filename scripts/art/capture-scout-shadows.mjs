@@ -1,6 +1,5 @@
 import fs from 'node:fs';
 import {runCli}from '../interact/cli.ts';
-process.env.RTS_INTERACT_EXPERIMENTAL_GRAPHICS='1';
 const dest='target/art-review/scout-shadows';fs.mkdirSync(dest,{recursive:true});
 const call=async(name,input)=>{const r=await runCli(['lab',name,JSON.stringify(input)]);if(!r.ok)throw Error(`${name}: ${JSON.stringify(r.error)}`);return r.result;};
 const evidence=[];

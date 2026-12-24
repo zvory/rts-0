@@ -8,7 +8,7 @@ import {
 import { PIXI_WORKER_URL, configurePixiForWorker, installPixiWorkerEnvironment } from "./worker_environment.js";
 import { readFramebufferPixels } from "./framebuffer_readback.js";
 import { installPixiBatchBufferStreaming } from "./pixi_streamed_batch_buffers.js";
-import { compatibilityState, createWorkerPresentationState } from "./worker_rehydration.js";
+import { createWorkerPresentationState } from "./worker_rehydration.js";
 import { ensureUnitModels } from "./unit_model_loader.js";
 
 let renderer = null;
@@ -16,7 +16,6 @@ let adapter = null;
 let surface = "match";
 let generation = 0;
 let visualTimeMs = 0;
-let compatibility = null;
 let visualProfile = null;
 let destroyed = false;
 let activeMessage = null;
@@ -106,20 +105,6 @@ async function handleMessage(candidate) {
     case RENDER_WORKER_MESSAGE.CAPTURE:
       capture(message);
       break;
-    case RENDER_WORKER_MESSAGE.PRESENTATION_PREFERENCES:
-      renderer?.setProjectedUnitShadowsEnabled?.(
-        message.payload.projectedUnitShadowsEnabled,
-      );
-      if (message.payload.experimentalGraphicsEnabled != null) {
-        const enabled = message.payload.experimentalGraphicsEnabled;
-        if (!enabled) await renderer?.ensureGraphicsModeAssets?.(false);
-        renderer?.setExperimentalGraphicsEnabled?.(enabled, { deferUnitSprites: surface === "match" });
-        if (enabled && renderer) {
-          await ensureUnitModels(renderer, surface, new URL(self.location.href).searchParams);
-          await renderer.ensureGraphicsModeAssets(true);
-        }
-      }
-      break;
     case RENDER_WORKER_MESSAGE.DESTROY:
       destroy(message.generation);
       break;
@@ -157,27 +142,22 @@ async function initialize(message) {
     gpuShadowTiming: message.payload.configuration?.gpuShadowTiming === true,
     gpuCompletePresentations: message.payload.configuration?.gpuCompletePresentations === true,
     castShadowsEnabled: message.payload.configuration?.castShadowsEnabled !== false,
-    deferUnitSprites: surface === "match" && message.payload.configuration?.experimentalGraphicsEnabled === true,
-    experimentalGraphicsEnabled: message.payload.configuration?.experimentalGraphicsEnabled === true,
   });
   if (renderer.app?.renderer?.type !== pixi.RendererType.WEBGL) {
     throw new Error("Pixi worker initialized a non-WebGL backend.");
   }
   await renderer.waitForDoodadAssets();
   if (surface === "mapEditor") {
-    renderer.setExperimentalGraphicsEnabled(true);
     adapter = new MapEditorWorkerRenderer(renderer);
   } else {
     installPixiBatchBufferStreaming(renderer.app.renderer, pixi.VERSION);
     adapter = new PixiPresentationAdapter(parent, {
-      state: () => compatibility,
       profiler: () => null,
       visualProfile: () => visualProfile,
       staticMap: () => presentation.staticMap,
     }, { renderer });
-    await ensureUnitModels(renderer, surface, new URL(self.location.href).searchParams);
-    await renderer.ensureGraphicsModeAssets(message.payload.configuration?.experimentalGraphicsEnabled === true);
-    await waitForRendererAssets();
+    await ensureUnitModels(renderer, surface);
+    await renderer.ensureGraphicsAssets();
   }
   const gl = renderer.app.renderer.gl;
   respond(RENDER_WORKER_RESPONSE.READY, generation, {
@@ -194,22 +174,6 @@ async function initialize(message) {
   });
 }
 
-async function waitForRendererAssets() {
-  const deadline = performance.now() + 15_000;
-  while (true) {
-    const readiness = renderer.startupAssetReadiness();
-    if (readiness.failedAssets.length > 0) {
-      const first = readiness.failedAssets[0];
-      throw new Error(`Pixi worker asset ${first.id} failed: ${first.message || "unknown error"}`);
-    }
-    if (readiness.ready) return;
-    if (performance.now() >= deadline) {
-      throw new Error(`Pixi worker assets did not become ready: ${readiness.pendingAssets.map((asset) => asset.id).join(", ")}`);
-    }
-    await new Promise((resolve) => setTimeout(resolve, 16));
-  }
-}
-
 async function presentFrame(message) {
   if (!adapter) throw new Error("Pixi render worker received a frame before initialization.");
   const startedAt = performance.now();
@@ -222,7 +186,6 @@ async function presentFrame(message) {
   } else {
     const frame = presentation.frame(message);
     frameId = frame.frameId;
-    compatibility = compatibilityState(frame.pixiCompatibility);
     visualProfile = frame.visualProfile || null;
     visualTimeMs = frame.visualTimeMs;
     submission = adapter.render(frame);

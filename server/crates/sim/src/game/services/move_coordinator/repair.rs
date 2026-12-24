@@ -19,18 +19,24 @@ pub(super) fn needs_path(worker: &Entity, entities: &EntityStore) -> bool {
 }
 
 impl MoveCoordinator<'_> {
-    pub fn order_repair(&mut self, entities: &mut EntityStore, id: u32, target: u32) -> bool {
+    pub fn order_repair(
+        &mut self,
+        entities: &mut EntityStore,
+        id: u32,
+        target: u32,
+        automatic: bool,
+    ) {
         let valid = entities.get(id).is_some_and(|w| {
             entities
                 .get(target)
                 .is_some_and(|t| t.can_be_repaired_by(w.owner))
         });
         if !valid {
-            return false;
+            return;
         }
         entities.release_miner(id);
         if let Some(w) = entities.get_mut(id) {
-            w.replace_active_order(Order::repair(target));
+            w.replace_active_order(Order::repair(target, automatic));
             w.set_target_id(Some(target));
             w.reset_gather_state();
             w.set_path_goal(None);
@@ -38,9 +44,6 @@ impl MoveCoordinator<'_> {
             w.reset_stuck(x, y);
         }
         self.request_repair_path(entities, id, target);
-        entities
-            .get(id)
-            .is_some_and(|w| matches!(w.order(), Order::Repair(_)))
     }
 
     pub(super) fn request_repair_path(&mut self, entities: &mut EntityStore, id: u32, target: u32) {

@@ -1,4 +1,4 @@
-import { DEFAULT_MAP_SUN } from "./config.js";
+import { DEFAULT_MAP_SUN, DEFAULT_MOON_DIRECTION, validateMapNight } from "./config.js";
 import { PASSABLE, TERRAIN } from "./protocol.js";
 import {
   createMapEditorDoodadRecords,
@@ -133,6 +133,8 @@ export class MapEditorSession {
       terrain: map.terrain,
       elevation: map.elevation,
       sun: map.sun,
+      night: map.night,
+      moonDirection: map.moonDirection,
       starts: (startPayload?.players || []).map((player) => ({ x: Number(player.startTileX), y: Number(player.startTileY) })),
       baseSites: [],
       doodads: map.doodads,
@@ -161,6 +163,8 @@ export class MapEditorSession {
       terrain: data.terrain,
       elevation: data.elevation,
       sun: data.sun,
+      night: data.night,
+      moonDirection: data.moonDirection,
       starts: data.starts,
       baseSites: data.baseSites || data.expansionSites,
       doodads: data.doodads,
@@ -604,6 +608,8 @@ export class MapEditorSession {
         ? draft.elevation.flatMap((row) => [...row].map(Number))
         : new Array(draft.width * draft.height).fill(0),
       sun: draft.sun ? { ...draft.sun } : null,
+      ...(draft.night && { night: true }),
+      ...(draft.moonDirection !== undefined && { moonDirection: draft.moonDirection }),
       starts: draft.startLocations.map(copyLocation),
       baseSites: draft.baseSites.map(copyBaseSite),
       doodads: draft.doodads.map(copyDoodad),
@@ -853,6 +859,8 @@ export function authoredMapFromMaterialized({
   terrain,
   elevation = [],
   sun = null,
+  night,
+  moonDirection,
   starts,
   baseSites,
   doodads = [],
@@ -892,6 +900,8 @@ export function authoredMapFromMaterialized({
     ...splitTerrainRows(terrainRows, mapWidth, mapHeight),
     elevation: elevationRows,
     sun: sun ? { ...sun } : null,
+    night,
+    moonDirection,
     startLocations,
     baseSites: bases,
     doodads: normalizeDraftDoodads(doodads, dimensions),
@@ -916,6 +926,8 @@ export function materializedMapsEqual(left, right) {
   if (!sameFlatArray(left.terrain, right.terrain)) return false;
   if (!sameFlatArray(left.elevation || [], right.elevation || [])) return false;
   if (JSON.stringify(left.sun || null) !== JSON.stringify(right.sun || null)) return false;
+  if ((left.night ?? false) !== (right.night ?? false)
+    || (left.moonDirection ?? DEFAULT_MOON_DIRECTION) !== (right.moonDirection ?? DEFAULT_MOON_DIRECTION)) return false;
   return sameLocationSet(left.starts, right.starts)
     && sameBaseSiteSet(left.baseSites, right.baseSites)
     && sameDoodadSet(left.doodads, right.doodads)
@@ -966,6 +978,10 @@ function normalizeDraft(draft) {
     throw new Error("Map elevation rows must be empty or match its width and height using digits 0-9.");
   }
   draft.sun = normalizeMapSun(draft.sun);
+  validateMapNight(draft);
+  // Preserve a chosen bearing while switching back to daylight, but keep old maps sparse.
+  if (!draft.night) delete draft.night;
+  if (draft.moonDirection === undefined || draft.moonDirection === DEFAULT_MOON_DIRECTION) delete draft.moonDirection;
   const dimensions = { width, height };
   draft.width = width;
   draft.height = height;

@@ -4,26 +4,18 @@ const rear = -1.32, front = 1.34, radius = 0.51;
 
 // Scout and command cars share a chassis. Build each tire around its own
 // hub so steering doesn't swing the entire axle or change ground contact.
-export function carWheels(parent, { make, cyl, box, black, tire, steel, edge }) {
+export function carWheels(parent, { make, cyl, black, tire, steel, edge }) {
   const wheels = [];
-  const r = 0.489, width = 0.411, face = width / 2;
+  const width = 0.411, face = width / 2;
   for (const z of [rear, front]) {
     for (const s of [-1, 1]) {
       const part = make(parent, s, radius, z);
       wheels.push({ part, s, z });
-      cyl(part, black, 0, 0, 0, r * 0.94, width, "x", 20);
-      cyl(part, tire, 0, 0, 0, r, width * 0.8, "x", 20);
-      cyl(part, steel, s * face, 0, 0, r * 0.74, 0.055, "x");
-      cyl(part, black, s * (face + 0.03), 0, 0, r * 0.56, 0.02, "x");
-      cyl(part, edge, s * (face + 0.05), 0, 0, r * 0.33, 0.06, "x", 8);
-      for (let i = 0; i < 5; i++) {
-        const a = (i * 2 * Math.PI) / 5;
-        cyl(part, steel, s * (face + 0.05), Math.cos(a) * r * 0.46, Math.sin(a) * r * 0.46, 0.026, 0.035, "x", 6);
-      }
-      for (let i = 0; i < 18; i++) {
-        const a = (i * Math.PI) / 9;
-        box(part, 0x33333a, 0, 0.49 * Math.cos(a), 0.49 * Math.sin(a), width, 0.04, 0.088, a);
-      }
+      // The tire includes the old tread height so the axle still sits at radius.
+      cyl(part, tire, 0, 0, 0, radius, width, "x", 16);
+      cyl(part, steel, s * face, 0, 0, 0.36, 0.055, "x");
+      cyl(part, black, s * (face + 0.03), 0, 0, 0.274, 0.02, "x");
+      cyl(part, edge, s * (face + 0.05), 0, 0, 0.16, 0.06, "x");
     }
   }
   return wheels;

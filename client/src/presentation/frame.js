@@ -5,7 +5,7 @@ import {
   preparedPresentationEntityRecordWithFrozenDerived,
 } from "./entity_snapshot.js";
 import { createRendererProjectionRecord } from "./projection_record.js";
-import { DEFAULT_MAP_SUN, DOODAD_TYPE_IDS, DAO_MASTER_BODY_SCALE } from "../config.js";
+import { DEFAULT_MAP_SUN, DEFAULT_MOON_DIRECTION, DOODAD_TYPE_IDS, DAO_MASTER_BODY_SCALE } from "../config.js";
 
 export const PRESENTATION_FRAME_VERSION = 2;
 export const STATIC_MAP_PRESENTATION_VERSION = 5;
@@ -310,6 +310,9 @@ export class PresentationFrameAssembler {
       terrain,
       elevation,
       sun: normalizeMapSun(map?.sun),
+      night: map?.night === true,
+      moonDirection: Number.isInteger(map?.moonDirection) && map.moonDirection >= 0 && map.moonDirection <= 359
+        ? map.moonDirection : DEFAULT_MOON_DIRECTION,
       resourceSites: Object.freeze(resourceSites),
       doodads,
       concealmentTiles,

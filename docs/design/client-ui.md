@@ -16,7 +16,7 @@ styles.css        # HUD, lobby, menus, command card
 hud_command.css   # Command-card ability status, cooldown clocks/countdowns, and Dao choices
 lobby_map_selector.css # Custom lobby map picker layout and responsive preview popover
 live_pause.css    # live-match pause overlay and actions
-assets/decals/    # SVG decal source art plus generated worker-decodable PNG mask atlas
+assets/decals/    # Local legacy source art and PNG mask atlas for art checks
 src/
   protocol.js     # PINNED — message tag constants + builder helpers (mirror of §2)
   config.js       # PINNED — stable public facade for render/UI constants and balance mirrors
@@ -34,8 +34,6 @@ src/
   prediction_settings.js # localStorage-backed prediction toggle
   unit_range_settings.js # localStorage-backed selected-unit range overlay toggle
   health_bar_settings.js # localStorage-backed always-show HP-bar toggle (damaged-only by default)
-  unit_shadow_settings.js # localStorage-backed detailed-unit-shadow toggle (on by default)
-  experimental_graphics_settings.js # opt-in directional Rifleman graphics (off by default)
   sim_wasm_adapter.js # optional WASM prediction adapter
   state.js        # GameState: holds prev+current snapshot, selection, control groups, display overlays
   state_runtime_reset.js # shared clearing of state derived from one authoritative timeline
@@ -116,7 +114,7 @@ src/
   lab_panel_window.js # draggable/resizable chrome helper for the app-owned LabPanel
   lab_control_policy.js # Lab control collaborator placeholder injected into Match
   control_policy_projection.js # frozen read-only ownership/command-surface projection
-  visual_profiles.js # Lab-scoped visual experimentation profile registry and resolver
+  visual_profiles.js # Loaded on demand for Lab launches with a visual profile or validation error
   settings_container.js # Reusable settings shell: opener, tabs, focus, teardown
   settings_panels.js # Portable settings tab panel descriptors
   minimap_size_control.js # Persisted Game-tab minimap size preference; CSS fits both viewport axes
@@ -138,7 +136,7 @@ src/
   map_editor_viewport.js # detached editor-presentation assembly plus editor-only pointer/keyboard input
   map_editor_presentation.js # cloneable terrain/overlay/camera record consumed by the Pixi owner
   map_editor_elevation_controls.js # elevation palette and tool arming
-  map_editor_sun_controls.js # always-enabled map sun sliders plus preview/commit behavior
+  map_editor_sun_controls.js # day and night lighting controls with live previews
   match.js        # Match lifecycle, module dependency wiring, render loop, transient events
   match_startup_inbox.js # semantic buffering while asynchronous Match construction completes
   match_combat_audio.js # Match-owned combat sound routing and machine-gunner sound cleanup
@@ -297,6 +295,10 @@ claim preserves the authoritative gameplay `state`; a motion claim is admitted o
 pending local command owns that presentation transition. The compositor maps that claim onto the
 frame-local display entity's `move`/`idle` state for existing renderer and HUD consumers; it never
 mutates the buffered authoritative entity, and no baseline-derived activity may produce the claim.
+For units in the authoritative `move` state, position-only prediction requires
+a change in position between the last two server samples. This prevents a retained
+attack-move marker from repeatedly pulling a stationary unit toward its old goal.
+A pending local command with an explicit motion claim can still respond immediately.
 An owned worker with active `build` intent and a scaffold `targetId` is construction-locked in the
 prediction baseline. Non-Shift movement and Hold Position replace its predicted future queue but
 cannot claim movement or idle presentation until an authoritative snapshot releases construction.
@@ -402,15 +404,12 @@ export class UnitRigInstance {
 ```
 `UnitRigInstance` owns one Pixi container and one graphics child per normalized rig part, redraws
 primitive geometry with sampled transforms and tint slots, and tears down all owned children through
-`destroy()`. Live rig routing is per-kind through `_liveRigDefinitionsByKind`. Worker, Golem,
-Command Car, and Ekat still compile authored SVG sources as raster metadata and fallback layers.
-Command Car renders its body from a production PNG atlas while preserving SVG effects; Rifleman,
-loaded Panzerfaust, Machine Gunner, Anti-Tank Gun, Mortar Team, Artillery, Scout Car, Scout Plane,
-and Tank use
-raster-native normalized metadata plus their production PNG frame strip or atlas. Missing rig
-definitions and missing production PNG textures fail closed; raster units never fall back to a
-duplicate SVG depiction. Shadow and body parts route through separate live pools so normal unit and
-shot-reveal layer ordering stays intact.
+`destroy()`. The [3D model roster](client-rendering.md#kriegsia-and-cultivator-3d-models)
+requires successful model initialization before Match or Lab can start. The renderer keeps
+rig definitions and directional pose metadata for anchors, shot reveals, health bars and
+effects. Reading a pose does not request a sprite texture. The three Dao Masters use frame
+strips. Other retained unit atlases support icons and local visual review. A missing model
+stops startup and prompts the player to reload.
 
 Local lab visual profiles may supply per-entity unit rig overrides to `Renderer.render` through
 `visualUnitOverrides`. The renderer resolves those rules against the current frame's real unit
@@ -446,23 +445,20 @@ Raster rig workflow:
 - Lab frame-strip previews may declare `suppressRocketRack: true` to hide the legacy overhead
   loaded-rocket overlay while displaying their own registered static rack. This is scoped to
   the active Lab override and does not change gameplay, projectile feedback, or normal routing.
-- Training buttons pass `commandCard: true` to the renderer's unit icon resolver. Kriegsia and
-  Cultivators use static 40×34 CSS pixel portraits baked from the 3D models at double resolution.
+- Training buttons, the Tab menu and multi-selection cells share the renderer's HUD portrait resolver.
+  Kriegsia and Cultivators use static 40×34 CSS pixel portraits baked from the 3D models at double resolution.
   Run `node scripts/art/command-portraits.mjs` after changing the poses, `COMMAND_PORTRAITS`
-  column order or `PLAYER_PALETTE` row order. Unknown colors and unlisted kinds use the regular
-  rig icon path. Selection and tab menu icons retain the rig path. See the minimap rules below for overhead models.
-- Production frame strips may declare `directionalStrips`. Every page participates in live-asset
-  readiness, then body and model-shadow rendering select the same page on the current pose clock.
-  Bow Novices use the approved sixteen-heading, 160-frame family in both graphics settings;
-  Lab overrides remain independent. Their HUD portraits composite separate fixed/paint images
-  with the actual page dimensions rather than assuming a one-row, stacked-paint strip.
-  Fallback minimap layers identify both page and frame, preserving all sixteen headings and the
-  per-unit target-acquisition draw clock.
-- PNG-backed units are defined by `renderer/rigs/raster_rig_definitions.js`, frame-strip metadata,
-  or `renderer/rigs/*_png_atlas.js`, then routed through `png_routing.js`, `png_runtime.js`, and the
-  shared rig animation sampler. Raster-native metadata owns anchors, animation bindings, semantic
-  part ids, recoil, facing, shadows, effects, and route splits; frame strips may declare a base
-  facing offset plus a firing-frame override when authored locomotion and attack poses use different
+  column order or `PLAYER_PALETTE` row order. Masters, unknown colors and unlisted kinds use
+  the rig icon path. See the minimap rules below for overhead models.
+- The icon catalog and Lab review profiles may declare `directionalStrips`. For example,
+  Bow Novice minimap parts identify a page and frame in the sixteen-heading family.
+  Only the Master strips participate in ordinary unit texture readiness. The deployment
+  audit evaluates the building and Master catalogs, HUD and minimap output, and direct
+  texture references. Keep locally reviewed art in the checkout when a generator,
+  contract test or visual profile still uses it.
+- Raster metadata owns anchors, animation bindings, semantic part ids, recoil, facing,
+  shadows, effects and route splits. Frame strips may declare a base facing offset
+  plus a firing-frame override when authored locomotion and attack poses use different
   forward axes. Cultivator combat strips retain the original character row and carry
   image-generated golden attack-effect cells in a second row (`attackTrail`). Their four-row
   team-color atlases add fixed-material and shaded paint layers (`teamPaint.baseRow=2`,
@@ -482,7 +478,7 @@ Raster rig workflow:
   HUD portraits and fallback minimap parts split the same component frames into fixed and paint
   layers while retaining sampled rig transforms. Anti-Tank Gun paint uses 65% of each owner-color
   channel; Mortar paint blends each channel 40% toward white. The shared role tint applies to
-  gameplay frame strips, component atlases, HUD portraits and fallback minimap parts, preserving
+  Lab frame strips, component atlases, rig icons and fallback minimap parts, preserving
   source shading and fixed materials. Other unit kinds retain their owner color unchanged.
   Mortar tubes receive paint; gunmetal, wood,
   skin, tan equipment, tires and tracks stay fixed. The Tank roof gun is packed as fixed artwork
@@ -498,24 +494,12 @@ Raster rig workflow:
   state alone never starts a trail. `scripts/art/cultivator-golden-pipeline.mjs` reproducibly packs
   the checked-in effect sources while preserving original body cells and appending the new
   Novice poses. Workers have no combat trail. No SVG source or vector-art fallback
-  exists for those units. Command-card and selection-panel portraits use an atlas's
-  assembled reference when available; setup-capable component-only atlases declare an explicit
-  deployed composition so the UI shows the complete set-up silhouette, including support legs,
-  instead of substituting different art. The current tank atlas is an enabled visual experiment, not final
-  art: it uses the pass-11 white-painted Tiger I hull/body, turret/coax, and separate main-barrel
-  cells while transparent track frames suppress track rendering. The separate barrel cell maps to
-  `part.barrel`, so raster-native metadata keeps cannon recoil separate instead of merging that
-  motion into the turret. The active `pass11-white-dim30` atlas is an imagegen repaint of pass 10;
-  it keeps the no-guide semantic sheet, bakes 30% lower brightness and 20% lower saturation, relies
-  on visible-alpha postprocessing plus explicit 1.2x world-scale compensation, and intentionally applies runtime team tint over the dimmed white base
-  using the semantic atlas tint slots. Mortar Team rendering uses a generated three-cell M2
-  4.2-inch-inspired wheeled mortar sheet: assembled reference, team-tinted carriage/frame and
-  tube/barrel assembly, plus fixed-color tire overlays. The carriage sprite follows the
-  raster-native carriage recoil binding while the separate tube sprite follows the stronger weapon recoil
-  binding. Packed, deploying, and deployed states use only the carriage, tires, and tube;
-  the retired square base plate is no longer rendered. See
-  [raster-unit-art-handoff.md](raster-unit-art-handoff.md) for the asset-authority boundary,
-  production inventory, and validation contract.
+  exists for those units.
+- Rig-based icons use an assembled reference when available. Component-only support
+  weapon atlases declare a deployed composition so their support legs remain visible.
+  The Tank icon retains its hull, turret and barrel cells, and the Mortar icon uses the
+  carriage, tires and tube. See [raster-unit-art-handoff.md](raster-unit-art-handoff.md)
+  for source art provenance and validation.
 - Keep generated PNG sources, the production derivative, prompt, and manifest together under each
   `client/assets/rigs/` unit directory. Retired SVG contact sheets and their generator are not part
   of the production asset contract.
@@ -586,11 +570,10 @@ The field affects only rendering. The client masks water when writing crater pix
 so ground marks (including shoreline blast footprints) never paint water. During an observer-perspective repair it temporarily retains the old
 visible surface and hydrates a hidden replacement in batches of at most 48 durable records per
 presented frame. Completion atomically adopts the replacement and destroys the old surface; a
-newer reset cancels only the unfinished replacement. A ready decal atlas transfers to the hidden
-surface rather than being fetched and decoded again. SVG files remain source art;
-`scripts/generate-ground-decal-atlas.mjs` creates
-the checked-in `ground-decals-v1.png` plus deterministic rect metadata, and runtime loads that one
-PNG through `fetch`/`createImageBitmap`. A visible unit death paired with an inline mark by kind and position carries
+newer reset cancels only the unfinished replacement. The legacy PNG atlas, its SVG and PNG
+sources and `scripts/generate-ground-decal-atlas.mjs` remain available for local art checks.
+The live renderer uses the source manifest's variant counts and draws marks procedurally.
+The deployment excludes `client/assets/decals`. A visible unit death paired with an inline mark by kind and position carries
 the death event's unit ID only in the transient delivery. A confirmed death also ends any temporary
 firing reveal for that ID, including a last shot in the same snapshot. Projectiles still play.
 The renderer retains the matching visible instance in its original fog and depth layer until the
@@ -603,17 +586,14 @@ Mortars, Anti-Tank Guns, Artillery, Scout Cars, Command Cars, Rocket Trucks and 
 and blacken, then fade from 830 to 1150 ms. Tank ID modulo three selects the hull blast, thrown
 tracks or turret collapse consistently in replays. Vehicle scorch marks remain beneath the wreck.
 Mortars use the infantry mark path. Historical marks never start a breakup.
-Perspective and map resets discard pending falls. Entrenched units, classic non-Master sprites,
+Perspective and map resets discard pending falls. Entrenched units, fallback non-Master sprites,
 and missing or ambiguous poses retain the fallback path. Historical Cultivator infantry marks do
 not replay deaths or add permanent stains. Vehicle and building scorch records use the seeded
-pixel pattern described under ground decal rendering. For atlas-backed marks,
-an unavailable or failed atlas remains a reported blocking asset error and never silently chooses a
-procedural replacement. Historical decals are retained as normalized records in `GameState` for
+pixel pattern described under ground decal rendering. Historical decals are retained as normalized records in `GameState` for
 rehydration but are not retained display objects or iterated during ordinary frames. `diagnostics()`
 exposes total stamped decals, queued decals, texture update
 count, texture dimensions/downsample, child count, and asset-load status for stress checks. The
-renderer tears down the decal sprite, texture, canvas, tint scratch canvas, loaded atlas masks, and
-late async asset loads through `Renderer.destroy()` / rematch cleanup.
+renderer tears down the decal sprite, texture and canvas through `Renderer.destroy()` / rematch cleanup.
 
 `renderer/tank_tread_layer.js`
 ```js
@@ -1103,8 +1083,14 @@ import/export. The editor
 accepts authored-map JSON up to 8 MiB and only materialized authored maps containing terrain;
 agent-authored recipes remain a
 `scripts/map-author.mjs build` CLI input and are not a Map Editor document type. Import normalization
-preserves authored elevation and sun conditions. Every map has live Direction, Height, and
-Color temperature controls in Map settings. Flat maps use those conditions for atmosphere and
+preserves authored elevation and lighting. In Map settings, Lighting defaults to Day.
+Choosing Night replaces the daylight controls with a Moon direction slider. Dragging the
+slider previews the bearing with a compass arrow and updates the worker terrain without
+adding undo entries. Releasing it commits one change. The map stores `night: true` and an
+optional `moonDirection` in integer compass degrees from 0 to 359, defaulting to 315°.
+Switching to Day preserves a custom moon bearing for later. The editor omits default
+values when exporting or sending maps to Lab. This setting affects presentation only.
+Day mode has live Direction, Height, and Color temperature controls. Flat maps use those conditions for atmosphere and
 directional unit shadows; varied elevation additionally lights and shadows the terrain. Dragging
 the controls rebuilds the editor's worker-owned terrain
 preview with candidate sun conditions without adding intermediate undo entries. While Direction is
@@ -1115,8 +1101,7 @@ equations to author direction, height, and a presentation warmth derived from so
 undoable change; dragging it previews the same sun-source guide. Releasing a control removes the
 guide and commits one authored-map change. Texture painting and Elevation are separate palette categories. Elevation uses synchronized
 slider and numeric level controls from 0–9 with Brush, Box, Erase, and the active symmetry. New and imported maps without sun conditions use the shared 14:00
-Stalingrad summer default. Sunlight cannot be removed; authored direction, height, and warmth remain
-editable. Import normalization preserves authored terrain
+Stalingrad summer default. The editor preserves daylight settings while Night is active. Import normalization preserves authored terrain
 verbatim, including impassable terrain in a protected base footprint, so
 the advisory and authoritative checks can report the author's actual input. Interactive rock/water
 painting is still rejected in protected footprints, and moving or adding a location makes its
@@ -1197,7 +1182,7 @@ the renderer's deterministic size variation. Interior canopies must remain subst
 painted mask. Perimeter trees are placed first so their foliage joins along exposed sides; bottom-edge
 tree roots sit in the immediately adjacent tile below the forest while their foliage terminates on
 the semantic boundary. The grounded root location is therefore not itself evidence that a tile is a
-forest tile.
+forest tile. Tilted views [fit the model crowns](client-rendering.md) to the concealment mask at render time. This leaves the saved brush records intact.
 
 The Gameplay overlays palette can select any combination of Concealment, No vehicles, No buildings,
 No entrenchment, Damage reduction, and Slowed movement, then paint or erase the selected layers in one brush or box stroke. Forest is a
@@ -1392,8 +1377,10 @@ export class HotkeyEditor {
 ```
 
 The command card and hotkey editor preview render four columns by three rows (QWER / ASDF / ZXCV).
-Existing logical slots 0–8 retain their positions and bindings; reserved slots 9–11 form the
-empty right column (R/F/V). `COMMAND_CARD_SLOT_ORDER` maps logical slots to display order.
+Existing logical slots 0–8 retain their positions and bindings. Slots 9–11 form the
+right column (R/F/V). Workers use R for Repair in both presets. Left-click or press R then
+click an owned damaged building or vehicle, or right-click the target directly. Shift queues.
+Right-click Repair to toggle idle auto-repair. The active border reflects the server toggle. `COMMAND_CARD_SLOT_ORDER` maps logical slots to display order.
 The separate global Auto-Build grid retains QWE / ASD / ZXC.
 
 Hotkey profile schema v2 is physical-only: every binding value is a DOM `KeyboardEvent.code` such
@@ -1431,7 +1418,7 @@ context, conflict resolution prefers that command's grid key before falling back
 The long-lived `SettingsContainer` is constructed by `App` with `#settings-button` and the
 `#settings-menu` mount point. `App` mounts the lobby context; `Match`/`ReplayViewer` remount live,
 spectator, and replay contexts through dependency-injected collaborators. The stable rendered ids
-inside the settings mount point are `#pointer-lock-toggle`, `#projected-unit-shadows-toggle`,
+inside the settings mount point are `#pointer-lock-toggle`,
 `#unit-range-toggle`, `#always-show-health-bars-toggle`, `#debug-path-toggle`, and `#give-up-open` plus live-match action
 `#live-pause-open`; they may not exist until their owning
 tab/action is visible. Live controllable matches mount a separate `#tab-menu-button` hamburger and
@@ -1608,7 +1595,9 @@ fog fallback, minimap blips, HUD selection/tech checks, renderer feedback, and o
 should accept the injected frame view when called from the RAF path and fall back to `GameState`
 queries only for direct module tests or event handlers outside the frame. Static resource nodes with
 no remaining resources are omitted from frame-local entity views and minimap blips. Minimap
-artillery firing indicators render as 30x24 PNG-backed icon markup without an extra surrounding ring.
+artillery firing indicators use the firing owner's overhead model sheet at 30×24 without an extra
+surrounding ring. Live matches request the sheet on first use and share it with visible units.
+Replay export prepares that same sheet before drawing the first firing event, even through fog.
 Selected worker units do not draw weapon range indicators, even when their frame-local view exposes
 weapon range metadata. Entrenched units render as smaller, trench-tinted rig instances without a
 separate occupied-infantry trench ring in the selection layer. Trench ground decals render at half
@@ -1911,8 +1900,7 @@ Tank Trap placement uses the same local placement intent, with optional `lineSit
 preview data: the first valid sites dispatch as one immediate single-worker build per selected
 worker, and any remaining valid sites dispatch as queued standard build commands against the
 selected worker set. Line placement offers exact diagonal adjacency `(1,1)` or one-tile orthogonal gaps `(2,0)` / `(0,2)`. Invalid intermediate sites break the line instead of
-letting dispatch skip ahead across a larger gap. Normal graphics draws Tank Traps larger than their 1x1 build footprint. Experimental graphics
-uses a full-tile visible sprite span with stable per-id views. The authoritative slowdown uses the one-tile footprint and fills one-tile gaps between completed traps on the same row or column in either graphics mode.
+letting dispatch skip ahead across a larger gap. Tank Traps use a full-tile visible sprite span with stable per-id views. The authoritative slowdown uses the one-tile footprint and fills one-tile gaps between completed traps on the same row or column.
 
 `command_composer.js` owns command-target arming lifetime for command-card targets. HUD, input, and
 minimap receive `ClientIntent` from `Match`; input and minimap clicks call
@@ -2365,7 +2353,7 @@ pings, but the match-owned notice presenter suppresses notice audio so observers
 callouts. Repeated under-attack events in one match-scoped incident are admitted once across toast,
 minimap, and audio together.
 `artilleryFiring` events are forwarded directly to `Minimap.markArtilleryFiring`; the minimap draws
-the artillery rig icon above fog for every recipient without using it as entity visibility.
+the artillery marker above fog for every recipient without using it as entity visibility.
 
 `Match` composes a render-only clock and injects it into `Renderer`. Fixed-realtime play advances
 it at 1×. Authoritative room-time state changes its continuous rate so paused or ended rooms freeze
@@ -2502,7 +2490,9 @@ between terrain and trenches):
   shades on a four-world-pixel grid. Facing and hull size orient vehicle burns. Building footprints
   set the scale, with uneven edges that can extend beyond the foundation. Each mark includes
   small fragments in the projected owner's color on the finer two-world-pixel grid. Buildings
-  leave five, tanks three and other scorch records two. The record seed fixes the pattern across
+  leave five, tanks three and other scorch records two. New soot fills in behind existing ground
+  marks, then fresh fragments scatter on top with varied shapes, angles and distances from the
+  center. Overlapping kills leave more visible fragments. The record seed fixes the pattern across
   refreshes and replay seeks. Fragments share the ground texture and have no separate models,
   collision or expiry timer.
 - Mortar impacts stamp a compact, air-burst-style starburst with a small dark center; artillery
@@ -2566,23 +2556,13 @@ selection rings):
 
 ### 4.2 Rendering & look (PixiJS rigs — neutral PS1 field-command style)
 
-**Experimental Rifleman graphics.** Game settings includes **Use experimental graphics**, a
-localStorage-backed switch that defaults on in the lobby, live matches, Lab, spectators, and
-replays after the one-time rollout below. It switches world Rifleman rendering and sets camera elevation to 55 degrees above
-the ground (35 degrees of battlefield tilt from vertical) during a match. Disabling restores top-down projection. It does not alter simulation, HUD portraits,
-or minimap icons. The experimental Rifleman stays upright with perspective-scaled body click bounds, muzzle
-origins and health-bar anchors. Other world artwork shares the tilted ground plane. The render-worker presentation preference
-`experimentalGraphicsEnabled` is a boolean and remains independent of detailed-shadow settings.
-The default-on rollout stores `rts.experimentalGraphics.v2` on first normal startup,
-intentionally enabling graphics once for both new browsers and browsers with older v1 choices.
-Later settings choices persist explicitly as `1` or `0`; choosing off is never reset on later
-startups. Storage-unavailable sessions default on. The `rtsExperimentalGraphics=0|1` preview
-URL override does not migrate or overwrite the saved preference.
-Assets load when experimental graphics are enabled; the normal Rifleman remains visible until that load completes.
-Disabling restores normal routing immediately, including when an earlier load finishes later.
+**Battlefield graphics.** Matches, Lab, spectators and replays share one renderer.
+The camera looks down from 55 degrees above ground. Rifleman sprites stay upright and
+their click bounds, muzzle origins and health bars follow the body. Detailed shadows
+are always on for supported units.
 
-`rifleman_sixteen_metadata.js` selects the user-approved sixteen-heading cartoon set under the
-experimental flag: S, SSW, SW, WSW, W, WNW, NW, NNW, N, NNE, NE, ENE, E, ESE, SE, SSE,
+`rifleman_sixteen_metadata.js` supplies the approved directional sprite poses in this order
+S, SSW, SW, WSW, W, WNW, NW, NNW, N, NNE, NE, ENE, E, ESE, SE, SSE,
 clockwise from screen south, in 22.5-degree steps. Its 320 cells contain four idle, eight running
 and eight firing poses per heading.
 `rifleman_eight_animation.js` uses snapshot-aware movement, body bearing while running and
@@ -2598,13 +2578,12 @@ also publish their visible top and use the upright HP anchor, rather than the le
 The `mortar-directional-prototype` Lab profile retains one historical, static NE view for material,
 scale and ground-origin review; it does not select art for ordinary matches or claim directional
 or animation completeness. Its provenance is in `mortar-directional-candidate-v1`.
-Experimental mortar graphics now selects all sixteen user-approved directions
+The mortar sprite uses all sixteen user-approved directions
 in `mortar-approved-sixteen-v1`, with the same model-carriage registration and the
 requested 15% increase (8.05 world pixels/metre). N/NE/E/S/W retain their previously
 merged textures exactly; the other eleven fill the remaining 22.5-degree bearings.
 Every gameplay state holds the static assembled art;
-no setup, movement, recoil or loading animation is implied. The existing default
-graphics and server-owned gameplay/effect timing remain unchanged. The family
+no setup, movement, recoil or loading animation is implied. Server-owned gameplay/effect timing remain unchanged. The family
 uses per-heading texture versions, model-derived snapped shadows and wheel
 contact footprints. `mortar-approved-sixteen` exposes the same family in the Lab;
 `mortar-approved-five` retains the prior partial family for comparison.
@@ -2647,9 +2626,10 @@ presentation, ownership, capture, backend, parity-gate, and benchmark contracts 
   for adepts. A longer weapon never shrinks its wielder.
   Tank and scout-car guns rotate around their own mounts. Riflemen, machine gunners and
   Panzerfausts switch between sampled poses. Only launcher windup and launcher recoil draw
-  the tube forward. The other models turn with their body. These markers apply in both
-  graphics settings. Dao Masters, other factions without models and non-palette colors
-  keep the animated HUD rig path with its own poses, ranks and recoil.
+  the tube forward. The other models turn with their body.
+  Dao Masters, other factions without models and non-palette colors
+  keep the animated HUD rig path with its own poses, ranks and recoil. Preparation and
+  first sight load only the current rank’s frames, even for Adepts and Masters of the same color.
   `MinimapUnitIcons` shares loaded sheets and white flash masks across poses. Initial
   loading, capture readiness, cancellation and destruction cover both paths. The browser
   and native exporter supply their own image loaders. Pending loads never draw dots.
@@ -2700,8 +2680,8 @@ presentation, ownership, capture, backend, parity-gate, and benchmark contracts 
   runtime; brick, doors, windows, machinery, outlines, and material shading stay fixed. Selected
   perspective buildings supply blurred, offset silhouette shadows instead of rectangular footprint
   shadows. Supply Depots, Zamok, and asset load failures retain their non-raster paths. Tank Traps
-  retain their procedural path with normal graphics; experimental graphics selects the approved
-  four-view neutral steel atlas once its texture is ready.
+  use the procedural fallback until the renderer can draw the approved
+  four-view neutral steel atlas.
   Production progress bars and queue labels remain imperative overlays, while construction and
   deconstruction status uses the shared HP bar layer. Building art carries identity without a
   separate abbreviation stencil.
@@ -2744,11 +2724,7 @@ presentation, ownership, capture, backend, parity-gate, and benchmark contracts 
   remain visible across camera scales and display resolutions; every seventh existing divider uses
   a heavier 1.5-world-pixel mark to identify approximately 105 HP without adding another mark.
   Construction and deconstruction keep their existing status colors on the shared bar layer.
-  Detailed Unit Shadows are a default-enabled Game setting with a persistent opt-out. The v2
-  preference key resets legacy opt-outs once so existing players also receive the enabled default;
-  subsequent opt-outs persist. Matches without an explicit preference also default on. When disabled, the render
-  worker skips every per-unit model projection and units retain their lightweight native rig
-  shadows. When enabled on any map, simple presentation-only box
+  Detailed unit shadows are part of every match. Simple presentation-only box
   models for supported units rotate with each unit and project along the authored sun vector into
   one GPU coverage layer. Their cuboid faces are a retained instanced mesh: each frame streams one
   compact transform record per model box instead of rebuilding Pixi Graphics polygons. The R8
@@ -2867,8 +2843,7 @@ presentation, ownership, capture, backend, parity-gate, and benchmark contracts 
   entities and do not use this flag.
 - Buildings: selected structures render from footprint-scaled PNG atlases with fixed-color art,
   broad white-painted team-tint surfaces, and silhouette-derived shadows. They do not overlay
-  abbreviation stencils; their art and silhouette carry the gameplay identity. Normal Tank Traps remain
-  procedural neutral steel hedgehogs; experimental Tank Traps use the approved grounded four-view
+  abbreviation stencils; their art and silhouette carry the gameplay identity. Tank Traps use the approved grounded four-view
   sprites, model-projected shadows and translucent ground/contact marks, with no team tint. Under construction → translucent with a single HP-layer status bar whose
   fill reflects authoritative `buildProgress` (including Resource Depot-linked extractor progress)
   rather than the scaffold's independently damageable current HP;
@@ -2969,9 +2944,8 @@ presentation, ownership, capture, backend, parity-gate, and benchmark contracts 
   entity id. These swaps remain local to that lab session; server state, selection, fog, HP bars,
   and the native shadow route remain unchanged.
 - A checked-in Lab visual profile may set `mapTiltDegrees` to hold its review camera
-  independently of the Experimental Graphics preference. `Match` applies it at
-  initialization and retains it when that preference changes; profiles without a
-  camera override preserve the usual camera behavior. The anti-tank candidate and
+  at initialization. Profiles without an override use the shared camera angle.
+  The anti-tank candidate and
   exact-model comparison profiles use 35 degrees from vertical (55 above ground).
   Their directional support strips keep generated carriage/leg pixels fixed during
   recoil, translate the separate upper assembly in the packer, and add a small
@@ -2987,8 +2961,7 @@ presentation, ownership, capture, backend, parity-gate, and benchmark contracts 
   Panzerfaust presentation survives authoritative ammunition consumption. Bounded
   checked-in `directionalStrips` pages share snapshot-aware facing and animation clocks;
   body, fog outline, muzzle effects and HP placement use the same rendered page. Page
-  changes within a `panzerfaustFamilyId` preserve rifle target/raise state. Experimental
-  graphics selects the user-approved combined cardinal/diagonal Panzerfaust family;
+  changes within a `panzerfaustFamilyId` preserve rifle target/raise state. The renderer selects the user-approved combined cardinal/diagonal Panzerfaust family;
   the matching cumulative Lab profile remains available alongside the prior-family
   comparison. All eight authored headings have loaded/spent running, rifle fire and
   launcher handling; the diagonal page additionally alternates two approved idle
@@ -3051,7 +3024,11 @@ Current areas:
   in live matches and Back to Lobby in Lab/replay sessions. After a finished match, App resets the
   Lobby controller to the root browser before showing the lobby screen again. Lobby AI creation is
   exposed from the roster's team context, not as a duplicate global sidebar action. The in-match
-  debug status badge displays live and rolling one-minute FPS metrics from `MatchHealth`.
+  debug status badge uses `MatchHealth` to show completed renderer presentations per second
+  over the trailing second and minute, using elapsed match time for partial windows. Both rates
+  sample `PresentationCoordinator.displayedFrameCount`, which excludes superseded and failed
+  frames. Fixed capture resets the badge windows on exit. Host animation-frame gaps remain
+  separate diagnostics for network reports and profiling.
 - `input`: `input/` plus `replay_camera_input.js`; `input/camera_navigation.js` is the shared
   command-free camera gesture helper for live input and replay/observer wrappers. Locked native-cursor routing sends clicks through both settings chrome and the game screen, and preserves pressed-button state across macOS drag events for routed pointer moves and gameplay selection drags.
 - `renderer`: `renderer/`.

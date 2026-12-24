@@ -444,6 +444,8 @@ fn forest_test_analysis(forest: &[(u32, u32)], rock: &[(u32, u32)]) -> AiMapAnal
             tile_size: config::TILE_SIZE,
             elevation: vec![0; terrain.len()],
             sun: None,
+            night: false,
+            moon_direction: rts_contract::default_moon_direction(),
             terrain,
             resources: Vec::new(),
             doodads: Vec::new(),

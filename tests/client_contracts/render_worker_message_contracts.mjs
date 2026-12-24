@@ -10,7 +10,6 @@ import {
   createFrameMessages,
   createInitializeMessage,
   createMapGenerationMessage,
-  createPresentationPreferencesMessage,
   createRenderWorkerWireState,
   createResetGroundDecalsMessage,
   createResetDiagnosticsMessage,
@@ -30,6 +29,7 @@ const map = {
   terrain: [0, 1, 2, 3],
   elevation: [0, 2, 4, 1],
   sun: { azimuthDegrees: 315, elevationDegrees: 12, warmth: 75 },
+  night: true, moonDirection: 0,
   resources: [],
   concealmentTiles: [{ x: 1, y: 1 }],
 };
@@ -76,7 +76,6 @@ const init = createInitializeMessage({
     gpuShadowTiming: true,
     gpuCompletePresentations: true,
     castShadowsEnabled: false,
-    experimentalGraphicsEnabled: true,
   },
 });
 assert(init.message.version === RENDER_WORKER_MESSAGE_VERSION && init.message.type === RENDER_WORKER_MESSAGE.INITIALIZE,
@@ -88,10 +87,6 @@ assert(init.message.payload.configuration.gpuCompletePresentations === true
     && init.message.payload.configuration.castShadowsEnabled === false,
   "uncapped GPU completion and exact no-cast-shadow controls cross the worker initialization boundary");
 
-assert(init.message.payload.configuration.experimentalGraphicsEnabled === true,
-  "initial graphics preference reaches worker asset preparation");
-assertThrows(() => validateRenderWorkerRequest({...init.message,payload:{...init.message.payload,
-  configuration:{experimentalGraphicsEnabled:"true"}}}), "initial graphics preference must be boolean");
 
 const mapMessage = createMapGenerationMessage(assembler.staticMap);
 assert(mapMessage.transfer.length === 2 && mapMessage.message.payload.map.terrain.values !== assembler.staticMap.terrain.values,
@@ -102,6 +97,12 @@ assert(mapMessage.transfer.every((buffer) => buffer.byteLength === 0)
   && mapClone.payload.map.elevation.values.length === 4,
   "map-generation transferable moves without detaching the assembler static map");
 assert(assembler.staticMap.terrain.values.length === 4, "map serialization never mutates its source snapshot");
+assert(mapClone.payload.map.night && mapClone.payload.map.moonDirection === 0, "map generation retains a northern moon");
+for (const override of [{ night: 1 }, { moonDirection: 360 }, { moonDirection: 45.5 }, { moonDirection: null }]) {
+  const bad = structuredClone(mapClone);
+  Object.assign(bad.payload.map, override);
+  assertThrows(() => validateRenderWorkerRequest(bad), "invalid night map fields must be rejected");
+}
 assert(mapClone.payload.map.sun.warmth === 75, "map generation preserves authored sun conditions");
 assert(mapClone.payload.map.concealmentTiles[0].x === 1 && mapClone.payload.map.concealmentTiles[0].y === 1,
   "map generation preserves authored concealment tiles across the worker boundary");
@@ -130,7 +131,7 @@ assert(outgoingFrame !== representative && outgoingFrame.layers !== representati
 assert(outgoingFrame.layers.fogGatedWorld === representative.layers.fogGatedWorld
   && outgoingFrame.layers.fogGatedWorld[0] === representative.layers.fogGatedWorld[0],
   "immutable entity records avoid a redundant local clone before postMessage isolation");
-outgoingFrame.pixiCompatibility = { oil: 10, poses: [] };
+outgoingFrame.pixiCompatibility = { oil: 10, ids: [], recoilKinds: [], samples: new Float64Array(0) };
 assert(!Object.hasOwn(representative, "pixiCompatibility")
   && JSON.stringify(representative) === sourceJson,
   "host compatibility decoration and lifetime filtering leave the retained source frame unchanged");
@@ -169,20 +170,12 @@ assert(editor.message.type === RENDER_WORKER_MESSAGE.FRAME && editor.message.pay
 for (const control of [
   createResizeMessage({ generation: 1, frameId: 1, widthCssPx: 800, heightCssPx: 600, dpr: 2 }),
   createCaptureMessage({ generation: 1, frameId: 1, captureId: 4, readPixels: true }),
-  createPresentationPreferencesMessage(1, { projectedUnitShadowsEnabled: true }),
   createResetGroundDecalsMessage(1, 3),
   createCompleteGroundDecalTransitionMessage(1, 3),
   createResetDiagnosticsMessage(1),
   createResetGenerationMessage(2),
   createDestroyMessage(2),
 ]) validateRenderWorkerRequest(control);
-
-const preferences = createPresentationPreferencesMessage(1, {
-  projectedUnitShadowsEnabled: true,
-});
-assert(preferences.message.type === RENDER_WORKER_MESSAGE.PRESENTATION_PREFERENCES
-  && preferences.message.payload.projectedUnitShadowsEnabled === true,
-"worker presentation preferences carry the projected-shadow toggle as a bounded boolean");
 
 for (const response of [
   { version: 1, type: RENDER_WORKER_RESPONSE.READY, generation: 1, payload: { assets: { ready: true } } },

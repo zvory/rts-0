@@ -5,8 +5,8 @@ import { ModelShadowBatches } from "./model_shadow_batches.js";
 import { OBSERVATION_POST_SHADOW_PARTS } from "./rigs/observation_post_shadow_geometry.js";
 import { TANK_TRAP_SHADOW_PARTS, TANK_TRAP_SCALES, TANK_TRAP_ANGLES, tankTrapVariant } from "./rigs/tank_trap_shadow_geometry.js";
 import {DIRECTIONAL_INFANTRY_VISUAL_SCALE} from './rigs/infantry_visual_scale.js';
-import {experimentalInfantryShadowVolumes} from "./infantry_shadow_pose.js";
-import {experimentalTankShadowVolumes} from "./tank_shadow_pose.js";
+import {infantryShadowVolumes} from "./infantry_shadow_pose.js";
+import {vehicleShadowVolumes} from "./tank_shadow_pose.js";
 import { KIND } from "../protocol.js";
 import { directionalInfantryGroundOffset, infantrySpriteTuning } from '../config.js';
 import { createWorkerSafeCanvas } from "./raster_primitives.js";
@@ -203,7 +203,7 @@ export function hasProjectedUnitShadow(kind) {
 }
 
 export function supportsUnifiedGpuShadowPass(map) {
-  return Boolean(map?.sun);
+  return map?.night !== true && Boolean(map?.sun);
 }
 
 /** Cached terrain visibility composited with an instanced projected-unit coverage mask. */
@@ -216,7 +216,6 @@ export class UnifiedGpuShadowLayer {
     this.gpuTimer = gpuTimer;
     this.map = null;
     this.enabled = false;
-    this.unitShadowsEnabled = false;
     this.unitProjectionSlope = 1;
     this.staticBuildCount = 0;
     this.staticMapBuildCount = 0;
@@ -291,7 +290,7 @@ export class UnifiedGpuShadowLayer {
     this.staticBuildDurationMs = 0;
     this.staticCacheWidth = 0;
     this.staticCacheHeight = 0;
-    this.enabled = supportsUnifiedGpuShadowPass(this.map);
+    this.enabled = supportsUnifiedGpuShadowPass(map);
     this.mesh.visible = false;
     this.projectedEntityIds.clear();
     if (!this.enabled) return;
@@ -345,29 +344,11 @@ export class UnifiedGpuShadowLayer {
     this.mesh.visible = true;
   }
 
-  setUnitShadowsEnabled(enabled) {
-    const next = enabled === true;
-    if (next === this.unitShadowsEnabled) return;
-    this.unitShadowsEnabled = next;
-    this.projectedEntityIds.clear();
-    if (next || !this.supported || !this.enabled || !this.map) return;
-    // Clear with an empty instanced draw. Leaving the previous instance count in place would
-    // redraw the last frame's boxes into the target and keep frozen detailed shadows visible
-    // after the preference was disabled.
-    this.unitGeometry.instanceCount = 0;
-    this.renderer.render({
-      container: this.unitMesh,
-      target: this.unitShadowTexture,
-      clear: true,
-      clearColor: [0, 0, 0, 0],
-    });
-  }
-
   update(entities, viewport = null) {
     this.pendingFlash = null;
     if (this.uniforms) this.uniforms.uniforms.uFlashActive = 0;
     this.projectedEntityIds.clear();
-    if (!this.supported || !this.enabled || !this.map || !this.unitShadowsEnabled) return 0;
+    if (!this.supported || !this.enabled || !this.map) return 0;
     // The render-texture update and native-shadow suppression are one transaction. If the
     // offscreen render fails, _drawSafely catches the error; keep this mesh hidden and leave the
     // id set empty so the unit rigs fall back to their native shadows instead of combining them
@@ -376,18 +357,17 @@ export class UnifiedGpuShadowLayer {
     const shapes = [];
     const modelIds = [];
     for (const entity of entities || []) {
-      const vehicleReady = entity.kind === KIND.SCOUT_CAR ? viewport?.experimentalScout : viewport?.experimentalTank;
+      const vehicleReady = entity.kind === KIND.SCOUT_CAR ? viewport?.scoutStripReady : viewport?.tankStripReady;
       const frameStripShadow = viewport?.frameStripShadowOverrides?.get(entity.id);
       if (frameStripShadow?.model) {
         if (!entity.visionOnly) modelIds.push(entity.id);
         continue;
       }
-      let volumes = frameStripShadow?.volumes || (vehicleReady ? experimentalTankShadowVolumes(entity) : null)
-        || (viewport?.experimentalInfantry
-          ? experimentalInfantryShadowVolumes(entity,viewport?.proneMachineGunnerIds?.has(entity.id)) : null)
+      let volumes = frameStripShadow?.volumes || (vehicleReady ? vehicleShadowVolumes(entity) : null)
+        || infantryShadowVolumes(entity, viewport?.proneMachineGunnerIds?.has(entity.id))
         || proxyVolumesFor(entity, viewport);
       if (!volumes || entity?.visionOnly) continue;
-      if (!frameStripShadow && viewport?.experimentalInfantry && [KIND.RIFLEMAN,KIND.MACHINE_GUNNER,KIND.PANZERFAUST].includes(entity.kind)) {
+      if (!frameStripShadow && [KIND.RIFLEMAN,KIND.MACHINE_GUNNER,KIND.PANZERFAUST].includes(entity.kind)) {
         const scale = DIRECTIONAL_INFANTRY_VISUAL_SCALE * infantrySpriteTuning(entity.kind, Number(entity.occupiedTrenchId) > 0).size;
         volumes = volumes.map(part => ({
           ...part,
@@ -396,8 +376,8 @@ export class UnifiedGpuShadowLayer {
         }));
       }
       const x = finite(entity.x, 0);
-      const y = finite(entity.y, 0) + (frameStripShadow?.groundOffsetY ?? (viewport?.experimentalInfantry ? directionalInfantryGroundOffset(entity) : 0));
-      const facing = frameStripShadow ? frameStripShadow.facing : viewport?.experimentalInfantry && entity.kind===KIND.MACHINE_GUNNER && entity.setupState!=="packed" ? finite(entity.weaponFacing,finite(entity.facing,0)) : finite(entity.facing, 0);
+      const y = finite(entity.y, 0) + (frameStripShadow?.groundOffsetY ?? directionalInfantryGroundOffset(entity));
+      const facing = frameStripShadow ? frameStripShadow.facing : entity.kind===KIND.MACHINE_GUNNER && entity.setupState!=="packed" ? finite(entity.weaponFacing,finite(entity.facing,0)) : finite(entity.facing, 0);
       for (const volume of volumes) shapes.push({ entityId: entity.id, x, y, facing, ...volume });
     }
     const mask = unitMaskBounds(viewport, this.map, OCCLUDER_TEXTURE_SCALE, MASK_FILTER_GUTTER_TEXELS);
@@ -815,7 +795,7 @@ function proxyVolumesFor(entity, viewport) {
   if (entity?.kind === KIND.OBSERVATION_POST && !entity.underConstruction && entity.state !== "construct") {
     return OBSERVATION_POST_SHADOW_PARTS.map(part => ({...part, facing: Math.PI * 3 / 4}));
   }
-  if (entity?.kind === KIND.TANK_TRAP && viewport?.experimentalTankTrap) {
+  if (entity?.kind === KIND.TANK_TRAP && viewport?.tankTrapReady) {
     const variant = tankTrapVariant(entity.id), scale = TANK_TRAP_SCALES[variant];
     return TANK_TRAP_SHADOW_PARTS.map(part => ({...part,
       center: part.center.map(v => v * scale), size: part.size.map(v => v * scale),

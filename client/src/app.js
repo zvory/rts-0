@@ -34,21 +34,14 @@ import { Match } from "./match.js";
 import { MatchHistory, requestReplayRoom } from "./match_history.js";
 import {
   applyMatchHealthBars,
-  applyMatchProjectedUnitShadows,
-  applyMatchExperimentalGraphics,
   applyMatchUnitRanges,
 } from "./match_settings_toggles.js";
 import { readPredictionEnabled, writePredictionEnabled } from "./prediction_settings.js";
-import { readExperimentalGraphicsEnabled, writeExperimentalGraphicsEnabled } from "./experimental_graphics_settings.js";
 import { readUnitRangesEnabled, writeUnitRangesEnabled } from "./unit_range_settings.js";
 import {
   readAlwaysShowHealthBarsEnabled,
   writeAlwaysShowHealthBarsEnabled,
 } from "./health_bar_settings.js";
-import {
-  readProjectedUnitShadowsEnabled,
-  writeProjectedUnitShadowsEnabled,
-} from "./unit_shadow_settings.js";
 import {
   applyExclusiveFullscreen,
   exclusiveFullscreenSupported,
@@ -77,7 +70,6 @@ import { createMapHandoff, consumeMapHandoff } from "./map_editor_handoff.js";
 import { createPreferredColorSettings } from "./preferred_color_settings.js";
 import { SettingsContainer } from "./settings_container.js";
 import { mountLobbySettings } from "./lobby_settings_context.js";
-import { resolveVisualProfileLaunch } from "./visual_profiles.js";
 import { InteractBridge, interactLaunchEnabled } from "./interact_bridge.js";
 import {
   InteractGameBridge, interactAutoSpectatorEnabled, interactGameLaunchEnabled,
@@ -183,7 +175,7 @@ export class App {
     this.labCatalogLaunch = mapPreviewLaunch ? null : labCatalogRouteConfig();
     this.labHandoffLaunch = mapPreviewLaunch || labHandoffLaunchConfig();
     this.labLaunch = mapPreviewLaunch ? null : labLaunchConfig();
-    this.labVisualProfileState = resolveVisualProfileLaunch(this.labLaunch || this.labCatalogLaunch);
+    this.labVisualProfileState = { profile: null, error: null };
     this.replayLaunch = mapPreviewLaunch ? null : replayLaunchConfig();
     this.matchLaunch = mapPreviewLaunch ? null : matchLaunchConfig();
     this.rendererBackendBundle = rendererBackendBundle;
@@ -227,6 +219,7 @@ export class App {
           message: error?.message || String(error),
         });
         console.error("[rts-app] match renderer warmup failed", error);
+        if (error?.code === "modelLoadFailed") this.showToast("3D models failed to load. Reload to retry.");
       },
     });
     /** @type {Lobby} */
@@ -298,8 +291,6 @@ export class App {
     this.predictionEnabled = readPredictionEnabled();
     this.unitRangesEnabled = readUnitRangesEnabled();
     this.healthBarsAlwaysEnabled = readAlwaysShowHealthBarsEnabled();
-    this.projectedUnitShadowsEnabled = readProjectedUnitShadowsEnabled();
-    this.experimentalGraphicsEnabled = readExperimentalGraphicsEnabled();
     this.exclusiveFullscreenEnabled = exclusiveFullscreenSupported() &&
       readExclusiveFullscreenEnabled();
     this.observerAnalysisOverlayPreferences = createObserverAnalysisOverlayPreferences();
@@ -312,6 +303,11 @@ export class App {
   }
 
   async start() {
+    const launch = this.labLaunch || this.labCatalogLaunch;
+    if (launch?.visualProfileId || launch?.visualProfileError) {
+      const { resolveVisualProfileLaunch } = await import("./visual_profiles.js");
+      this.labVisualProfileState = resolveVisualProfileLaunch(launch);
+    }
     this.stressTestRunner?.mount();
     this.net.on(S.START, this.onStart);
     this.net.on(S.MATCH_COUNTDOWN, this.onMatchCountdown);
@@ -363,7 +359,10 @@ export class App {
     }
     this.applyDevBanner();
     applyBetaBadge(this, dom);
-    if (!this.requiresConnectionOnStart()) return;
+    if (this.requiresConnectionOnStart()) await this.connectOnStart();
+  }
+
+  async connectOnStart() {
     try {
       await this.ensureConnected();
       if (this.labHandoffLaunch) await this.prepareLabHandoff();
@@ -374,7 +373,10 @@ export class App {
       else this.maybeAutoJoinDevWatch();
     } catch (err) {
       this.failMapPreviewStartup(err);
-      this.stressTestRunner?.fail("The Hellhole workload could not be loaded.");
+      if (this.stressTestRunner) {
+        this.stressTestRunner.fail("The Hellhole recording could not be loaded. Refresh to try again.");
+        return;
+      }
       this.showConnectionLost();
     }
   }
@@ -629,7 +631,6 @@ export class App {
           }),
           visualProfileError: this.labCatalogLaunch?.visualProfileError || null,
         };
-        this.labVisualProfileState = resolveVisualProfileLaunch(this.labLaunch);
         replaceLabCatalogRoute(this.labLaunch);
         this.maybeAutoJoinLab();
       },
@@ -751,7 +752,11 @@ export class App {
       this.matchLaunchFailed = true;
       diagnostics.mark("app.onStart.failed", { message: error?.message || String(error) });
       console.error("[rts-app] match start failed", error);
-      this.showToast("The match renderer could not start.");
+      const message = error?.code === "modelLoadFailed"
+        ? "3D models failed to load. Reload to retry."
+        : "The match renderer could not start.";
+      this.stressTestRunner?.fail(message);
+      this.showToast(message);
     });
   }
 
@@ -768,9 +773,7 @@ export class App {
     if (this.labLaunch || this.labCatalogLaunch || this.labHandoffLaunch) return null;
     if (this.rendererPreparationSlot.current) return this.rendererPreparationSlot.current;
     return this.rendererPreparationSlot.warm(
-      () => prepareRenderer(dom.viewport, this.rendererBackendBundle, {
-        experimentalGraphicsEnabled: this.experimentalGraphicsEnabled,
-      }),
+      () => prepareRenderer(dom.viewport, this.rendererBackendBundle),
       { compatibilityKey: this.rendererBackendBundle?.id || "pixi" },
     );
   }
@@ -874,16 +877,11 @@ export class App {
         predictionEnabled: this.predictionEnabled,
         unitRangesEnabled: this.unitRangesEnabled,
         healthBarsAlwaysEnabled: this.healthBarsAlwaysEnabled,
-        projectedUnitShadowsEnabled: this.projectedUnitShadowsEnabled,
-        experimentalGraphicsEnabled: this.experimentalGraphicsEnabled,
-        onExperimentalGraphicsEnabledChange: (enabled) => this.setExperimentalGraphicsEnabled(enabled),
         exclusiveFullscreenEnabled: this.exclusiveFullscreenEnabled,
         autoSpectatorEnabled: interactAutoSpectatorEnabled(),
         onPredictionEnabledChange: (enabled) => this.setPredictionEnabled(enabled),
         onUnitRangesEnabledChange: (enabled) => this.setUnitRangesEnabled(enabled),
         onHealthBarsAlwaysEnabledChange: (enabled) => this.setHealthBarsAlwaysEnabled(enabled),
-        onProjectedUnitShadowsEnabledChange: (enabled) =>
-          this.setProjectedUnitShadowsEnabled(enabled),
         onExclusiveFullscreenEnabledChange: (enabled) =>
           this.setExclusiveFullscreenEnabled(enabled),
         onAutoSpectatorEnabledChange: (enabled) => this.setAutoSpectatorEnabled(enabled),
@@ -905,6 +903,8 @@ export class App {
     if (!nextMatch) return;
     if (!this.completeMatchStart(nextMatch, generation)) return;
     if (this.stressTestRunner) {
+      // Apply tick one before this Match can submit even its first animation frame.
+      this.net.primeOpeningFrame();
       void this.stressTestRunner.run({ match: this.match, net: this.net });
     }
     if (labMetadata) {
@@ -1259,22 +1259,6 @@ export class App {
         this.settings.open({ focus: false });
       }
     }
-  }
-
-  setProjectedUnitShadowsEnabled(enabled) {
-    this.projectedUnitShadowsEnabled = !!enabled;
-    writeProjectedUnitShadowsEnabled(this.projectedUnitShadowsEnabled);
-    applyMatchProjectedUnitShadows(this.match, this.projectedUnitShadowsEnabled);
-    refreshAppCountdown(this, dom);
-    this.refreshSettingsAfterPreferenceChange();
-  }
-
-  setExperimentalGraphicsEnabled(enabled) {
-    this.experimentalGraphicsEnabled = !!enabled;
-    writeExperimentalGraphicsEnabled(this.experimentalGraphicsEnabled);
-    applyMatchExperimentalGraphics(this.match, this.experimentalGraphicsEnabled);
-    refreshAppCountdown(this, dom);
-    this.refreshSettingsAfterPreferenceChange();
   }
 
   async setExclusiveFullscreenEnabled(enabled, {

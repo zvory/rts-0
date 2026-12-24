@@ -1,3 +1,4 @@
+import { validateMapNight } from "./config.js";
 import {
   defaultMapAuthoringLayerVisibility,
   normalizeMapAuthoringLayerVisibility,
@@ -56,6 +57,7 @@ export function validateMapEditorPresentation(record) {
         throw new RangeError("Map Editor replacement elevation shape does not match its payload");
       }
       validateSun(update.sun);
+      validateMapNight(update);
     } else if (update.kind === "patch") {
       if (!Array.isArray(update.changes)) throw new TypeError("Map Editor terrain patch requires changes");
     } else throw new TypeError("Map Editor terrain update kind is unsupported");

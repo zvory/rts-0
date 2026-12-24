@@ -19,10 +19,3 @@ const grassWater=shoreDistances({width:2,height:1,tileSize:32,terrain:[T.GRASS,T
 assert(grassWater.pixels[8*4]<255,'ordinary shore still creates shallow water');
 assert(shoreDistances({width:2,height:1,tileSize:32,terrain:[T.ROCK,T.WATER]}).pixels[8*4]<255,'flat graphics retain legacy water edges');
 console.log('Cliff ground continuation and water-edge contracts passed');
-
-const {setExperimentalGraphicsEnabled}=await import('../../client/src/renderer/experimental_graphics.js');
-let rebuilds=0,shadowRefreshes=0;
-const renderer={_map:{},_experimentalGraphicsEnabled:false,previewStaticTerrain(){rebuilds++;},_projectedUnitShadows:{setMap(){shadowRefreshes++;}},_experimentalRiflemanFrameStrip(){},_experimentalTankFrameStrip(){}};
-for(const enabled of [false,true,true,false])setExperimentalGraphicsEnabled.call(renderer,enabled);
-assert.equal(rebuilds,2,'only graphics-mode changes rebuild terrain');
-assert.equal(shadowRefreshes,2,'graphics-mode changes refresh static cliff casters');

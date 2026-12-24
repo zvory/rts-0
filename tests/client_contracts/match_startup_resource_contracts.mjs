@@ -136,6 +136,20 @@ for (const messages of [
 
 /** Exercise the actual App -> Match.create path with deferred preparation and real GameState. */
 export async function testAppResourceStartup({ App, Match, dom }) {
+  {
+    const app = Object.create(App.prototype);
+    app.net = { async connect() { throw new Error("404"); } };
+    let warning = "";
+    let disconnected = false;
+    app.stressTestRunner = { fail(message) { warning = message; } };
+    app.showConnectionLost = () => { disconnected = true; };
+    await app.connectOnStart();
+    assert(warning.includes("Hellhole recording") && !disconnected,
+      "a missing stress-test recording only shows the benchmark failure");
+    app.stressTestRunner = null;
+    await app.connectOnStart();
+    assert(disconnected, "ordinary startup failures still show the connection warning");
+  }
   const originalCreate = Match.create;
   const savedDom = { ...dom };
   const element = () => ({ hidden: true, classList: { remove() {} } });

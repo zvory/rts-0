@@ -65,6 +65,8 @@ pub struct Map {
     pub elevation: Vec<u8>,
     /// Optional authored presentation conditions for elevated-terrain lighting.
     pub sun: Option<MapSun>,
+    pub night: bool,
+    pub moon_direction: u16,
     /// One start tile `(tile_x, tile_y)` per player, in player-index order.
     pub starts: Vec<(u32, u32)>,
     /// Every authored base location. These always receive resource clusters; selected starts
@@ -90,11 +92,19 @@ pub struct Map {
     pub unwalkable_tiles: Vec<(u32, u32)>,
 }
 
-pub(crate) fn validate_elevation_sun(elevation: &[u8], sun: Option<MapSun>) -> Result<(), String> {
+pub(crate) fn validate_map_lighting(
+    elevation: &[u8],
+    sun: Option<MapSun>,
+    night: bool,
+    moon_direction: u16,
+) -> Result<(), String> {
+    if moon_direction > 359 {
+        return Err("moonDirection must be between 0 and 359".to_string());
+    }
     let has_relief = elevation
         .first()
         .is_some_and(|first| elevation.iter().any(|level| level != first));
-    match (sun, has_relief) {
+    match (sun, has_relief && !night) {
         (None, false) => Ok(()),
         (None, true) => Err("maps with varying elevation must specify sun conditions".to_string()),
         (Some(sun), _) => {
@@ -153,6 +163,12 @@ impl Map {
         if self.sun.is_some() || self.elevation.iter().any(|&level| level != 0) {
             hash = fnv_bytes(hash, b"elevation");
             hash = fnv_bytes(hash, &self.elevation);
+        }
+        // Keep existing daytime checkpoint hashes byte-for-byte stable.
+        if self.night || !rts_contract::is_default_moon_direction(&self.moon_direction) {
+            hash = fnv_bytes(hash, b"moon");
+            hash = fnv_bytes(hash, &[u8::from(self.night)]);
+            hash = fnv_bytes(hash, &self.moon_direction.to_le_bytes());
         }
         if let Some(sun) = self.sun {
             hash = fnv_bytes(hash, b"sun");

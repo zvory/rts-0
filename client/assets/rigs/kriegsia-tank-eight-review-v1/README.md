@@ -68,7 +68,7 @@ image tool and remain documented in prompts/. Preparing references expects the a
 in-game screenshot at output/kriegsia-55-v5-review/vehicles.png; the generated reference
 is already archived here, so skip preparation when replaying the existing candidate.
 
-Capture uses the integrated renderer with `RTS_INTERACT_EXPERIMENTAL_GRAPHICS=1`.
+Capture uses the integrated renderer.
 No source installation or restoration is needed. The archived preview-module.js describes the original candidate. The packer now writes
 review/strip.json and client/src/renderer/rigs/tank_eight_metadata.js together; use
 `node scripts/art/pack-tank-eight-review.mjs --check` to check reproduction.

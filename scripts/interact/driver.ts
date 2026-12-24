@@ -56,6 +56,7 @@ interface BridgeResult extends JsonObject {
   ready?: boolean;
   visualStartMs?: number;
   rendererFrame?: number;
+  png?: string;
   frameErrors?: unknown[];
   renderErrors?: unknown[];
   missingTextureSubjectIds?: number[];
@@ -660,8 +661,10 @@ export class InteractDriver {
           if (typeof entered.visualStartMs !== "number") throw new InteractDriverError("captureStateInvalid", "Fixed capture did not receive a visual start time.");
           const visualTimeMs = entered.visualStartMs + index * (1000 / fps);
           const rendered = await this.callBridge("captureFixedFrame", { visualTimeMs });
-          const screenshot = Buffer.from(await this.page!.screenshot({ type: "png", clip }) || []);
-          if (screenshot.length === 0) throw new InteractDriverError("captureEmpty", "Chrome returned an empty fixed-capture frame.");
+          const prefix = "data:image/png;base64,";
+          if (!rendered.png?.startsWith(prefix)) throw new InteractDriverError("captureEmpty", "Missing fixed-frame PNG.");
+          const screenshot = Buffer.from(rendered.png.slice(prefix.length), "base64");
+          if (screenshot.length === 0) throw new InteractDriverError("captureEmpty", "The renderer returned an empty fixed-capture frame.");
           processedPngBytes += screenshot.length;
           if (screenshot.length > FIXED_CAPTURE_LIMITS.maxFrameBytes) throw new InteractDriverError("captureTooLarge", "One fixed-capture PNG exceeded its bounded frame budget.");
           await encoder.write(screenshot);

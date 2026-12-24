@@ -33,6 +33,13 @@ export class ModelOutline {
   // A cached pose is reusable only from the same perspective. The lens
   // object is mutable, so keep the last sampled coefficients by value.
   begin(instance, entrenched, pose) {
+    // Falling models and buildings never publish a unit click shape.
+    // Undefined still means sample an uncached pose, and zero is a valid pose.
+    if (pose === null) {
+      this.bounds = instance.modelBounds = null;
+      this.sampling = false;
+      return;
+    }
     const p = instance.perspective;
     if (pose !== undefined && instance.outlinePose === pose &&
         instance.outlineX === p?.x && instance.outlineY === p?.y && instance.outlineScale === p?.scale &&

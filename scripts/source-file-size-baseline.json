@@ -59,11 +59,6 @@
       "reason": "Render-worker diagnostics extracted their logging and classification into a focused module; keep ratcheting until the remaining net-report classification is extracted."
     },
     {
-      "path": "tests/minimap_input_contracts.mjs",
-      "lines": 1545,
-      "reason": "The minimap input contract suite covers terrain caching plus artillery click-drag-release, two-click, pointer cancellation, and out-of-bounds release behavior in its shared pointer fixture; keep ratcheting until those contract groups are split."
-    },
-    {
       "path": "tests/client_contracts/state_input_contracts.mjs",
       "lines": 1928,
       "reason": "The existing targeted-command fixture now proves A-clicking a neutral Tank Trap emits the cluster flag; keep ratcheting until targeted-command contracts are split from the broad state/input fixture."

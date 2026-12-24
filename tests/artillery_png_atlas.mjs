@@ -13,7 +13,7 @@ import { fakeAtlasTexture, makeRigRenderer } from "./helpers/rig_renderer_harnes
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
 assert.equal(createLivePngRigAtlases().get(KIND.ARTILLERY), ARTILLERY_PNG_RIG_ATLAS);
-assert.match(ARTILLERY_PNG_RIG_ATLAS.image, /artillery-a19-pass-03/);
+assert.match(ARTILLERY_PNG_RIG_ATLAS.image, /kriegsia-team-color\/generated\/artillery-atlas\.png/);
 const definition = createLiveRigDefinitions().get(KIND.ARTILLERY);
 assert.ok(definition);
 const [, unitRoute] = liveRigRoutesFor(KIND.ARTILLERY);
@@ -46,8 +46,8 @@ assert.ok(deployedLeftTrail.sourceParts.includes("part.art.foot.left.deployed"))
 assert.ok(deployedRightTrail.sourceParts.includes("part.art.foot.right.deployed"));
 assert.ok(deployedBarrel.sourceParts.includes("part.art.cradle.deployed"));
 assert.equal(deployedCarriage.sourceParts.includes("part.art.cradle.deployed"), false);
-assert.equal(deployedLeftTrail.tintSlot, "team-light");
-assert.equal(deployedRightTrail.tintSlot, "team-light");
+assert.equal(deployedLeftTrail.tintSlot, "fixed");
+assert.equal(deployedRightTrail.tintSlot, "fixed");
 assert.equal("diagnostics" in ARTILLERY_PNG_RIG_ATLAS.grid, false);
 assert.ok(Math.abs(deployedLeftTrail.positionOffsetX - (-3.024 - (541 / 15) * 0.5)) < 0.001);
 assert.ok(Math.abs(deployedRightTrail.positionOffsetX - (-3.024 - (541 / 15) * 0.5)) < 0.001);
@@ -90,7 +90,7 @@ for (const display of [leftTrail, rightTrail, carriage, barrel]) {
   assert.equal(display.alpha, 1);
 }
 assert.equal(leftTrail.tint, rightTrail.tint);
-assert.notEqual(leftTrail.tint, 0xffffff);
+assert.equal(leftTrail.tint, 0xffffff, "team paint is baked into the texture");
 assert.ok(leftTrail.rotation > 0);
 assert.ok(rightTrail.rotation < 0);
 assert.ok(Math.abs(leftTrail.scaleX - 1 / 15) < 0.001);

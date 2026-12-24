@@ -1,5 +1,5 @@
 import { unitLoopFrame, unitFiringRate } from "./unit_animation_timing.js";
-// Experimental Rifleman: body movement uses its own bearing; combat uses the weapon bearing.
+// Directional Rifleman: body movement uses its own bearing; combat uses the weapon bearing.
 export function riflemanPoseFrame(instance, entity, context) {
   const now = Number(context.now) || 0;
   const previous = instance._riflemanPosition;

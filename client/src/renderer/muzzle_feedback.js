@@ -1,15 +1,15 @@
-import {experimentalInfantryMuzzle} from "./rigs/infantry_pose_animation.js";
+import {infantryMuzzle} from "./rigs/infantry_pose_animation.js";
 import {supportRecoilOffset} from './rigs/directional_support_recoil.js';
 import {panzerfaustCardinalFrame} from "./rigs/panzerfaust_cardinal_animation.js";
-import {EXPERIMENTAL_RIFLEMAN_TRENCH} from "../config.js";
+import {INFANTRY_TRENCH} from "../config.js";
 import { STATS, TICK_HZ } from "../config.js";
 import { KIND, WEAPON_KIND } from "../protocol.js";
 import { gfxNoFill, gfxCircle, gfxStrokeLine, gfxFill, gfxStroke } from "./native_graphics.js";
-import { clamp01, rendererVisualNow } from "./shared.js";
+import { clamp01, isVehicleBodyKind, rendererVisualNow } from "./shared.js";
 import { attackFeedbackKindForWeapon, attackFeedbackOriginForWeapon } from "./attack_feedback_origin.js";
 import { muzzleFeedbackStyle } from "./weapon_feedback_style.js";
 import { isDiscipleProjectile } from "./disciple_projectiles.js";
-import { experimentalRiflemanMuzzle } from "./rigs/rifleman_experimental_png_strip.js";
+import { riflemanPoseMuzzle } from "./rigs/rifleman_experimental_png_strip.js";
 import { MODEL_CAMERA_ELEVATION } from "./model_lighting.js";
 import { pintleTargetHeight } from "./pintle.js";
 import { uprightWorldPoint } from "./upright_unit_sprite.js";
@@ -21,6 +21,7 @@ import { infantryGroundAnchor, isDirectionalInfantryStrip } from './rigs/infantr
 export function _drawMuzzleFlashes(state, colorByOwner) {
   const g = this._feedbackGfx;
   this._compactImpacts?.resetLights();
+  this._grassLayer?.resetBlast();
   if (!state || typeof state.liveMuzzleFlashes !== "function") return;
   const now = rendererVisualNow(this);
   const shells = this._cannonFlights ??= new Map();
@@ -48,13 +49,9 @@ export function _drawMuzzleFlashes(state, colorByOwner) {
       continue;
     }
     const target = state.entityById(f.to);
-    let targetPos = f.shotOrigin ? (f.targetPos || target) : (target || f.targetPos);
+    const contact = target && !target.shotReveal && !target.aboveFogReveal && f.bulletContact;
+    let targetPos = contact || (f.shotOrigin ? (f.targetPos || target) : (target || f.targetPos));
 
-    const renderedPool = attacker.shotReveal || attacker.aboveFogReveal ? this._liveRigPools?.liveShotRevealRigs : this._liveRigPools?.liveUnitRigs;
-    const renderedInstance = renderedPool?.get?.(attacker.id);
-    const experimental = isDirectionalInfantryStrip(renderedInstance?.strip) || renderedInstance?.strip?.directional?.setupFrames > 0
-      ? {strip:renderedInstance.strip} : this._experimentalRiflemanFrameStrip?.(attacker);
-    const tank = this._experimentalTankFrameStrip?.(attacker);
     const age = now - f.createdAt;
     if (age < 0 || age > 240) continue;
     const t = clamp01(age / 240);
@@ -65,52 +62,61 @@ export function _drawMuzzleFlashes(state, colorByOwner) {
     const baseR = style.flashRadius;
     if (baseR <= 0) continue;
 
-    const stat = STATS[feedbackKind] || STATS[attacker.kind] || {};
-    let bodyAnchor = attacker;
-    let origin = experimental
-      ? experimentalRiflemanMuzzle(attacker, rigContainerScale(this._unitRenderContexts?.get?.(attacker.id)), this._unitRenderContexts?.get?.(attacker.id)?.occupiedTrench) : attackFeedbackOriginForWeapon({
-      definitionsByKind: this._liveRigDefinitionsByKind,
-      attacker,
-      weaponKind: f.weaponKind,
-      targetPos,
-      state,
-      now,
-      map: this._map,
-      stat,
-    });
-    if(experimental?.strip?.infantryAnimation || experimental?.strip?.riflemanEightAnimation || experimental?.strip?.mgHumanAnimation || experimental?.strip?.panzerfaustCardinalAnimation || experimental?.strip?.directional?.setupFrames > 0){
-      const pool=attacker.shotReveal||attacker.aboveFogReveal?this._liveRigPools?.liveShotRevealRigs:this._liveRigPools?.liveUnitRigs;
-      const instance=pool?.get?.(attacker.id),context=this._unitRenderContexts?.get?.(attacker.id);
-      const facing=Number.isFinite(attacker.weaponFacing)?attacker.weaponFacing:attacker.facing||0;
-      const d=((Math.round((facing-Math.PI/2)/(Math.PI/8))%16)+16)%16;
-      const defaultPose=experimental.strip.infantryAnimation==='machine_gunner'?(context?.occupiedTrench?15:11):12;
-      let fallbackFrame = d * 16 + defaultPose;
-      if (experimental.strip.panzerfaustCardinalAnimation) {
-        fallbackFrame = panzerfaustCardinalFrame({strip: experimental.strip}, attacker, context || {});
-      }
-      if (experimental.strip.riflemanEightAnimation || experimental.strip.mgHumanAnimation || experimental.strip.directional?.setupFrames > 0) {
-        const spec = experimental.strip.directional, count = spec.directionCount;
-        const direction = ((Math.round((facing - spec.firstFacing) / (Math.PI * 2 / count)) % count) + count) % count;
-        fallbackFrame = spec.firingStart + direction * spec.firingFrames + Math.min(1, spec.firingFrames - 1);
-      }
-      // The MG candidate has no trench pose/sink; keep its flash on the rendered barrel.
-      const sinkInTrench = context?.occupiedTrench
-        && (!experimental.strip.mgHumanAnimation || experimental.strip.trenchOccupant);
-      origin=experimentalInfantryMuzzle(experimental.strip,attacker,instance?._frameIndex>=0?instance._frameIndex:fallbackFrame,rigContainerScale(context),sinkInTrench,EXPERIMENTAL_RIFLEMAN_TRENCH.sinkPx,context);
-      const kick=supportRecoilOffset(experimental.strip,instance?._frameIndex>=0?instance._frameIndex:fallbackFrame,context);
-      origin.x+=kick.x*rigContainerScale(context);origin.y+=kick.y*rigContainerScale(context);
-      bodyAnchor = infantryGroundAnchor(attacker, context);
-    }
-    if (experimental) origin = uprightWorldPoint(this, bodyAnchor, origin);
-    if (tank) origin = uprightWorldPoint(this, attacker, tankEightMuzzle(tank.strip,
-      attacker, f.weaponKind, rigContainerScale(this._unitRenderContexts?.get?.(attacker.id)),
-      this._unitRenderContexts?.get?.(attacker.id)));
+    const renderedPool = attacker.shotReveal || attacker.aboveFogReveal ? this._liveRigPools?.liveShotRevealRigs : this._liveRigPools?.liveUnitRigs;
+    const renderedInstance = renderedPool?.get?.(attacker.id);
+    // A live model already supplied the final muzzle. Avoid sampling a
+    // second rig animation just to overwrite its projected origin.
     const modelMuzzle = (renderedInstance?.kjKind || renderedInstance?.rawRifleman3d)
       && (f.weaponKind === WEAPON_KIND.TANK_COAX ? renderedInstance.pintleMuzzle : renderedInstance.muzzle);
+    let origin, directional, tank;
     if (modelMuzzle) {
       origin = uprightWorldPoint(this, renderedInstance.container.position, modelMuzzle);
+    } else {
+      directional = isDirectionalInfantryStrip(renderedInstance?.strip) || renderedInstance?.strip?.directional?.setupFrames > 0
+        ? {strip:renderedInstance.strip} : this._infantryFrameStrip?.(attacker);
+      tank = this._vehicleFrameStrip?.(attacker);
+      const stat = STATS[feedbackKind] || STATS[attacker.kind] || {};
+      let bodyAnchor = attacker;
+      origin = directional
+        ? riflemanPoseMuzzle(attacker, rigContainerScale(this._unitRenderContexts?.get?.(attacker.id)), this._unitRenderContexts?.get?.(attacker.id)?.occupiedTrench) : attackFeedbackOriginForWeapon({
+        definitionsByKind: this._liveRigDefinitionsByKind,
+        attacker,
+        weaponKind: f.weaponKind,
+        targetPos,
+        state,
+        now,
+        map: this._map,
+        stat,
+      });
+      if(directional?.strip?.infantryAnimation || directional?.strip?.riflemanEightAnimation || directional?.strip?.mgHumanAnimation || directional?.strip?.panzerfaustCardinalAnimation || directional?.strip?.directional?.setupFrames > 0){
+        const pool=attacker.shotReveal||attacker.aboveFogReveal?this._liveRigPools?.liveShotRevealRigs:this._liveRigPools?.liveUnitRigs;
+        const instance=pool?.get?.(attacker.id),context=this._unitRenderContexts?.get?.(attacker.id);
+        const facing=Number.isFinite(attacker.weaponFacing)?attacker.weaponFacing:attacker.facing||0;
+        const d=((Math.round((facing-Math.PI/2)/(Math.PI/8))%16)+16)%16;
+        const defaultPose=directional.strip.infantryAnimation==='machine_gunner'?(context?.occupiedTrench?15:11):12;
+        let fallbackFrame = d * 16 + defaultPose;
+        if (directional.strip.panzerfaustCardinalAnimation) {
+          fallbackFrame = panzerfaustCardinalFrame({strip: directional.strip}, attacker, context || {});
+        }
+        if (directional.strip.riflemanEightAnimation || directional.strip.mgHumanAnimation || directional.strip.directional?.setupFrames > 0) {
+          const spec = directional.strip.directional, count = spec.directionCount;
+          const direction = ((Math.round((facing - spec.firstFacing) / (Math.PI * 2 / count)) % count) + count) % count;
+          fallbackFrame = spec.firingStart + direction * spec.firingFrames + Math.min(1, spec.firingFrames - 1);
+        }
+        // The MG candidate has no trench pose/sink; keep its flash on the rendered barrel.
+        const sinkInTrench = context?.occupiedTrench
+          && (!directional.strip.mgHumanAnimation || directional.strip.trenchOccupant);
+        origin=infantryMuzzle(directional.strip,attacker,instance?._frameIndex>=0?instance._frameIndex:fallbackFrame,rigContainerScale(context),sinkInTrench,INFANTRY_TRENCH.sinkPx,context);
+        const kick=supportRecoilOffset(directional.strip,instance?._frameIndex>=0?instance._frameIndex:fallbackFrame,context);
+        origin.x+=kick.x*rigContainerScale(context);origin.y+=kick.y*rigContainerScale(context);
+        bodyAnchor = infantryGroundAnchor(attacker, context);
+      }
+      if (directional) origin = uprightWorldPoint(this, bodyAnchor, origin);
+      if (tank) origin = uprightWorldPoint(this, attacker, tankEightMuzzle(tank.strip,
+        attacker, f.weaponKind, rigContainerScale(this._unitRenderContexts?.get?.(attacker.id)),
+        this._unitRenderContexts?.get?.(attacker.id)));
     }
-    if (modelMuzzle && f.weaponKind === WEAPON_KIND.TANK_COAX && targetPos) {
+    if (!contact && modelMuzzle && f.weaponKind === WEAPON_KIND.TANK_COAX && targetPos) {
       const height = pintleTargetHeight(target?.kind);
       targetPos = uprightWorldPoint(this, targetPos, {
         x: targetPos.x,
@@ -118,8 +124,11 @@ export function _drawMuzzleFlashes(state, colorByOwner) {
         modelDepth: height * Math.sin(MODEL_CAMERA_ELEVATION),
       });
     }
+    this._night?.flashes.push([origin.x, origin.y, style.cannonFlare ? 154 : 25,
+      style.cannonFlare ? 2.87 : .35, age, style.cannonFlare ? 164 : 70]);
     const mx = origin.x;
     const my = origin.y;
+    this._grassLayer?.bendAt(mx, my, baseR * 4, fade);
 
     if (style.cannonFlare) {
       // A close target can be behind the muzzle, even when the gun faces it.
@@ -130,37 +139,44 @@ export function _drawMuzzleFlashes(state, colorByOwner) {
       continue;
     }
 
+    const vehicleHit = !f.missed && target && !target.shotReveal && !target.aboveFogReveal
+      && isVehicleBodyKind(target.kind);
     if (feedbackKind === KIND.RIFLEMAN) {
-      const end = f.targetPos || target;
-      if (end && !rifles.has(f.from)) {
+      const end = contact || f.targetPos || target;
+      if (end) {
         // Freeze the animated muzzle at launch. Match direct_shot.rs using world centers.
         const [x, y] = f.shotOrigin || [attacker.x, attacker.y];
-        const range = Math.hypot(end.x - x, end.y - y);
+        const center = f.targetPos || target;
+        const range = Math.hypot(center.x - x, center.y - y);
         const ticks = Math.max(1, Math.ceil(range * TICK_HZ / 2700));
-        const duration = ticks * 1000 / TICK_HZ;
-        if (age < duration) rifles.set(f.from, {
+        const duration = contact?.durationMs ?? ticks * 1000 / TICK_HZ;
+        if (vehicleHit) drawBulletSparks(g, f, end, x, y, age - duration);
+        if (age < duration && !rifles.has(f.from)) rifles.set(f.from, {
           x: mx, y: my, dx: end.x - mx, dy: end.y - my,
           start: f.createdAt, end: f.createdAt + duration,
         });
       }
     } else if (targetPos && f.shotOrigin) {
-      const useMuzzle = modelMuzzle || experimental || tank || renderedInstance?.rawRifleman3d;
+      const useMuzzle = modelMuzzle || directional || tank || renderedInstance?.rawRifleman3d;
       const sx = useMuzzle ? mx : f.shotOrigin[0], sy = useMuzzle ? my : f.shotOrigin[1];
       const dx = targetPos.x - sx, dy = targetPos.y - sy;
       const distance = Math.hypot(dx, dy);
-      const head = Math.min(distance, age * 2.7);
-      if (age * 2.7 < distance + 7.5) drawBullet(g, sx, sy, dx, dy, distance, head, 12);
+      const duration = contact?.durationMs ?? distance / 2.7;
+      const head = duration > 0 ? distance * Math.min(1, age / duration) : distance;
+      if (vehicleHit) drawBulletSparks(g, f, targetPos, sx, sy, age - duration);
+      if (age < duration + 7.5 / 2.7) drawBullet(g, sx, sy, dx, dy, distance, head, 12, this._night);
     } else if (targetPos) {
+      if (vehicleHit) drawBulletSparks(g, f, targetPos, mx, my, age);
       gfxStrokeLine(g, mx, my, targetPos.x, targetPos.y,
-        style.tracerWidth, style.tracerColor, style.tracerAlpha * fade);
+        style.tracerWidth, style.tracerColor, style.tracerAlpha * fade * (this._night ? .38 : 1));
       if (style.tracerCoreWidth > 0) {
         gfxStrokeLine(g, mx, my, targetPos.x, targetPos.y,
-          style.tracerCoreWidth, style.tracerCoreColor, style.tracerCoreAlpha * fade);
+          style.tracerCoreWidth, style.tracerCoreColor, style.tracerCoreAlpha * fade * (this._night ? .36 : 1));
       }
 
     }
 
-    const suppressCircularFlash = feedbackKind === KIND.RIFLEMAN && !experimental;
+    const suppressCircularFlash = feedbackKind === KIND.RIFLEMAN && !directional;
     if (!modelMuzzle && !renderedInstance?.rawRifleman3d && !suppressCircularFlash) {
       // Flash: bright core that scales up slightly then fades.
       const r = baseR * (0.7 + 0.45 * t);
@@ -177,6 +193,13 @@ export function _drawMuzzleFlashes(state, colorByOwner) {
     const head = (now - start) / (end - start);
     const distance = Math.hypot(dx, dy);
     if (distance <= 0 || head <= 0) continue;
+    if (this._night) {
+      this._night.flashes.push([x + dx * head, y + dy * head, 76, 1.16, 0, 1]);
+      for (let i = 1; i <= 7; i++) {
+        const t = head - i * 5 / distance;
+        if (t >= 0) this._night.flashes.push([x + dx * t, y + dy * t, 21, .49 * (1 - i / 10), 0, 1]);
+      }
+    }
     const streak = (length, width, color, alpha) => {
       const tail = Math.max(0, head - length / distance);
       gfxStrokeLine(g, x + dx * tail, y + dy * tail, x + dx * head, y + dy * head,
@@ -188,7 +211,7 @@ export function _drawMuzzleFlashes(state, colorByOwner) {
   }
   for (const {x, y, dx, dy, start, end} of rifles.values()) {
     const distance = Math.hypot(dx, dy);
-    drawBullet(g, x, y, dx, dy, distance, distance * (now - start) / (end - start), 0);
+    drawBullet(g, x, y, dx, dy, distance, distance * (now - start) / (end - start), 0, this._night);
   }
 }
 
@@ -200,11 +223,31 @@ function launchShell(shells, flash, now, {x, y}) {
   shells.set(from, {x, y, dx: cannon.toX - x, dy: cannon.toY - y, start, end});
 }
 
-function drawBullet(g, x, y, dx, dy, distance, head, offset) {
-  const tail = Math.max(offset, head - 7.5);
+// A brief fan back toward the shooter. Keep the spread stable across frames.
+function drawBulletSparks(g, flash, {x, y}, sx, sy, age) {
+  if (age < 0 || age >= 92) return;
+  const weapon = flash.weaponKind;
+  if (weapon !== WEAPON_KIND.MACHINE_GUNNER_MG && weapon !== WEAPON_KIND.SCOUT_CAR_MG
+      && weapon !== WEAPON_KIND.TANK_COAX && weapon !== WEAPON_KIND.RIFLEMAN_RIFLE) return;
+  const t = age / 92;
+  const seed = flash.from * 13 + flash.createdAt;
+  const angle = Math.atan2(sy - y, sx - x) + Math.sin(seed) * 0.45;
+  for (let i = -1; i <= 1; i++) {
+    const a = angle + i * 0.94;
+    const reach = (11 + 3 * Math.sin(seed + i * 4)) * (0.38 + 0.62 * t);
+    const tail = reach - 6 * (1 - t);
+    const ux = Math.cos(a), uy = Math.sin(a);
+    gfxStrokeLine(g, x + tail * ux, y + tail * uy, x + reach * ux, y + reach * uy,
+      1.6, i === 0 ? 0xfff8c5 : 0xffbf50, 0.98 * (1 - t));
+  }
+}
+
+function drawBullet(g, x, y, dx, dy, distance, head, offset, night) {
+  const tail = Math.max(offset, head - (night ? 5 : 7.5));
   if (distance > 0 && head > tail) {
     gfxStrokeLine(g, x + dx * tail / distance, y + dy * tail / distance,
-      x + dx * head / distance, y + dy * head / distance, 1.1, 0xffd84a, 0.98);
+      x + dx * head / distance, y + dy * head / distance,
+      night ? .76 : 1.1, night ? 0xe6aa55 : 0xffd84a, night ? .54 : .98);
   }
 }
 

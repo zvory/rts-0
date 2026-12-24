@@ -131,7 +131,7 @@ export class SnapshotStreamNet extends Net {
     if (this.autoStart) this._startFrames();
   }
 
-  restartFromBeginning() {
+  restartFromBeginning({ paused = false } = {}) {
     if (!this.header) throw new Error("Snapshot stream is not loaded");
     if (this.closed) throw new Error("Snapshot stream is closed");
     if (this.timer !== null) this.clearTimeoutFn(this.timer);
@@ -141,7 +141,23 @@ export class SnapshotStreamNet extends Net {
     this.publicState.frameIndex = 0;
     this.publicState.loopCount = 0;
     this._emit(S.START, this.header.start);
-    this._startFrames();
+    if (!paused) this._startFrames();
+  }
+
+  // The stress test renders the opening snapshot before starting the playback clock.
+  primeOpeningFrame() {
+    if (!this.header || this.closed || this.timer !== null || this.frameIndex !== 0) {
+      throw new Error("The recording is not paused at the beginning.");
+    }
+    this._emitFrame();
+  }
+
+  startPrimedPlayback() {
+    if (this.closed || this.timer !== null || this.frameIndex !== 1) {
+      throw new Error("The recording is not paused on its opening frame.");
+    }
+    this.startedAt = this.now();
+    this._schedule(1000 / this.header.tickRateHz);
   }
 
   close() {
@@ -160,6 +176,12 @@ export class SnapshotStreamNet extends Net {
     this._schedule(0);
   }
 
+  _emitFrame() {
+    this._onMessage({ data: this.frames[this.frameIndex] });
+    this.frameIndex += 1;
+    this.publicState.frameIndex = this.frameIndex;
+  }
+
   _deliver() {
     this.timer = null;
     if (this.closed) return;
@@ -176,9 +198,7 @@ export class SnapshotStreamNet extends Net {
       return;
     }
 
-    this._onMessage({ data: this.frames[this.frameIndex] });
-    this.frameIndex += 1;
-    this.publicState.frameIndex = this.frameIndex;
+    this._emitFrame();
     const intervalMs = 1000 / this.header.tickRateHz;
     const nextAt = this.startedAt + this.frameIndex * intervalMs;
     this._schedule(nextAt - this.now());

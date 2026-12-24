@@ -53,15 +53,16 @@ try {
     updateStaticDoodadVisibility() {},
   };
   buildStaticMap.call(renderer, { ...map, sun: { warmth: 100 } });
-  const initialWater = renderer._waterLayer;
+  let initialWater = renderer._waterLayer;
   await initialWater.ready;
   const tint = initialWater.uniforms.uniforms.uTint.value;
   assert.deepEqual([...tint], [...new Float32Array([1, 208 / 243, 138 / 226])],
     "water follows map warmth relative to the approved Classic palette");
-  const initialRequests = requests;
   updateStaticTerrainTiles.call(renderer, [{ x: 0, y: 0, code: 1 }, { x: 1, y: 1, code: 2 }]);
-  assert.equal(renderer._waterLayer, initialWater, "land edits and unchanged water reuse the loaded layer");
-  assert.equal(requests, initialRequests, "land edits do not reload water assets");
+  assert(initialWater.destroyed, "cliff edits replace the water layer and its shore field");
+  assert(renderer._map.visualCliffHeight, "rock edits build cliff geometry");
+  initialWater = renderer._waterLayer;
+  await initialWater.ready;
   renderer.present();
   assert.equal(initialWater.uniforms.uniforms.uTime, 6, "match presentations use the renderer visual clock");
   const editor = new MapEditorWorkerRenderer(renderer);

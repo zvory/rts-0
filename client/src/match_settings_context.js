@@ -23,8 +23,6 @@ export function buildMatchSettingsContextForMatch(match) {
     onDebugPathToggle: match.onDebugPathToggle,
     onUnitRangeToggle: match.onUnitRangeToggle,
     onHealthBarToggle: match.onHealthBarToggle,
-    onProjectedUnitShadowToggle: match.onProjectedUnitShadowToggle,
-    onExperimentalGraphicsToggle: match.onExperimentalGraphicsToggle,
     onExclusiveFullscreenToggle: match.onExclusiveFullscreenToggle,
     exclusiveFullscreenEnabled: match.exclusiveFullscreenEnabled,
     livePauseActionLabel: () => match.livePauseActionLabel(),
@@ -53,8 +51,6 @@ export function buildMatchSettingsContext({
   onDebugPathToggle,
   onUnitRangeToggle,
   onHealthBarToggle,
-  onProjectedUnitShadowToggle,
-  onExperimentalGraphicsToggle,
   onExclusiveFullscreenToggle,
   exclusiveFullscreenEnabled,
   livePauseActionLabel,
@@ -119,14 +115,6 @@ export function buildMatchSettingsContext({
           }),
           onToggle: onUnitRangeToggle,
         } : null,
-        projectedUnitShadows: state ? {
-          state: () => ({
-            hidden: false,
-            available: true,
-            enabled: !!state.showProjectedUnitShadowsEnabled,
-          }),
-          onToggle: onProjectedUnitShadowToggle,
-        } : null,
         healthBars: state ? {
           state: () => ({
             hidden: false,
@@ -134,10 +122,6 @@ export function buildMatchSettingsContext({
             enabled: !!state.showHealthBarsAlwaysEnabled,
           }),
           onToggle: onHealthBarToggle,
-        } : null,
-        experimentalGraphics: state ? {
-          state: () => ({ enabled: !!state.experimentalGraphicsEnabled, available: true }),
-          onToggle: onExperimentalGraphicsToggle,
         } : null,
         exclusiveFullscreen: {
           state: () => ({

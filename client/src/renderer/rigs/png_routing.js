@@ -1,8 +1,7 @@
 import { loadTeamPaintTexture } from "./team_paint.js";
 import { KIND } from "../../protocol.js";
 import { loadColorAdjustedTexture } from "./color_adjusted_texture.js";
-import { createWorkerSafeCanvas } from "../raster_primitives.js";
-import { loadWorkerSafeTexture } from "../raster_primitives.js";
+import { createWorkerSafeCanvas, fetchImageBitmap, loadWorkerSafeTexture } from "../raster_primitives.js";
 import { ANTI_TANK_GUN_PNG_RIG_ATLAS } from "./anti_tank_gun_png_atlas.js";
 import { ARTILLERY_PNG_RIG_ATLAS } from "./artillery_png_atlas.js";
 import { COMMAND_CAR_PNG_RIG_ATLAS } from "./command_car_png_atlas.js";
@@ -33,8 +32,36 @@ export function livePngRigAtlasFor(atlases, kind) {
   return atlases?.get?.(kind) ?? null;
 }
 
-export async function loadPngRigAtlasTexture(pixi, atlas) {
+// The fortification sheet contains one row of alternate views. Resample
+// each view once so zoom only magnifies the final nearest-sampled pixels.
+async function loadResampledAtlas(pixi, { image, sourceGrid, grid }, options) {
+  const bitmap = await fetchImageBitmap(image, options);
+  try {
+    if (bitmap.width !== sourceGrid.width || bitmap.height !== sourceGrid.height)
+      throw new Error("Invalid fortification atlas dimensions");
+    const canvas = createWorkerSafeCanvas(grid.width, grid.height, options);
+    const ctx = canvas.getContext("2d");
+    if (!ctx) throw new Error("Fortification atlas canvas is unavailable");
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+    const sourceWidth = sourceGrid.width / sourceGrid.columns;
+    const width = grid.width / grid.columns;
+    for (let col = 0; col < grid.columns; col++) {
+      ctx.drawImage(bitmap, col * sourceWidth, 0, sourceWidth, sourceGrid.height,
+        col * width, 0, width, grid.height);
+    }
+    const texture = pixi.Texture.from(canvas);
+    texture.source.scaleMode = "nearest";
+    texture.rtsRendererOwnedTexture = true;
+    return texture;
+  } finally {
+    bitmap.close();
+  }
+}
+
+export async function loadPngRigAtlasTexture(pixi, atlas, options) {
   if (!pixi || !atlas?.image) return Promise.resolve(null);
+  if (atlas.sourceGrid) return loadResampledAtlas(pixi, atlas, options);
   if (atlas.teamPaint) {
     return loadTeamPaintTexture(pixi, {
       image: atlas.image, frameWidth: atlas.grid.width, frameHeight: atlas.grid.height,

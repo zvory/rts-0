@@ -8,12 +8,26 @@ This document owns the cross-file contract for the shareable client-only Hellhol
 `/stress-test` automatically launches the checked-in `fixed-roster-hellhole.rtsstream` through
 `SnapshotStreamNet`. It uses the normal snapshot decode, `GameState`, `Match`, Pixi module worker, fog, HUD,
 minimap, and animation-frame paths, but never opens a WebSocket or runs a server simulation.
-The canonical recording starts with 388 projected entities: the fixed 77-unit-per-player 2v2 armies and structures
-plus Player 1's 120 map-wide, deterministically scattered Tank Traps.
-The roster is an authored mix—1 Worker, 1 Golem, 8 Riflemen, 8 Machine Gunners, 8 Panzerfausts,
-8 Anti-Tank Guns, 8 Mortar Teams, 1 Artillery, 9 Scout Cars, 16 Tanks, and 9 Command Cars per
-player. Supply costs are not an input to composition, so balance changes cannot silently alter the
-unit count or ratio used for performance comparisons.
+The release image must include this recording. Download or decode failures appear in the
+stress-test panel without the server disconnect warning. The canonical recording starts with 589 projected entities. It uses Player 1's view of the
+2v2 battle plus all 120 scattered Tank Traps. The server starts with 666 entities. Each player
+has 77 ground units (2 Workers, 13 Riflemen, 8 Machine Gunners, 8 Panzerfausts, 8 Mortar Teams,
+4 Rocket Trucks, 9 Scout Cars, 16 Tanks and 9 Command Cars). Up to four temporary Scout Planes
+can join the fight. Supply costs do not determine the mix.
+
+Six additional Resource Depots surround the central fight. Player 3 owns them so the mining
+workload survives combat and stays in Player 1's allied view. All 12 Steel patches and three
+Oil patches per site start with completed extractors. The decoded recording must keep 72 Steel
+Mines and 18 Pump Jacks active across all 900 frames and consume resources at every patch.
+
+The two central armies fire barrages, launch planes and use Breakthrough amid overlapping Scout
+Car and mortar smoke. Rear batteries use both manual fire and autocast. The map includes barbed
+wire and each of the four original depots starts its rooftop Observation Post upgrade. The decoded recording contract
+checks actual effects in the nominal default sample (ticks 91–540), including moving troops
+under Breakthrough inside smoke, and checks for sustained combat in the last five seconds.
+Completion of the rooftop upgrade is checked over the whole recording. Compare results only
+against the same recording revision. Earlier recordings used a different workload.
+
 The static benchmark map carries two long parallel five-level ridges and a northwesterly sunset sun
 at 12 degrees above the horizon. This intentionally keeps terrain relief, long terrain shadows, and
 the active GPU unit-shadow path inside the canonical renderer workload rather than measuring the
@@ -21,7 +35,7 @@ flat-map bypass. Static terrain visibility is a four-samples-per-tile light-spac
 when that map enters the worker; it is invariant under benchmark viewport, DPR, zoom, and frame
 count. Dynamic unit receivers still update every submitted frame.
 `?label=<text>` adds a bounded human label to every artifact. `?seconds=<2..25>` exists for local
-iteration; the shareable default is five seconds after a three-second warmup. The cap keeps the
+iteration. The shareable default is fifteen seconds after a three-second warmup. The cap keeps the
 measurement inside the finite 30-second recording.
 
 The route response alone sends `Document-Policy: js-profiling`. The pinned Pixi ESM module is loaded
@@ -34,9 +48,17 @@ harness profiles the page and render worker independently.
 ## Measurement and validity
 
 The runner mounts only a compact progress/result status surface; there is no preflight form. It
-starts after `App.onStart` has constructed the ordinary `Match`, warms the renderer and assets for
-three seconds, then resets `Match.frameProfiler` immediately before measuring. Stream download,
-parsing, initial Pixi allocation, and shader warmup are therefore outside the result.
+uses the initial `Match` constructed by `App.onStart`. Each attempt applies the first snapshot
+before that match's first animation frame, then holds playback at tick one. Warmup waits for a
+visible, focused tab, loaded graphics, minimap icons and fonts, and two distinct completed
+presentations without render errors. A loading timeout or failed asset ends the test without
+uploading. Once ready, `SnapshotStreamNet` starts its clock and delivers tick two one tick
+interval later. Loading time cannot consume the warmup or shorten the available recording.
+
+The runner disables periodic live network reports for each stress-test match so their ten-second
+profiler resets cannot truncate the measured window. Three seconds of playback warm the renderer
+before `Match.frameProfiler` and worker diagnostics are reset together. Compare runs with the same
+measurement duration and recording revision.
 
 The report includes main-thread frame-work, renderer submission, fog, scheduling, and
 diagnostic-counter summaries from `FrameProfiler`; a separately reset render-worker measurement
@@ -66,9 +88,9 @@ display refresh but remains a pipelined WebGL capacity measurement. Set
 A diagnostic that needs actual completion must use a GPU sync fence and wait for it to signal;
 that deliberately removes normal CPU/GPU overlap and must be reported separately.
 
-For exact shadow-cost comparisons, `RTS_CLIENT_PERF_SHADOW_MODE=none|terrain|full` selects no cast
-shadows, the once-per-map terrain cache only, or cached terrain plus dynamic projected unit shadows.
-All three modes retain the same current ridge map, authored sun, elevation relief, entity stream,
+For exact shadow-cost comparisons, `RTS_CLIENT_PERF_SHADOW_MODE=none|full` selects no cast
+shadows or the standard terrain and detailed unit shadows. The harness defaults to `full`.
+Both modes retain the same current ridge map, authored sun, elevation relief, entity stream,
 viewport, and presentation cadence. Historical pre-shadow fixtures were flat and are not a causal
 comparison for the current shadow workload.
 If reset occurs while a worker frame is already in flight, that job retains its prior-window epoch.
@@ -84,13 +106,6 @@ and measured callbacks through independent tasks, so a diagnostic sample count d
 host display's rAF ceiling. It is a diagnostic building block: each renderer experiment still owns
 the exact draw callback and must report its GPU interval separately from worker CPU update/present
 and end-to-end display age.
-Set `RTS_CLIENT_PERF_DETAILED_SHADOWS=1` when invoking the performance harness or deterministic
-parity runner to enable the production detailed-unit-shadow preference in both the workload and
-its render worker. The action is recorded in the workload artifact so detailed-shadow results
-cannot be mistaken for the default-off path.
-Set `RTS_CLIENT_PERF_EXPERIMENTAL_GRAPHICS=1` to launch the canonical stream with
-`rtsExperimentalGraphics=1`, so the opt-in directional unit art is measured; leave it unset for
-the default-graphics baseline.
 Set `RTS_CLIENT_PERF_GPU_TIMING=1` on the performance harness to opt into bounded asynchronous GPU
 queries before renderer startup. Harness diagnostic resets also reset pending worker queries and
 samples; each presented acknowledgment returns the current bounded summary, which is persisted as
@@ -103,7 +118,7 @@ presentation. Queue age uses the same acceptance boundary through worker task st
 Warmup and measurement require an uninterrupted visible, focused tab. If either condition changes,
 the current attempt and its browser profile are discarded without uploading; the runner waits for
 the tab to return, rebuilds the match from the recording's first snapshot, repeats the full warmup,
-and starts a fresh five-second measurement. A completed
+and starts a fresh measurement. A completed
 foreground window with at least one rendered frame is accepted, so a truly slow machine remains
 measurable; fewer frames trigger another local restart instead of a misleading zero-FPS artifact.
 
@@ -136,8 +151,9 @@ even when new writes are gated off. There is intentionally no public list endpoi
 The POST body is capped at 2 MiB before JSON extraction. The server validates the workload and
 schema, label/device/fingerprint lengths and character sets, 1.5–30 second duration, status,
 invalid-reason count, profile kind, trace-table sizes (4,000 samples, 12,000 stacks/frames, 1,000
-resources), and a 750 KiB SVG cap. The server, not the browser, generates run ids, durable artifact
-labels, build ids, and receive timestamps. The SVG validator rejects scriptable elements,
+resources), and a 750 KiB SVG cap. The client falls back to phase timings if a JS profile would
+exceed the table, SVG or body limits. The server generates run ids, durable artifact labels,
+build ids, and receive timestamps. The SVG validator rejects scriptable elements,
 event-handler attributes, and links before the same-origin download endpoint can serve it. The SVG
 response also applies a restrictive CSP sandbox and MIME-sniffing protection.
 Retrieval accepts only the run-id shape generated by the server.

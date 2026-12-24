@@ -1,3 +1,9 @@
+import { VEHICLE_HULLS } from "../config.js";
+import { damageTier } from "./vehicle_damage.js";
+import { groupDiscipleParts } from "./disciple_parts.js";
+import { stageBuilding } from "./building_construction.js";
+import { buildingOutsideView } from "./upright_building_sprite.js";
+import { isConstructionScaffold, isExtractorKind } from "./entity_state.js";
 import { drawWreckEffect, wreckKinds } from "./wreck_effect.js";
 import { collapse, savePose } from "./articulated_fall.js";
 import { isDiscipleKind, KIND } from "../protocol.js";
@@ -6,6 +12,7 @@ import { createModelLighting, MODEL_CAMERA_ELEVATION, VEHICLE_MODEL_SPAN as span
 import { outlineDirection, recordModelOutline } from "./model_outline.js";
 import { VehicleBatches } from "./vehicle_batches.js";
 import { pintlePitch } from "./pintle.js";
+import { uprightWorldPoint } from "./upright_unit_sprite.js";
 import { modelMuzzle } from "./model_perspective.js";
 import { ModelGroups } from "./model_groups.js";
 import { modelScale } from "./lab_model_render.js";
@@ -35,11 +42,17 @@ import { build as barracks } from "./barracks_model.js";
 import { build as trainingCentre } from "./training_centre_model.js";
 import { factory, steelworks } from "./works_model.js";
 import { build as engineeringComplex } from "./engineering_complex_model.js";
+import { steelMine, pumpJack } from "./extractor_models.js";
+import { cultivatorBuilding } from "./cultivator_buildings.js";
+import { cultivatorBuildings } from "./cultivator_models.js";
 const buildingBuilders = {
+  ...cultivatorBuildings,
+  [KIND.STEEL_MINE]: steelMine,
+  [KIND.PUMP_JACK]: pumpJack,
   [KIND.ENGINEERING_COMPLEX]: engineeringComplex,
   [KIND.FACTORY]: factory,
   [KIND.STEELWORKS]: steelworks,
-  [KIND.RESOURCE_DEPOT]: resourceDepot,
+  [KIND.RESOURCE_DEPOT]: (T, stage) => resourceDepot(T, false, stage),
   depot_lookout: (T) => resourceDepot(T, true),
   [KIND.BARRACKS]: barracks,
   [KIND.TRAINING_CENTRE]: trainingCentre,
@@ -80,32 +93,44 @@ export function createKjExperiment() {
     supports: (kind, entity) => !entity?.daoMaster && Object.hasOwn(builders, kind),
     groups,
     renderBuilding(renderer, entity, color, time) {
-      const modelKind = entity.kind === KIND.RESOURCE_DEPOT && entity.observationPost ? "depot_lookout" : entity.kind;
+      const cultivator = cultivatorBuilding(entity)?.key;
+      const constructing = !cultivator && isConstructionScaffold(entity);
+      const modelKind = cultivator ?? (constructing ? "construction:" + entity.kind
+        : entity.kind === KIND.RESOURCE_DEPOT && entity.observationPost ? "depot_lookout" : entity.kind);
       const pool = renderer._liveRigPools.liveUnitRigs;
       let instance = pool.get(entity.id);
       if (instance?.kjKind !== modelKind) {
         instance?.destroy();
-        instance = createInstance(modelKind);
+        instance = createInstance(modelKind, constructing ? entity.kind : null);
         pool.set(entity.id, instance);
       }
       renderer._seen.liveUnitRigs.add(entity.id);
       const { container, model } = instance;
       if (!container.parent) renderer.layers.units.addChild(container);
-      container.visible = true;
       container.position.set(entity.x, entity.y);
+      // Extractors have no pick outline or terrain cast in this batch. Their
+      // pose depends only on current time and state, so re-entry needs no catch-up.
+      const extractor = isExtractorKind(modelKind);
+      container.visible = !extractor || !buildingOutsideView(renderer, instance);
+      if (!container.visible) return;
       applyWorldYDepth(container, entity);
-      stage.clear();
-      stage.add(model.root);
-      stage.position.y = stage.rotation.y = 0;
-      stage.scale.setScalar(1);
+      // The extractor palette can start at the rig root. It never needs
+      // the vehicle stage's facing, lift or scale.
+      if (!extractor) {
+        stage.clear();
+        stage.add(model.root);
+        stage.position.y = stage.rotation.y = 0;
+        stage.scale.setScalar(1);
+      }
       model.update(time, hexToInt(color), entity);
-      const fits = lighting.sync(renderer._map?.sun);
+      model.assemble?.(entity.buildProgress);
+      const fits = lighting.sync(renderer._map?.sun, renderer._map?.night);
       sun.castShadow = groups.selfShadow =
-        renderer._castShadowsEnabled && renderer._projectedUnitShadows?.unitShadowsEnabled === true && fits;
-      groups.push(renderer, stage, modelKind, instance, false, null, 0);
+        renderer._castShadowsEnabled && fits;
+      groups.push(renderer, extractor ? model.root : stage, modelKind, instance, false, null, null);
     },
     render(renderer, entity, options) {
-      const selfShadow = lighting.sync(renderer._map?.sun);
+      const selfShadow = lighting.sync(renderer._map?.sun, renderer._map?.night);
       const { kind } = entity;
       const pool = renderer._liveRigPools[options.poolName];
       let instance = pool.get(entity.id);
@@ -131,7 +156,7 @@ export function createKjExperiment() {
       stage.rotation.y = Math.PI / 2 - facing;
       stage.position.y = kind === "scout_plane" ? 30 : 0;
       sun.castShadow = groups.selfShadow =
-        renderer._castShadowsEnabled && renderer._projectedUnitShadows?.unitShadowsEnabled === true && selfShadow;
+        renderer._castShadowsEnabled && selfShadow;
       const params = {
         gpuTracks: true,
         time: context.now / 1000,
@@ -141,6 +166,15 @@ export function createKjExperiment() {
         aim: facing - context.weaponVisualFacing,
         color: hexToInt(context.teamColor),
       };
+      if (VEHICLE_HULLS[kind]) {
+        const hits = entity.vehicleHits ?? 0;
+        const tier = damageTier(entity);
+        if (tier >= 2) {
+          params.wear = tier;
+          params.hitSide = (hits ? hits & (1 << 21) : entity.id % 2) ? 1 : -1;
+        }
+        instance.damageWord = (tier << 21) | (hits & 0x1fffff);
+      }
       instance.model.update(params);
       instance.container.position.set(entity.x, entity.y);
       instance.container.rotation = 0;
@@ -155,7 +189,8 @@ export function createKjExperiment() {
       // Six bits per direction, four for deployment, three flags, then rack count.
       const pose = heading | (aim << 6) | (setup << 12) |
         (context.frameStripMoving ? 1 << 16 : 0) | (context.busy ? 1 << 17 : 0) |
-        (motion.shotAge < 0.8 ? 1 << 18 : 0) | (motion.rocketRackCount << 19);
+        (motion.shotAge < 0.8 ? 1 << 18 : 0) | (motion.rocketRackCount << 19) |
+        ((params.wear ?? 0) << 24) | (params.hitSide < 0 ? 1 << 26 : 0);
       instance.container.alpha = context.shotRevealAlpha ?? options.alpha ?? 1;
       const itemRadianceTier = disciple ? cultivatorItemTier(entity) : 0;
       if (options.poolName === "liveUnitRigs") {
@@ -172,6 +207,18 @@ export function createKjExperiment() {
       applyWorldYDepth(instance.container, entity);
       instance.radiant = !!itemRadianceTier;
       groups.push(renderer, stage, kind, instance, false, shadow, pose);
+      // The same rig can also be drawn as a fog reveal or an outline.
+      // Collect only the visible, live body once.
+      if (renderer._night && instance.model.lights && !entity.dead && options.poolName === "liveUnitRigs") {
+        const [base, x, y, z] = instance.model.lights;
+        for (const side of [-1, 1]) {
+          const point = modelMuzzle(base.localToWorld(tip.set(side * x, y, z)), camera, instance);
+          const pos = uprightWorldPoint(renderer, instance.container.position, point);
+          renderer._night.lamps.push({ ...pos, facing, kind, id: entity.id });
+        }
+        const body = renderer._night.bodies.get(entity.id);
+        if (body) body.angle = facing;
+      }
       if (instance.model.muzzle) {
         instance.muzzle = modelMuzzle(instance.model.muzzle.getWorldPosition(tip), camera, instance);
         if (instance.model.pintleMuzzle) {
@@ -202,8 +249,12 @@ export function createKjExperiment() {
         ...params, moving: false, fire: 0, pintleFire: 0, shotAge: Infinity, turretKick: 0,
         wreckMs: age, wreckVariant: pose.variant, quietWreck,
       });
-      groups.push(renderer, stage, kind, instance, false, shadow);
-      if (!quietWreck) drawWreckEffect(instance, kind, pose.variant, age);
+      groups.push(renderer, stage, kind, instance, false, shadow, null);
+      if (renderer._night && model.lights && instance.container.alpha > .4) {
+        const { x, y } = instance.container;
+        renderer._night.bodies.set(instance, { id: instance, kind, x, y, angle: facing });
+      }
+      if (!quietWreck) drawWreckEffect(instance, kind, pose.variant, age, renderer._night);
       return;
     }
     // Shared builders update only the axes animated by their regular clips.
@@ -211,7 +262,7 @@ export function createKjExperiment() {
     try {
       model.update(params);
       collapse(THREE, kind, model, age);
-      groups.push(renderer, stage, kind, instance, false, shadow);
+      groups.push(renderer, stage, kind, instance, false, shadow, null);
     } finally {
       restore();
     }
@@ -223,10 +274,11 @@ export function createKjExperiment() {
     groups.destroy();
     sun.shadow.dispose();
   }
-  function buildRig(kind) {
-    const model = buildingBuilders[kind]
-      ? buildingBuilders[kind](THREE)
-      : builders[kind](THREE, kind, mergeGeometries);
+  function buildRig(kind, constructionKind) {
+    const model = constructionKind
+      ? buildingBuilders[constructionKind](THREE, (root, combine) => stageBuilding(THREE, root, constructionKind, combine))
+      : buildingBuilders[kind]?.(THREE) ?? builders[kind](THREE, kind, mergeGeometries);
+    if (isDiscipleKind(kind)) groupDiscipleParts(model.root);
     const assets = new Set();
     model.root.traverse((part) => {
       // Muzzle flashes emit light and should never cast shadows.
@@ -246,14 +298,15 @@ export function createKjExperiment() {
       },
     };
   }
-  function createInstance(kind) {
+  function createInstance(kind, constructionKind) {
     const container = new PIXI.Container();
     // The batch captures each pose before we reuse the scratch rig.
     // Wheel and tread travel live on the entity, outside the shared scratch rig.
-    const rig = shared.get(kind) ?? buildRig(kind);
+    const rig = shared.get(kind) ?? buildRig(kind, constructionKind);
     shared.set(kind, rig);
     const instance = {
       kjKind: kind,
+      building: !!constructionKind || Object.hasOwn(buildingBuilders, kind),
       model: rig.model,
       container,
       modelSize: span,

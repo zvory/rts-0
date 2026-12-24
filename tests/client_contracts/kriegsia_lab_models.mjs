@@ -14,6 +14,28 @@ for (const kind of FACTION_CATALOGS.kriegsia.units) {
   if (!infantry) assert.ok(modelScale[kind] > 0, kind + " has a calibrated stage");
 }
 
+// Check the material sent to the vehicle batches, including reuse across owners.
+for (const [kind, expected] of [
+  [KIND.MORTAR_TEAM, 0x66c5ab], [KIND.ANTI_TANK_GUN, 0x00674b],
+  [KIND.COMMAND_CAR, 0x66c5ab], [KIND.SCOUT_CAR, 0x009e73],
+]) {
+  const { build } = await import("../../client/src/renderer/kj_" + kind + ".js");
+  const model = build(T, kind, mergeGeometries);
+  model.update({ color: 0x0072b2 });
+  const materials = new Map();
+  model.root.traverse(node => {
+    if (node.isMesh) materials.set(node.material, node.material.color.getHex());
+  });
+  model.update({ color: 0x009e73 });
+  const changed = [...materials].filter(([mat, before]) => mat.color.getHex() !== before);
+  assert.deepEqual(changed.map(([mat]) => mat.color.getHex()), [expected], kind);
+  if (kind === KIND.MORTAR_TEAM) {
+    const slide = model.muzzle.parent;
+    assert.ok(slide.children.some(node => node.material === changed[0][0]),
+      "the recoiling tube carries team paint independently of the stationary yoke");
+  }
+}
+
 // A scratch model alternates two entities, one stopping as the other
 // starts moving. Every posed part must match a dedicated rig per entity.
 for (const kind of Object.keys(modelScale).filter(kind => kind !== KIND.TANK)) {
@@ -177,20 +199,54 @@ for (const [kind, weapon] of [
   }
   assert.ok(pose(1400).distanceTo(rest) < 1e-6, kind + " returns to rest");
 }
+// Count the full rig, including all articulated shoes and hidden flash parts.
+// Compare only the visible rest pose against the original model-space extents.
+for (const [kind, budget, original] of [
+  ["tank", 6100, [-20.38, -0.07, -34.66, 20.38, 36.63, 55.56]],
+  ["scout_car", 2800, [-10.87, 0, -20.94, 10.87, 20.48, 19.26]],
+  ["command_car", 3300, [-9.27, 0, -17.38, 9.27, 36.74, 16.43]],
+  ["mortar_team", 3200, [-8.69, -0.03, -18.38, 8.69, 21.64, 8.94]],
+  ["anti_tank_gun", 3400, [-17.16, -0.03, -23.76, 17.16, 16, 26.43]],
+  ["artillery", 3700, [-27.62, -0.01, -36.41, 27.62, 36.68, 42.46]],
+  ["worker", 1700, [-10.45, 0, -18.53, 10.39, 42.08, 12.81]],
+  ["scout_plane", 3500, [-36.97, -3.75, -28.45, 36.97, 8.27, 20.25]],
+]) {
+  const { build } = await import("../../client/src/renderer/kj_" + kind + ".js");
+  const model = build(T, kind, mergeGeometries);
+  model.update({ time: 0, fire: 0, color: 0xffffff });
+  model.root.updateMatrixWorld(true);
+  let triangles = 0;
+  model.root.traverse(node => {
+    if (!node.isMesh) return;
+    const count = node.geometry.index?.count ?? node.geometry.attributes.position.count;
+    triangles += count / 3 * (node.isInstancedMesh ? node.count : 1);
+  });
+  assert.ok(triangles <= budget, kind + " triangle count: " + triangles);
+  const bounds = new T.Box3();
+  model.root.traverseVisible(node => {
+    if (node.isMesh) bounds.expandByObject(node, true);
+  });
+  const extents = [...bounds.min.toArray(), ...bounds.max.toArray()];
+  assert.ok(extents.every((x, i) => Math.abs(x - original[i]) < 0.25), kind + " changed size at rest");
+}
 const rack = {};
 const launch = (count, now) => modelMotion(rack, { kind: KIND.ROCKET_LAUNCHER, rocketRackCount: count }, { now });
 assert.equal(launch(18, 0).fire, 0);
 assert.equal(launch(17, 10).fire, 1);
 assert.equal(launch(18, 900).fire, 0);
 const { build: buildRocketTruck } = await import("../../client/src/renderer/kj_rocket_launcher.js");
-const truck = buildRocketTruck(T);
+const truck = buildRocketTruck(T, KIND.ROCKET_LAUNCHER, mergeGeometries);
 const rounds = [];
 truck.root.traverse(part => {
-  if (part.isGroup && part.children.length === 6 && part.children.every(child => child.isMesh)) {
+  if (part.name === "round") {
+    assert.equal(part.children.length, 1);
+    assert.ok(part.children[0].isMesh);
     rounds.push(part);
   }
 });
 assert.equal(rounds.length, 18);
+assert.equal(new Set(rounds.map(round => round.children[0].geometry)).size, 1,
+  "all loaded rounds share a rigid shape");
 const launchOrder = rounds.toSorted((a, b) => b.position.z - a.position.z || a.position.x - b.position.x);
 for (let spent = 0; spent <= rounds.length; spent++) {
   truck.update({ rocketRackCount: rounds.length - spent });
@@ -200,26 +256,44 @@ for (let spent = 0; spent <= rounds.length; spent++) {
 }
 truck.update({ rocketRackCount: 18 });
 assert.ok(rounds.every(round => round.visible), "Rocket Truck reload restores every round");
+// Preserve the loaded silhouette's extents from before rigid consolidation,
+// including the tires on the road, cab mirrors, raised rack and bumper.
+truck.root.updateMatrixWorld(true);
+const truckBounds = new T.Box3();
+truck.root.traverseVisible(part => {
+  if (part.isMesh) truckBounds.expandByObject(part, true);
+});
+assert.ok(truckBounds.min.distanceTo(new T.Vector3(-11.3, 0, -29.04631)) < 0.001);
+assert.ok(truckBounds.max.distanceTo(new T.Vector3(11.3, 23.07096, 24.35)) < 0.001);
 
 const { ensureUnitModels } = await import("../../client/src/renderer/unit_model_loader.js");
-const { readExperimentalGraphicsEnabled } = await import("../../client/src/experimental_graphics_settings.js");
 const calls = [];
 const vehicles = async () => ({ createKjExperiment: () => calls.push("vehicles") });
 const infantry = async () => ({
   createRifleman3dExperiment: async launcher => calls.push(launcher ? "launcher" : "infantry"),
 });
-const load = (renderer, surface = "match", query = "") =>
-  ensureUnitModels(renderer, surface, new URLSearchParams(query), vehicles, infantry);
-const ordinary = { _experimentalGraphicsEnabled: readExperimentalGraphicsEnabled(null) };
+const load = (renderer, surface = "match") =>
+  ensureUnitModels(renderer, surface, vehicles, infantry);
+const ordinary = {  };
 await load(ordinary, "mapEditor");
-await load({ _experimentalGraphicsEnabled: false });
 assert.deepEqual(calls, []);
 await load(ordinary);
 await load(ordinary);
 assert.deepEqual(calls, ["vehicles", "infantry", "launcher"], "default match loads all models once");
-await load({ _experimentalGraphicsEnabled: true }, "match", "kj3d=0");
-await load({ _experimentalGraphicsEnabled: true }, "match", "rifleman3d=0");
-assert.deepEqual(calls.slice(3), ["infantry", "launcher", "vehicles"], "Lab families can be isolated");
+const failedImport = async () => { throw new Error("network down"); };
+await assert.rejects(ensureUnitModels({}, "match", failedImport, infantry),
+  {code: "modelLoadFailed", message: /3D unit and building models.*network down/});
+assert.equal(calls.length, 3, "no infantry initialization after a failed model import");
+await assert.rejects(ensureUnitModels({}, "match", vehicles, failedImport),
+  {code: "modelLoadFailed", message: /3D infantry models.*network down/});
+const partial = {};
+await assert.rejects(ensureUnitModels(partial, "match", vehicles, async () => ({
+  async createRifleman3dExperiment(launcher) {
+    if (launcher) throw new Error("decode failed");
+    return {};
+  },
+})), {code: "modelLoadFailed", message: /3D Panzerfaust models.*decode failed/});
+assert.ok(partial._rifleman3dExperiment, "the worker still owns loaded models for teardown");
 
 // Height from sole to crown (including headwear, excluding weapons) in the idle rigs.
 for (const [kind, height, relative] of [

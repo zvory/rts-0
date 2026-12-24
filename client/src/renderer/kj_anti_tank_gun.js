@@ -1,3 +1,6 @@
+import { carriageDamage } from "./vehicle_damage.js";
+import { unitTeamColor } from "./rigs/unit_team_color.js";
+import { carriageWheel } from "./kj_carriage_wheel.js";
 import { carriageReset, progress, bounce, breakCarriage } from "./kj_carriage_wreck.js";
 import { antiTankTrailAngle } from "./rigs/anti_tank_trails.js";
 
@@ -43,7 +46,7 @@ export function build(T, kind, mergeGeometries) {
     batches.get(parent)[Number(color === team)].push(geometry);
   }
   const box = (p, c, x, y, z, w, h, d, ...a) => add(p, new T.BoxGeometry(w, h, d), c, x, y, z, ...a);
-  const cyl = (p, c, x, y, z, r, h, axis = "y", r2 = r, n = 16) =>
+  const cyl = (p, c, x, y, z, r, h, axis = "y", r2 = r, n = 8) =>
     add(
       p,
       new T.CylinderGeometry(r2, r, h, n),
@@ -58,7 +61,7 @@ export function build(T, kind, mergeGeometries) {
   const ring = (p, c, x, y, z, r, t, axis = "x") =>
     add(
       p,
-      new T.TorusGeometry(r, t, 6, 24),
+      new T.TorusGeometry(r, t, 4, 12),
       c,
       x,
       y,
@@ -69,7 +72,7 @@ export function build(T, kind, mergeGeometries) {
   function bar(p, c, a, b, r) {
     const delta = new T.Vector3(...b).sub(new T.Vector3(...a));
     const midpoint = new T.Vector3(...a).addScaledVector(delta, 0.5);
-    const g = new T.CylinderGeometry(r, r, delta.length(), 10);
+    const g = new T.CylinderGeometry(r, r, delta.length(), 6);
     g.applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 1, 0), delta.normalize()));
     add(p, g, c, ...midpoint.toArray());
   }
@@ -91,27 +94,7 @@ export function build(T, kind, mergeGeometries) {
     wheels.push(wheel);
     wheel.scale.setScalar(R);
     const width = 0.48;
-    cyl(wheel, rubber, 0, 0, 0, 0.965, width, "x", 0.965, 32);
-    for (const face of [-1, 1]) {
-      const x = (face * width) / 2;
-      ring(wheel, rubber, x * 0.85, 0, 0, 0.795, 0.14);
-      cyl(wheel, steel, x, 0, 0, 0.65, 0.055, "x");
-      cyl(wheel, oil, x * 1.09, 0, 0, 0.57, 0.04, "x");
-      ring(wheel, edge, x * 1.16, 0, 0, 0.575, 0.029);
-    }
-    for (let i = 0; i < 26; i++) {
-      const a = (i * Math.PI) / 13;
-      box(wheel, 0x35353a, 0, 0.97 * Math.cos(a), 0.97 * Math.sin(a), width * 0.97, 0.06, 0.151, a, 0, 0.0);
-    }
-    const lip = s * width * 0.6;
-    for (let i = 0; i < 8; i++) {
-      const a = (i * Math.PI) / 4;
-      box(wheel, steel, lip, 0.4 * Math.cos(a), 0.4 * Math.sin(a), 0.055, 0.33, 0.093, a);
-      cyl(wheel, edge, lip + s * 0.07, 0.21 * Math.cos(a), 0.21 * Math.sin(a), 0.038, 0.09, "x", 0.038, 6);
-    }
-    cyl(wheel, team, lip, 0, 0, 0.305, 0.15, "x");
-    cyl(wheel, steel, lip + s * 0.095, 0, 0, 0.14, 0.095, "x");
-    cyl(wheel, edge, lip + s * 0.15, 0, 0, 0.075, 0.04, "x", 0.075, 6);
+    carriageWheel(wheel, s, width, { cyl, box, team, steel, oil, rubber, edge });
 
     const x = s * 0.63 * R;
     box(turn, team, x, -0.18 * R, 0, 0.33 * R, 0.84 * R, 0.87 * R);
@@ -159,7 +142,7 @@ export function build(T, kind, mergeGeometries) {
   cyl(slide, brass, 2, 2.45, -6.25, 0.36, 1.35, "x");
   const sleeve = 9;
   box(cradle, team, 0, -r * 1.42, 1, r * 3.7, r * 1.03, sleeve + R);
-  cyl(slide, steel, 0, 0, (length - 4.7) / 2, r * 1.14, length - 4.7, "z", r * 0.87, 24);
+  cyl(slide, steel, 0, 0, (length - 4.7) / 2, r * 1.14, length - 4.7, "z", r * 0.87, 12);
   cyl(slide, oil, 0, 0, sleeve * 0.35, r * 1.54, sleeve * 1.3, "z", r * 1.3);
   for (const z of [sleeve * 0.47, sleeve * 0.93]) cyl(slide, steel, 0, 0, z, r * 1.55, r * 0.84, "z");
   cyl(slide, edge, 0, 0, sleeve, r * 1.31, 0.23, "z");
@@ -179,7 +162,7 @@ export function build(T, kind, mergeGeometries) {
   // Twin baffles with open side ports and full-length top and bottom straps.
   const end = r * 1.46;
   for (const z of [length - 4.35, length - 2.34, length - 0.42]) {
-    cyl(slide, steel, 0, 0, z, end, 0.72, "z", end, 24);
+    cyl(slide, steel, 0, 0, z, end, 0.72, "z", end, 12);
     cyl(slide, black, 0, 0, z, end * 0.62, 0.75, "z");
   }
   for (const s of [-1, 1]) box(slide, steel, 0, s * 1.19, length - 2.36, 1.69, 0.58, 4.56);
@@ -204,10 +187,11 @@ export function build(T, kind, mergeGeometries) {
     });
   }
   batches.clear();
+  const damage = carriageDamage(T, frame, wheels, arms, R, trailLength);
   const reset = carriageReset(root, fixed);
 
   function update({
-    wreckMs,
+    wreckMs, wear, hitSide,
     time = 0,
     moving = false,
     setupProgress = moving ? 0 : 1,
@@ -217,7 +201,7 @@ export function build(T, kind, mergeGeometries) {
     color = 0x3869a1,
   }) {
     reset(wreckMs);
-    paint.color.setHex(color);
+    paint.color.setHex(unitTeamColor(color, kind));
     turn.rotation.y = aim;
     // The breech recoils first. Let the carriage tip up and land on its
     // tires, then ease the gun back into battery after the short skid.
@@ -251,6 +235,7 @@ export function build(T, kind, mergeGeometries) {
       arm.rotation.y = -s * yaw;
       arm.rotation.x = pitch;
     }
+    damage(wear, hitSide);
     if (wreckMs === undefined) return;
     breakCarriage(wreckMs, fixed, paint, flash, frame, wheels, arms, R);
     // Barrel jumps the rails and skids nose-first past the buckling mount.

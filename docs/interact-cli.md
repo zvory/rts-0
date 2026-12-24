@@ -476,8 +476,9 @@ whole-map view is more useful than the normal watcher camera.
 scene, issue a normal `order` if movement or direct fire is wanted, and then request 1–1,800 frames
 at an integer 10–60 FPS (one minute at 30 FPS). The command temporarily suspends the ordinary rAF loop, advances room
 time only through the existing 30 Hz `time step` operation, advances the client render clock to
-exact fractional milliseconds, and streams each PNG directly into FFmpeg instead of retaining the
-full sequence. It keeps at most six representative PNGs plus an H.264 MP4, contact sheet, and
+exact fractional milliseconds, and streams each PNG directly into FFmpeg. The Lab bridge
+encodes the render worker's RGBA for the acknowledged frame, bypassing browser screenshots.
+If the matching pixels are unavailable, the capture fails and removes partial output. It keeps at most six representative PNGs plus an H.264 MP4, contact sheet, and
 manifest under `target/interact/lab/<session-id>/fixed/`.
 
 Frame `i` uses `startTick + floor(i * 30 / outputFps)`. Thus 60 FPS intentionally renders each
@@ -655,23 +656,11 @@ same unit and rank choices as the human palette.
 
 Lab `record-start` also accepts `presentation:"normal"` to retain command-card and placement UI during gesture review. Default remains `clean`.
 
-## Experimental map tilt capture
+## Infantry review
 
-Start a fresh daemon with `RTS_INTERACT_MAP_TILT=35 node scripts/interact/cli.mjs lab open '{"map":"Chokes"}'`
-to capture the opt-in battlefield-plane prototype (0–45 degrees from top-down). The override
-also applies to game/dev-scenario launches. The standard experimental view is 55 degrees
-above ground: pass **35**, not 55, to this tilt-from-vertical override. Run `lab shutdown`
-before changing the angle.
-The HUD stays flat; all world artwork shares the tilted plane. See
-[the rendering contract](design/client-rendering.md#experimental-battlefield-tilt) for limitations.
-
-## Experimental infantry review
-
-Set `RTS_INTERACT_EXPERIMENTAL_GRAPHICS=1` before opening a fresh daemon to opt its
-browser into the real experimental-graphics preference and 55-degree camera. A shared
-Lab URL can use `rtsExperimentalGraphics=1` for the same startup opt-in (`0` opts out).
-This does not persist the setting or remove the in-match settings toggle.
+The battlefield camera uses [35 degrees of tilt](design/client-rendering.md#battlefield-tilt)
+from vertical. The HUD stays flat.
 
 Use `visualProfile:"infantry-animation-55"` (or the same `visualProfile` URL parameter)
 for a camera-only review view centered at world (2016,1900), framing scale1.8. It has
-no art, terrain or effect overrides, so the experimental preference selects the units.
+no art, terrain or effect overrides, so units use the same rendering as matches.

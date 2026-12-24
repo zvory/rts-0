@@ -1,3 +1,4 @@
+import { hullCoordinates } from "./vehicle_damage.js";
 import { machineGun } from "./kj_machine_gun.js";
 import { tankShadowMesh } from "./tank_shadow_mesh.js";
 import { tankBelt } from "./tank_tracks.js";
@@ -21,6 +22,7 @@ export function build(T, kind) {
     pi = Math.PI;
   const wheels = [];
   const skirts = [];
+  const radiators = [];
   const make = (parent, x = 0, y = 0, z = 0) => {
     const part = new T.Group();
     parent.add(part);
@@ -55,7 +57,7 @@ export function build(T, kind) {
   }
   const box = (part, c, x, y, z, w, h, d, ...angles) =>
     add(part, c, new T.BoxGeometry(w, h, d), x, y, z, ...angles);
-  function cyl(part, c, x, y, z, r, h, axis = "y", n = 14, rTop = r) {
+  function cyl(part, c, x, y, z, r, h, axis = "y", n = 8, rTop = r) {
     add(
       part,
       c,
@@ -107,15 +109,10 @@ export function build(T, kind) {
     wheels.push({ part, r, y, z });
     for (const s of sides) {
       const face = x + width / 2;
-      cyl(part, black, s * x, 0, 0, r * 0.94, width, "x", 20);
-      cyl(part, tire, s * x, 0, 0, r, width * 0.8, "x", 20);
+      cyl(part, tire, s * x, 0, 0, r, width, "x", 12);
       cyl(part, steel, s * face, 0, 0, r * 0.74, 0.055, "x");
       cyl(part, black, s * (face + 0.03), 0, 0, r * 0.56, 0.02, "x");
-      cyl(part, edge, s * (face + 0.05), 0, 0, r * 0.33, 0.06, "x", 8);
-      for (let i = 0; i < 5; i++) {
-        const a = (i * 2 * pi) / 5;
-        cyl(part, steel, s * (face + 0.05), Math.cos(a) * r * 0.46, Math.sin(a) * r * 0.46, 0.026, 0.035, "x", 6);
-      }
+      cyl(part, edge, s * (face + 0.05), 0, 0, r * 0.33, 0.06, "x");
     }
   }
   function lamp(x, y, z, r) {
@@ -127,15 +124,10 @@ export function build(T, kind) {
   box(chassis, black, 0, 0.642, 0, 2.82, 0.73, 5.12);
   // Pairs of track shoes share a transform across the drive axles.
   const shoe = new T.Group();
-  // Retain each pad's cross section to find the actual point of contact
-  // as the tread rolls and the gun traverses.
-  const pads = [
-    [0.7, 0, 0.09, 0.211, 0x383943],
-    [0.646, 0.059, 0.046, 0.064, steel],
-    [0.44, 0.064, 0.04, 0.13, 0x30303a],
-  ];
+  // One solid pad spans the former tread and raised strips. Keep the
+  // outer contact surface and the articulated belt's original pitch.
   for (const s of sides) {
-    for (const [width, y, height, depth, color] of pads) box(shoe, color, s * 1.426, y, 0, width, height, depth);
+    box(shoe, 0x383943, s * 1.426, 0.0195, 0, 0.7, 0.129, 2 * tankBelt.halfDepth);
   }
 
   // Tiger I candidate. Keep the running gear, ring and bore on the original rig.
@@ -145,6 +137,7 @@ export function build(T, kind) {
     // Four skirt panels and separate front mudguards.
     for (let i = 0; i < 4; i++) {
       const panel = make(hull, s * 1.74, 1.14, (i - 1.5) * 1.24);
+      panel.userData.hullPanel = true;
       skirts.push({ panel, rest: panel.position.clone(), s, i });
       box(panel, team, 0, 0, 0, 0.09, 0.39, 1.21, 0, 0, -s * 0.37);
     }
@@ -153,9 +146,12 @@ export function build(T, kind) {
     lamp(s * 1.36, 1.32, 2.79, 0.124);
     // Paired radiator grilles flanking a central engine cover.
     for (const z of [-2.42, -1.63]) {
+      const grille = make(hull, s * 1.055, 1.5, z);
+      grille.userData.hullPanel = true;
+      radiators.push({ grille, s, z });
       box(hull, black, s * 1.055, 1.5, z, 0.96, 0.05, 0.71);
       for (let i = -2; i <= 2; i++)
-        box(hull, steel, s * 1.055, 1.535, z + i * 0.129, 0.87, 0.045, 0.066, -0.3);
+        box(grille, steel, 0, 0.035, i * 0.129, 0.87, 0.045, 0.066, -0.3);
     }
     cyl(hull, shade, s * 0.83, 1.51, 2.09, 0.355, 0.06);
     cyl(hull, team, s * 0.83, 1.55, 2.09, 0.31, 0.05);
@@ -177,10 +173,6 @@ export function build(T, kind) {
   if (kind === "assembly") {
     cyl(hull, steel, 0, 1.57, 0.25, 1.17, 0.08, "y", 32);
     cyl(hull, black, 0, 1.616, 0.25, 0.95, 0.025, "y", 32);
-    for (let i = 0; i < 12; i++) {
-      const a = (i * Math.PI) / 6;
-      cyl(hull, edge, Math.sin(a) * 1.06, 1.634, 0.25 + Math.cos(a) * 1.06, 0.052, 0.055, "y", 6);
-    }
     box(hull, steel, 0, 1.645, 0.25, 0.12, 0.055, 1.86);
   }
   cyl(turret, shade, 0, 0.051, 0, 1.2, 0.127, "y", 24);
@@ -224,6 +216,8 @@ export function build(T, kind) {
       geo.setAttribute("position", new T.Float32BufferAttribute(positions, 3));
       geo.setAttribute("color", new T.Float32BufferAttribute(colors, 3));
       geo.computeVertexNormals();
+      if (part === turret) hullCoordinates(T, geo, part, turret, 1.25, 1.45, .51, true);
+      else if (part !== shoe) hullCoordinates(T, geo, part, hull, 1.8, 3, 1.18);
       part.add(new T.Mesh(geo, mat));
     }
   }
@@ -251,7 +245,7 @@ export function build(T, kind) {
       if (boundaryOnly && !tracks.boundary[i]) continue;
       const angle = Math.max(0, u - straight) / radius;
       // Keep the edge of each rigid pad above ground as it rounds the wheel.
-      const contact = 0.084 * Math.abs(Math.cos(angle)) + 0.065 * Math.sin(angle);
+      const contact = 0.084 * Math.abs(Math.cos(angle)) + tankBelt.halfDepth * Math.sin(angle);
       const y = Math.max(contact, 0.481 + side * radius * Math.cos(angle));
       const z = side * (Math.min(u, straight) - straight / 2 + radius * Math.sin(angle));
       step.makeRotationX(angle + (side < 0 ? pi : 0)).setPosition(0, y, z);
@@ -382,6 +376,22 @@ export function build(T, kind) {
     }
   }
   const inverseHull = new T.Quaternion();
+  // The shared rig is posed repeatedly. Adjacent rows with the same
+  // damage reuse the panel pose, including the common intact case.
+  let lastDamage = null;
+  function posePanels(wear, hitSide) {
+    for (const { panel, s, i } of skirts) {
+      const severity = s === hitSide ? wear : 0;
+      panel.visible = !(severity >= 2 && i === 1 || severity >= 3 && i === 3);
+      panel.rotation.x = severity >= 2 && i === 0 ? -.25 : 0;
+      panel.rotation.z = severity >= 3 && i === 2 ? s * .82 : 0;
+    }
+    for (const { grille, s, z } of radiators) {
+      const bend = s === hitSide && z < -2 ? Math.max(0, wear - 1) : 0;
+      grille.position.y = 1.5 + bend * .19;
+      grille.rotation.set(bend * .37, s * bend * .21, s * bend * .14);
+    }
+  }
   function update({
     time = 0,
     wheelTravel = 0,
@@ -400,8 +410,17 @@ export function build(T, kind) {
     wreckMs,
     wreckVariant = 0,
     quietWreck = false,
+    wear = 0, hitSide = 1,
   }) {
-    if (wrecked) resetWreck();
+    if (wrecked) {
+      resetWreck();
+      lastDamage = null;
+    }
+    const damage = wear < 2 ? 0 : hitSide * wear;
+    if (damage !== lastDamage) {
+      posePanels(wear, hitSide);
+      lastDamage = damage;
+    }
     wrecked = Number.isFinite(wreckMs);
     paints.color.setHex(color);
     turret.rotation.y = aim;
@@ -436,5 +455,5 @@ export function build(T, kind) {
   }
   const projectedCasters = () => tankShadowMesh(T, chassis, hull, turret, gun);
   const pintleHeight = scale * (turret.position.y + pintle.position.y + mg.flash.position.y * pintle.scale.y);
-  return { root, update, projectedCasters, muzzle: flash, pintleMuzzle: mg.flash, pintleHeight };
+  return { root, lights: [hull, 1.36, 1.32, 2.90], update, projectedCasters, muzzle: flash, pintleMuzzle: mg.flash, pintleHeight };
 }

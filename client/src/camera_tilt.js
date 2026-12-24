@@ -1,4 +1,4 @@
-// Experimental ground-plane homography. Angle is degrees away from top-down.
+// Ground-plane homography. Angle is degrees away from top-down.
 export function mapTiltDegrees(value) {
   const number = Number(value);
   return Number.isFinite(number) ? Math.max(0, Math.min(45, number)) : 0;

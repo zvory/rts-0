@@ -10,8 +10,7 @@ The accepted editable 3D model remains unchanged in
 Open `/lab?scenario=anti-tank-pair-candidate&visualProfile=anti-tank-pair`.
 For a direct geometric comparison at identical anchors and scale, use the
 `anti-tank-model-camera` visual profile. Both explicitly set the terrain camera
-to 35 degrees from vertical, or 55 degrees above ground, independent of the
-Experimental Graphics preference. Other normal-match settings retain their behavior.
+to 35 degrees from vertical, or 55 degrees above ground.
 
 ## Recoil construction
 

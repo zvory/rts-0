@@ -23,6 +23,8 @@ pub(super) fn cache_test_start_payload() -> StartPayload {
             terrain: vec![terrain::GRASS; 8 * 8],
             elevation: vec![0; 8 * 8],
             sun: None,
+            night: false,
+            moon_direction: rts_contract::default_moon_direction(),
             resources: vec![ResourceNode {
                 golden: false,
                 id: 10,

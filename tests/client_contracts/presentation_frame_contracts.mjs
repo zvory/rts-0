@@ -1,7 +1,7 @@
 // Renderer-neutral presentation-frame contracts imported by ../client_contracts.mjs.
 
 import { assert } from "./assertions.mjs";
-import { runMatchCaptureFrame } from "../../client/src/frame_recovery.js";
+import { runMatchBenchmarkFrame, runMatchCaptureFrame } from "../../client/src/frame_recovery.js";
 import { renderFixedCaptureFrame } from "../../client/src/match_fixed_capture.js";
 import {
   PresentationFrameAssembler,
@@ -49,6 +49,7 @@ const map = {
   terrain: new Uint8Array([0, 1, 2, 3]),
   elevation: new Uint8Array([0, 2, 4, 1]),
   sun: { azimuthDegrees: 315, elevationDegrees: 12, warmth: 75 },
+  night: true, moonDirection: 0,
   resources: [{ id: 90, kind: "steel", x: 16, y: 16, remaining: 1200 }],
   concealmentTiles: [{ x: 1, y: 1 }, { x: 1, y: 1 }, { x: 3, y: 3 }],
 };
@@ -255,6 +256,7 @@ assert(frame.diagnosticsContext.droppedRecords === 1, "one malformed entity is d
 assert(frame.layers.belowFogIntel.length === 1, "a malformed entity does not prevent later records from assembling");
 assert(frame.visible.revision === 4 && frame.explored.revision === 7, "fog snapshots use post-update revisions");
 assert(frame.staticMapRevision === assembler.staticMap.revision, "dynamic frames reference the separately versioned static map");
+assert(assembler.staticMap.night && assembler.staticMap.moonDirection === 0, "static map retains a northern moon");
 assert(assembler.staticMap.widthPx === 64 && assembler.staticMap.heightPx === 64, "static map dimensions are world pixels");
 assert(assembler.staticMap.elevation.values.join(",") === "0,2,4,1", "static map retains authoritative elevation");
 assert(Object.isFrozen(assembler.staticMap.sun) && assembler.staticMap.sun.warmth === 75,
@@ -328,6 +330,8 @@ assert(gridSnapshotValue(oldStaticMap.terrain, 0) === 0, "reset does not mutate 
 
 const rematchAssembler = new PresentationFrameAssembler({ map: { width: 1, height: 1, tileSize: 16, terrain: [0] } });
 assert(rematchAssembler.staticMap !== assembler.staticMap, "a rematch owns a fresh static presentation object");
+assert(rematchAssembler.staticMap.night === false && rematchAssembler.staticMap.moonDirection === 315,
+  "legacy maps and rematches default to daylight with a northwest moon");
 assert(rematchAssembler.staticMap.sun?.azimuthDegrees === 224
   && rematchAssembler.staticMap.sun?.elevationDegrees === 45
   && rematchAssembler.staticMap.sun?.warmth === 23
@@ -459,6 +463,18 @@ assertThrows(() => createGridSnapshot({ revision: 0, width: 2, height: 2, source
   const fixed = await renderFixedCaptureFrame(match, 724);
   assert(fixed.rendererFrame === match.presentationFrame.frameId && fixed.rendererFrame !== 999,
     "fixed capture awaits and returns the public acknowledged frame id instead of a renderer-private counter");
+  match.captureClock = null;
+  const badgeCounts = [];
+  match.health = { noteFrameGap() {}, refreshLatency() {}, publish(count) { badgeCounts.push(count); } };
+  match.camera.update = () => {};
+  match.input.update = () => {};
+  outcomeStatus = PRESENTATION_OUTCOME.SUPERSEDED;
+  await runMatchBenchmarkFrame(match, 726);
+  outcomeStatus = PRESENTATION_OUTCOME.PRESENTED;
+  await runMatchBenchmarkFrame(match, 728);
+  await runMatchBenchmarkFrame(match, 730);
+  assert(badgeCounts.join(",") === "2,2,3",
+    "the live badge samples only acknowledged presentations, excluding failures and superseded work");
   terminalRendererFailure = true;
   outcomeStatus = PRESENTATION_OUTCOME.FAILED;
   await runMatchCaptureFrame(match, 732);

@@ -18,7 +18,7 @@ export class FlashMask {
     });
   }
 
-  create(source, model, palette, stride) {
+  create(source, model, palette, stride, key = source) {
     const P = this.P;
     const buffer = new P.Buffer({ data: new Float32Array((stride + 4) * 16),
       usage: P.BufferUsage.VERTEX | P.BufferUsage.COPY_DST, shrinkToFit: false });
@@ -34,34 +34,52 @@ export class FlashMask {
     const mesh = new P.Mesh({ geometry, shader: this.shader(model, palette) });
     this.container.addChild(mesh);
     const batch = { buffer, mesh };
-    this.batches.set(source, batch);
+    this.batches.set(key, batch);
     return batch;
   }
 
-  submit(source, model, palette = null) {
+  // A model's parts share their ground origin. Cache only this draw's
+  // projections, checking both coordinates even when units line up.
+  projections(x, y, shared) {
+    const cache = shared && this.byX;
+    const cached = cache && cache.get(x);
+    if (cached && cached.y === y) return cached.hits;
+    let first, second, best = 0.015, next = 0.015;
+    for (const light of this.lights) {
+      const r2 = (x - light.x) ** 2 + (y - light.y) ** 2;
+      if (r2 < 1 || r2 >= light.radius2) continue;
+      const strength = light.alpha * (1 - r2 / light.radius2);
+      if (strength > best) {
+        next = best; second = first; best = strength; first = light;
+      } else if (strength > next) {
+        next = strength; second = light;
+      }
+    }
+    const hits = first ? [] : null;
+    // Opaque mask writes leave the strongest light on top.
+    for (let k = second ? 1 : 0; first && k >= 0; k--) {
+      const light = k ? second : first;
+      const scale = LENGTH_PER_HEIGHT / Math.hypot(x - light.x, y - light.y);
+      hits.push({ dx: (x - light.x) * scale, dy: (y - light.y) * scale, strength: k ? next : best });
+    }
+    if (cache) cache.set(x, { y, hits });
+    return hits;
+  }
+
+  submit(source, model, palette = null, rows = null) {
     const origin = source.attributes[model ? "aGround" : "aInstanceOrigin"];
     const data = origin.buffer.data, stride = origin.stride / 4;
-    let batch = this.batches.get(source), offset = 0;
-    for (let i = 0; i < source.instanceCount; i++) {
+    const key = rows ?? source;
+    let batch = this.batches.get(key), offset = 0;
+    const count = rows?.length ?? source.instanceCount;
+    for (let row = 0; row < count; row++) {
+      const i = rows ? rows[row] : row;
       const start = stride * i, base = start + origin.offset / 4;
       const x = data[base], y = data[base + 1];
-      let first, second, best = 0.015, next = 0.015;
-      for (const light of this.lights) {
-        const r2 = (x - light.x) ** 2 + (y - light.y) ** 2;
-        if (r2 < 1 || r2 >= light.radius2) continue;
-        const strength = light.alpha * (1 - r2 / light.radius2);
-        if (strength > best) {
-          next = best; second = first; best = strength; first = light;
-        } else if (strength > next) {
-          next = strength; second = light;
-        }
-      }
-      if (!first) continue;
-      batch ??= this.create(source, model, palette, stride);
-      // Opaque mask writes prevent overlapping triangles darkening the body.
-      for (let k = second ? 1 : 0; k >= 0; k--) {
-        const light = k ? second : first;
-        const scale = LENGTH_PER_HEIGHT / Math.hypot(x - light.x, y - light.y);
+      const hits = this.projections(x, y, model === true);
+      if (!hits) continue;
+      batch ??= this.create(source, model, palette, stride, key);
+      for (const hit of hits) {
         let out = batch.buffer.data;
         if (offset === out.length) {
           out = new Float32Array(offset * 2);
@@ -70,9 +88,9 @@ export class FlashMask {
         }
         out.set(data.subarray(start, start + stride), offset);
         offset += stride;
-        out[offset++] = (x - light.x) * scale;
-        out[offset++] = (y - light.y) * scale;
-        out[offset++] = k ? next : best;
+        out[offset++] = hit.dx;
+        out[offset++] = hit.dy;
+        out[offset++] = hit.strength;
         out[offset++] = i;
       }
     }
@@ -93,12 +111,15 @@ export class FlashMask {
         alpha: PEAK_OPACITY * (1 - t) });
     }
     if (!this.lights.length) return;
+    this.byX = new Map();
     this.active = false;
     for (const { mesh } of this.batches.values()) mesh.visible = false;
     this.submit(layer.unitGeometry, false);
     const batches = layer.modelBatches;
     if (batches) {
-      for (const { mesh } of batches.parts.values()) if (mesh.visible) this.submit(mesh.geometry, true);
+      for (const { batch, rows } of batches.parts.values()) {
+        if (batch.mesh.visible) this.submit(batch.mesh.geometry, true, null, rows);
+      }
       for (const group of batches.rigs.values()) for (const { mesh, clip, source } of group) {
         if (mesh.visible) this.submit(mesh.geometry, clip ? "clip" : "rig", source);
       }

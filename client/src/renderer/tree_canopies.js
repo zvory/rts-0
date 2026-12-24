@@ -1,3 +1,4 @@
+import { FOREST_PARALLAX } from "./forest_fit.js";
 import { ModelPage } from "./model_pixels.js";
 import { visibleSheet } from "./map_tilt.js";
 import { applyWorldYDepth } from "./world_y_depth.js";
@@ -9,7 +10,7 @@ const PAGE_LIMIT = 2048;
 
 // Project each elevated corner back to the virtual ground sheet along its camera ray.
 // Off-axis displacement is relative to the centre of the doubled sheet, not the HUD.
-function project(model, x, y, scale, view) {
+function project(model, x, y, scale, view, parallax) {
   let left = 0, right = 0, top = 0, bottom = 0;
   const planes = model.cards.map(card => {
     const [cx, cy, cz] = card.center;
@@ -19,7 +20,7 @@ function project(model, x, y, scale, view) {
       const dz = cz + (card.horizontal ? v * card.height : 0);
       const h = (cy - (card.horizontal ? 0 : v * card.height)) * scale;
       // Keep geometry finite when the viewport is briefly very short during resize.
-      const t = Math.min(.9, h * view.depth);
+      const t = Math.min(.9, h * view.depth * parallax);
       const px = ((dx * cos - dz * sin) * scale + x * t) / (1 - t);
       const py = ((dx * sin + dz * cos) * scale - h * view.tangent + y * t) / (1 - t);
       points.push(px, py);
@@ -87,10 +88,11 @@ export class TreeCanopies {
       if (!instance.treeVariantKey) continue;
       if (instance.canopySprite) instance.canopySprite.visible = false;
       if (!instance.inView) continue;
-      const { record, variation, treeVariantKey } = instance;
+      const record = instance.forestRoot ?? instance.record;
+      const { variation, treeVariantKey } = instance;
       const { model, texture } = this.shadows.tiltedModel(treeVariantKey);
       const projection = project(model, record.x + (world.x - width) / zoom,
-        record.y + (world.y - height) / zoom, variation, view);
+        record.y + (world.y - height) / zoom, variation, view, instance.forestRoot ? FOREST_PARALLAX : 1);
       if (projection) batch.push({ instance, texture, ...projection });
     }
     if (batch.length) this.draw(app.renderer, batch);
@@ -147,8 +149,9 @@ export class TreeCanopies {
         sprite.texture = view;
         sprite.scale.set(1 / density);
         sprite.anchor.set((1 - left * density) / stride, (1 - top * density) / stride);
-        sprite.position.set(instance.record.x, instance.record.y);
-        applyWorldYDepth(sprite, instance.record);
+        const root = instance.forestRoot ?? instance.record;
+        sprite.position.set(root.x, root.y);
+        applyWorldYDepth(sprite, root);
       }
       renderer.render({ container: this.root, target: this.page.target, clear: true });
     } finally {

@@ -46,7 +46,7 @@ function runMatchFrame(match, now, { capture = false } = {}) {
   match.lastFrame = now;
   try {
     if (!capture && Number.isFinite(frameGapMs) && frameGapMs >= 0) {
-      time("match.healthFrameGap", () => match.health.noteFrameGap(frameGapMs, now));
+      time("match.healthFrameGap", () => match.health.noteFrameGap(frameGapMs));
     }
     if (!capture) time("match.latencyRefresh", () => match.health.refreshLatency());
 
@@ -173,7 +173,6 @@ function runMatchFrame(match, now, { capture = false } = {}) {
     );
 
     const selectionScene = time("match.selectionScene", () => buildSelectionScene({
-      experimentalGraphicsEnabled: match.state.experimentalGraphicsEnabled === true,
       entities: frameViews.interpolatedEntities,
       rememberedEntities: match.state.rememberedBuildings,
       preparedEntities: frameViews.preparedEntities,
@@ -194,7 +193,8 @@ function runMatchFrame(match, now, { capture = false } = {}) {
         error,
       });
     }
-    const presentation = presentationCoordinatorFor(match).submit({
+    const coordinator = presentationCoordinatorFor(match);
+    const presentation = coordinator.submit({
       frame: presentationFrame,
       selectionScene,
       submission,
@@ -204,7 +204,7 @@ function runMatchFrame(match, now, { capture = false } = {}) {
     time("match.minimap", () => match.minimap.render(frameViews, { profiler: match.frameProfiler }));
     match.aiUi?.update();
     time("match.observerAnalysis", () => match.observerDiagnostics?.update(frameViews, { profiler: match.frameProfiler }));
-    if (!capture) time("match.healthPublish", () => match.health.publish());
+    if (!capture) time("match.healthPublish", () => match.health.publish(coordinator.displayedFrameCount));
     return presentation;
   } finally {
     const frameSummary = match.frameProfiler?.endFrame({ context: collectMatchFrameContext(match) });

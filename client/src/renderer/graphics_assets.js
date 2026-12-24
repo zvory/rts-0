@@ -1,0 +1,24 @@
+export async function ensureGraphicsAssets() {
+  this._loadLiveFrameStrips();
+  this._loadBuildingPngRigAtlases();
+  // A completed load may register another texture. Drain all pending assets
+  // under one deadline, allowing optional art to fall back on failure.
+  let timeout;
+  const deadline = new Promise((_, reject) => {
+    timeout = setTimeout(() => {
+      const pending = this.startupAssetReadiness().pendingAssets.map(asset => asset.id);
+      reject(new Error(`Graphics assets did not become ready within 15 seconds: ${pending.join(", ")}`));
+    }, 15_000);
+  });
+  try {
+    while (true) {
+      const { ready, failedAssets, pendingAssets } = this.startupAssetReadiness();
+      const failed = failedAssets[0];
+      if (failed) throw new Error(`Graphics asset ${failed.id} failed: ${failed.message}`);
+      if (ready) return;
+      await Promise.race([Promise.all(pendingAssets.map(asset => asset.promise)), deadline]);
+    }
+  } finally {
+    clearTimeout(timeout);
+  }
+}

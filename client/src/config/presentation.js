@@ -4,6 +4,17 @@
 import { KIND, TERRAIN } from "../protocol.js";
 import { entityBodyRadius } from "./rules_mirror.js";
 
+// Visual contact bounds for ground vehicles, independent of collision clearance.
+export const VEHICLE_HULLS = Object.freeze({
+  [KIND.TANK]: { length: 65, width: 38 },
+  [KIND.SCOUT_CAR]: { length: 44, width: 23 },
+  [KIND.COMMAND_CAR]: { length: 39, width: 20 },
+  [KIND.ROCKET_LAUNCHER]: { length: 55, width: 26.4 },
+  [KIND.ANTI_TANK_GUN]: { length: 42, width: 24 },
+  [KIND.ARTILLERY]: { length: 38, width: 22 },
+  [KIND.MORTAR_TEAM]: { length: 50.4, width: 28.8, deployedYaw: Math.PI / 4 - Math.PI * .22 },
+});
+
 // Approved readability enlargement; physical radii are mirrored separately in STATS.
 export const DIRECTIONAL_INFANTRY_SIZE_MULTIPLIER = 1.1;
 
@@ -152,7 +163,7 @@ export const MINIMAP_FOG_EXPLORED_ALPHA = 0.48;
 export const MINIMAP_FOG_UNEXPLORED_ALPHA = 0.8;
 
 export const CAMERA = Object.freeze({
-  experimentalMapTilt: 35, // Degrees from vertical: 55 degrees above the ground.
+  mapTilt: 35, // Degrees from vertical: 55 degrees above the ground.
   minZoom: 0.4,
   maxZoom: 2.0,
   labMaxZoom: 8.0,
@@ -179,5 +190,16 @@ export const DEFAULT_MAP_SUN = Object.freeze({
   warmth: 23,
 });
 
+// Compass degrees clockwise from map north. Keep in sync with rts_contract.
+export const DEFAULT_MOON_DIRECTION = 315;
+
+export function validateMapNight({ night, moonDirection }) {
+  if (night !== undefined && typeof night !== "boolean") throw new TypeError("night must be boolean");
+  if (moonDirection !== undefined &&
+      (!Number.isInteger(moonDirection) || moonDirection < 0 || moonDirection > 359)) {
+    throw new RangeError("moonDirection must be an integer between 0 and 359");
+  }
+}
+
 // Approved shallow depth, in unscaled upright body pixels.
-export const EXPERIMENTAL_RIFLEMAN_TRENCH = Object.freeze({ sinkPx: 15, clipY: 4, scale: 0.85 });
+export const INFANTRY_TRENCH = Object.freeze({ sinkPx: 15, clipY: 4, scale: 0.85 });

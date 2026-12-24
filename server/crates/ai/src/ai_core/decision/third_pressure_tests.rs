@@ -954,6 +954,8 @@ fn open_analysis() -> AiMapAnalysis {
             tile_size: config::TILE_SIZE,
             elevation: vec![0; tiles],
             sun: None,
+            night: false,
+            moon_direction: rts_contract::default_moon_direction(),
             terrain: vec![terrain::GRASS; tiles],
             resources: Vec::new(),
             doodads: Vec::new(),

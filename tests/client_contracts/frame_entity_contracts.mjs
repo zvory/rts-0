@@ -170,13 +170,29 @@ import { GameState } from "../../client/src/state.js";
   assert(health.metrics().issues.jitter.count === 1, "snapshot jitter issue count increments");
   assert(health.reportStats.jitterSamples === 1, "jitter samples feed net report stats");
 
-  health.noteFrameGap(16, 1000);
-  health.noteFrameGap(16, 1016);
-  assert(health.metrics().fps === 62.5, "MatchHealth records live FPS from the latest frame gap");
-  assert(health.metrics().fpsOneMinute === 62.5, "MatchHealth records rolling one-minute FPS");
-  health.noteFrameGap(32, 62017);
-  assert(health.metrics().fps === 31.25, "live FPS follows the latest frame");
-  assert(health.metrics().fpsOneMinute === 31.25, "one-minute FPS prunes stale frame samples");
+  health.publish(0, 0);
+  assert(badgePayload.fps === null && badgePayload.fpsOneMinute === null, "no rate before elapsed time");
+  for (let i = 1; i <= 120; i++) {
+    health.noteFrameGap(1000 / 120);
+    health.publish(Math.floor(i / 6), i * 1000 / 120);
+  }
+  assert(health.reportStats.frameCount === 120, "host callback cadence remains available for reports");
+  assert(badgePayload.fps === 20 && badgePayload.fpsOneMinute === 20,
+    "the badge counts 20 renderer completions despite 120 host callbacks");
+  health.resetReportStats(1000);
+  health.publish(20, 2000);
+  assert(badgePayload.fps === 0 && badgePayload.fpsOneMinute === 10,
+    "a stalled renderer ages out of live FPS while minute history survives a report reset");
+  health.publish(20, 61000);
+  assert(badgePayload.fpsOneMinute === 0, "minute rates exclude completions at the cutoff");
+  health.publish(50, 62000);
+  assert(badgePayload.fps === 30 && badgePayload.fpsOneMinute === 0.5,
+    "the two windows count the same new completions over different intervals");
+  health.resetPresentationRates();
+  health.publish(350, 63000);
+  health.publish(356, 63500);
+  assert(badgePayload.fps === 12 && badgePayload.fpsOneMinute === 12,
+    "resuming after fixed capture ignores presentations from the offline clock");
 
   let now = 187;
   for (let i = 0; i < 8; i += 1) {

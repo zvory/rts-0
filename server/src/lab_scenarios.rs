@@ -680,7 +680,7 @@ mod tests {
     use super::*;
     use crate::protocol::Event;
     use crate::tools::hellhole_spec::{
-        fixed_roster_composition, INITIAL_ENTITY_COUNT, SCATTERED_TANK_TRAP_COUNT,
+        fixed_roster_composition, INITIAL_ENTITY_COUNT, MINING_OWNER, SCATTERED_TANK_TRAP_COUNT,
         SHUTTLE_UNIT_COUNT,
     };
     use std::collections::BTreeMap;
@@ -1093,7 +1093,7 @@ mod tests {
             .iter()
             .filter(|entity| {
                 (entity.owner == 1 || entity.owner == 2)
-                    && entity.kind != "scout_plane"
+                    && !matches!(entity.kind.as_str(), "rocket_launcher" | "mortar_team")
                     && entity.kind != "tank_trap"
             })
             .filter(|entity| {
@@ -1138,6 +1138,27 @@ mod tests {
                 "non-shuttle player {player_id} must remain fully packed into the central scrum"
             );
         }
+        for entity in snapshot
+            .entities
+            .iter()
+            .filter(|e| matches!(e.owner, 1 | 2))
+        {
+            let distance = match entity.kind.as_str() {
+                "mortar_team" => 12.0,
+                "rocket_launcher" => 17.0,
+                _ => continue,
+            };
+            let side = if entity.owner == 1 { -1.0 } else { 1.0 };
+            assert_eq!(entity.x, 2016.0 + side * distance * 32.0);
+        }
+        assert_eq!(
+            snapshot
+                .entities
+                .iter()
+                .filter(|e| e.kind == "barbed_wire")
+                .count(),
+            8
+        );
         let tank_traps: Vec<_> = snapshot
             .entities
             .iter()
@@ -1201,7 +1222,7 @@ mod tests {
             .iter()
             .map(|player| (player.id, player.supply_used))
             .collect();
-        assert_eq!(supply, vec![(1, 228), (2, 228), (3, 228), (4, 228)]);
+        assert_eq!(supply, vec![(1, 218), (2, 218), (3, 218), (4, 218)]);
 
         let mut expected_counts = BTreeMap::from([
             ("barracks".to_string(), 1),
@@ -1210,6 +1231,7 @@ mod tests {
             ("factory".to_string(), 1),
             ("engineering_complex".to_string(), 1),
             ("steelworks".to_string(), 1),
+            ("training_centre".to_string(), 1),
         ]);
         for kind in fixed_roster_composition() {
             *expected_counts
@@ -1228,9 +1250,15 @@ mod tests {
         }
         assert_eq!(counts_by_owner.len(), 4);
         for player_id in 1..=4 {
+            let mut expected = expected_counts.clone();
+            if player_id == MINING_OWNER {
+                expected.insert("resource_depot".to_string(), 7);
+                expected.insert("steel_mine".to_string(), 72);
+                expected.insert("pump_jack".to_string(), 18);
+            }
             assert_eq!(
                 counts_by_owner.get(&player_id),
-                Some(&expected_counts),
+                Some(&expected),
                 "player {player_id} hellhole composition drifted"
             );
         }

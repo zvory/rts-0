@@ -1,3 +1,4 @@
+import { compatibilityState } from "../../client/src/renderer/worker_rehydration.js";
 import { assert } from "./assertions.mjs";
 import { Camera } from "../../client/src/camera.js";
 import { PresentationFrameAssembler } from "../../client/src/presentation/frame.js";
@@ -11,21 +12,24 @@ const priorStatsDescriptor = Object.getOwnPropertyDescriptor(globalThis, "__rtsR
 const priorControl = globalThis.__rtsRenderWorkerControl;
 globalThis.requestAnimationFrame = (callback) => { callback(10); return 1; };
 
+async function requiredModelFailureContract() {
+  const { adapter, worker, canvas } = createFixture();
+  try {
+    const ready = adapter._initialize(canvas, { widthCssPx: 640, heightCssPx: 480, dpr: 1 });
+    worker.emit(response(RENDER_WORKER_RESPONSE.FAILED, 1, {
+      frameId: 0, code: "modelLoadFailed", message: "Required 3D infantry models failed to load.",
+    }));
+    const failure = await ready.catch(error => error);
+    assert(failure?.code === "modelLoadFailed" && failure.message.includes("infantry"),
+      "model failures reject startup and preserve the reason for the app");
+  } finally {
+    adapter.destroy();
+  }
+}
+
 async function queueAndLifecycleContracts() {
   const fixture = createFixture({ gpuShadowTiming: true });
   const { adapter, worker, canvas, root, assembler } = fixture;
-  adapter.setProjectedUnitShadowsEnabled(true);
-  assert(worker.messages.at(-1).type === "presentationPreferences"
-    && worker.messages.at(-1).payload.projectedUnitShadowsEnabled === true,
-  "projected unit-shadow preference crosses the worker control boundary immediately");
-  adapter.setExperimentalGraphicsEnabled(true);
-  adapter.setProjectedUnitShadowsEnabled(false);
-  assert(worker.messages.at(-1).payload.experimentalGraphicsEnabled === true,
-    "changing shadows preserves experimental graphics");
-  adapter.setExperimentalGraphicsEnabled(false);
-  assert(worker.messages.at(-1).payload.projectedUnitShadowsEnabled === false,
-    "changing experimental graphics preserves the shadow preference");
-  adapter.setProjectedUnitShadowsEnabled(true);
   const frame1 = assemble(assembler, 1);
   const frame2 = assemble(assembler, 2);
   const frame3 = assemble(assembler, 3);
@@ -108,6 +112,10 @@ async function queueAndLifecycleContracts() {
   const nextCapture = adapter.render(frame7);
   worker.present(frame7);
   assert((await nextCapture.settled).status === PRESENTATION_OUTCOME.PRESENTED);
+  adapter.enterFixedCapture();
+  await assertRejects(adapter.readPresentedPixels(frame7.frameId),
+    "fixed capture cannot substitute a later WebGL read when the exact frame is missing");
+  adapter.exitFixedCapture();
   const controller = new AbortController();
   const abandonedPixels = adapter.readPresentedPixels(frame7.frameId, { signal: controller.signal });
   const captureRequest = worker.messages.at(-1).payload;
@@ -138,8 +146,9 @@ async function independentTankRecoilContracts() {
   const tankFrame = { ...frame, layers: { ...frame.layers,
     groundUnit: [{ type: "entity", id: 5, kind: "tank" }] } };
   const submission = adapter.render(tankFrame);
-  const pose = worker.frameMessages()[0].payload.frame.pixiCompatibility.poses.find((entry) => entry.id === 5);
-  assert(pose.recoil === 0.7 && pose.coaxRecoil === 0.4 && pose.recoilPhase === 0.2 && pose.coaxRecoilPhase === 0.6,
+  const pose = compatibilityState(worker.frameMessages()[0].payload.frame.pixiCompatibility);
+  assert(pose.weaponRecoil(5) === 0.7 && pose.weaponRecoil(5, "tank", 0, "tank_coax") === 0.4
+    && pose.weaponRecoilPhase(5) === 0.2 && pose.weaponRecoilPhase(5, "tank", 0, "tank_coax") === 0.6,
     "worker transfer snapshots independent cannon and machine gun recoil in the same frame");
   worker.present(tankFrame);
   await submission.settled;
@@ -526,7 +535,7 @@ async function lazyDiagnosticsContracts() {
   }
 }
 
-function createFixture({ surface = "match", gpuShadowTiming = false, experimentalGraphicsEnabled = false } = {}) {
+function createFixture({ surface = "match", gpuShadowTiming = false } = {}) {
   const map = { width: 2, height: 2, tileSize: 32, terrain: [0, 1, 2, 3], resources: [] };
   const assembler = new PresentationFrameAssembler({ map });
   const worker = new FakeWorker();
@@ -559,7 +568,7 @@ function createFixture({ surface = "match", gpuShadowTiming = false, experimenta
       weaponRecoilPhase: (id, kind, now, weaponKind) => weaponKind === "tank_coax" ? 0.6 : 0.2 }),
     staticMap: () => assembler.staticMap,
     renderIncident: (incident) => incidents.push(incident),
-  }, { surface, gpuShadowTiming, experimentalGraphicsEnabled });
+  }, { surface, gpuShadowTiming });
   return { adapter, worker, canvas, root, assembler, map, incidents };
 }
 
@@ -590,7 +599,14 @@ class FakeWorker {
   }
   addEventListener(type, listener) { this.listeners.set(type, listener); }
   removeEventListener(type, listener) { if (this.listeners.get(type) === listener) this.listeners.delete(type); }
-  postMessage(message) { this.messages.push(message); }
+  postMessage(message, transfer) {
+    const samples = message.payload.frame?.pixiCompatibility?.samples;
+    if (samples?.length) {
+      assert(transfer.includes(samples.buffer), "worker host transfers its own pose buffer");
+      this.messages.push(structuredClone(message, { transfer }));
+      assert(samples.buffer.byteLength === 0, "pose transfer relinquishes the host buffer");
+    } else this.messages.push(message);
+  }
   terminate() { this.terminated += 1; }
   emit(message) { this.listeners.get("message")?.({ data: message }); }
   frameMessages() { return this.messages.filter((message) => message.type === "frame"); }
@@ -625,18 +641,7 @@ async function assertRejects(promise, message) {
 }
 
 try {
-  {
-    const {adapter,worker} = createFixture({experimentalGraphicsEnabled:true});
-    const ready=adapter._initialize({}, {widthCssPx:640,heightCssPx:480,dpr:1});
-    assert(worker.messages.at(-1).payload.configuration.experimentalGraphicsEnabled === true,
-      "worker initialization carries experimental startup preference");
-    worker.emit(response(RENDER_WORKER_RESPONSE.READY,1,{backend:"webgl"}));
-    await ready;
-    adapter.setProjectedUnitShadowsEnabled(false);
-    assert(worker.messages.at(-1).payload.experimentalGraphicsEnabled === true,
-      "initial shadow preference cannot switch an experimental preparation back to classic");
-    adapter.destroy();
-  }
+  await requiredModelFailureContract();
   await queueAndLifecycleContracts();
   await pipelineContracts();
   await captureBarrierContracts();

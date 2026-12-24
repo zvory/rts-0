@@ -18,12 +18,15 @@ export function createModelLighting(THREE, scene) {
   const sun = new THREE.DirectionalLight(0xffecd4, 3);
   const fill = new THREE.DirectionalLight(0xb7d4f3, 1.1);
   scene.add(sun, fill);
-  let previous, fits;
-  function sync(mapSun) {
+  let previous, previousNight, fits;
+  function sync(mapSun, night = false) {
     const conditions = mapSun ?? DEFAULT_MAP_SUN;
-    if (previous === conditions) return fits;
+    if (previous === conditions && previousNight === night) return fits;
+    previousNight = night;
     previous = conditions;
-    fits = fitsModelShadow(conditions);
+    fits = !night && fitsModelShadow(conditions);
+    sun.color.setHex(night ? 0xebeefe : 0xffecd4);
+    sun.intensity = night ? 2.4 : 3;
     const { directionX, directionY, slope } = shadowSunModel(conditions);
     // The model camera compresses ground Z into screen Y. Undo that
     // compression so a projected metre matches the map on both axes.

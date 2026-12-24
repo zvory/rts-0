@@ -1,3 +1,8 @@
+import { liveRigKeyForEntity, liveRigRoutePlanFor } from "../../client/src/renderer/rigs/live_routing.js";
+import { animationStageFor, reconcileActiveLiveRigPools } from "../../client/src/renderer/rigs/draw_plans.js";
+import { sampleRigAnimationInto } from "../../client/src/renderer/rigs/animation.js";
+import { pngAtlasRouteCoverage, renderPngUnitRig } from "../../client/src/renderer/rigs/png_runtime.js";
+import { renderLiveUnitRig } from "../../client/src/renderer/rigs/runtime.js";
 import {
   _drawUnit,
   _rigRenderContextFor,
@@ -56,6 +61,9 @@ export function makeRigRenderer() {
       shotReveals: new FakeContainer(),
     },
     _drawUnit(entity, colorByOwner, state, pools = {}) {
+      const key = liveRigKeyForEntity(entity);
+      const atlas = this._livePngRigAtlasesByKind?.get(key);
+      if (atlas) return inspectAtlas(this, entity, colorByOwner, state, pools, key, atlas);
       return _drawUnit.call(this, entity, colorByOwner, state, pools);
     },
     _slot(poolName, id) {
@@ -96,4 +104,47 @@ export function fakeAtlasTexture() {
 
 export function fakeFrameStripTexture() {
   return { source: { id: "fake-rifleman-strip" } };
+}
+
+// Exercise historical icon atlas geometry with the shared building rig primitives.
+// The match renderer no longer has a unit atlas path.
+function inspectAtlas(renderer, entity, colors, state, pools, key, atlas) {
+  const definition = renderer._liveRigDefinitionsByKind.get(key);
+  const routePlan = liveRigRoutePlanFor(key, pools);
+  const freezeRoute = (poolName, layerName, parts) => ({ poolName, layerName, parts });
+  const sampledParts = new Set();
+  const activePoolNames = new Set();
+  const steps = [];
+  for (const route of routePlan.routes) {
+    const coverage = pngAtlasRouteCoverage(definition, atlas, route);
+    for (const partId of coverage.animationParts) sampledParts.add(partId);
+    for (const partId of coverage.missingParts) sampledParts.add(partId);
+    if (coverage.coveredParts.length > 0) {
+      const pngRoute = coverage.missingParts.length === 0
+        ? route
+        : freezeRoute(route.poolName, route.layerName, coverage.coveredParts);
+      activePoolNames.add(pngRoute.poolName);
+      steps.push(Object.freeze({ runtime: "png", route: pngRoute }));
+    }
+    if (coverage.missingParts.length > 0) {
+      const svgRoute = coverage.coveredParts.length > 0
+        ? freezeRoute(routePlan.overlayPoolName, routePlan.overlayLayerName, coverage.missingParts)
+        : freezeRoute(route.poolName, route.layerName, coverage.missingParts);
+      activePoolNames.add(svgRoute.poolName);
+      steps.push(Object.freeze({ runtime: "svg", route: svgRoute }));
+    }
+  }
+  const renderContext = renderer._rigRenderContextFor(entity, colors, state);
+  const sampledAnimation = sampleRigAnimationInto(animationStageFor(definition, sampledParts), entity, renderContext);
+  for (const { runtime, route } of steps) {
+    const options = { route, renderContext, sampledAnimation, collectResults: false };
+    if (runtime === "png") {
+      renderPngUnitRig(renderer, entity, colors, state, definition, {
+        ...options, atlas, atlasTexture: renderer._livePngRigAtlasTextures.get(key), routesCovered: true,
+      });
+    } else {
+      renderLiveUnitRig(renderer, entity, colors, state, definition, options);
+    }
+  }
+  reconcileActiveLiveRigPools(renderer, entity.id, [...activePoolNames]);
 }

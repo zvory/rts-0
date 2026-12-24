@@ -92,6 +92,10 @@ pub enum SimCommand {
         target_object_id: Option<u32>,
         queued: bool,
     },
+    SetAutoRepair {
+        units: Vec<u32>,
+        enabled: bool,
+    },
     SetAutocast {
         ability: AbilityKind,
         units: Vec<u32>,
@@ -346,6 +350,11 @@ impl SimCommand {
                     reason: CommandRejection::Ability,
                 },
             },
+            protocol::Command::SetAutocast {
+                ability,
+                units,
+                enabled,
+            } if ability == "repair" => SimCommand::SetAutoRepair { units, enabled },
             protocol::Command::SetAutocast {
                 ability,
                 units,
@@ -627,6 +636,11 @@ impl SimCommand {
                 units: units.clone(),
                 target_object_id: *target_object_id,
                 queued: *queued,
+            },
+            SimCommand::SetAutoRepair { units, enabled } => protocol::Command::SetAutocast {
+                ability: "repair".into(),
+                units: units.clone(),
+                enabled: *enabled,
             },
             SimCommand::SetAutocast {
                 ability,

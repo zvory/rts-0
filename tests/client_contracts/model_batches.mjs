@@ -1,3 +1,6 @@
+import { isDiscipleKind } from "../../client/src/protocol.js";
+import { groupDiscipleParts } from "../../client/src/renderer/disciple_parts.js";
+import { mergeGeometries } from "../../client/assets/experiments/rifleman-live-3d/three/utils/BufferGeometryUtils.js";
 import { VehicleBatches } from "../../client/src/renderer/vehicle_batches.js";
 import { createModelLighting, MODEL_CAMERA_ELEVATION } from "../../client/src/renderer/model_lighting.js";
 import { frameStripShadowOverrides } from "../../client/src/renderer/frame_strip_shadow_overrides.js";
@@ -5,6 +8,9 @@ import { DEFAULT_MAP_SUN } from "../../client/src/config.js";
 
 import assert from "node:assert/strict";
 import * as T from "../../client/assets/experiments/rifleman-live-3d/three/three.module.js";
+import { build as buildRocketTruck } from "../../client/src/renderer/kj_rocket_launcher.js";
+import { build as buildWorker } from "../../client/src/renderer/kj_worker.js";
+import { build as buildPlane } from "../../client/src/renderer/kj_scout_plane.js";
 import { build as buildTank } from "../../client/src/renderer/kj_tank.js";
 import { build as buildCommandCar } from "../../client/src/renderer/kj_command_car.js";
 import { ModelBatches, MODEL_BATCH_CAPACITY } from "../../client/src/renderer/model_batches.js";
@@ -114,6 +120,107 @@ import { ModelBatches, MODEL_BATCH_CAPACITY } from "../../client/src/renderer/mo
   models.destroy();
   assert.equal(scene.children.length, 0);
 }
+{
+  const camera = new T.OrthographicCamera(-80, 80, 80, -80, 0.01, 500);
+  const models = new VehicleBatches(T, new T.Scene(), camera, 320);
+  models.capacity = 64;
+  const model = buildRocketTruck(T, "rocket_launcher", mergeGeometries);
+  model.root.traverse(node => { if (node.isMesh) node.castShadow = true; });
+  const casters = new Set();
+  const shadow = { layer: { addModelPart(source) { casters.add(source); } } };
+  for (const mixed of [false, true]) {
+    models.reset();
+    const expected = [], actual = Array(models.capacity).fill(0);
+    for (let i = 0; i < models.capacity; i++) {
+      model.update({
+        rocketRackCount: mixed ? i % 19 : 18, wheelTravel: i, aim: i / 8,
+        fire: mixed && i % 2 ? 1 : 0, wreckMs: mixed && i % 3 === 0 ? 400 : undefined,
+      });
+      let count = 0;
+      model.root.traverseVisible(node => { if (node.isMesh) count++; });
+      expected.push(count);
+      const instance = { model };
+      casters.clear();
+      models.push(model.root, "rocket_launcher", instance, false, shadow);
+      assert.ok(instance.modelBounds.every(Number.isFinite));
+      assert.equal(casters.size, count, "flash masks retain a separate identity per visible truck part");
+    }
+    models.prepareBatches();
+    assert.ok(models.batches.size <= 20, "repeated rigid truck assemblies share draws");
+    assert.ok(Math.max(...expected) <= 45, "truck shadow cost stays bounded at full load");
+    if (mixed) assert.equal(expected[18] - expected[0], 18, "one caster per loaded round");
+    for (const batch of models.batches.values()) {
+      assert.ok(batch.count <= batch.instanceMatrix.count && batch.count <= batch.instanceColor.count);
+      assert.ok(batch.count <= batch.directSlots.length);
+      for (let row = 0; row < batch.count; row++) actual[batch.directSlots[row]]++;
+    }
+    assert.deepEqual(actual, expected, "each truck receives its own visible parts across a full page");
+  }
+  // A second page of the same rig shares only the solid sunlight shapes.
+  const shapes = new Set([...casters].map(source => source.shadowShape));
+  assert.ok(shapes.size <= 20 && !shapes.has(undefined));
+  const firstPage = new Set(casters);
+  const overflow = new VehicleBatches(T, new T.Scene(), camera, 320);
+  casters.clear();
+  overflow.push(model.root, "rocket_launcher", { model }, false, shadow);
+  assert.equal(casters.size, firstPage.size);
+  for (const source of casters) {
+    assert.ok(shapes.has(source.shadowShape), "sunlight reuses the same geometry across pages");
+    assert.ok(!firstPage.has(source), "each page keeps its own flash ordering");
+  }
+  overflow.destroy();
+  models.destroy();
+}
+// The page can combine colors and poses, but flash masks still need one
+// ordered caster per part, and picking must see the same transformed geometry.
+const repeatedModels = [
+  ["worker", buildWorker, 0.5], ["scout_plane", buildPlane, 0.5],
+];
+for (const kind of ["magic_adept", "warrior", "wind_adept", "bow_novice"]) {
+  const { build } = await import("../../client/src/renderer/kj_" + kind + ".js");
+  repeatedModels.push([kind, build, 0.9]);
+}
+for (const [kind, build, limit] of repeatedModels) {
+  const camera = new T.OrthographicCamera(-80, 80, 80, -80, 0.01, 500);
+  const model = build(T, kind);
+  const reference = build(T, kind);
+  if (isDiscipleKind(kind)) groupDiscipleParts(model.root);
+  for (const rig of [model, reference]) rig.root.traverse(node => {
+    if (!node.isMesh) return;
+    node.castShadow = node.receiveShadow = true;
+    if (rig === reference) delete node.userData.batchPart;
+  });
+  function capture(model) {
+    const page = new VehicleBatches(T, new T.Scene(), camera, 320);
+    page.capacity = 4;
+    const casters = new Set(), bounds = [], rows = [];
+    const shadow = { layer: { addModelPart(source) { casters.add(source); } } };
+    for (let i = 0; i < page.capacity; i++) {
+      model.update({ time: i * 0.3, distance: i * 20, moving: i % 2, fire: i % 3, color: i % 2 ? 0xff0000 : 0x00ff00 });
+      const instance = { model };
+      page.push(model.root, kind, instance, false, shadow);
+      bounds.push(instance.modelBounds);
+    }
+    for (const batch of page.batches.values()) {
+      assert.ok(batch.count <= batch.instanceMatrix.count);
+      const matrix = new T.Matrix4(), color = new T.Color();
+      for (let i = 0; i < batch.count; i++) {
+        batch.getMatrixAt(i, matrix);
+        batch.getColorAt(i, color);
+        rows.push([batch.directSlots[i], ...matrix.elements, ...color.toArray()]);
+      }
+    }
+    const result = { draws: page.batches.size, rows: rows.sort(), bounds,
+      parts: [...casters].map(source => source.attributes.position.array) };
+    page.destroy();
+    return result;
+  }
+  const expected = capture(reference), actual = capture(model);
+  assert.ok(actual.draws < expected.draws * limit, kind + " repeated shapes share draws");
+  assert.deepEqual(actual.rows, expected.rows);
+  assert.deepEqual(actual.bounds, expected.bounds);
+  assert.deepEqual(actual.parts, expected.parts);
+}
 const lighting = createModelLighting(T, new T.Scene());
 const classic = { azimuthDegrees: 315, elevationDegrees: 35 };
 const low = { azimuthDegrees: 90, elevationDegrees: 10 };
@@ -127,7 +234,7 @@ for (const sun of [classic, low, { azimuthDegrees: 180, elevationDegrees: 89 }, 
   assert.ok(Math.abs(-x / y + Math.sin(azimuth) * length) < 1e-9);
   assert.ok(Math.abs(-z / y * Math.sin(MODEL_CAMERA_ELEVATION) - Math.cos(azimuth) * length) < 1e-9);
   assert.equal(selfShadow, sun !== low);
-  const renderer = { _map: { sun }, _experimentalGraphicsEnabled: true, _kjExperiment: { supports: kind => !["rifleman", "machine_gunner", "panzerfaust"].includes(kind) },
+  const renderer = { _map: { sun }, _kjExperiment: { supports: kind => !["rifleman", "machine_gunner", "panzerfaust"].includes(kind) },
     _rifleman3dExperiment: {}, _panzerfaust3dExperiment: {} };
   const entities = ["rifleman", "machine_gunner", "panzerfaust", "tank", "rocket_launcher", "scout_car", "worker", "scout_plane"].map(kind => ({ kind, id: kind }));
   const overrides = frameStripShadowOverrides(renderer, entities, new Map());

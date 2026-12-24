@@ -237,6 +237,8 @@ fn map_from_materialized(map: AuthoredMapData) -> Map {
         terrain: map.terrain,
         elevation: map.elevation,
         sun: map.sun,
+        night: map.night,
+        moon_direction: map.moon_direction,
         starts: map.starts,
         base_sites: map.base_sites,
         base_resource_counts: map.base_resource_counts,

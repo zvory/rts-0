@@ -1,8 +1,7 @@
 # Experimental Rifleman graphics
 
-Enable **Use experimental graphics** in Game settings. The local preference defaults off,
-persists across launches, and switches world Rifleman art without a rematch. Other unit kinds,
-HUD portraits, minimap icons, and simulation rules keep their existing behavior.
+This historical atlas is retained for art reference. Matches use the Rifleman model
+with directional sprite fallbacks.
 
 The atlas contains sixteen headings, with one idle, four running, and four shot-triggered
 firing/recovery poses per heading: 144 cells, 128×128 each, packed in sixteen columns.

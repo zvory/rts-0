@@ -1,5 +1,4 @@
 import { createRigAnimationStage } from "./animation.js";
-import { pngAtlasRouteCoverage } from "./png_runtime.js";
 
 const UNIT_RIG_POOL_FAMILIES = Object.freeze([
   Object.freeze([
@@ -29,20 +28,12 @@ for (const family of UNIT_RIG_POOL_FAMILIES) {
 }
 
 const FRAME_STRIP_DRAW_PLAN_CACHE = new WeakMap();
-const PNG_DRAW_PLAN_CACHE = new WeakMap();
 const ANIMATION_STAGE_CACHE = new WeakMap();
-
-/**
- * @typedef {object} DrawPlanStep
- * @property {"png"|"svg"} runtime
- * @property {import("./live_routing.js").LiveRigRoute} route
- */
 
 /**
  * @typedef {object} DrawPlan
  * @property {ReadonlySet<string>} sampledParts Stable identity used to cache one mutable animation stage.
  * @property {readonly string[]} activePoolNames Complete pool set for synchronous per-frame reconciliation.
- * @property {readonly DrawPlanStep[]} [steps] Ordered PNG/SVG work; omitted for frame strips.
  * @property {import("./live_routing.js").LiveRigRoute|null} [shadowRoute]
  * @property {import("./live_routing.js").LiveRigRoute} [unitRoute]
  */
@@ -88,52 +79,6 @@ export function frameStripDrawPlanFor(routePlan) {
   return plan;
 }
 
-/** @returns {DrawPlan} */
-export function pngDrawPlanFor(definition, atlas, routePlan) {
-  let byAtlas = PNG_DRAW_PLAN_CACHE.get(definition);
-  if (!byAtlas) {
-    byAtlas = new WeakMap();
-    PNG_DRAW_PLAN_CACHE.set(definition, byAtlas);
-  }
-  let byRoutePlan = byAtlas.get(atlas);
-  if (!byRoutePlan) {
-    byRoutePlan = new WeakMap();
-    byAtlas.set(atlas, byRoutePlan);
-  }
-  const cached = byRoutePlan.get(routePlan);
-  if (cached) return cached;
-
-  const sampledParts = new Set();
-  const activePoolNames = new Set();
-  const steps = [];
-  for (const route of routePlan.routes) {
-    const coverage = pngAtlasRouteCoverage(definition, atlas, route);
-    for (const partId of coverage.animationParts) sampledParts.add(partId);
-    for (const partId of coverage.missingParts) sampledParts.add(partId);
-    if (coverage.coveredParts.length > 0) {
-      const pngRoute = coverage.missingParts.length === 0
-        ? route
-        : freezeRoute(route.poolName, route.layerName, coverage.coveredParts);
-      activePoolNames.add(pngRoute.poolName);
-      steps.push(Object.freeze({ runtime: "png", route: pngRoute }));
-    }
-    if (coverage.missingParts.length > 0) {
-      const svgRoute = coverage.coveredParts.length > 0
-        ? freezeRoute(routePlan.overlayPoolName, routePlan.overlayLayerName, coverage.missingParts)
-        : freezeRoute(route.poolName, route.layerName, coverage.missingParts);
-      activePoolNames.add(svgRoute.poolName);
-      steps.push(Object.freeze({ runtime: "svg", route: svgRoute }));
-    }
-  }
-  const plan = Object.freeze({
-    sampledParts,
-    activePoolNames: Object.freeze([...activePoolNames]),
-    steps: Object.freeze(steps),
-  });
-  byRoutePlan.set(routePlan, plan);
-  return plan;
-}
-
 /**
  * Reconcile only the pool family used by this draw. Normal units and shot reveals may share an
  * entity id and must never destroy one another's retained instances.
@@ -157,8 +102,4 @@ export function reconcileActiveLiveRigPools(renderer, entityId, activePoolNames)
       renderer._recordRenderDiagnostic?.(`renderer.rig.instance.destroyed.unused.${poolName}`);
     }
   }
-}
-
-function freezeRoute(poolName, layerName, parts) {
-  return Object.freeze({ poolName, layerName, parts });
 }

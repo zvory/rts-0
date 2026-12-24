@@ -1,3 +1,4 @@
+import { fitForest } from "./forest_fit.js";
 import { TREE_VARIANTS, TREE_VARIANT_BY_ID, TREE_SHADOW_MODELS, treeShadowAtlasPath,
   treeVariantLayout } from './tree_variants.js';
 import { TreeCardShadows } from './tree_card_shadows.js';
@@ -123,7 +124,15 @@ export class DoodadLayer {
   updateVisibility(camera = null, renderer = null) {
     if (this.destroyed) return 0;
     const tilted = !!renderer?._mapTiltDegrees;
-    if (renderer?._map && this.treeShadows.sync(renderer._map.sun, tilted)) {
+    const fitMap = tilted ? renderer._map : null;
+    const refit = this.fitMap !== fitMap;
+    if (refit) {
+      this.fitMap = fitMap;
+      fitForest(fitMap || {}, this.instances, this.treeShadows);
+      this._indexCanopyBounds();
+      this.canopies.invalidate();
+    }
+    if (renderer?._map && (this.treeShadows.sync(renderer._map.sun, tilted) || refit)) {
       for (const instance of this.instances.values()) this.treeShadows.apply(instance, this.understoryLayer);
       this.treeShadows.finishSync();
       this.canopies.invalidate();
@@ -140,10 +149,11 @@ export class DoodadLayer {
     );
     let visible = 0;
     for (const instance of this.instances.values()) {
+      const root = instance.forestRoot ?? instance.record;
       const inView = typeof camera?.containsProjected !== "function"
         || camera.containsProjected({
-          x: instance.record.x,
-          y: instance.record.y,
+          x: root.x,
+          y: root.y,
           heightPx: 0,
         }, cullMargin);
       const modeled = tilted && instance.treeVariantKey;
@@ -172,7 +182,7 @@ export class DoodadLayer {
     }
     for (const id of candidates) {
       const instance = this.instances.get(id);
-      if (!instance || instance.record.y <= y
+      if (!instance || (instance.forestRoot ?? instance.record).y <= y
         || (instance.display.visible === false && !instance.canopySprite?.visible)) continue;
       const bounds = canopyBounds(instance);
       if (
@@ -221,12 +231,17 @@ export class DoodadLayer {
   }
 
   _rebuildCanopyIndex() {
+    this.fitMap = undefined;
     this.canopies.invalidate();
     const variants = treeVariantLayout(this.records.values());
     for (const instance of this.instances.values()) {
       const key = variants.get(instance.record.id);
       if (key) this._applyTreeVariant(instance, key);
     }
+    this._indexCanopyBounds();
+  }
+
+  _indexCanopyBounds() {
     this.canopyBuckets.clear();
     for (const instance of this.instances.values()) {
       if (instance.manifest.layer !== "canopy") continue;
@@ -287,6 +302,7 @@ export class DoodadLayer {
     if (this.destroyed) return;
     this.destroyed = true;
     for (const id of [...this.instances.keys()]) this._remove(id);
+    this.fitMap = null;
     this.canopies.destroy();
     this.treeShadows.destroy();
     this.records.clear();
@@ -328,14 +344,15 @@ function positionInstance(instance) {
 }
 
 function canopyBounds(instance) {
+  const root = instance.forestRoot ?? instance.record;
   const variation = doodadSizeVariation(instance.record.id);
   const width = instance.manifest.widthPx * variation;
   const height = instance.manifest.heightPx * variation;
   return {
-    left: instance.record.x - width / 2,
-    right: instance.record.x + width / 2,
-    top: instance.record.y - height * instance.manifest.anchorY,
-    bottom: instance.record.y + height * (1 - instance.manifest.anchorY),
+    left: root.x - width / 2,
+    right: root.x + width / 2,
+    top: root.y - height * instance.manifest.anchorY,
+    bottom: root.y + height * (1 - instance.manifest.anchorY),
   };
 }
 

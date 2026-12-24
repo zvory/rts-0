@@ -115,7 +115,6 @@ const start = {
 
 {
   const state = new GameState(start);
-  state.experimentalGraphicsEnabled = true;
   const tank = { id: 42, kind: KIND.TANK, owner: 2, x: 200, y: 200, facing: Math.PI / 2, hp: 290 };
   const launch = { e: EVENT.PANZERFAUST_LAUNCH, from: 5, fromX: 80, fromY: 200, toX: 200, toY: 200 };
   state.applySnapshot({ tick: 1, entities: [tank], events: [launch] });

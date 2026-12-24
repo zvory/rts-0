@@ -486,6 +486,8 @@ mod tests {
             terrain: vec![terrain::GRASS; 64 * 64],
             elevation: vec![0; 64 * 64],
             sun: None,
+            night: false,
+            moon_direction: rts_contract::default_moon_direction(),
             resources: vec![],
             doodads: vec![],
             concealment_tiles: vec![],

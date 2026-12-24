@@ -1,5 +1,7 @@
+import { combineBuildingParts, rodSides } from "./building_geometry.js";
+import { productionActive } from "./production_activity.js";
 import { parts, tower } from "./resource_depot_geometry.js";
-export function build(T, lookout = false) {
+export function build(T, lookout = false, stage) {
   const pi = Math.PI,
     V = T.Vector3,
     depot = new T.Group();
@@ -138,7 +140,7 @@ export function build(T, lookout = false) {
     const v = new V(...b).sub(new V(...a)),
       mid = new V(...a).addScaledVector(v, 0.5);
     const o = mesh(
-      new T.CylinderGeometry(rTop, r, v.length(), r > 0.25 ? 40 : 10),
+      new T.CylinderGeometry(rTop, r, v.length(), rodSides(Math.max(r, rTop) * 12.8)),
       m,
       ...mid.toArray(),
       p,
@@ -283,7 +285,7 @@ export function build(T, lookout = false) {
   ])
     for (let i of [-1, 1])
       box(x, 0.415, z + i * 0.58, 1.19, 0.8, 0.075, "rust");
-  // Static crane, trolley and suspended load.
+  // Fixed jib above the travelling trolley.
   box(-2.05, 2.84, 2.6, 3.48, 0.3, 0.34, "blue");
   box(-2.05, 3.01, 2.6, 3.55, 0.055, 0.4, "trim");
   box(-2.05, 2.85, 2.78, 3.44, 0.155, 0.025, "hazard");
@@ -343,35 +345,19 @@ export function build(T, lookout = false) {
   );
   crate(0, 0, 0, 0.89, 0.62, 0.79, load);
   box(0, 0.386, 0, 0.95, 0.093, 0.18, "gold", load);
-  trolley.position.set(-2.2, 0, 2.6);
-  load.position.y = 1.48;
-  for (const r of ropes) {
-    r.scale.y = 0.77;
-    r.position.y = 2.265;
-  }
-  function combine(parent) {
-    const batches = new Map();
-    for (const o of parent.children.slice()) {
-      if (!o.isMesh || o.material.transparent) continue;
-      const mat = o.material;
-      if (!batches.has(mat))
-        batches.set(mat, { position: [], normal: [], uv: [] });
-      const batch = batches.get(mat);
-      o.updateMatrix();
-      const g = o.geometry.toNonIndexed().applyMatrix4(o.matrix);
-      for (const name in batch) batch[name].push(...g.attributes[name].array);
-      parent.remove(o);
-    }
-    for (const [material, attrs] of batches) {
-      const geometry = new T.BufferGeometry();
-      for (const k in attrs)
-        geometry.setAttribute(
-          k,
-          new T.Float32BufferAttribute(attrs[k], k === "uv" ? 2 : 3),
-        );
-      mesh(geometry, material, 0, 0, 0, parent);
+  function moveCrane(time) {
+    // Lift before traversing, then lower at each end of the rail.
+    const travel = (1 - Math.cos(time * Math.PI / 3)) / 2;
+    trolley.position.set(-2.2 - 1.26 * travel, 0, 2.6);
+    load.position.y = 1.48 + 0.46 * Math.sin(time * Math.PI / 3) ** 2;
+    const hook = load.position.y + 0.4;
+    for (const rope of ropes) {
+      rope.scale.y = 2.645 - hook;
+      rope.position.y = (2.645 + hook) / 2;
     }
   }
+  moveCrane(0);
+  const combine = parent => combineBuildingParts(T, parent);
 
   if (lookout) {
     for (const a of tower) {
@@ -411,13 +397,16 @@ export function build(T, lookout = false) {
     post(3.33, -1.93, 7.42, 0.22, 0.075, "dark");
     rod([3.33, 7.58, -1.93], [3.33, 8.73, -1.93], 0.024, "dark", depot, 0.012);
   }
-  combine(depot);
+  if (!stage) combine(depot);
   combine(fan);
   combine(load);
+  const assemble = stage?.(depot, combine);
   depot.scale.setScalar(12.8);
   return {
     root: depot,
-    update(time, color) {
+    assemble,
+    update(time, color, entity) {
+      moveCrane(productionActive(entity) ? time : 0);
       fan.rotation.y = time * 3.8;
       mats.blue.color.setHex(color);
     },

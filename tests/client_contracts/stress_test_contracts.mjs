@@ -1,6 +1,8 @@
+import { rejects } from "node:assert/strict";
 import { assert } from "./assertions.mjs";
 import {
   StressTestRunner,
+  profileFitsReport,
   stressTestForegroundReady,
   stressTestHasEnoughFrames,
   stressTestHeadroom,
@@ -62,13 +64,15 @@ import {
 
 {
   const oldMatch = { frameProfiler: {} };
-  const freshMatch = { frameProfiler: {} };
+  let reportsStopped = false;
+  const freshMatch = { frameProfiler: {}, stopNetReports() { reportsStopped = true; } };
   const runner = new StressTestRunner({ launch: {} });
   runner.started = true;
   runner.match = oldMatch;
   runner.matchGeneration = 1;
   const net = {
-    restartFromBeginning: () => {
+    restartFromBeginning: ({ paused }) => {
+      assert(paused, "retries hold the stream until the new match has loaded");
       void runner.run({ match: freshMatch, net });
     },
   };
@@ -76,7 +80,8 @@ import {
   const attempt = await runner.restartWorkloadAttempt();
   assert(attempt.match === freshMatch && runner.isCurrentAttempt(attempt),
     "each stress attempt rewinds the stream and follows the rebuilt match shell");
-  void runner.run({ match: { frameProfiler: {} }, net });
+  assert(reportsStopped, "even a rebuilt test disables the live ten-second profiler reset");
+  void runner.run({ match: { frameProfiler: {}, stopNetReports() {} }, net });
   assert(!runner.isCurrentAttempt(attempt),
     "a later match generation invalidates in-flight stress measurements");
 }
@@ -104,6 +109,52 @@ import {
   assert(config?.id === "fixed-roster-hellhole", "stress route selects the canonical snapshot stream");
   assert(config?.label === "Matt _bad_ laptop", "stress route bounds and sanitizes artifact labels");
   assert(config?.durationSeconds === 25, "stress route bounds the measurement window below stream rollover");
-  assert(stressTestLaunchConfig({ pathname: "/stress-test", search: "" })?.durationSeconds === 5,
-    "stress route uses a five-second default measurement window when seconds is absent");
+  const defaults = stressTestLaunchConfig({ pathname: "/stress-test", search: "" });
+  assert(defaults.durationSeconds === 15 && defaults.warmupSeconds === 3,
+    "stress route measures fifteen seconds after three seconds of warmup");
+}
+
+{
+  const runner = new StressTestRunner({ launch: {} });
+  const doc = { hidden: false, hasFocus: () => true };
+  let polls = 0;
+  const match = runner.match = {
+    lastSnapshotTick: 1,
+    presentationCoordinator: {
+      get displayedFrameCount() { return [0, 1, 2, 3, 4, 5, 5, 6][polls]; },
+    },
+    renderer: {
+      captureReadiness() {
+        const frame = polls++;
+        return { ready: frame !== 1, renderErrors: frame === 4 ? [{ label: "terrain" }] : [] };
+      },
+    },
+    minimap: { unitIconReadiness() { return { ready: polls !== 3 }; } },
+  };
+  const attempt = { match, generation: runner.matchGeneration };
+  assert(await runner.waitForBattlefield(attempt, doc) && polls === 8,
+    "wait for two distinct ready presentations after loading and a transient render error");
+  match.frameErrors = { count: 1 };
+  await rejects(runner.waitForBattlefield(attempt, doc), /battlefield frame failed/);
+  match.frameErrors.count = 0;
+  match.renderer.captureReadiness = () => ({ failedAssets: [{ id: "terrain" }] });
+  await rejects(runner.waitForBattlefield(attempt, doc), /terrain could not be loaded/);
+  match.renderer.terminalFailure = () => new Error("Worker stopped");
+  await rejects(runner.waitForBattlefield(attempt, doc), /Worker stopped/);
+  doc.hidden = true;
+  assert(!await runner.waitForBattlefield(attempt, doc), "background loading cannot start warmup");
+}
+
+{
+  const trace = { samples: [], stacks: [], frames: [], resources: [] };
+  const payload = { profile: { trace, flamegraphSvg: "<svg/>" } };
+  assert(profileFitsReport(payload), "a small JS profile fits the upload budget");
+  trace.samples = Array(4001).fill({});
+  assert(!profileFitsReport(payload), "sample table limit applies even below the body cap");
+  trace.samples = [];
+  payload.profile.flamegraphSvg = "é".repeat(385_000);
+  assert(!profileFitsReport(payload), "SVG cap counts encoded bytes");
+  payload.profile.flamegraphSvg = "<svg/>";
+  trace.resources.push("a".repeat(2 * 1024 * 1024));
+  assert(!profileFitsReport(payload), "oversized profiles cannot prevent frame timing uploads");
 }

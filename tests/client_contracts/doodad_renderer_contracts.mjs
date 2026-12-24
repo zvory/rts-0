@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 
 import { DoodadLayer } from "../../client/src/renderer/doodad_layer.js";
@@ -203,6 +204,65 @@ try {
   layer.updateVisibility(nearCamera, tiltedRenderer);
   assert(removed.destroyed && densePage.destroyed, "shrinking a dense forest frees removed sprites and the old page");
   assert.equal(layer.canopies.page.stride, 256);
+  // Crossroads diagonal edge. Test the rendered cutouts at infantry torso height,
+  // including the same selection point near both sides of the screen.
+  const map = JSON.parse(readFileSync(new URL("../../server/assets/maps/crossroads.json", import.meta.url)));
+  const concealmentTiles = [];
+  for (const [y, left, right] of map.forestSpans) {
+    for (let x = left; x <= right; x++) concealmentTiles.push({ x, y });
+  }
+  const fitRenderer = {
+    ...tiltedRenderer,
+    _map: { ...map, tileSize: 32, concealmentTiles },
+    world: { x: 1280 - 2 * 1744, y: 720 - 2 * 2112, scale: { x: 2 } },
+  };
+  fitRenderer.app.renderer.screen = { width: 1280, height: 720 };
+  layer.replace(map.doodads);
+  layer.updateVisibility(null, fitRenderer);
+  const fitted = [...layer.instances.values()].filter(t => t.forestRoot);
+  assert.equal(fitted.length, map.doodads.length);
+  const moved = fitted.find(t => t.forestRoot.x !== t.record.x && t.canopySprite?.visible);
+  assert(moved, "generated forest roots fit the model instead of using flat sprite offsets");
+  const root = moved.forestRoot;
+  const roots = new Map(fitted.map(t => [t.record.id, t.forestRoot]));
+  for (const offset of [-530, 0, 530]) {
+    for (const [x, y, expected] of [[1680, 2160, false], [1648, 2128, false], [1808, 2064, true]]) {
+      fitRenderer.world.x = 1280 - x * 2 + offset;
+      fitRenderer.world.y = 720 - y * 2;
+      layer.updateVisibility(null, fitRenderer);
+      const covered = fitted.filter(t => t.canopySprite?.visible).some((tree, i) => {
+        const slot = layer.canopies.slots[i];
+        if (!tree || tree.forestRoot.y <= y) return false;
+        const sprite = tree.canopySprite;
+        const { cards } = layer.treeShadows.tiltedModel(tree.treeVariantKey).model;
+        const size = layer.canopies.page.stride;
+        const px = (x - sprite.x) / sprite.scaleX + size * sprite.anchorX - 1;
+        const py = (y - 14 - sprite.y) / sprite.scaleY + size * sprite.anchorY - 1;
+        return cards.some(({ index, leaves }) => {
+          if (!leaves) return false;
+          const [ax, ay, bx, by, , , dx, dy] = slot.children[index].corners;
+          const det = (bx - ax) * (dy - ay) - (by - ay) * (dx - ax);
+          const u = Math.floor(64 * ((px - ax) * (dy - ay) - (py - ay) * (dx - ax)) / det);
+          const v = Math.floor(64 * ((py - ay) * (bx - ax) - (px - ax) * (by - ay)) / det);
+          return u >= 0 && u < 64 && v >= 0 && v < 64 && leaves[v * 64 + u];
+        });
+      });
+      assert.equal(covered, expected, `Crossroads foliage at ${x},${y} with screen offset ${offset}`);
+      assert.equal(moved.forestRoot, root, "panning must not refit roots");
+    }
+  }
+  assert.deepEqual([moved.shadow.x, moved.shadow.y], [root.x, root.y]);
+  assert.equal(moved.canopySprite.zIndex, root.y);
+  layer.replace([...map.doodads].reverse());
+  layer.updateVisibility(null, fitRenderer);
+  for (const tree of layer.instances.values()) assert.deepEqual(tree.forestRoot, roots.get(tree.record.id));
+  layer.updateVisibility(null, { ...fitRenderer, _mapTiltDegrees: 0 });
+  assert.equal(moved.forestRoot, null);
+  assert.deepEqual([moved.shadow.x, moved.shadow.y], [moved.record.x, moved.record.y]);
+  layer.patch({ upserts: [{ ...moved.record, x: moved.record.x + 1 }] });
+  layer.updateVisibility(null, fitRenderer);
+  assert.equal(moved.forestRoot, null, "a manual override of a generated id stays put");
+
   layer.destroy();
   assert(model.texture.destroyed, "tilted atlas released with renderer");
   assert.equal(layer.instances.size, 0, "doodad teardown releases every static instance");

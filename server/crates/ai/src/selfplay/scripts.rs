@@ -111,6 +111,7 @@ fn is_combat_command(command: &Command) -> bool {
         Command::Gather { .. }
         | Command::Build { .. }
         | Command::Repair { .. }
+        | Command::SetAutoRepair { .. }
         | Command::Deconstruct { .. }
         | Command::Train { .. }
         | Command::AdjustProductionRepeat { .. }

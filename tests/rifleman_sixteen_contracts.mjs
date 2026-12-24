@@ -94,7 +94,7 @@ for (let d = 0; d < 16; d++) for (const occupiedTrench of [false, true]) {
     const g = new RecordingGraphics();
     const firingFrame = 192 + d * 8 + 1;
     _drawMuzzleFlashes.call({ visualNow: () => 350, _feedbackGfx: g,
-      _experimentalRiflemanFrameStrip: () => ({ strip }),
+      _infantryFrameStrip: () => ({ strip }),
       _liveRigPools: { liveUnitRigs: new Map([[entity.id, { _frameIndex: firingFrame }]]) },
     }, { entityById: () => entity, liveMuzzleFlashes: () => [{ from: entity.id, createdAt: 350, weaponKind: 'rifleman_rifle' }] });
     const flash = g.calls.find(call => call[0] === 'drawCircle');

@@ -12,7 +12,6 @@ export const LAYERS = [
   "buildingShadows",
   "buildings",
   "buildingEffects",
-  "buildingOverlays",
   "unitShadows",
   "trenchOccupantShadows",
   "trenchOccupantLips",
@@ -21,6 +20,7 @@ export const LAYERS = [
   "units",
   "forestUnitOutlines",
   "smokes",
+  "buildingOverlays", // 3D buildings share the depth-sorted units layer.
   "hpBars",
   "carriedItems",
   "fog",

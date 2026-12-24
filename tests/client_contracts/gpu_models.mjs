@@ -55,7 +55,11 @@ function checkOutlineReuse(models, model, kind) {
   models.outline.add = () => assert.fail(kind + " resampled a cached shape");
   assert.deepEqual(capture(0), parts);
   assert.equal(instance.modelBounds, bounds);
+  assert.deepEqual(capture(null), parts, "unpickable models still cast all shadows");
+  assert.equal(instance.modelBounds, null);
   delete models.outline.add;
+  capture(0);
+  assert.deepEqual(instance.modelBounds, bounds, "resuming picking samples a fresh outline");
   capture(1);
   assert.notEqual(instance.modelBounds, bounds);
 }
@@ -148,7 +152,7 @@ for (const kind of ["tank", "scout_car", "command_car", "artillery", "mortar_tea
     const gun = model.muzzle.parent, turret = gun.parent, hull = turret.parent;
     assert.equal(joints.size, 4);
     for (const node of [gun, turret, hull, hull.parent]) assert.ok(joints.has(node));
-    assert.equal(geometry.indexBuffer.length, 692 * 3);
+    assert.equal(geometry.indexBuffer.length, 564 * 3);
     assert.ok(geometry.attributes.aCorner.buffer.every(Number.isFinite));
     assert.ok(geometry.indexBuffer.every(index => index < tags.length / 2));
   } else assert.equal(first.mesh.geometry.indexBuffer.length,expectedCount);

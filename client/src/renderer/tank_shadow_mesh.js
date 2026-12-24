@@ -6,7 +6,7 @@ import { tankBelt } from "./tank_tracks.js";
 export function tankShadowMesh(T, chassis, hull, turret, gun) {
   const casters = new Map([[chassis, []], [hull, []], [turret, []], [gun, []]]);
   const box = (node,x,y,z,w,h,d) => casters.get(node).push(new T.BoxGeometry(w,h,d).translate(x,y,z));
-  function cylinder(node,x,y,z,r,h,axis="y",segments=10) {
+  function cylinder(node,x,y,z,r,h,axis="y",segments=8) {
     const g = new T.CylinderGeometry(r,r,h,segments);
     if (axis === "x") g.rotateZ(Math.PI/2);
     if (axis === "z") g.rotateX(Math.PI/2);
@@ -16,7 +16,7 @@ export function tankShadowMesh(T, chassis, hull, turret, gun) {
   for (const x of [-1.426, 1.426]) {
     const r = tankBelt.radius + .071;
     box(chassis,x,.481,0,.7,2*r,tankBelt.straight);
-    for (const sign of [-1,1]) cylinder(chassis,x,.481,sign*tankBelt.straight/2,r,.7,"x",12);
+    for (const sign of [-1,1]) cylinder(chassis,x,.481,sign*tankBelt.straight/2,r,.7,"x");
   }
 
   box(hull,0,.8,.08,2.32,.46,5.52);
@@ -27,7 +27,7 @@ export function tankShadowMesh(T, chassis, hull, turret, gun) {
     cylinder(hull,sign*.67,1.06,-2.94,.21,1,"y",8);
   }
 
-  cylinder(turret,0,.425,-.095,1.25,.87,"y",16);
+  cylinder(turret,0,.425,-.095,1.25,.87,"y",12);
   box(turret,0,.475,.53,2.32,.77,1.42);
   box(turret,0,.51,-1.33,1.95,.58,.7);
   cylinder(turret,-.51,1.04,-.39,.44,.4);

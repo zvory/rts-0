@@ -15,12 +15,11 @@ function patch(file, from, to) {
   }
   patched[file] = source.replace(from, to);
 }
-patch('client/src/experimental_graphics_settings.js','export function readExperimentalGraphicsEnabled(storage = undefined) {','export function readExperimentalGraphicsEnabled(storage = undefined) {\n return true;');
 patch('client/src/renderer/index.js','import { presentBattlefield }','import { ANGLE_REVIEW_STRIPS } from "./rigs/kriegsia_angle_preview.js";\nimport { presentBattlefield }');
 patch('client/src/renderer/index.js','this._liveFrameStripsByKind = createLiveFrameStrips();','this._liveFrameStripsByKind = new Map([...createLiveFrameStrips(),...Object.entries(ANGLE_REVIEW_STRIPS)]);');
 patch('client/src/renderer/index.js','regularEntities, feedbackView.liveMortarShells(),','regularEntities.filter(e=>!this._liveFrameStripsByKind.get(e.kind)?.previewReview), feedbackView.liveMortarShells(),');
 patch('client/src/renderer/units.js','const frameStripKey = liveFrameStripKeyForEntity(e);','const frameStripKey = this._liveFrameStripsByKind.has(e.kind) ? e.kind : liveFrameStripKeyForEntity(e);');
-patch('client/src/renderer/units.js','this._experimentalRiflemanFrameStrip?.(e,experimentalContext)','null');
+patch('client/src/renderer/units.js','this._infantryFrameStrip?.(e,stripContext)','null');
 patch('client/src/renderer/rigs/frame_strip_runtime.js','  const idleFrame = validFrame(strip, strip?.idleFrame ?? 0);','  if(strip.previewReview) return reviewHeading(entity);\n  const idleFrame = validFrame(strip, strip?.idleFrame ?? 0);');
 patch('client/src/renderer/rigs/frame_strip_runtime.js','export function frameStripSpriteOffset(strip, frameIndex, renderContext = {}) {','export function frameStripSpriteOffset(strip, frameIndex, renderContext = {}) {\n if(strip.previewReview){const p=strip.previewReview.texturePivots[frameIndex];return{x:(strip.frameWidth*strip.anchorX-p[0])*strip.worldScale,y:(strip.frameHeight*strip.anchorY-p[1])*strip.worldScale};}');
 patch('client/src/renderer/rigs/frame_strip_runtime.js','  updateUprightUnitSprite(renderer, instance);','  updateUprightUnitSprite(renderer, instance);\n  updateReviewComponents(renderer,instance,entity);');

@@ -1,4 +1,4 @@
-import { EXPERIMENTAL_RIFLEMAN_TRENCH } from "../../config.js";
+import { INFANTRY_TRENCH } from "../../config.js";
 import { RIFLEMAN_EXPERIMENTAL_GEOMETRY } from "./rifleman_experimental_geometry.js";
 
 export const RIFLEMAN_EXPERIMENTAL_FRAME_STRIP = Object.freeze({
@@ -22,9 +22,9 @@ export const RIFLEMAN_EXPERIMENTAL_FRAME_STRIP = Object.freeze({
   targetColorAdjustment: Object.freeze({ brightness: 100, saturation: 100, hue: 100 }),
 });
 
-export function experimentalRiflemanMuzzle(attacker, scale = 1, occupiedTrench = false) {
+export function riflemanPoseMuzzle(attacker, scale = 1, occupiedTrench = false) {
   const facing = Number.isFinite(attacker.weaponFacing) ? attacker.weaponFacing : attacker.facing || 0;
   const direction = ((Math.round((facing - Math.PI / 2) / (Math.PI / 8)) % 16) + 16) % 16;
   const muzzle = RIFLEMAN_EXPERIMENTAL_GEOMETRY.muzzleByDirection[direction];
-  return { x: attacker.x + muzzle.x * 0.45 * scale, y: attacker.y + (muzzle.y * 0.45 + (occupiedTrench ? EXPERIMENTAL_RIFLEMAN_TRENCH.sinkPx : 0)) * scale };
+  return { x: attacker.x + muzzle.x * 0.45 * scale, y: attacker.y + (muzzle.y * 0.45 + (occupiedTrench ? INFANTRY_TRENCH.sinkPx : 0)) * scale };
 }

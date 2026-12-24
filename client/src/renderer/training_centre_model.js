@@ -1,5 +1,6 @@
+import { productionActive } from "./production_activity.js";
 import { fieldBuilding } from "./field_building.js";
-export function build(T) {
+export function build(T, stage) {
   const school = new T.Group();
   const { mats, mesh, box, rod, combine, rand, texture, finish } =
     fieldBuilding(T, school, 737, true);
@@ -69,23 +70,16 @@ export function build(T) {
     box(0, 1.386, 0.122, 0.48, 0.62, 0.04, "ink", target);
     rod([0, 1.895, 0.119], [0, 1.895, 0.16], 0.19, "ink", target);
     box(0, 1.695, 0.14, 0.19, 0.23, 0.033, "ink", target);
-    for (let j = 0; j < 3; j++)
-      box(
-        rand() * 0.3 - 0.15,
-        1.28 + rand() * 0.35,
-        0.15,
-        0.049,
-        0.053,
-        0.02,
-        "wall",
-        target,
-      );
     combine(target);
     box(x, 0.93, 3.21, 1.28, 0.13, 0.78, "wood");
     for (const sign of [-1, 1])
       box(x + sign * 0.45, 0.51, 3.21, 0.11, 0.83, 0.61, "dark");
     if (i === 1 || i === 3) crate(x + 0.24, 1.14, 3.29, 0.48, 0.28, 0.38);
   }
+
+  // Preserve the chalk flecks and desk layouts after removing the tiny
+  // bullet-hole meshes (three random coordinate pairs per target).
+  for (let i = 0; i < targets.length * 6; i++) rand();
 
   // Open classroom. Lower the front wall enough to see all six desks.
   box(3.12, 0.14, 0.01, 4.54, 0.28, 9.66, "wall");
@@ -157,16 +151,18 @@ export function build(T) {
   box(3.12, 2.1, 4.61, 4.68, 0.09, 0.56, "steel");
   box(3.12, 1.02, 4.6, 1.23, 1.72, 0.21, "dark");
   box(3.12, 0.14, 4.98, 1.44, 0.26, 0.5, "wall");
-  combine(school);
+  if (!stage) combine(school);
+  const assemble = stage?.(school, combine);
   school.scale.setScalar(6.18);
   return {
     root: school,
-    update(time, color) {
+    assemble,
+    update(time, color, entity) {
       mats.blue.color.setHex(color);
       // Counterweighted targets fold down and spring back one at a time.
       for (let i = 0; i < 4; i++) {
-        const phase = (time + i * 2.25) % 9;
-        const t = Math.max(0, Math.min(1, phase / 0.3, (1.38 - phase) / 0.49));
+        const phase = (time + i * 1.5) % 6;
+        const t = productionActive(entity) ? Math.max(0, Math.min(1, phase / 0.3, (1.38 - phase) / 0.49)) : 0;
         targets[i].rotation.x = -0.25 + 1.72 * t * t * (3 - 2 * t);
       }
     },

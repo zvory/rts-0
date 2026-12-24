@@ -44,7 +44,7 @@ export function updateUprightUnitSprite(renderer, instance, transformY) {
   if (!enabled) {
     if (instance.uprightMesh) instance.uprightMesh.visible = false;
     if (instance.uprightGlowMesh) instance.uprightGlowMesh.visible = false;
-    return;
+    return false;
   }
   const { sprite, container } = instance;
   const w = renderer.app.renderer.screen.width;
@@ -58,13 +58,27 @@ export function updateUprightUnitSprite(renderer, instance, transformY) {
   };
   const width = instance.strip.frameWidth;
   const height = instance.strip.frameHeight;
-  const offsets = [[0, 0], [1, 0], [1, 1], [0, 1]].map(([x, y]) => {
-    const localX = (x - sprite.anchor.x) * width * sprite.scale.x + sprite.x;
-    const localY = (y - sprite.anchor.y) * height * sprite.scale.y + sprite.y;
-    return { x: localX * scale * zoom, y: (transformY ? transformY(localX, localY) : localY) * scale * zoom };
-  });
-  const corners = uprightBodyCorners(view, anchor, offsets);
-  if (!corners) return;
+  const left = (0 - sprite.anchor.x) * width * sprite.scale.x + sprite.x;
+  const right = (1 - sprite.anchor.x) * width * sprite.scale.x + sprite.x;
+  const top = (0 - sprite.anchor.y) * height * sprite.scale.y + sprite.y;
+  const bottom = (1 - sprite.anchor.y) * height * sprite.scale.y + sprite.y;
+  // The pose texture can change without changing its projected 8×8 grid.
+  // A custom rocking transform may vary even when its function is unchanged.
+  const last = instance.uprightProjection;
+  const reuse = !transformY && last && !last.rocking && last.mesh === instance.uprightMesh &&
+    last.w === w && last.h === h && last.tilt === view.mapTilt &&
+    last.x === anchor.x && last.y === anchor.y && last.zoom === zoom && last.scale === scale &&
+    last.left === left && last.right === right && last.top === top && last.bottom === bottom;
+  let corners;
+  if (!reuse) {
+    const offset = (x, y) => ({
+      x: x * scale * zoom, y: (transformY ? transformY(x, y) : y) * scale * zoom,
+    });
+    corners = uprightBodyCorners(view, anchor, [
+      offset(left, top), offset(right, top), offset(right, bottom), offset(left, bottom),
+    ]);
+    if (!corners) return false;
+  }
   if (!instance.uprightMesh) {
     instance.uprightMesh = new PIXI.PerspectiveMesh({ texture: sprite.texture, verticesX: 8, verticesY: 8 });
     container.addChild(instance.uprightMesh);
@@ -72,9 +86,16 @@ export function updateUprightUnitSprite(renderer, instance, transformY) {
   const mesh = instance.uprightMesh;
   mesh.texture = sprite.texture;
   mesh.tint = sprite.tint;
-  mesh.filters = sprite.filters;
+  if (mesh.filters !== sprite.filters) mesh.filters = sprite.filters;
   mesh.visible = true;
-  mesh.setCorners(...meshCorners(corners, anchor, zoom, scale));
+  if (!reuse) {
+    const d = zoom * scale;
+    const points = [];
+    for (const p of corners) points.push((p.x - anchor.x) / d, (p.y - anchor.y) / d);
+    mesh.setCorners(...points);
+    instance.uprightProjection = { mesh, w, h, tilt: view.mapTilt, x: anchor.x, y: anchor.y,
+      zoom, scale, left, right, top, bottom, points, rocking: !!transformY };
+  }
   sprite.visible = false;
   // Cultivator item effects belong to the visible upright body, including its
   // foot anchor. Keep ground rays on the ground, but prewarp the body halo too.
@@ -90,13 +111,10 @@ export function updateUprightUnitSprite(renderer, instance, transformY) {
     glow.blendMode = instance.itemGlow.blendMode;
     glow.filters = instance.itemGlow.filters;
     glow.visible = true;
-    glow.setCorners(...meshCorners(corners, anchor, zoom, scale));
+    glow.setCorners(...instance.uprightProjection.points);
     instance.itemGlow.visible = false;
   } else if (instance.uprightGlowMesh) instance.uprightGlowMesh.visible = false;
-}
-
-function meshCorners(corners, anchor, zoom, scale) {
-  return corners.flatMap(p => [(p.x - anchor.x) / (zoom * scale), (p.y - anchor.y) / (zoom * scale)]);
+  return true;
 }
 
 // Match MapTiltPresentation's overscanned world coordinates for readability/occlusion queries.

@@ -74,7 +74,8 @@ impl Game {
     /// Create a match for the given players (ids + colors + names already assigned by lobby).
     /// Loads the hardcoded handcrafted map and assigns ordered players to fixed authored start
     /// locations. A map owns flat `startLocations`, `baseSites`, movement- and sight-affecting
-    /// `elevation`, presentation-only `sun`, and static `doodads`: start locations determine its
+    /// `elevation`, presentation-only `sun`, `night` and `moonDirection`, and static
+    /// `doodads`. Start locations determine its
     /// capacity, while every base site receives its authored 0–36 Steel and 0–9 Oil patches.
     /// Maps with `teamGroup` constrain each team to its own authored group and reject rosters that do
     /// not fit. Ungrouped singleton-team matches shuffle fixed start locations by `seed`;
@@ -118,6 +119,9 @@ impl Game {
     /// Create a lab match around an already validated map/player setup. Lab rooms still use the
     /// normal `Game` simulation; the lab constructor only names the mode-specific setup seam.
     pub fn new_lab(players: &[PlayerInit], seed: u32, map: Map, map_metadata: MapMetadata) -> Game;
+
+    /// Offline checkpoint authoring with only completed depots and resource patches at tick zero.
+    pub fn lab_saturate_mining_setup(&mut self) -> Result<usize, lab::LabError>;
 
     /// Apply one typed, validated lab mutation and repair derived sim state before returning.
     /// Plural LabOp variants validate and commit atomically through this same seam.
@@ -364,7 +368,7 @@ architecture failures.
 | Field | Category | Checkpoint policy | Evidence and notes |
 | --- | --- | --- | --- |
 | `map` | `authoritative/serialized` | Internal cold checkpoints serialize the full live `Map` value. Public `GameCheckpointV1` payloads do not embed a map body; they carry `mapBinding` facts and import only with the exact container-supplied `Map`. See §3.1.3. | `Game::new_inner_with_map` stores the generated or supplied map; `systems::run_tick`, pathing, fog, placement, resource setup, and `start_payload` all read it. Runtime ownership and external artifact composition are intentionally separate contracts. |
-| `entities` | `authoritative/serialized` | Serialize the full `EntityStore`, including shared disciple entry targets, Proving Grounds training plans/active trainee production, tournament entrants and pre-rolled winners in movement/production groups, stable entity ids, allocator/high-water state, HP, orders, queues, movement state, selected waypoints, path goals, committed pivot-recovery goals/facing/timeouts, waypoint-bound normal forward/reverse choices (both directions persist through hull turns and checkpoint restore; new orders, route changes, waypoint consumption, or committed recovery clear them), weapon cooldowns, Methamphetamines Rifleman post-shot lock timestamps, ability charges and charge-recharge timers, episode-keyed firing-reveal reaction gates, combat state (including the materialized `tank_plus` owner-research flag, refreshed before movement and after production each tick so new and existing Tanks share modifiers), per-unit kill totals and last-damaging entity attribution, Novice Charge duration and cooldown, Disciple insight, its exact fractional remainder, pending non-passive Cosmic Energy credits (settled to the owner before death removal), a derived nonserialized Breakthrough aura flag (rebuilt before each movement pass), permanent Dao and replaceable chosen Dao intent, production/build progress, worker repair target and work timer, repair-target-owned fractional repair credits, rally plans and each producer’s next line-rally sequence ordinal, Scout Plane source-car/orbit/remaining-lifetime state, resource reservations, extractor fractional unsupported-decay damage (serialized with extractor harvest progress), body/weapon/setup facing, Tank commander MG facing and secondary target id, and entity flags. | `systems::run_tick` mutates the store every tick; snapshots, score, survival, command validation, replay determinism tests, and the Phase 0.5 comparator all treat entity state as semantic authority. Chosen movement paths and aerial orbit state live on entities, not in `pathing`. Scout Plane entities are excluded from standard fog sight stamping and contribute independent team aerial vision through the dedicated smoke-only pass. |
+| `entities` | `authoritative/serialized` | Serialize the full `EntityStore`, including shared disciple entry targets, Proving Grounds training plans/active trainee production, tournament entrants and pre-rolled winners in movement/production groups, stable entity ids, allocator/high-water state, HP, orders, queues, movement state, selected waypoints, path goals, committed pivot-recovery goals/facing/timeouts, waypoint-bound normal forward/reverse choices (both directions persist through hull turns and checkpoint restore; new orders, route changes, waypoint consumption, or committed recovery clear them), weapon cooldowns, Methamphetamines Rifleman post-shot lock timestamps, ability charges and charge-recharge timers, episode-keyed firing-reveal reaction gates, combat state (including the materialized `tank_plus` owner-research flag, refreshed before movement and after production each tick so new and existing Tanks share modifiers), per-unit kill totals and last-damaging entity attribution, Novice Charge duration and cooldown, Disciple insight, its exact fractional remainder, pending non-passive Cosmic Energy credits (settled to the owner before death removal), a derived nonserialized Breakthrough aura flag (rebuilt before each movement pass), permanent Dao and replaceable chosen Dao intent, production/build progress, worker auto-repair toggle, repair target, automatic order flag and work timer, repair-target-owned fractional repair credits, rally plans and each producer’s next line-rally sequence ordinal, Scout Plane source-car/orbit/remaining-lifetime state, resource reservations, extractor fractional unsupported-decay damage (serialized with extractor harvest progress), body/weapon/setup facing, Tank commander MG facing and secondary target id, and entity flags. | `systems::run_tick` mutates the store every tick; snapshots, score, survival, command validation, replay determinism tests, and the Phase 0.5 comparator all treat entity state as semantic authority. Chosen movement paths and aerial orbit state live on entities, not in `pathing`. Scout Plane entities are excluded from standard fog sight stamping and contribute independent team aerial vision through the dedicated smoke-only pass. |
 | `fog` | `authoritative/serialized` | Serialize the latest 15 Hz actionable visibility sample and its bounded per-viewer firing-reveal provenance map. | `recompute_live_fog` separately records whether each sampled entity needs its firing reveal for targeting and whether the stamped terrain tile lacked ordinary sight. Combat consumes the first fact; snapshot `visibleTiles` removes only terrain-reveal-only stamps. Phase 0.5 compares per-player actionable tiles as semantic state. |
 | `building_memory` | `authoritative/serialized` | Serialize remembered building entries and cleared-observation ticks per player. | `BuildingMemory::refresh` records last-seen enemy building state, while match setup seeds entity-backed neutral buildings authored into the map for every player. Hidden destroyed entries are removed only after the footprint is scouted again; that clear tick prevents older positive memory from another selected player from resurrecting the building in union observer projections. Spectator/player snapshots project remembered buildings while fogged. |
 | `resource_memory` | `authoritative/serialized` | Serialize static resource identities, initial quantities, and per-player last-observed remaining quantities and ticks, retaining explicit depletion records. | Tick/setup/Lab fog-memory refresh observes only living-team visible tiles; player and selected observer projections resolve this state without mutating it. Checkpoints and replay keyframes restore resource knowledge alongside building memory. Legacy launch checkpoints without the field seed at tick zero; nonzero checkpoints missing it are rejected because historical knowledge cannot be recovered from the current world. |
@@ -781,7 +785,7 @@ are rejected rather than guessing at missing authoritative trail ownership or co
 
 The canonical Hellhole server benchmark is a direct `Game`-API harness, not a live room. Running
 `scripts/hellhole-perf-harness.sh` restores `fixed-roster-hellhole`, issues its deterministic Lab
-movement commands through the public Lab command seam, replenishes missing central units through a
+movement and ability commands through the public Lab command seam, replenishes missing central units through a
 single replayable `SpawnEntities` batch before the next tick, calls `tick()`, and produces one
 full-world snapshot through the normal compaction and MessagePack encoding path for every tick. It starts no
 HTTP listener, WebSocket, or browser and does not pace itself from wall time, so a slow renderer
@@ -791,6 +795,12 @@ Player 1's normal fog-filtered body and recipient events, including shared team 
 live Lab server and Pixi client may be run together only through the explicit `--integrated` mode
 for visual/end-to-end inspection; that mode is not server-isolation evidence.
 
+The Hellhole checkpoint generator gives Player 3 six additional depots around the fight.
+It calls `Game::lab_saturate_mining_setup` at tick zero with only depots and resource patches
+present. This offline setup step uses automatic production's exact patch positions and records
+the producing depot for every completed extractor. It has no wire command. The six fields
+carry 72 Steel Mines and 18 Pump Jacks in the full and allied projections.
+
 The churn driver runs before every tick. Players 1 and 2 are mortal; the driver tracks their
 authoritative unit ids and original kinds, preserves spent Panzerfaust kinds, and restores
 each owner's canonical 77-unit roster. A replacement that dies during its first tick is recovered by
@@ -799,6 +809,16 @@ the owner-count backstop even though the driver never observed its id. Placement
 planned spawns, and emits at most one spawn batch. Unresolved requests are reported and retried.
 `Game::lab_owned_units` and `Game::lab_plan_unit_spawns` are the typed Lab queries at this seam;
 callers do not inspect simulation stores.
+
+The [central army schedule](../../server/src/lobby/lab_scenario_driver/combined_arms.rs) repeats
+every 900 ticks. It selects live casters by sorted id and issues replayable Lab orders. Initially,
+half of each rear mortar battery is reserved for manual salvos and the rest can acquire targets
+automatically. Rocket Trucks fire staggered barrages. Scout Cars and mortars cast smoke while
+Command Cars use Breakthrough and launch Scout Planes. Temporary planes are counted separately
+from the fixed ground roster and never replenished by the driver. Each original Resource Depot starts
+with an Observation Post order. The harness counts effects from full snapshots and the union of
+recipient events. Tank HE shares the mortar impact event but has its own radius and is excluded
+from the mortar shell count.
 
 Players 3 and 4 remain invulnerable. At every 30-tick boundary the driver statelessly ranks their 77
 ids from scenario seed, player, epoch, and id, selects exactly 43, and sends one unqueued move to a

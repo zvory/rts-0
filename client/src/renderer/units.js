@@ -11,16 +11,13 @@ import {
   liveRigRoutePlanFor,
 } from "./rigs/live_routing.js";
 import { liveFrameStripFor, liveFrameStripKeyForEntity, selectLiveFrameStrip } from "./rigs/frame_strip_routing.js";
-import { livePngRigAtlasFor } from "./rigs/png_routing.js";
 import { createRigRenderContext, sampleRigAnimationInto } from "./rigs/animation.js";
 import {
   animationStageFor,
   frameStripDrawPlanFor,
-  pngDrawPlanFor,
   reconcileActiveLiveRigPools,
 } from "./rigs/draw_plans.js";
 import { infantryModelFor, renderFrameStripUnit } from "./rigs/frame_strip_runtime.js";
-import { renderPngUnitRig } from "./rigs/png_runtime.js";
 import { renderLiveUnitRig } from "./rigs/runtime.js";
 import { hasProjectedUnitShadow, shadowSunModel } from "./unified_gpu_shadows.js";
 import {
@@ -101,7 +98,11 @@ function unitVehicleBody(kind, stat) {
 }
 
 export function _drawUnit(e, colorByOwner, state, pools = {}) {
-  const projectedShadow = Boolean(pools.projectedShadow && hasProjectedUnitShadow(e.kind));
+  if (this._night && !e.dead && !pools.liveRigUnit && !e.shotReveal && !e.aboveFogReveal && e.kind !== KIND.SCOUT_PLANE) {
+    this._night.bodies.set(e.id, { id: e.id, kind: e.kind, x: e.x, y: e.y, angle: e.facing || 0 });
+  }
+  // Suppress the native fallback as well when the solar shadow pass is off.
+  const projectedShadow = !!this._night || Boolean(pools.projectedShadow && hasProjectedUnitShadow(e.kind));
   const visualOverride = pools.visualOverride || null;
   const rigKey = liveRigKeyForEntity(e);
   const definition = visualOverride?.definition || liveRigDefinitionFor(this._liveRigDefinitionsByKind, rigKey);
@@ -114,7 +115,7 @@ export function _drawUnit(e, colorByOwner, state, pools = {}) {
     throw new Error(`missing live rig route for unit kind ${e.kind}`);
   }
 
-  if (!visualOverride && this._experimentalGraphicsEnabled && this._kjExperiment?.supports(e.kind, e)) {
+  if (!visualOverride && !pools.visualFrameStrip && this._kjExperiment?.supports(e.kind, e)) {
     const route = frameStripDrawPlanFor(routePlan).unitRoute;
     const renderContext = pools.renderContext || this._rigRenderContextFor(e, colorByOwner, state);
     applyRigAlpha(renderContext, pools.alpha);
@@ -126,19 +127,18 @@ export function _drawUnit(e, colorByOwner, state, pools = {}) {
   }
 
   const frameStripKey = liveFrameStripKeyForEntity(e);
-  let experimentalContext=this._experimentalGraphicsEnabled && !visualOverride ? pools.renderContext || this._rigRenderContextFor?.(e,colorByOwner,state) : null;
+  let stripContext=!visualOverride ? pools.renderContext || this._rigRenderContextFor?.(e,colorByOwner,state) : null;
   let familyMovement=null;
-  if(this._liveFrameStripsByKind?.get(frameStripKey)?.directionalStrips || pools.visualFrameStrip?.directionalPages || this._experimentalGraphicsEnabled && (e.kind===KIND.WARRIOR||e.kind==='panzerfaust'||e.kind==='mortar_team'||e.kind==='anti_tank_gun')){
-    experimentalContext=experimentalContext||pools.renderContext||this._rigRenderContextFor?.(e,colorByOwner,state)||{};
+  if(this._liveFrameStripsByKind?.get(frameStripKey)?.directionalStrips || pools.visualFrameStrip?.directionalPages || (e.kind===KIND.WARRIOR||e.kind==='panzerfaust'||e.kind==='mortar_team'||e.kind==='anti_tank_gun')){
+    stripContext=stripContext||pools.renderContext||this._rigRenderContextFor?.(e,colorByOwner,state)||{};
     familyMovement=pools.renderContext?null:this._frameStripMovementVisual?.(e,state);
-    if(familyMovement){experimentalContext.frameStripMoving=familyMovement.moving;experimentalContext.frameStripMovementActivity=familyMovement.activity;}
+    if(familyMovement){stripContext.frameStripMoving=familyMovement.moving;stripContext.frameStripMovementActivity=familyMovement.activity;}
   }
-  const visualFrameStrip = !visualOverride ? selectFrameStripPage(pools.visualFrameStrip,e,experimentalContext||{})
-    || this._experimentalAntiTankFrameStrip?.(e,experimentalContext)
-    || this._experimentalMortarFrameStrip?.(e,experimentalContext)
-    || this._experimentalTankFrameStrip?.(e)
-    || this._experimentalRiflemanFrameStrip?.(e,experimentalContext)
-    || selectLiveFrameStrip(this,e,experimentalContext||{}) || null : null;
+  // Only a fully loaded, explicitly selected Lab page can replace a model.
+  const reviewPage = !visualOverride && selectFrameStripPage(pools.visualFrameStrip, e, stripContext || {});
+  const visualFrameStrip = !visualOverride ? reviewPage
+    || (infantryModelFor(this, e) && this._infantryFrameStrip?.(e, stripContext))
+    || selectLiveFrameStrip(this,e,stripContext||{}) || null : null;
   const frameStrip = visualFrameStrip?.strip || (visualOverride ? null : liveFrameStripFor(this._liveFrameStripsByKind, frameStripKey));
   const frameStripTexture = visualFrameStrip
     ? visualFrameStrip.texture
@@ -147,7 +147,7 @@ export function _drawUnit(e, colorByOwner, state, pools = {}) {
     throw new Error(`missing live PNG frame-strip texture for unit kind ${e.kind}`);
   }
   if (frameStrip) {
-    const renderContext = experimentalContext || pools.renderContext || this._rigRenderContextFor?.(e, colorByOwner, state) || {};
+    const renderContext = stripContext || pools.renderContext || this._rigRenderContextFor?.(e, colorByOwner, state) || {};
     applyRigAlpha(renderContext, pools.alpha);
     const frameStripMovement = familyMovement || (pools.renderContext ? null : this._frameStripMovementVisual?.(e, state));
     if (frameStripMovement) {
@@ -184,6 +184,7 @@ export function _drawUnit(e, colorByOwner, state, pools = {}) {
       });
     }
     renderFrameStripUnit(this, e, frameStrip, frameStripTexture, {
+      visualReview: Boolean(reviewPage),
       poolName: drawPlan.unitRoute.poolName,
       layerName: drawPlan.unitRoute.layerName,
       alpha: pools.alpha,
@@ -199,55 +200,8 @@ export function _drawUnit(e, colorByOwner, state, pools = {}) {
     return null;
   }
 
-  const pngAtlas = visualOverride ? null : livePngRigAtlasFor(this._livePngRigAtlasesByKind, rigKey);
-  const pngAtlasTexture = this._livePngRigAtlasTextures?.get?.(rigKey) ?? null;
-  if (!visualOverride && isRasterRigKey(rigKey) && !frameStrip && !pngAtlas) {
-    throw new Error(`missing production PNG route for unit kind ${e.kind}`);
-  }
-  if (pngAtlas && !pngAtlasTexture) {
-    throw new Error(`missing live PNG atlas texture for unit kind ${e.kind}`);
-  }
-  if (pngAtlas) {
-    const renderContext = pools.renderContext || this._rigRenderContextFor?.(e, colorByOwner, state) || {};
-    applyRigAlpha(renderContext, pools.alpha);
-    rememberRigRenderContext(this, e, pools, renderContext);
-    const drawPlan = pngDrawPlanFor(definition, pngAtlas, routePlan);
-    const sampledAnimation = sampleRigAnimationInto(
-      animationStageFor(definition, drawPlan.sampledParts),
-      e,
-      renderContext,
-    );
-    for (const step of drawPlan.steps) {
-      if (projectedShadow && step.route === routePlan.shadowRoute) continue;
-      if (step.runtime === "png") {
-        renderPngUnitRig(this, e, colorByOwner, state, definition, {
-          atlas: pngAtlas,
-          atlasTexture: pngAtlasTexture,
-          route: step.route,
-          alpha: pools.alpha,
-          renderContext,
-          sampledAnimation,
-          routesCovered: true,
-          collectResults: false,
-        });
-      } else {
-        renderLiveUnitRig(this, e, colorByOwner, state, definition, {
-          route: step.route,
-          alpha: pools.alpha,
-          renderContext,
-          sampledAnimation,
-          collectResults: false,
-        });
-      }
-    }
-    reconcileActiveLiveRigPools(
-      this,
-      e.id,
-      projectedShadow
-        ? drawPlan.activePoolNames.filter((name) => name !== routePlan.shadowRoute?.poolName)
-        : drawPlan.activePoolNames,
-    );
-    return null;
+  if (!visualOverride && isRasterRigKey(rigKey)) {
+    throw new Error(`missing required model for unit kind ${e.kind}`);
   }
 
   const routes = projectedShadow

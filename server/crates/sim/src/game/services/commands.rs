@@ -688,6 +688,13 @@ pub(in crate::game) fn apply_commands(
                     tick,
                 );
             }
+            SimCommand::SetAutoRepair { units, enabled } => autocast::set_auto_repair(
+                &mut command_context!(),
+                player,
+                units,
+                enabled,
+                command_admission,
+            ),
             cmd @ SimCommand::SetAutocast { .. } => autocast::apply(
                 &mut command_context!(),
                 player,
@@ -1035,7 +1042,7 @@ mod planned_actions {
                                 e.clear_queued_orders();
                             }
                             clear_staged_anti_tank_gun_setup(entities, &[unit]);
-                            coordinator.order_repair(entities, unit, target);
+                            coordinator.order_repair(entities, unit, target, false);
                         }
                     }
                     planner::OrderIntent::Deconstruct(target) => {

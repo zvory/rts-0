@@ -181,10 +181,7 @@ layer.renderer = { render() {} };
 const gpuLabels = [];
 layer.gpuTimer = { measure(label, draw) { gpuLabels.push(label); return draw(); } };
 const camera = { x: 100, y: 200, zoom: 1, viewportWidth: 800, viewportHeight: 600 };
-assert.equal(layer.update(entities), 0, "detailed unit shadows default off and skip projection work");
-assert.equal(layer.hasShadowFor(entities[0].id), false, "disabled projection retains lightweight rig shadows");
-layer.setUnitShadowsEnabled(true);
-assert.equal(layer.update(entities, camera), 2);
+assert.equal(layer.update(entities, camera), 2, "the first frame projects shadows without a settings message");
 assert.equal(layer.staticBuildCount, 1, "entity and camera updates never rebuild static terrain visibility");
 assert.deepEqual(layer.staticTerrainSummary(), {
   buildCount: 1,
@@ -235,33 +232,24 @@ assert.deepEqual(
   "overscroll is clipped to the exact visible map interval before the filter gutter is added",
 );
 
-layer.setUnitShadowsEnabled(false);
-assert.equal(layer.update(prototypePairs, camera), 0, "turning detailed unit shadows off bypasses every model instance");
-assert(prototypePairs.every((entity) => !layer.hasShadowFor(entity.id)));
-assert.equal(layer.unitGeometry.instanceCount, 0,
-  "turning detailed unit shadows off clears the retained instanced draw instead of redrawing stale boxes");
-layer.setUnitShadowsEnabled(true);
-
 const trap = {id: 21, kind: KIND.TANK_TRAP, x: 100, y: 200};
-assert.equal(layer.update([trap], camera), 0, "normal tank-trap graphics do not select the painted model shadow");
-assert.equal(layer.update([trap], {...camera, experimentalInfantry: true}), 0, "pending trap atlas does not select the model shadow");
-assert.equal(layer.update([trap], {...camera, experimentalTankTrap: true}), 15, "ready painted trap projects its fifteen authored model boxes");
+assert.equal(layer.update([trap], camera), 0, "pending trap atlas does not select the model shadow");
+assert.equal(layer.update([trap], {...camera, tankTrapReady: true}), 15, "ready painted trap projects its fifteen authored model boxes");
 assert(layer.hasShadowFor(trap.id));
-assert.equal(layer.update([trap], camera), 0, "turning experimental traps off removes their model shadow");
+assert.equal(layer.update([trap], camera), 0, "losing the trap atlas clears its model shadow");
 assert(!layer.hasShadowFor(trap.id));
 const tank = { id: 500, kind: KIND.TANK, x: 100, y: 200, facing: 0, weaponFacing: Math.PI / 2 };
-assert.equal(layer.update([tank], camera), 1, "normal tank retains the legacy single-box shadow");
-assert.equal(layer.update([tank], { ...camera, experimentalInfantry: true }), 1,
+assert.equal(layer.update([tank], camera), 1,
   "a pending tank atlas retains the normal shadow proxy");
-assert.equal(layer.update([tank], { ...camera, experimentalTank: true }), 3,
-  "ready experimental tank uses only hull, turret and barrel boxes");
+assert.equal(layer.update([tank], { ...camera, tankStripReady: true }), 3,
+  "ready directional tank uses only hull, turret and barrel boxes");
 assert.equal(uploadedShapes[0].facing, 0);
 assert.equal(uploadedShapes[1].facing, Math.PI / 2);
 assert.equal(uploadedShapes[2].facing, Math.PI / 2);
 const scout = { ...tank, id: 27, kind: 'scout_car', facing: Math.PI / 8, weaponFacing: -Math.PI / 2 };
-assert.equal(layer.update([scout], { ...camera, experimentalTank: true }), 1,
+assert.equal(layer.update([scout], { ...camera, tankStripReady: true }), 1,
   'ready tank artwork cannot switch a pending scout atlas to model shadows');
-assert.equal(layer.update([scout], { ...camera, experimentalScout: true }), 3,
+assert.equal(layer.update([scout], { ...camera, scoutStripReady: true }), 3,
   'ready scout artwork selects three body-only model shadow boxes');
 
 
@@ -327,4 +315,56 @@ assert.equal(layer.hasShadowFor(entities[0].id), false, "failed uploads retain n
   viewport.now = 245;
   projection.draw(empty, { viewport });
   assert.equal(projection.lights.length, 0);
+}
+
+// Repeated truck parts share a sunlight draw but remain separate, ordered
+// flash writers. Two trucks at the same X may see different impacts.
+{
+  const { ModelShadowBatches } = await import("../../client/src/renderer/model_shadow_batches.js");
+  const { FlashMask } = await import("../../client/src/renderer/flash_mask.js");
+  class Stub {
+    constructor(options) { Object.assign(this, options); }
+    addChild() {}
+    setDataWithSize(data) { this.data = data; }
+    destroy() { assert.ok(!this.destroyed); this.destroyed = true; }
+  }
+  const pixi = { Container: Stub, Mesh: Stub, Buffer: Stub, Geometry: Stub, BufferUsage: {}, UniformGroup: Stub };
+  const batches = new ModelShadowBatches(pixi, new Stub());
+  const shape = () => ({ attributes: { position: { array: new Float32Array(9) } } });
+  const shadowShape = {};
+  const a = { ...shape(), shadowShape }, b = shape(), c = { ...shape(), shadowShape };
+  const renderer = { render() {} };
+  const flash = new FlashMask(pixi, () => new Stub());
+  flash.uniforms.uniforms = { uMaskOrigin: new Float32Array(2) };
+  const viewport = { impacts: [{ x: 10, y: 20, createdAt: 0, radiusTiles: 2 }], now: 0 };
+  const scene = {
+    modelBatches: batches, renderer, flashTexture: { resize() {} }, uniforms: { uniforms: {} },
+    unitGeometry: { instanceCount: 0, attributes: { aInstanceOrigin: { buffer: {}, stride: 44 } } },
+  };
+  function add(source, label, y) {
+    const matrix = new Float32Array(16);
+    matrix[12] = label;
+    batches.add(source, matrix, { x: 20, y, scale: 1, groundScale: 1, soil: 0 });
+  }
+  function draw() {
+    batches.flush(renderer, null);
+    flash.draw(scene, { viewport, mask: { minX: 0, minY: 0, widthPx: 100, heightPx: 100 } });
+    return [...flash.batches.values()].filter(({ mesh }) => mesh.visible).map(({ mesh, buffer }) =>
+      Array.from({ length: mesh.geometry.instanceCount }, (_, i) => buffer.data[i * 20 + 3]));
+  }
+  for (let i = 0; i < 6; i++) {
+    add(a, i, 20);
+    add(b, i + 10, 20);
+    add(c, i + 20, i === 0 ? 500 : 20);
+  }
+  assert.deepEqual(draw(), [[0,1,2,3,4,5], [10,11,12,13,14,15], [21,22,23,24,25]]);
+  assert.equal(batches.casters.size, 2);
+  assert.equal(batches.casters.get(shadowShape).mesh.geometry.instanceCount, 12);
+  add(c, 30, 20);
+  assert.deepEqual(draw(), [[30]], "hidden parts leave no stale rows");
+  viewport.impacts[0].x = 500;
+  add(a, 40, 20);
+  assert.deepEqual(draw(), [], "light choices expire every frame");
+  flash.destroy();
+  batches.destroy();
 }

@@ -257,6 +257,9 @@ try {
   renderer._attachForestUnitOutline(unit(501, 2, KIND.RIFLEMAN, 100, 74), colorByOwner);
   assert.equal(forestEntry.group.visible, true,
     "drawing a forest silhouette reactivates its retained filter group");
+  const planeEntry = renderer._attachForestUnitOutline(unit(502, 2, KIND.SCOUT_PLANE, 100, 70), colorByOwner);
+  assert.ok(planeEntry.group.zIndex > forestEntry.group.zIndex,
+    "concealment silhouettes follow the same aircraft ordering as their bodies");
   const forestFilter = forestEntry.filter;
   assert.equal(forestFilter.clipToViewport, false, "forest silhouettes survive tilted viewport edges");
   const concealmentFilter = renderer._concealmentUnitOutlineFilter;

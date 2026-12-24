@@ -1,3 +1,4 @@
+import { feedbackMesh } from "./feedback_mesh.js";
 import { installWorldProjection } from "./world_projection.js";
 import { resetUnitModels, destroyUnitModels } from "./unit_model_loader.js";
 import { configureOverlayBatching } from "./frame_batching.js";
@@ -5,16 +6,16 @@ import { HpBarBatch } from "./hp_bar_batch.js";
 import { destroyCliffLoam } from "./cliff_loam.js";
 import { TrenchSpriteLayer } from "./trench_sprites.js";
 import { updateSwordDiscipleReadyTargets } from './rigs/sword_disciple_ready_pose.js';
-import { ensureGraphicsModeAssets, modelReplacesSprite } from "./graphics_mode_assets.js";
-import { destroySandLayer } from "./sand.js";
-import { experimentalTankTrapReady } from "./rigs/building_png.js";
+import { ensureGraphicsAssets } from "./graphics_assets.js";
+import { tankTrapReady } from "./rigs/building_png.js";
+import { VehicleExhaust } from "./vehicle_exhaust.js";
 import {uprightWorldPoint as rocketUprightWorldPoint} from './upright_unit_sprite.js';
 import { frameStripShadowOverrides } from "./frame_strip_shadow_overrides.js";
 import { presentBattlefield } from "./map_tilt.js";
 import { destroyTeamPaintTextures } from "./rigs/team_paint.js";
 import { drawChargeStreaks } from "./charge_streaks.js";
-import { reconcileShorelineLayer, destroyShorelineLayer } from "./shoreline.js";
-import { reconcileGrassLayer, destroyGrassLayer, updateTerrainMaterials } from "./grass.js";
+import { reconcileShorelineLayer } from "./shoreline.js";
+import { reconcileGrassLayer, updateTerrainMaterials } from "./grass.js";
 import { drawTankPointPreview } from "./tank_point_preview.js";
 import { ThrowSwordVisuals } from "./throw_sword_visuals.js";
 import { RocketTruckVisuals } from "./rocket_truck_visuals.js";
@@ -40,7 +41,7 @@ import { gfxNoFill, gfxRect, gfxReset, gfxFill, gfxStroke } from "./native_graph
 // This module is worker-owned production code; main-thread client modules must not import it.
 
 import { COLORS } from "../config.js";
-import { setExperimentalGraphicsEnabled, _experimentalRiflemanFrameStrip, _experimentalTankFrameStrip, _experimentalMortarFrameStrip, _experimentalAntiTankFrameStrip } from "./experimental_graphics.js";
+import { _infantryFrameStrip, _vehicleFrameStrip } from "./directional_strips.js";
 import { collectPintleShots } from "./pintle.js";
 import { KIND, isUnit, isBuilding, isResource } from "../protocol.js";
 import { _drawBuilding } from "./buildings.js";
@@ -106,8 +107,8 @@ import {
   publishVisualUnitOverrideDiagnostics,
   resolveVisualUnitOverrides,
 } from "./visual_unit_overrides.js";
-import { createLivePngRigAtlases, loadPngRigAtlasTexture } from "./rigs/png_routing.js";
-import { createLiveFrameStrips, loadFrameStripTexture, liveFrameStripTextureKey } from "./rigs/frame_strip_routing.js";
+import { loadPngRigAtlasTexture } from "./rigs/png_routing.js";
+import { createMasterFrameStrips, loadFrameStripTexture, liveFrameStripTextureKey } from "./rigs/frame_strip_routing.js";
 import { createBuildingRigDefinitions } from "./rigs/building_routing.js";
 import {
   createBuildingPngRigAtlases,
@@ -126,6 +127,7 @@ import {
 import { applyWorldYDepth } from "./world_y_depth.js";
 import {
   buildStaticMap as buildStaticTerrainMap,
+  destroyTerrainMaterials,
   previewStaticTerrain,
   shouldBakeLongTerrainShadows,
   updateStaticTerrainTiles,
@@ -196,8 +198,6 @@ export class Renderer {
     gpuShadowTiming = false,
     gpuCompletePresentations = false,
     castShadowsEnabled = true,
-    experimentalGraphicsEnabled = false,
-    deferUnitSprites = false,
   } = {}) {
     this._parent = canvasParent;
     this._renderClock = renderClock;
@@ -213,7 +213,6 @@ export class Renderer {
       throw new Error("GPU-complete presentation benchmarking requires WebGL finish().");
     }
     this._castShadowsEnabled = castShadowsEnabled !== false;
-    this._experimentalGraphicsEnabled = experimentalGraphicsEnabled === true;
     PIXI.TextureStyle.defaultOptions.scaleMode = "nearest";
     // Keep interpolated entity positions fractional. Nearest scaling preserves
     // the low-res look without snapping smooth server-snapshot interpolation.
@@ -223,7 +222,10 @@ export class Renderer {
     // World container — moved/scaled by the camera every frame.
     this.world = new PIXI.Container();
     this.world.sortableChildren = false;
-    this.app.stage.addChild(this.world);
+    // Keep the projection offset outside camera state and screen-space overlays.
+    this._projectionOrigin = new PIXI.Container();
+    this._projectionOrigin.addChild(this.world);
+    this.app.stage.addChild(this._projectionOrigin);
     if (app.renderer.shader) this._worldProjection = installWorldProjection(app);
 
     this.layers = createWorldLayers(PIXI, this.world);
@@ -280,7 +282,7 @@ export class Renderer {
     this.layers.fog.addChild(this._fogGfx);
     this._groundFeedbackGfx = new PIXI.Graphics();
     this.layers.groundFeedback.addChild(this._groundFeedbackGfx);
-    this._feedbackGfx = new PIXI.Graphics();
+    this._feedbackGfx = feedbackMesh(PIXI);
     this.layers.feedback.addChild(this._feedbackGfx);
     this._resourceModels = new ResourceModels(PIXI, this);
     this._compactImpacts = new CompactImpacts(PIXI, this);
@@ -293,7 +295,8 @@ export class Renderer {
       trackAsset: (id, promise, metadata) => this._trackVisualAsset(id, promise, metadata),
     });
     this._missToastPool = new Map();
-    this._smokeGfx = new PIXI.Graphics();
+    this._vehicleExhaust = new VehicleExhaust(PIXI, this.layers.smokes, app.renderer);
+    this._smokeGfx = feedbackMesh(PIXI);
     this.layers.smokes.addChild(this._smokeGfx);
     this._abilityObjectGfx = new PIXI.Graphics();
     this.layers.smokes.addChild(this._abilityObjectGfx);
@@ -334,25 +337,18 @@ export class Renderer {
     // Unit rig metadata is routed per kind. Raster units have no vector-art fallback;
     // invalid definitions or missing PNG textures fail through the missing-texture guard.
     this._liveRigDefinitionsByKind = createLiveRigDefinitions();
-    this._livePngRigAtlasesByKind = createLivePngRigAtlases();
-    this._livePngRigAtlasTextures = new Map();
     this._missingTextureEntityIds = new Set();
     this._renderFrameCount = 0;
     this._lastRenderErrorFrame = -1;
     this._renderAttemptHadError = false;
-    this._liveFrameStripsByKind = createLiveFrameStrips();
+    this._liveFrameStripsByKind = createMasterFrameStrips();
     this._liveFrameStripTextures = new Map();
     this._visualFrameStripTextures = new Map();
     this._visualFrameStripTextureLoads = new Map();
-    if (!deferUnitSprites) {
-      this._loadLivePngRigAtlases();
-      this._loadLiveFrameStrips();
-    }
     this._buildingRigDefinitions = createBuildingRigDefinitions();
     this._buildingPngRigDefinitions = createBuildingPngRigDefinitions();
     this._buildingPngRigAtlasesByKind = createBuildingPngRigAtlases();
     this._buildingPngRigAtlasTextures = new Map();
-    this._loadBuildingPngRigAtlases();
     this._liveRigPools = {
       liveUnitRigShadows: new Map(),
       liveUnitRigs: new Map(),
@@ -401,10 +397,6 @@ export class Renderer {
     this._renderClock = renderClock;
   }
 
-  setProjectedUnitShadowsEnabled(enabled) {
-    this._projectedUnitShadows?.setUnitShadowsEnabled(enabled);
-  }
-
   enterFixedCapture(renderClock) {
     this.setRenderClock(renderClock);
   }
@@ -415,6 +407,7 @@ export class Renderer {
 
   present(nowMs = this.visualNow()) {
     if (this._destroyed) throw new Error("Cannot present a destroyed Pixi renderer.");
+    if (this._night) this._night.now = nowMs;
     updateTerrainMaterials(this, nowMs);
     this._sandLayer?.update(nowMs);
     const present = () => presentBattlefield(this);
@@ -449,25 +442,8 @@ export class Renderer {
     return this._renderClock?.now?.() ?? performance.now();
   }
 
-  _loadLivePngRigAtlases(experimentalEnabled = this._experimentalGraphicsEnabled) {
-    for (const [kind, atlas] of this._livePngRigAtlasesByKind || []) {
-      if (experimentalEnabled && (kind === KIND.TANK || modelReplacesSprite(this, kind))) continue;
-      if (this._assetReadiness.has(`live-png:${kind}`)) continue;
-      this._trackVisualAsset(`live-png:${kind}`, loadPngRigAtlasTexture(PIXI, atlas)
-        .then((texture) => {
-          return this._storeLoadedTexture(this._livePngRigAtlasTextures, kind, texture);
-        })
-        .catch((err) => {
-          if (this._destroyed) return;
-          console.warn(`RTS PNG rig atlas disabled for ${kind}: ${err?.message || err}`);
-          throw err;
-        }), { kind, source: "livePngAtlas" });
-    }
-  }
-
-  _loadLiveFrameStrips(experimentalEnabled = this._experimentalGraphicsEnabled) {
+  _loadLiveFrameStrips() {
     for (const [kind, strip] of this._liveFrameStripsByKind || []) {
-      if (experimentalEnabled && modelReplacesSprite(this, kind)) continue;
       for (const [index, page] of (strip.directionalStrips || [strip]).entries()) {
         const key = liveFrameStripTextureKey(kind, page, index);
         if (this._assetReadiness.has(`live-frame-strip:${key}`)) continue;
@@ -484,6 +460,7 @@ export class Renderer {
 
   _loadBuildingPngRigAtlases() {
     for (const [kind, atlas] of this._buildingPngRigAtlasesByKind || []) {
+      if (this._assetReadiness.has(`building-png:${kind}`)) continue;
       this._trackVisualAsset(`building-png:${kind}`, loadPngRigAtlasTexture(PIXI, atlas)
         .then((texture) => {
           return this._storeLoadedTexture(this._buildingPngRigAtlasTextures, kind, texture);
@@ -627,6 +604,7 @@ export class Renderer {
     onGroundDecalsStaged = null,
   } = {}) {
     this._beginRenderFrame();
+    this._night?.beginFrame();
     reconcileGrassLayer(this, visualGrassTechnique);
     reconcileShorelineLayer(this, visualShorelineTechnique);
     this._profiler = profiler || null;
@@ -655,7 +633,7 @@ export class Renderer {
         : state.entitiesInterpolated(alpha) || [];
       regularEntities = entities.filter((e) => !e.shotReveal && !e.aboveFogReveal);
       this._infantryFrame = { tick: state.tick, units: regularEntities, map: state.map };
-      updateSwordDiscipleReadyTargets(this._swordReadyTargets ??= new Map(), regularEntities, this._experimentalGraphicsEnabled);
+      updateSwordDiscipleReadyTargets(this._swordReadyTargets ??= new Map(), regularEntities);
       shotReveals = entities.filter((e) => e.shotReveal || e.aboveFogReveal);
       selection = state.selection || new Set();
       colorByOwner = this._ownerColors(state);
@@ -727,11 +705,10 @@ export class Renderer {
           viewportWidth: camera?.viewW ?? this.app.renderer.screen?.width,
           viewportHeight: camera?.viewH ?? this.app.renderer.screen?.height,
           frameStripShadowOverrides: frameStripShadowOverrides(this, regularEntities, visualFrameStripOverrideMap, state, colorByOwner),
-          experimentalInfantry: this._experimentalGraphicsEnabled,
-          experimentalTankTrap: experimentalTankTrapReady(this),
-          experimentalTank: Boolean(this._experimentalTankFrameStrip?.()),
-          experimentalScout: Boolean(this._experimentalTankFrameStrip?.({kind:KIND.SCOUT_CAR})),
-          proneMachineGunnerIds: this._experimentalGraphicsEnabled ? new Set(regularEntities.filter(e=>e.kind===KIND.MACHINE_GUNNER && !(Number(e.occupiedTrenchId)>0) && this._deployedWeaponSetupVisual(e).frameProgress>=.6).map(e=>e.id)) : null,
+          tankTrapReady: tankTrapReady(this),
+          tankStripReady: Boolean(this._vehicleFrameStrip?.()),
+          scoutStripReady: Boolean(this._vehicleFrameStrip?.({kind:KIND.SCOUT_CAR})),
+          proneMachineGunnerIds: new Set(regularEntities.filter(e=>e.kind===KIND.MACHINE_GUNNER && !(Number(e.occupiedTrenchId)>0) && this._deployedWeaponSetupVisual(e).frameProgress>=.6).map(e=>e.id)),
         }),
       );
     });
@@ -849,6 +826,7 @@ export class Renderer {
       this._recordRenderDiagnostic("renderer.graphics.clear.smokes");
       gfxReset(this._smokeGfx.clear());
       this._drawSafely("smokes", () => this._drawSmokes(feedbackView));
+      this._smokeGfx.finish?.();
     });
     time("renderer.fogDraw", () => this._drawSafely("fog", () => this._drawFog(fog)));
     time("renderer.feedbackOverlays", () => {
@@ -862,8 +840,11 @@ export class Renderer {
       this._drawSafely("mortarTargets", () => this._drawMortarTargets(feedbackView));
       this._drawSafely("mortarLaunches", () => this._drawMortarLaunches(feedbackView));
       this._drawSafely("mortarShells", () => this._drawMortarShells(feedbackView));
+      const projectPoint = (anchor, point) => rocketUprightWorldPoint(this, anchor, point);
+      const shells = feedbackView.liveMortarShells();
+      this._drawSafely("vehicleExhaust", () => this._vehicleExhaust.update(regularEntities, shells, this.visualNow(), projectPoint));
       this._drawSafely("rocketTruckVisuals", () => this._rocketTruckVisuals.update(
-        regularEntities.filter(entity => !visualFrameStripOverrideMap.get(entity.kind)?.strip?.suppressRocketRack), feedbackView.liveMortarShells(), colorByOwner, this.visualNow(), this._feedbackGfx, {directionalRacks:true,projectPoint:(anchor,point)=>rocketUprightWorldPoint(this,anchor,point)},
+        [], shells, colorByOwner, this.visualNow(), this._feedbackGfx, { directionalRacks: true, projectPoint, night: this._night },
       ));
       this._drawSafely("mortarImpacts", () => this._drawMortarImpacts(feedbackView));
       this._drawSafely("artilleryLaunches", () => this._drawArtilleryLaunches(feedbackView));
@@ -881,6 +862,7 @@ export class Renderer {
       this._drawSafely("rallyPoints", () => this._drawRallyPoints(feedbackView));
       this._drawSafely("resourceMiningPreview", () => this._drawResourceMiningPreview(feedbackView));
       this._drawSafely("muzzleFlashes", () => this._drawMuzzleFlashes(feedbackView, colorByOwner));
+      this._feedbackGfx.finish?.();
       this._drawSafely("missToasts", () => this._drawMissToasts(feedbackView));
     });
     time("renderer.placement", () => {
@@ -1297,7 +1279,6 @@ export class Renderer {
       this._missToastPool.clear();
     }
     this._hpBatch?.destroy();
-    this._jadeSilkPortal?.destroy();
     this._unseen.clear();
     this._fogRenderFog = null;
     this._fogRenderKey = null;
@@ -1321,7 +1302,6 @@ export class Renderer {
     this.layers.concealmentUnitOutlines.filters = null;
     this._concealmentUnitOutlineFilter?.destroy?.();
     this._concealmentUnitOutlineFilter = null;
-    destroyRendererTextureMap(this._livePngRigAtlasTextures);
     destroyRendererTextureMap(this._buildingPngRigAtlasTextures);
     destroyRendererTextureMap(this._liveFrameStripTextures);
     destroyRendererTextureMap(this._visualFrameStripTextures);
@@ -1329,6 +1309,7 @@ export class Renderer {
     this._lineProjectileTrails.clear();
 
     this._fogGfx.destroy();
+    this._vehicleExhaust?.destroy();
     this._rocketTruckVisuals?.destroy();
     this._throwSwordVisuals?.destroy();
     this._resourceModels?.destroy();
@@ -1348,17 +1329,15 @@ export class Renderer {
     this._trenchDecals = null;
     this._visualSamples?.destroy();
     this._visualSamples = null;
+    this._night?.destroy();
+    this._night = null;
     this._projectedUnitShadows?.destroy();
     this._projectedUnitShadows = null;
     this._gpuShadowTimer?.destroy?.();
     this._gpuShadowTimer = null;
     this._doodads?.destroy();
     this._doodads = null;
-    destroyShorelineLayer(this);
-    destroySandLayer(this);
-    destroyGrassLayer(this, { releaseLighting: true });
-    this._waterLayer?.destroy();
-    this._waterLayer = null;
+    destroyTerrainMaterials(this);
     // Cached terrain sprite + its generated texture.
     if (this._terrainSprite) {
       this._terrainSprite.destroy(true);
@@ -1410,12 +1389,9 @@ function updateStaticDoodadVisibility(camera) {
 }
 
 Object.assign(Renderer.prototype, {
-  ensureGraphicsModeAssets,
-  setExperimentalGraphicsEnabled,
-  _experimentalRiflemanFrameStrip,
-  _experimentalTankFrameStrip,
-  _experimentalMortarFrameStrip,
-  _experimentalAntiTankFrameStrip,
+  ensureGraphicsAssets,
+  _infantryFrameStrip,
+  _vehicleFrameStrip,
   buildStaticMap: buildStaticMapWithDoodads,
   replaceStaticDoodads,
   patchStaticDoodads,

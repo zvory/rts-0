@@ -98,7 +98,9 @@ pub fn is_anti_tank_gun_infantry_target(kind: EntityKind) -> bool {
 }
 
 /// Mobile bodies that workers may repair, independently of ordinary infantry healing.
-pub const REPAIRABLE_UNIT_KINDS: [EntityKind; 5] = [
+pub const REPAIRABLE_UNIT_KINDS: [EntityKind; 7] = [
+    EntityKind::CommandCar,
+    EntityKind::Artillery,
     EntityKind::Tank,
     EntityKind::RocketLauncher,
     EntityKind::MortarTeam,

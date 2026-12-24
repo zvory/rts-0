@@ -16,7 +16,7 @@ export function build(T, kind) {
   const jade = paint(0x38ffe2);
   jade.emissive.setHex(0x148678);
   const hair = paint(0x16131c), skin = paint(0xd79b74), gold = paint(0xe5b46c);
-  const sphere = new T.SphereGeometry(0.5, 12, 8);
+  const sphere = new T.SphereGeometry(0.5, 8, 6);
   const cube = new T.BoxGeometry();
   function part(parent, geo, mat, x, y, z, w, h, d) {
     const mesh = new T.Mesh(geo, mat);
@@ -30,7 +30,7 @@ export function build(T, kind) {
   // forward offset, lateral offset, front drop]. Offset the rings to drape cloth.
   function profile(parent, mat, rows, pleat = 0) {
     const points = [], faces = [];
-    const count = 16;
+    const count = pleat ? 16 : 8;
     rows.forEach(([y, w, d, z = 0, x = 0, drop = 0], row) => {
       for (let i = 0; i < count; i++) {
         const a = (2 * Math.PI * i) / count;

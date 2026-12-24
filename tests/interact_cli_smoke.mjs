@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import net from "node:net";
+import { PNG } from "pngjs";
 import path from "node:path";
 import { spawn, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
@@ -167,6 +168,15 @@ try {
   call("time", { sessionId, control: { action: "pause" } });
   const fixed = call("capture-fixed", { sessionId, name: "cli-media-source", frameCount: 8,
     visualStartMs: 1_000_000, viewport: {width:640,height:480,deviceScaleFactor:1} });
+  const fixedDir = labArtifactPath(sessionId, "fixed", "", "cli-media-source-");
+  const frames = path.join(fixedDir, "frames");
+  const samples = fs.readdirSync(frames).filter(name => name.endsWith(".png"));
+  assert.ok(samples.length > 1);
+  for (const name of samples) {
+    const { width, height, data } = PNG.sync.read(fs.readFileSync(path.join(frames, name)));
+    assert.deepEqual([width, height], [640, 480]);
+    assert.ok(data.some((value, i) => i % 4 !== 3 && value > 10), `${name} contains visible battlefield pixels`);
+  }
   assert.match(fixed.artifactId, /^media_[a-f0-9]{32}$/);
   assert.equal(fixed.losslessSource, true, "real fixed captures retain original lossless source frames");
   assert.equal(fixed.losslessPath, undefined, "capture responses do not leak internal lossless paths");

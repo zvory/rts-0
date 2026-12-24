@@ -37,9 +37,16 @@ const materializedHash = (data) => fnv1a64([
   u32le(data.width),
   u32le(data.height),
   Buffer.from(data.terrain),
-  ...(data.sun ? [
+  ...(data.sun || data.elevation?.some(level => level !== 0) ? [
     Buffer.from("elevation"),
     Buffer.from(data.elevation),
+  ] : []),
+  ...(data.night || (data.moonDirection ?? 315) !== 315 ? [
+    Buffer.from("moon"),
+    Buffer.from([data.night ? 1 : 0]),
+    u16le(data.moonDirection ?? 315),
+  ] : []),
+  ...(data.sun ? [
     Buffer.from("sun"),
     u16le(data.sun.azimuthDegrees),
     Buffer.from([data.sun.elevationDegrees, data.sun.warmth]),
@@ -110,7 +117,7 @@ for (const [fileName, [width, height, contentDigest, authoredHash]] of bundledMa
 const bundledScenarioContracts = new Map([
   ["lategame.json", [9, "62f5e3ae24627171", "7918f89f6178e9c9"]],
   ["render-preview.json", [7, "9e6169128d81ed61", "f82d4bf8967c50c9"]],
-  ["fixed-roster-hellhole.json", [10, "37a3b26a9765b6f6", "dcca1927f8cc94ad"]],
+  ["fixed-roster-hellhole.json", [10, "37a3b26a9765b6f6", "ddfc8df456748aca"]],
   ["tank-trap-cluster-clear.json", [7, "9e6169128d81ed61", "7918f89f6178e9c9"]],
 ]);
 

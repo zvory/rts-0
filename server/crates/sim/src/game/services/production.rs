@@ -16,6 +16,8 @@ mod extractors;
 mod manual;
 mod repeat;
 
+pub(in crate::game) use extractors::target as extractor_target;
+
 /// Advance each building's front production item; on completion spawn the unit adjacent to the
 /// building and remove the item from the queue. Manual front items that have not paid yet retry
 /// their cost and supply first; standing repeat entries are only inserted after paying. If every

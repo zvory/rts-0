@@ -1,6 +1,6 @@
 # Sixteen-direction Scout Car
 
-Experimental-graphics artwork: sixteen independently selected body and heavy-MG headings.
+Directional artwork: sixteen independently selected body and heavy-MG headings.
 The user accepted the rear-deck-centered eight-direction version, then explicitly requested the
 remaining eight intermediate directions, body-only model-derived shadows, and integration/merge
 on 2026-11-29. That request authorizes this integration; no agent appearance approval is claimed.
@@ -54,7 +54,7 @@ not current renderer selection metadata. New generation uses the current interme
 - `node scripts/art/build-scout-shadow-model.mjs [--check]`: source-derived simplified body boxes.
 - `node tests/client_contracts/scout_sixteen_contracts.mjs`: 256 body/gun attachments, sixteen deck
   centers, independent frame selection, source hashes, shadow containment, material invariance.
-- `RTS_INTERACT_EXPERIMENTAL_GRAPHICS=1 node scripts/art/capture-scout-sixteen.mjs`: sixteen actual
+- `node scripts/art/capture-scout-sixteen.mjs`: sixteen actual
   fixed-anchor in-game views followed by an orbiting combat WebM. Use a fresh Interact daemon.
 
 The previous experimental Scout Car drafts remain local authoring history and are not runtime

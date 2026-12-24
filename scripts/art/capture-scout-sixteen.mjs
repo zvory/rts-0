@@ -1,7 +1,6 @@
 import fs from 'node:fs';
 import {PNG}from 'pngjs';
 import {runCli}from '../interact/cli.ts';
-process.env.RTS_INTERACT_EXPERIMENTAL_GRAPHICS='1';
 const dest='target/art-review/scout-sixteen';fs.mkdirSync(dest,{recursive:true});
 const evidence={};
 const call=async(ns,name,input)=>{const r=await runCli([ns,name,JSON.stringify(input)]);if(!r.ok)throw Error(`${name}: ${JSON.stringify(r.error)}`);return r.result;};

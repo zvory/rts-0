@@ -1,3 +1,4 @@
+import { buildingOutsideView } from "./upright_building_sprite.js";
 import { updateModelPerspective } from "./model_perspective.js";
 import { VEHICLE_MODEL_SPAN } from "./model_lighting.js";
 import { DirectModels } from "./direct_models.js";
@@ -42,9 +43,10 @@ export class ModelGroups {
     const direct = renderer._directModels ??= new DirectModels(renderer);
     const { container } = instance;
     updateModelPerspective(renderer, instance);
-    // Compositing an entire fading body or filtering its silhouette requires
-    // its own alpha coverage. Keep it in Pixi's normal painter order.
-    if (container.parent !== renderer.layers.units || container.alpha !== 1 || instance.radiant) {
+    // Each page tile already composites a whole body before Pixi applies
+    // container alpha. Retain immediate textures for external layers and
+    // glow, and keep the original light grid for self-shadowed fades.
+    if (container.parent !== renderer.layers.units || (container.alpha !== 1 && this.selfShadow) || instance.radiant) {
       const group = this.effect ??= this.create(true);
       this.start(group);
       try {
@@ -55,17 +57,19 @@ export class ModelGroups {
       }
       return;
     }
-    if (instance.sprite) {
-      instance.sprite.visible = false;
-      if (instance.uprightMesh) instance.uprightMesh.visible = false;
-      if (instance.uprightGlowMesh) instance.uprightGlowMesh.visible = false;
-    }
     const current = this.groups[this.index];
     if (current && current.targets.length === current.capacity) this.index++;
     const group = this.groups[this.index] ??= this.create();
     if (!group.targets.length) {
       this.start(group);
       direct.groups.push(group);
+    }
+    // Keep the page dimensions, tile addresses and painter order identical.
+    // A building has no unit pick outline. Its pose and ground cast are
+    // updated independently, even when the complete color tile is offscreen.
+    if (instance.building && !group.selfShadow && !shadow && buildingOutsideView(renderer, instance)) {
+      group.begin(instance, entrenched, pose, null);
+      return;
     }
     group.push(root, kind, instance, entrenched, shadow, pose, articulated);
   }

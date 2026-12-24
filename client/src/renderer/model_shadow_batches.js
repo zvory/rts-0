@@ -10,6 +10,7 @@ export class ModelShadowBatches {
     this.shader = shader;
     this.container = new pixi.Container();
     this.parts = new Map();
+    this.casters = new Map();
     this.rigs = new Map();
   }
 
@@ -29,12 +30,21 @@ export class ModelShadowBatches {
     const mesh = new P.Mesh({ geometry, shader: this.shader });
     this.container.addChild(mesh);
     const batch = { data, mesh, buffer, count: 0 };
-    this.parts.set(source, batch);
+    this.casters.set(source.shadowShape ?? source, batch);
     return batch;
   }
 
   add(source, m, { x, y, scale, soil, groundScale }) {
-    const batch = this.parts.get(source) ?? this.create(source);
+    // The sunlight pass writes solid white. Identical shapes can share one
+    // draw even across nonadjacent parts. Flash opacity still needs part order.
+    let part = this.parts.get(source);
+    if (!part) {
+      const batch = this.casters.get(source.shadowShape ?? source) ?? this.create(source);
+      part = { batch, rows: source.shadowShape ? [] : null, count: 0 };
+      this.parts.set(source, part);
+    }
+    const { batch, rows } = part;
+    if (rows) rows[part.count++] = batch.count;
     const offset = batch.count++ * STRIDE;
     if (offset === batch.data.length) {
       const larger = new Float32Array(offset * 2);
@@ -51,8 +61,14 @@ export class ModelShadowBatches {
   }
 
   flush(renderer, target) {
+    for (const part of this.parts.values()) {
+      if (part.rows) {
+        part.rows.length = part.count;
+        part.count = 0;
+      }
+    }
     let active = false;
-    for (const batch of this.parts.values()) {
+    for (const batch of this.casters.values()) {
       batch.mesh.visible = batch.count > 0;
       if (!batch.count) continue;
       active = true;
@@ -87,8 +103,9 @@ export class ModelShadowBatches {
       batch.source.destroy();
     }
     this.rigs.clear();
-    for (const { mesh } of this.parts.values()) mesh.geometry.destroy(true);
+    for (const { mesh } of this.casters.values()) mesh.geometry.destroy(true);
     this.container.destroy({ children: true });
+    this.casters.clear();
     this.parts.clear();
     this.shader.destroy();
   }

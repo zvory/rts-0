@@ -16,12 +16,12 @@ export async function createMatchWithPreparedRenderer(MatchClass, net, payload, 
         rendererPreparation = await options.rendererPreparation;
       }
       if (!rendererPreparation) {
-        rendererPreparation = await prepareRenderer(dom.viewport, backendBundle, options);
+        rendererPreparation = await prepareRenderer(dom.viewport, backendBundle);
       }
       let preparedBattlefield = claimCountdownBattlefield(rendererPreparation, payload, options, dom.viewport);
       if (preparedBattlefield === false) {
         rendererPreparation.destroy();
-        rendererPreparation = await prepareRenderer(dom.viewport, backendBundle, options);
+        rendererPreparation = await prepareRenderer(dom.viewport, backendBundle);
         preparedBattlefield = null;
       }
       renderer = rendererPreparation.renderer;

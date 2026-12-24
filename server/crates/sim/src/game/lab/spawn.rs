@@ -1,6 +1,55 @@
 use super::*;
 
 impl Game {
+    /// Offline checkpoint authoring only. Regular Lab placement snaps buildings to tiles,
+    /// but depot production must preserve the exact coordinates of rotated Steel patches.
+    pub fn lab_saturate_mining_setup(&mut self) -> Result<usize, LabError> {
+        if self.current_tick() != 0 {
+            return Err(LabError::InvalidScenario {
+                reason: "Mining setup requires tick zero".into(),
+            });
+        }
+        let mut entities = self.state.entities.clone();
+        let mut count = 0;
+        for depot in self.state.entities.iter().filter(|e| !e.is_node()) {
+            let player = self
+                .state
+                .players
+                .iter()
+                .find(|player| player.id == depot.owner)
+                .ok_or(LabError::InvalidOwner { owner: depot.owner })?;
+            let mut kinds =
+                rules::economy::trainable_units_for_faction(&player.faction_id, depot.kind)
+                    .into_iter()
+                    .filter(|kind| kind.is_resource_extractor())
+                    .peekable();
+            if kinds.peek().is_none() || depot.under_construction() {
+                return Err(invalid_kind(depot.kind, "mining setup"));
+            }
+            for kind in kinds {
+                while let Some((x, y)) = crate::game::services::production::extractor_target(
+                    &self.state.map,
+                    &entities,
+                    depot.id,
+                    kind,
+                ) {
+                    let id = entities
+                        .spawn_building(depot.owner, kind, x, y, true)
+                        .ok_or_else(|| invalid_kind(kind, "mining setup"))?;
+                    let extractor = entities
+                        .get_mut(id)
+                        .and_then(|e| e.resource_extractor.as_mut())
+                        .ok_or_else(|| invalid_kind(kind, "mining setup"))?;
+                    extractor.producer_id = Some(depot.id);
+                    count += 1;
+                }
+            }
+        }
+        self.state.entities = entities;
+        self.repair_lab_state();
+        Ok(count)
+    }
+
     pub(super) fn lab_spawn_entity(
         &mut self,
         input: LabSpawnEntity,

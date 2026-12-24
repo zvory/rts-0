@@ -638,6 +638,7 @@ fn validate_command_units(command: &SimCommand) -> Result<(), CheckpointPayloadE
         | SimCommand::UseAbility { units, .. }
         | SimCommand::ArtilleryFire { units, .. }
         | SimCommand::RecastAbility { units, .. }
+        | SimCommand::SetAutoRepair { units, .. }
         | SimCommand::SetAutocast { units, .. }
         | SimCommand::Gather { units, .. }
         | SimCommand::Build { units, .. }

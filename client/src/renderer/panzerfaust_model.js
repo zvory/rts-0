@@ -153,7 +153,6 @@ export function equipPanzerfaust(T, human) {
       const x = side * (0.052 + 0.065 * i);
       box(coat, leather, x, 0.01, 0.167, 0.06, 0.108, 0.064);
       box(coat, 0x795133, x, 0.04, 0.182, 0.062, 0.05, 0.05);
-      box(coat, brass, x, 0.022, 0.21, 0.014, 0.014, 0.006);
     }
   }
   box(coat, 0x555037, 0, 0.21, -0.168, 0.286, 0.24, 0.11);
@@ -165,13 +164,13 @@ export function equipPanzerfaust(T, human) {
   tube.add(head, tip);
   tip.position.x = 0.6;
   function barrel(parent, color, a, b, r, s = r) {
-    const mesh = part(parent, new T.CylinderGeometry(s, r, b - a, 32), color, (a + b) / 2, 0, 0);
+    const mesh = part(parent, new T.CylinderGeometry(s, r, b - a, 12), color, (a + b) / 2, 0, 0);
     mesh.rotation.z = -Math.PI / 2;
   }
   barrel(tube, sand, -0.57, 0.58, 0.052);
   barrel(tube, steel, -0.579, -0.57, 0.043);
   barrel(tube, steel, 0.58, 0.586, 0.043);
-  for (const x of [-0.57, -0.34, 0.065, 0.32, 0.55]) barrel(tube, steel, x, x + 0.018, 0.056);
+  for (const x of [-0.57, 0.065, 0.55]) barrel(tube, steel, x, x + 0.018, 0.056);
   barrel(tube, 0x874024, -0.49, -0.42, 0.053);
   box(tube, steel, 0.155, 0.064, 0, 0.28, 0.028, 0.041);
   box(tube, brass, 0.108, 0.089, 0, 0.118, 0.016, 0.024);

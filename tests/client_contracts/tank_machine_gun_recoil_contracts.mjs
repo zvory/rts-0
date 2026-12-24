@@ -3,7 +3,7 @@ import { KIND, WEAPON_KIND } from "../../client/src/protocol.js";
 import { createLiveRigDefinitions } from "../../client/src/renderer/rigs/live_routing.js";
 import { createRigRenderContext, sampleRigAnimation, transformedRigAnchorPoint } from "../../client/src/renderer/rigs/animation.js";
 
-import { compatibilityState } from "../../client/src/renderer/worker_rehydration.js";
+import { compatibilitySnapshot, compatibilityState } from "../../client/src/renderer/worker_rehydration.js";
 
 const fixedNow = 1000;
 {
@@ -38,9 +38,10 @@ for (const cannonPhase of [0, 0.2, 0.9]) {
     weaponRecoilPhase: (id, kind, now, weapon) => weapon === WEAPON_KIND.TANK_COAX ? 0.6 : cannonPhase,
   };
   const host = createRigRenderContext(entity, { now: fixedNow, state });
-  const worker = createRigRenderContext(entity, { now: fixedNow, state: compatibilityState({ poses: [{
-    id: 8, recoil: 0, recoilPhase: cannonPhase, coaxRecoil: 0.4, coaxRecoilPhase: 0.6,
-  }] }) });
+  const snapshot = compatibilitySnapshot({
+    visualTimeMs: fixedNow, layers: { fogGatedWorld: [{ ...entity, type: "entity" }] },
+  }, state);
+  const worker = createRigRenderContext(entity, { now: fixedNow, state: compatibilityState(snapshot) });
   assert.equal(worker.commanderMountX, host.commanderMountX, "worker coax recovery matches host anchors");
   const independent = createRigRenderContext(entity, { now: fixedNow, state: {
     ...state, weaponRecoilPhase: (id, kind, now, weapon) => weapon === WEAPON_KIND.TANK_COAX ? 0.6 : 0,

@@ -49,7 +49,7 @@ function pose(angle, trench = false) {
 }
 const base = (zoom, mapTilt = 0) => buildSelectionScene({
   entities: [unit, { ...unit, id: 2, shotReveal: true }],
-  experimentalGraphicsEnabled: true,
+
   projection: createOrthographicProjectionSnapshot({
     x: 0, y: 0, zoom, mapTilt, worldW: 1024, worldH: 1024, viewW: 800, viewH: 800,
   }, 800 / zoom),

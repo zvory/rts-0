@@ -616,6 +616,40 @@ function sentSeqs(sent) {
   assert(state.localFactionId === DEFAULT_FACTION_ID, "GameState exposes normalized local faction identity");
 }
 
+// Arrived attack-moves keep their marker even after another unit pushes
+// them off the goal. Replaying it each snapshot must not move the display.
+for (const kind of ["mortar_team", "rifleman", "tank"]) {
+  const state = new GameState({
+    playerId: 1, spectator: false,
+    map: { width: 8, height: 8, tileSize: 32, terrain: new Array(64).fill(0), resources: [] },
+    players: [{ id: 1, name: "A", color: "#f00", startTileX: 1, startTileY: 1 }],
+  });
+  const snapshot = (tick, x) => state.applySnapshot({ tick, entities: [{
+    id: 10, owner: 1, kind, x, y: 64, hp: 40, maxHp: 40, state: "move",
+    orderPlan: [{ kind: "attackMove", x: 96, y: 64 }],
+  }] });
+  const predict = (x, motion) => state.applyPredictionDisplayOverlay({
+    predictionFrame: { tick: state.tick + 1, entities: [{ id: 10, x, y: 64, motion }] },
+    smoothCorrections: true,
+  });
+  snapshot(1, 62);
+  snapshot(2, 64);
+  predict(65.6);
+  assert(state.entityById(10).x === 65.6, kind + " predicts travel while moving");
+  for (const tick of [3, 4]) {
+    snapshot(tick, 64);
+    predict(65.6);
+    predict(67.2);
+    assert(state.entityById(10).x === 64, kind + " remains at the settled position");
+    assert(state.entitiesInterpolated(0.5)[0].x === 64, kind + " has no render drift");
+  }
+  predict(66, "move");
+  assert(state.entityById(10).x === 66, kind + " responds immediately to a new local move");
+  snapshot(5, 66);
+  predict(68);
+  assert(state.predictionPatchById.has(10), kind + " resumes prediction on server motion");
+}
+
 {
   const state = new GameState({
     playerId: 1,

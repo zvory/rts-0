@@ -474,6 +474,8 @@ pub struct ConstructionState {
 #[allow(dead_code)]
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct WorkerState {
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub(crate) auto_repair: bool,
     /// Present only if round-trip harvesting is reintroduced.
     pub carry: Option<CarryState>,
     /// Reserved drop-off target for future round-trip harvesting.

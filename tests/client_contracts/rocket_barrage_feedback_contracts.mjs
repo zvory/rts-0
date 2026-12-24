@@ -1,3 +1,4 @@
+import { VehicleExhaust } from "../../client/src/renderer/vehicle_exhaust.js";
 import { assert, assertDeepEqual } from "./assertions.mjs";
 import { _drawMortarImpacts, _drawMortarShells } from "../../client/src/renderer/feedback.js";
 import { _drawPanzerfaustImpacts, drawPanzerfaustProjectile } from "../../client/src/renderer/panzerfaust_feedback.js";
@@ -143,4 +144,27 @@ try {
     assert(dx * Math.cos(angle) + dy * Math.sin(angle) > 24, "bright core points toward shooter");
   }
   assert(!strikePolygons(180, 0).length, "no residual mark after the spike");
+}
+
+
+{
+  const exhaust = new VehicleExhaust();
+  const puffs = [];
+  exhaust.puff = (x, y, size, color) => puffs.push({ x, y, size, color });
+  const truck = { id: 1, kind: KIND.ROCKET_LAUNCHER, x: 100, y: 50, facing: 0 };
+  const launch = { ...rocket, from: truck.id, createdAt: 200 };
+  function sample(now, entities = [truck]) {
+    puffs.length = 0;
+    exhaust.update(entities, [launch], now, (_, point) => point);
+    return puffs.filter(p => p.color !== 0x454646);
+  }
+  sample(0);
+  truck.x += 5;
+  sample(50);
+  assert(puffs.length === 1 && puffs[0].x < truck.x, "moving exhaust starts behind the vehicle");
+  const blast = sample(300);
+  assert(blast.length === 3 && blast.every(p => p.x < launch.fromX), "launch smoke expands opposite rocket travel");
+  assert(!sample(650).length, "launch smoke clears within half a second");
+  sample(700, []);
+  assert(!puffs.length && !exhaust.trails.size, "lost visibility removes all vehicle smoke");
 }

@@ -74,6 +74,8 @@ export class StressTestRunner {
   }
 
   async run({ match, net }) {
+    // Offline tests own the whole profiler window. Live reports reset it every 10 seconds.
+    match.stopNetReports();
     this.match = match;
     this.net = net;
     this.matchGeneration += 1;
@@ -82,6 +84,7 @@ export class StressTestRunner {
 
     try {
       const environment = await collectEnvironment(match);
+      let firstAttempt = true;
       let completedAttempt = null;
       while (!completedAttempt) {
         if (!stressTestForegroundReady()) {
@@ -90,7 +93,14 @@ export class StressTestRunner {
           await waitForForeground();
         }
 
-        const attempt = await this.restartWorkloadAttempt();
+        this.setState("loading");
+        this.renderStatus("Preparing the battlefield and loading graphics…");
+        const attempt = firstAttempt
+          ? { match: this.match, generation: this.matchGeneration }
+          : await this.restartWorkloadAttempt();
+        firstAttempt = false;
+        if (!await this.waitForBattlefield(attempt)) continue;
+        this.net.startPrimedPlayback();
         this.setState("warmup");
         this.renderStatus(`Warming up for ${this.launch.warmupSeconds} seconds…`);
         const refreshPromise = estimateRefreshRate();
@@ -102,6 +112,7 @@ export class StressTestRunner {
           continue;
         }
 
+        checkedBattlefieldReadiness(attempt.match);
         attempt.match.frameProfiler?.reset();
         resetRenderWorkerDiagnostics(attempt.match);
         this.setState("measuring");
@@ -126,7 +137,11 @@ export class StressTestRunner {
           continue;
         }
 
-        const profile = await finishBrowserProfiler(profilerState, this.launch.label);
+        // Stop sampling and check the last measured presentation before profile
+        // processing yields to later playback frames.
+        const profilePromise = finishBrowserProfiler(profilerState, this.launch.label);
+        checkedBattlefieldReadiness(attempt.match);
+        const profile = await profilePromise;
         if (!this.isCurrentAttempt(attempt)) continue;
         const presentationSummary = stressTestPresentationSummary(
           renderWorker,
@@ -179,6 +194,10 @@ export class StressTestRunner {
         browserTiming,
         profile,
       };
+      // Preserve frame timings when a longer run produces a profile above the API limits.
+      if (profile.supported && !profileFitsReport(payload)) {
+        payload.profile = phaseTimingsProfile("The JS profile exceeded the upload limit.");
+      }
 
       this.setState("uploading");
       this.renderStatus("Saving labeled diagnostics…");
@@ -193,8 +212,8 @@ export class StressTestRunner {
         frameWorkP95Ms: frameSummary.frameWorkP95Ms,
         workerCompletedPerSecond: presentationSummary.completedPerSecond,
         hostRafPerSecond: presentationSummary.hostRafPerSecond,
-        profileKind: profile.kind,
-        profileSamples: profile.summary?.sampleCount || 0,
+        profileKind: payload.profile.kind,
+        profileSamples: payload.profile.summary?.sampleCount || 0,
         persisted: saved.persisted,
       });
     } catch (error) {
@@ -210,14 +229,35 @@ export class StressTestRunner {
       throw new Error("The stress-test workload cannot be restarted.");
     }
     const previousGeneration = this.matchGeneration;
-    this.net.restartFromBeginning();
+    this.net.restartFromBeginning({ paused: true });
     const restartDeadline = Date.now() + 20_000;
-    while (this.matchGeneration === previousGeneration && Date.now() < restartDeadline) await delay(0);
+    while (this.matchGeneration === previousGeneration && Date.now() < restartDeadline) {
+      if (this.publicState.state === "failed") throw new Error(this.publicState.error);
+      await delay(16);
+    }
     if (this.matchGeneration === previousGeneration) {
       throw new Error("The stress-test match did not restart in time.");
     }
     if (!this.match) throw new Error("The stress-test match could not be initialized.");
     return { match: this.match, generation: this.matchGeneration };
+  }
+
+  async waitForBattlefield(attempt, documentLike = document) {
+    const { match } = attempt;
+    if (!(match.lastSnapshotTick > 0)) throw new Error("The opening snapshot could not be loaded.");
+    const deadline = Date.now() + 30_000;
+    let firstReadyFrame = 0;
+    while (this.isCurrentAttempt(attempt) && stressTestForegroundReady(documentLike)) {
+      const displayed = match.presentationCoordinator?.displayedFrameCount || 0;
+      const ready = checkedBattlefieldReadiness(match, { loading: true }) &&
+        displayed > 0 && documentLike.fonts?.status !== "loading";
+      if (!ready) firstReadyFrame = 0;
+      else if (!firstReadyFrame) firstReadyFrame = displayed;
+      else if (displayed > firstReadyFrame) return true;
+      if (Date.now() >= deadline) throw new Error("The battlefield did not finish loading in time.");
+      await delay(16);
+    }
+    return false;
   }
 
   isCurrentAttempt(attempt) {
@@ -320,6 +360,23 @@ export class StressTestRunner {
   }
 }
 
+// Assets can load on demand as combat starts. A failed worker can also leave
+// completed frames in its counters, so check again before accepting the sample.
+function checkedBattlefieldReadiness(match, { loading = false } = {}) {
+  const failure = match.renderer.terminalFailure?.();
+  if (failure) throw new Error(failure.message || "The renderer failed during the stress test.");
+  if (match.frameErrors?.count > 0) throw new Error("A battlefield frame failed during the stress test.");
+  const graphics = match.renderer.captureReadiness();
+  const icons = match.minimap.unitIconReadiness();
+  const failed = graphics.failedAssets?.[0] || icons.failedAssets?.[0];
+  if (failed) throw new Error(`The battlefield asset ${failed.id} could not be loaded.`);
+  if (graphics.renderErrors?.length) {
+    if (loading) return false;
+    throw new Error("The renderer reported an incomplete battlefield frame.");
+  }
+  return graphics.ready && icons.ready;
+}
+
 class BrowserTimingObserver {
   constructor() {
     this.observers = [];
@@ -400,16 +457,29 @@ function startBrowserProfiler() {
   return state;
 }
 
-async function finishBrowserProfiler(state, label) {
-  const fallback = {
+export function profileFitsReport(payload) {
+  const { trace, flamegraphSvg } = payload.profile;
+  const encoder = new TextEncoder();
+  return trace.samples.length <= PROFILE_BUFFER_SAMPLES && trace.stacks.length <= 12_000 &&
+    trace.frames.length <= 12_000 && trace.resources.length <= 1_000 &&
+    encoder.encode(flamegraphSvg).length <= 750 * 1024 &&
+    encoder.encode(JSON.stringify(payload)).length <= 2 * 1024 * 1024;
+}
+
+function phaseTimingsProfile(error) {
+  return {
     kind: "phase-timings",
     supported: false,
-    error: state.error,
+    // The server bounds this field in UTF-8 bytes, including localized browser errors.
+    error: new TextEncoder().encode(error).length <= 240 ? error : "The JS profile was unavailable.",
     trace: null,
     summary: null,
     flamegraphSvg: "",
   };
-  if (!state.profiler) return fallback;
+}
+
+async function finishBrowserProfiler(state, label) {
+  if (!state.profiler) return phaseTimingsProfile(state.error);
   try {
     const rawTrace = await state.profiler.stop();
     const trace = JSON.parse(JSON.stringify(rawTrace));
@@ -425,8 +495,7 @@ async function finishBrowserProfiler(state, label) {
       }),
     };
   } catch (error) {
-    fallback.error = String(error?.message || error).slice(0, 240);
-    return fallback;
+    return phaseTimingsProfile(String(error?.message || error).slice(0, 240));
   }
 }
 

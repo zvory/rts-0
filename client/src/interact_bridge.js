@@ -158,13 +158,22 @@ export class InteractBridge {
     return match.enterFixedCapture();
   }
 
-  captureFixedFrame(input) {
+  async captureFixedFrame(input) {
     const { match } = this.session();
     const visualTimeMs = finiteNumber(input?.visualTimeMs, "captureFixedFrame.visualTimeMs");
-    return match.renderFixedCaptureFrame(visualTimeMs);
+    const frame = await match.renderFixedCaptureFrame(visualTimeMs);
+    const { width, height, rgba } = await match.renderer.readPresentedPixels(frame.rendererFrame);
+    // Encode the worker's top-down RGBA without sampling Chrome's compositor.
+    const canvas = this.captureCanvas ??= this.windowLike.document.createElement("canvas");
+    if (canvas.width !== width) canvas.width = width;
+    if (canvas.height !== height) canvas.height = height;
+    const pixels = new Uint8ClampedArray(rgba.buffer, rgba.byteOffset, rgba.byteLength);
+    canvas.getContext("2d").putImageData(new ImageData(pixels, width, height), 0, 0);
+    return { ...frame, png: canvas.toDataURL("image/png") };
   }
 
   captureFixedExit() {
+    this.captureCanvas = null;
     const match = this.app?.match;
     return match?.exitFixedCapture?.() || { resumed: false };
   }
@@ -504,11 +513,17 @@ export class InteractBridge {
     // Successful setup mutations fan out their current authoritative state without advancing
     // paused simulation. Commands still need one tick so the queued order can be consumed.
     if (advancePaused && isPaused(match)) match.net.stepRoomTime();
+    // Imports that replace map lighting or players also replace the Match.
+    // The first snapshot of the new viewer starts a new sequence.
+    const current = () => result.op === "importScenario" ? this.app.match : match;
     await this.waitFor(
-      () => snapshotSequence(match) > before && observed(result.outcome || null),
+      () => {
+        const active = current();
+        return snapshotSequence(active) > (active === match ? before : 0) && observed(result.outcome || null);
+      },
       `authoritative snapshot for ${result.op || "lab operation"}`,
     );
-    return { ...result, snapshotTick: match.state.tick };
+    return { ...result, snapshotTick: current().state.tick };
   }
 
   outcomeMatchesProjection(outcome) {
@@ -542,6 +557,7 @@ export class InteractBridge {
   destroy() {
     if (this.destroyed) return;
     this.destroyed = true;
+    this.captureCanvas = null;
     if (this.windowLike?.[INTERACT_BRIDGE_KEY] === this.surface) delete this.windowLike[INTERACT_BRIDGE_KEY];
   }
 }

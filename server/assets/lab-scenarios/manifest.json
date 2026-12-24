@@ -27,7 +27,7 @@
     {
       "id": "fixed-roster-hellhole",
       "title": "Fixed Roster 2v2 Hellhole",
-      "description": "Four-player 2v2 Lab stress setup with a fixed 77-unit mix per player, 470 isolated stone occluders, two dense interleaved central armies, and two scripted diagonal shuttle armies.",
+      "description": "Four-player 2v2 Lab stress setup with a fixed 77-unit mix per player, six mining bases with 72 active Steel Mines and 18 Pump Jacks, 470 isolated stone occluders, two dense interleaved central armies, and two scripted diagonal shuttle armies.",
       "map": "Chokes",
       "playerCount": 4,
       "filename": "fixed-roster-hellhole.json"

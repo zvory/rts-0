@@ -43,18 +43,22 @@ export function createMinimapAnimation() {
         for (const id of cache.keys()) if (!ids.has(id)) cache.delete(id);
       }
     },
-    parts(kind) {
+    // The deployment audit enumerates both ranks. Live and export callers know
+    // which rank is present and only need that animation's frames.
+    parts(kind, daoMaster) {
       const strip = strips.get(keyFor(kind));
       if (strip) {
+        const master = [KIND.WIND_ADEPT, KIND.WAR_ADEPT, KIND.MAGIC_ADEPT].includes(kind)
+          ? strips.get(liveFrameStripKeyForEntity({ kind, daoMaster: true })) : null;
+        const masterParts = master && daoMaster !== false
+          ? Array.from({ length: master.frameCount }, (_, i) => `master:frame:${i}`) : [];
+        if (master && daoMaster) return masterParts;
         const parts = strip.directionalStrips
           ? strip.directionalStrips.flatMap((page, index) => Array.from({ length: page.frameCount }, (_, i) => `page:${index}:frame:${i}`))
           : Array.from({ length: strip.frameCount }, (_, i) => `frame:${i}`);
         if (kind === KIND.PANZERFAUST) parts.push(...Array.from(
           { length: strips.get(KIND.RIFLEMAN).frameCount }, (_, i) => `unloaded-frame:${i}`));
-        if ([KIND.WIND_ADEPT, KIND.WAR_ADEPT, KIND.MAGIC_ADEPT].includes(kind)) {
-          const master = strips.get(liveFrameStripKeyForEntity({ kind, daoMaster: true }));
-          parts.push(...Array.from({ length: master.frameCount }, (_, i) => `master:frame:${i}`));
-        }
+        parts.push(...masterParts);
         return parts;
       }
       return sprites.get(kind)?.map(sprite => `sprite:${sprite.id}`) ?? null;

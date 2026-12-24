@@ -224,7 +224,7 @@ pub(crate) fn promote_ready_orders(
                 coordinator.order_build(entities, id, kind, tx, ty);
             }
             PromotedIntent::Repair { target } => {
-                coordinator.order_repair(entities, id, target);
+                coordinator.order_repair(entities, id, target, false);
             }
             PromotedIntent::Deconstruct { target } => {
                 coordinator.order_deconstruct(entities, id, target);

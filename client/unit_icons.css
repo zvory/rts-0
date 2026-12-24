@@ -1,4 +1,5 @@
 #selected-panel .sel-budget-block.has-unit-render-icon {
+  container-type: size;
   padding: 1px;
 }
 
@@ -109,6 +110,7 @@
   opacity: 0.72;
 }
 
+#selected-panel .sel-budget-block .command-portrait,
 .cmd-btn .command-portrait {
   display: block;
   width: 100%;
@@ -116,4 +118,10 @@
   background-image: url("./assets/command-portraits.webp");
   background-repeat: no-repeat;
   filter: brightness(1.18) drop-shadow(0 0 .75px #f7e6c7) drop-shadow(0 1px 1px #000);
+}
+
+#selected-panel .sel-budget-block .command-portrait {
+  width: min(100cqw, 100cqh * 40 / 34);
+  height: auto;
+  aspect-ratio: 40 / 34;
 }

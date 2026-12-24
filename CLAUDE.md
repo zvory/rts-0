@@ -75,7 +75,8 @@ follow their explicit commit instructions. The outer runner owns PR delivery.
   [measurement and parity workflow](docs/renderer-performance.md). Profile first. Preserve
   every frame's state, cadence and pixels. Check at least 12 random deterministic ticks.
 - For captures and live links follow [visual delivery](docs/visual-delivery.md).
-  Use `interact` for supported game captures.
+  When a player asks for a WebM or a preview, use the `interact` skill to record
+  and deliver an in-game WebM. Use `interact` for other supported game captures.
   Never use the in-app browser skill. Inspect screenshots with image tools. Never open
   previews in the user's browser unless explicitly requested. Prefer artifacts. Only an
   explicit live or continued availability request authorizes a server beyond the task.

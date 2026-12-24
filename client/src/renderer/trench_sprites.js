@@ -68,11 +68,6 @@ export class TrenchSpriteLayer {
   }
 
   draw(trenches, map, tileSize) {
-    if (!this.renderer._experimentalGraphicsEnabled) {
-      if (this.entries.size > 0) this.reset();
-      return null;
-    }
-
     if (!this.atlas) {
       if (trenches?.length > 0 && !this.loadPromise) this.load();
       return null;

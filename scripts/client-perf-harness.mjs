@@ -10,7 +10,7 @@ import {
   runSnapshotCodecBakeoff,
 } from "./snapshot-codec-bakeoff.mjs";
 import { initializeWorkloadSetup } from "./client-perf/workload_setup.mjs";
-import { applyShadowSetup, installShadowDiagnostics } from "./client-perf/shadow_diagnostics.mjs";
+import { recordShadowSetup, installShadowDiagnostics } from "./client-perf/shadow_diagnostics.mjs";
 import {
   cleanupBrowserProfile,
   configurePageEmulation,
@@ -1254,7 +1254,7 @@ async function applyWorkloadSetup(page, workload) {
   const setup = workload.setup || null;
   const result = await initializeWorkloadSetup(page, setup);
   if (!result) return null;
-  await applyShadowSetup(page, setup, result);
+  recordShadowSetup(setup, result);
   if (setup.visionSelectionPlayerIndex != null || setup.visionSelectionPlayerId != null) {
     const action = await page.evaluate((replaySetup) => {
       const match = window.__rts?.match;

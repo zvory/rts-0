@@ -108,6 +108,10 @@ export function installFakePixi() {
       child.parent = this;
       return child;
     }
+    setChildIndex(child, index) {
+      this.removeChild(child);
+      this.addChildAt(child, index);
+    }
     removeChild(child) {
       this.children = this.children.filter((item) => item !== child);
       child.parent = null;
@@ -272,6 +276,7 @@ export function installFakePixi() {
     Graphics: PixiGraphics,
     Text: FakeText,
     Texture: FakeTexture,
+    BufferImageSource: class { constructor(options) { Object.assign(this, options); } destroy() {} },
     Assets: { load: async (resource) => FakeTexture.from(resource) },
     Rectangle: FakeRectangle,
     Sprite: FakeSprite,

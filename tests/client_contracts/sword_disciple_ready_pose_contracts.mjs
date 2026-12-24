@@ -17,5 +17,4 @@ assert.equal(lookup.get(enemy.id),enemy,'preserve full identity/owner/health rec
 assert(swordDiscipleReadyNearEnemy(actor,lookup.get(actor.targetId)));
 updateSwordDiscipleReadyTargets(lookup,[actor]);assert.equal(lookup.has(enemy.id),false,'hidden/removed target is discarded on the next frame');assert.equal(swordDiscipleReadyNearEnemy(actor,lookup.get(actor.targetId)),false);
 updateSwordDiscipleReadyTargets(lookup,[]);assert.equal(lookup.size,0,'lookup releases all retained unit references');
-updateSwordDiscipleReadyTargets(lookup,visible,false);assert.equal(lookup.size,0,'graphics opt-out clears the lookup and retains no target records');
 console.log('sword_disciple_ready_pose_contracts: current visible enemy melee wait, partial-visibility exclusion, full-record lookup reuse and hidden target clearing passed');

@@ -48,6 +48,13 @@ pub struct LabCheckpointScenarioMapData {
     pub elevation: Vec<u8>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub sun: Option<MapSun>,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub night: bool,
+    #[serde(
+        default = "rts_contract::default_moon_direction",
+        skip_serializing_if = "rts_contract::is_default_moon_direction"
+    )]
+    pub moon_direction: u16,
     pub starts: Vec<LabScenarioTile>,
     #[serde(rename = "baseSites", alias = "expansionSites")]
     pub base_sites: Vec<LabScenarioBaseSite>,
@@ -120,6 +127,8 @@ impl LabCheckpointScenarioMap {
                 terrain: map.terrain.clone(),
                 elevation: map.elevation.clone(),
                 sun: map.sun,
+                night: map.night,
+                moon_direction: map.moon_direction,
                 starts: map
                     .starts
                     .iter()
@@ -181,6 +190,8 @@ impl LabCheckpointScenarioMap {
             terrain: data.terrain,
             elevation,
             sun: data.sun,
+            night: data.night,
+            moon_direction: data.moon_direction,
             starts: data
                 .starts
                 .into_iter()
@@ -286,16 +297,15 @@ impl LabCheckpointScenarioMap {
                 reason: "checkpoint scenario map elevation length is invalid".to_string(),
             });
         }
-        let elevation = if self.data.elevation.is_empty() {
-            vec![0; tile_count]
-        } else {
-            self.data.elevation.clone()
-        };
-        crate::game::map::validate_elevation_sun(&elevation, self.data.sun).map_err(|reason| {
-            LabError::InvalidMap {
-                name: self.name.clone(),
-                reason,
-            }
+        crate::game::map::validate_map_lighting(
+            &self.data.elevation,
+            self.data.sun,
+            self.data.night,
+            self.data.moon_direction,
+        )
+        .map_err(|reason| LabError::InvalidMap {
+            name: self.name.clone(),
+            reason,
         })?;
         if self.data.starts.is_empty() || self.data.starts.len() > MAX_LAB_CHECKPOINT_MAP_STARTS {
             return Err(LabError::InvalidMap {

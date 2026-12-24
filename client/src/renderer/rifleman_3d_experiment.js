@@ -49,7 +49,7 @@ export async function createRifleman3dExperiment(panzerfaust = false) {
   return {
     groups,
     render(renderer, entity, options) {
-      lighting.sync(renderer._map?.sun);
+      lighting.sync(renderer._map?.sun, renderer._map?.night);
       const gunner = entity.kind === KIND.MACHINE_GUNNER;
       const { human, kit, actions, paint, shoeMatrices, packedShoes, muzzle } = models[gunner ? 1 : 0];
       const pool = renderer._liveRigPools[options.poolName];
@@ -72,7 +72,8 @@ export async function createRifleman3dExperiment(panzerfaust = false) {
       const launch =
         kit && context.recoilWeaponKind === WEAPON_KIND.PANZERFAUST_LOADED_SHOT && context.recoilProgress > 0;
       const entrenched = Boolean(context.occupiedTrench);
-      const moving = !entrenched && !mounted && !windup && !launch && !firing && (context.frameStripMoving ?? entity.state === "move");
+      const displaced = context.frameStripMoving ?? entity.state === "move";
+      const moving = !entrenched && !mounted && !windup && !launch && !firing && displaced;
       if (moving) {
         instance.shot = null;
       }
@@ -87,7 +88,7 @@ export async function createRifleman3dExperiment(panzerfaust = false) {
       const heldGun = gunner && entrenched;
       const bearing = (moving ? entity.facing : entity.weaponFacing) ?? entity.facing ?? 0;
       const watch = watchPose(instance, entity, renderer._infantryFrame,
-        options.poolName === "liveUnitRigs" && !moving && !burst && !aiming && !firing, bearing);
+        options.poolName === "liveUnitRigs" && !displaced && !burst && !aiming && !firing, bearing);
       const cycling = !gunner && !windup && !launch && age >= 0 && age < actions.get("cycle").duration;
       const clip = watch ? watch.clip : cycling ? "cycle" : heldGun ? "trench" : mounted ? (burst ? "shoot" : "setup") : moving ? "run" : aiming ? "shoot" : "idle";
       const color = hexToInt(context.teamColor);
@@ -134,6 +135,14 @@ export async function createRifleman3dExperiment(panzerfaust = false) {
         : anchor.base ?? infantrySoleBase(shoeMatrices, camera, sole);
       instance.modelAnchor = base;
       const scale = INFANTRY_MODEL_WORLD_PX_PER_METER * instance.container.scale.x;
+      // Keep the light blocker at the animated feet or the soil line.
+      const body = renderer._night?.bodies.get(entity.id);
+      if (body && options.poolName === "liveUnitRigs") {
+        body.x = anchor.x;
+        body.y = anchor.y + (entrenched ? 0 : (groundBase - base) * span * scale);
+        body.angle = facing;
+        body.height = (entrenched ? .83 : mounted ? .64 : 1.74) * scale;
+      }
       const shadow = renderer._projectedUnitShadows?.modelShadow(entity.id, options.poolName,
         anchor.x, anchor.y + (groundBase - base) * span * scale, scale, entrenched ? soilY : 0);
       // Hold the body steady through stride and idle loops. Track large
@@ -174,7 +183,7 @@ export async function createRifleman3dExperiment(panzerfaust = false) {
     const model = models[pose.gunner ? 1 : 0];
     for (const m of model.paint) m.color.setHex(pose.color).multiplyScalar(m.userData.teamPaint);
     drawInfantryPose(THREE, model, pose, age);
-    groups.push(renderer, model.human, pose.kind, instance, false, shadow, undefined, true);
+    groups.push(renderer, model.human, pose.kind, instance, false, shadow, null, true);
   }
   function createInstance() {
     const container = new PIXI.Container();

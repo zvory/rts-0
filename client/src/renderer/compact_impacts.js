@@ -9,6 +9,7 @@ const GLOW = 3 * FRAMES;
 export class CompactImpacts {
   constructor(pixi, renderer, load = loadWorkerSafeTexture) {
     this.pixi = pixi;
+    this.renderer = renderer;
     this.layer = renderer.layers.feedback;
     this.frames = [];
     this.pool = [];
@@ -54,6 +55,7 @@ export class CompactImpacts {
     for (const impact of impacts) {
       const age = now - impact.createdAt;
       if (!(age >= 0 && age < MORTAR_IMPACT_DURATION_MS)) continue;
+      this.renderer._night?.flashes.push([impact.x, impact.y, tileSize === null ? 62 : 112, 1.82, age, 370]);
       const radius = tileSize === null ? 18 : Math.max(MORTAR_INNER_RADIUS_TILES * tileSize + 8, impact.radiusTiles * tileSize);
       const wall = tileSize === null && Number.isFinite(impact.normal);
       const index = (wall ? 100 : (impact.seed >>> 0) % 3 * FRAMES) + Math.floor(age * FRAMES / MORTAR_IMPACT_DURATION_MS);

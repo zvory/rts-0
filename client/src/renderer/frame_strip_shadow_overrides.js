@@ -12,15 +12,15 @@ import { liveRigKeyForEntity } from './rigs/live_routing.js';
 export function frameStripShadowOverrides(renderer, entities, overrides, state, colorByOwner) {
   const result = new Map();
   for (const entity of entities) {
-    if (infantryModelFor(renderer, entity) ||
-        (renderer._experimentalGraphicsEnabled && renderer._kjExperiment?.supports(entity.kind, entity))) {
+    const override = overrides.get(entity.kind) || overrides.get(liveRigKeyForEntity(entity));
+    if (!override && (infantryModelFor(renderer, entity) ||
+        renderer._kjExperiment?.supports(entity.kind, entity))) {
       result.set(entity.id, { volumes: [], model: true });
       continue;
     }
-    const override = overrides.get(entity.kind) || overrides.get(liveRigKeyForEntity(entity));
-    const experimentalVehicle = renderer._experimentalTankFrameStrip?.(entity);
+    const vehicleStrip = renderer._vehicleFrameStrip?.(entity);
     const liveEntry = liveFrameStripEntryFor(renderer, liveFrameStripKeyForEntity(entity));
-    if (!override && !liveEntry && !experimentalVehicle && !renderer._experimentalRiflemanFrameStrip?.(entity) && !renderer._experimentalMortarFrameStrip?.(entity) && !renderer._experimentalAntiTankFrameStrip?.(entity)) continue;
+    if (!override && !liveEntry && !vehicleStrip && !renderer._infantryFrameStrip?.(entity)) continue;
     const context = renderer._rigRenderContextFor(entity, colorByOwner, state);
     // Routing can change during launcher recovery before the body updates its
     // cached context. Select the same strip as the body using this frame's recoil.
@@ -28,7 +28,7 @@ export function frameStripShadowOverrides(renderer, entities, overrides, state, 
       && override?.directionalPages?.every(page => !page.strip.shadowVolumesByFrame)) continue;
     if(override?.directionalPages || liveEntry?.directionalPages || entity.kind==='warrior' || entity.kind==='panzerfaust' || entity.kind==='anti_tank_gun')context.frameStripMoving=renderer._frameStripMovementVisual(entity,state).moving;
     const selectedOverride = selectFrameStripPage(override, entity, context);
-    const strip = (selectedOverride || experimentalVehicle || renderer._experimentalAntiTankFrameStrip?.(entity,context) || renderer._experimentalMortarFrameStrip?.(entity,context) || renderer._experimentalRiflemanFrameStrip?.(entity, context) || selectFrameStripPage(liveEntry, entity, context))?.strip;
+    const strip = (selectedOverride || vehicleStrip || renderer._infantryFrameStrip?.(entity, context) || selectFrameStripPage(liveEntry, entity, context))?.strip;
     if (selectedOverride && strip?.unit === KIND.BOW_NOVICE && strip.suppressNativeShadow && !strip.shadowVolumesByFrame) {
       // An empty volume list suppresses the default GPU proxy for this override.
       result.set(entity.id, { volumes: [] });

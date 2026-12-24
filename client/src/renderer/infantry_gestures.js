@@ -11,10 +11,10 @@ export function equipGestures(T, human) {
     mesh.userData.excludeFromPicking = true;
     return mesh;
   }
-  const paper = prop(root, new T.CylinderGeometry(.014, .014, .15, 8), { color: 0xfff3d6 });
-  const ember = prop(paper, new T.SphereGeometry(.019, 8, 6), { color: 0xff6410, emissive: 0xff4000, emissiveIntensity: 3 });
+  const paper = prop(root, new T.CylinderGeometry(.014, .014, .15, 4), { color: 0xfff3d6 });
+  const ember = prop(paper, new T.SphereGeometry(.019, 4, 4), { color: 0xff6410, emissive: 0xff4000, emissiveIntensity: 3 });
   ember.position.y = .078;
-  const mist = Array.from({ length: 10 }, () => prop(root, new T.SphereGeometry(1, 8, 6),
+  const mist = Array.from({ length: 10 }, () => prop(root, new T.SphereGeometry(1, 6, 4),
     { color: 0xe5e9ea, transparent: true, opacity: .23, depthWrite: false, emissive: 0x67696b }));
   // The palette selects props by mask. Keep them hidden on articulated falls.
   paper.visible = false;
