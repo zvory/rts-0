@@ -253,9 +253,13 @@ pub(in crate::ai_core::decision) fn escort(
         // came at 4:31.
         // `e2rnew` (testing): with `e2route`, the nearest Tank goes where the natural stands off the
         // way in, since no Tank there holds the enemy's first stop. On Crossroads (player 2) and
-        // the 3 Player Map the newest Tank left from the main at ~4:40-5:00 instead.
+        // the 3 Player Map the newest Tank left from the main at ~4:40-5:00 instead. Only within
+        // `escort2`'s window: past it the later bases' escorts keep `e2new` (swapping Tanks there at
+        // 6:56 and 9:00 lost two Chokes games).
         let newest = !super::off("e2new")
-            && (super::off("e2rnew") || memory.jeff_v1_1.natural_on_route != Some(false));
+            && (super::off("e2rnew")
+                || memory.jeff_v1_1.natural_on_route != Some(false)
+                || observation.tick >= escort_two_until());
         let tank = if !newest {
             nearest(EntityKind::Tank, 1)?
         } else {
