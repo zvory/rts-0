@@ -235,6 +235,12 @@ tilts further. The four motorized vehicles use four pooled smoke puffs at
 55% and five at 25%. Each shared rig restores transforms and visibility for
 the next instance. Damage has no effect on sight, movement or firing.
 
+On Pixi 8.19 the smoke layer submits exhaust, engine damage and launch puffs
+as native sprite quads. Each run covers adjacent pool slots. A new effect
+inserted between pool expansions stays in that position. Update existing
+batch attributes when counts are stable and rebuild when the visible count
+changes. Other Pixi versions retain the ordinary sprite pool.
+
 Each live wreck reuses one mesh for its smoke, sparks and fire. The renderer
 writes colored triangles in particle order every frame and releases the buffers
 and shader when the wreck leaves the live fall set. The approved visual
