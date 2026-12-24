@@ -298,7 +298,7 @@ export function buildUnitCard(ctx, selection) {
   const unitIds = ownUnits.map((e) => e.id);
   const setupGunIds = ownUnits
     .filter((e) =>
-      e.kind === KIND.ANTI_TANK_GUN ||
+      e.kind === KIND.BINOCULARS || e.kind === KIND.ANTI_TANK_GUN ||
       e.kind === KIND.ARTILLERY)
     .map((e) => e.id);
   const setupWeapons = ownUnits.filter((e) => setupGunIds.includes(e.id));
@@ -332,6 +332,10 @@ export function buildUnitCard(ctx, selection) {
   if (unitIds.length > 0) {
     slots[1] = holdDescriptor(unitIds);
     slots[3] = attackDescriptor(ctx, unitIds);
+    if (ownUnits.every((e) => e.kind === KIND.BINOCULARS)) {
+      slots[3].label = "Attack Move";
+      slots[3].title = "Advance until a visible enemy is within 6 tiles. Unarmed.";
+    }
     slots[4] = stopDescriptor(unitIds);
   }
 

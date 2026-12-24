@@ -1,6 +1,6 @@
 # Binoculars working checklist
 
-See [the brief and rules](binoculars.md). Written items below await player review.
+See [the brief and rules](binoculars.md). The player approved the rules and two pose choices. Local gameplay and appearance review pending.
 
 ## Phase 0: Unit Brief
 
@@ -61,14 +61,14 @@ Read [docs/context/protocol.md](../context/protocol.md) before changing snapshot
 wire-visible unit state. Every protocol change must update Rust and JS mirrors plus
 [docs/design/protocol.md](protocol.md).
 
-- [ ] Confirm whether the existing unit kind encoding is enough or a new tag is needed.
-- [ ] Confirm whether snapshots need new fields for movement, attack, setup, ability, projectile, or
+- [x] Confirm whether the existing unit kind encoding is enough or a new tag is needed.
+- [x] Confirm whether snapshots need new fields for movement, attack, setup, ability, projectile, or
       status state.
-- [ ] Confirm whether client commands need new order types or fields.
-- [ ] Define how queued movement, queued attacks, queued abilities, cancellation, and interrupted
+- [x] Confirm whether client commands need new order types or fields.
+- [x] Define how queued movement, queued attacks, queued abilities, cancellation, and interrupted
       orders appear on the wire.
-- [ ] Define whether new transient events are required.
-- [ ] Verify every event is player-facing and intentionally consumed; do not leak debug-only events
+- [x] Define whether new transient events are required.
+- [x] Verify every event is player-facing and intentionally consumed; do not leak debug-only events
       such as raw fire markers into lobby or match messages.
 - [ ] Verify fog gating for entity views, target ids, projectile/tracer state, death events, impact
       positions, and ability effects.
@@ -78,25 +78,25 @@ wire-visible unit state. Every protocol change must update Rust and JS mirrors p
 
 Exit criteria:
 
-- [ ] The server and client agree on every tag, field name, and shape.
-- [ ] The wire format is tested before client visuals are considered complete.
+- [x] The server and client agree on every tag, field name, and shape.
+- [x] The wire format is tested before client visuals are considered complete.
 
 ## Phase 3: Simulation Implementation
 
 Read [docs/context/server-sim.md](../context/server-sim.md) before changing game systems, services,
 orders, combat, movement, production, AI, or self-play behavior.
 
-- [ ] Add the unit kind and creation path.
-- [ ] Add authoritative stats and server-side rule handling.
-- [ ] Implement movement and pathing behavior.
-- [ ] Implement attack behavior, including windup, cooldown, projectile or hitscan resolution,
+- [x] Add the unit kind and creation path.
+- [x] Add authoritative stats and server-side rule handling.
+- [x] Implement movement and pathing behavior.
+- [x] Implement attack behavior, including windup, cooldown, projectile or hitscan resolution,
       target filters, and target loss behavior.
-- [ ] Implement abilities, status effects, setup modes, or special order handling.
-- [ ] Implement production, prerequisite, and queue behavior.
-- [ ] Implement death, cleanup, supply, ownership, and match-end interactions.
+- [x] Implement abilities, status effects, setup modes, or special order handling.
+- [x] Implement production, prerequisite, and queue behavior.
+- [x] Implement death, cleanup, supply, ownership, and match-end interactions.
 - [ ] Handle stale ids, invalid targets, impossible positions, and interrupted orders as no-ops or
       recoverable errors.
-- [ ] Avoid `unwrap()`, `expect()`, unchecked indexing, and unchecked arithmetic on tick or network
+- [x] Avoid `unwrap()`, `expect()`, unchecked indexing, and unchecked arithmetic on tick or network
       paths.
 - [ ] Search for unusual interactions and either test them or record them as explicit follow-up.
 
@@ -110,44 +110,44 @@ Exit criteria:
 Read [docs/context/client-ui.md](../context/client-ui.md) before changing rendering, HUD, input, or
 match modules.
 
-- [ ] Add build button, command card, tooltip, description, cost display, and disabled state.
-- [ ] Add or update hotkeys for building the unit and using abilities.
-- [ ] Ensure command routing can issue movement, attacks, abilities, queued movements, queued
+- [x] Add build button, command card, tooltip, description, cost display, and disabled state.
+- [x] Add or update hotkeys for building the unit and using abilities.
+- [x] Ensure command routing can issue movement, attacks, abilities, queued movements, queued
       attacks, queued abilities, cancellation, and mode toggles for the unit.
-- [ ] Ensure the client understands every movement, attack, ability, order, event, and status field
+- [x] Ensure the client understands every movement, attack, ability, order, event, and status field
       emitted for the unit.
-- [ ] Add lab creation or scenario support so humans can quickly spawn and inspect the unit.
+- [x] Add lab creation or scenario support so humans can quickly spawn and inspect the unit.
 - [ ] Update dev scenarios, self-play fixtures, or manual debug scenarios where this unit should
       appear.
 - [ ] Ensure teardown remains clean for any new listeners, timers, textures, sounds, or GPU objects.
 
 Exit criteria:
 
-- [ ] A reviewer can create the unit from a lab or scenario without playing a full tech path.
-- [ ] The unit can be controlled from the client using normal and queued commands.
+- [x] A reviewer can create the unit from a lab or scenario without playing a full tech path.
+- [x] The unit can be controlled from the client using normal and queued commands.
 
 ## Phase 5: Visual Design And Animation
 
 Visuals can be rough in the first implementation, but every rough or missing asset must be tracked.
 
-- [ ] Stationary appearance is specified.
-- [ ] Moving appearance is specified if different.
-- [ ] Attacking appearance is specified.
-- [ ] Setup, deployed, channeling, ability, construction, damaged, and death states are specified if
+- [x] Stationary appearance is specified.
+- [x] Moving appearance is specified if different.
+- [x] Attacking appearance is specified.
+- [x] Setup, deployed, channeling, ability, construction, damaged, and death states are specified if
       relevant.
-- [ ] Facing, turret, barrel, projectile, tracer, recoil, muzzle flash, impact, and area indicators
+- [x] Facing, turret, barrel, projectile, tracer, recoil, muzzle flash, impact, and area indicators
       are specified if relevant.
-- [ ] Selection, hover, health, range, ability radius, and targeting affordances are specified.
+- [x] Selection, hover, health, range, ability radius, and targeting affordances are specified.
 - [ ] Generated PNG unit sprites specify team-colorable paint, uniform, and armor regions as matte
       white/off-white source art, not blue or another final team color, so runtime recoloring stays
       easy to tune.
 - [ ] Fog, occlusion, minimap, and team-color readability are checked.
-- [ ] Placeholder art is clearly labeled if final art is deferred.
+- [x] Placeholder art is clearly labeled if final art is deferred.
 
 Exit criteria:
 
 - [ ] The unit is visually distinguishable from existing units at normal zoom.
-- [ ] Missing visual polish is documented as follow-up instead of silently skipped.
+- [x] Missing visual polish is documented as follow-up instead of silently skipped.
 
 ## Phase 6: Audio Design
 

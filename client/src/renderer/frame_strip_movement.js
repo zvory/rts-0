@@ -14,7 +14,7 @@ export function frameStripMovementVisual(e, state, motion, now) {
   // throughout travel so crowd corrections cannot keep renewing the hold.
   // Still respond immediately to the first displacement on a new order.
   const untargetedInfantry = e.targetId == null &&
-    (e.kind === KIND.RIFLEMAN || e.kind === KIND.PANZERFAUST || e.kind === KIND.MACHINE_GUNNER);
+    (e.kind === KIND.BINOCULARS || e.kind === KIND.RIFLEMAN || e.kind === KIND.PANZERFAUST || e.kind === KIND.MACHINE_GUNNER);
   const trackRest = untargetedInfantry && (e.state === STATE.IDLE || e.state === STATE.MOVE);
   const newMove = e.state === STATE.MOVE && previousMotion?.state !== STATE.MOVE;
   const radiusSq = trackRest && !newMove ? IDLE_INFANTRY_RADIUS_SQ : DEFAULT_RADIUS_SQ;

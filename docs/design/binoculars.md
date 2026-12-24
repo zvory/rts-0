@@ -1,6 +1,6 @@
 # Binoculars
 
-Local review draft · Phase 0 and 1 written · awaiting player review before code.
+Local review draft · Phase 0 and 1 written · rules and both candidate poses approved in chat.
 Keep implementation and footage local until the player approves merging.
 
 ## Phase 0 — Unit brief
@@ -32,7 +32,7 @@ Review N/E/S/W in those two poses before expanding or selecting live art. Defer 
 
 | Property | Rule |
 | --- | --- |
-| Production | Standard Barracks queue, completed Training Centre required as for Machine Gunner. Proposed fourth training slot A, 1 supply and 300 ticks (10 s). No new research. |
+| Production | Standard Barracks queue, completed Training Centre required as for Machine Gunner. Fourth training slot A, 1 supply and 300 ticks (10 s). No new research. |
 | Body | Rifleman selection and render dimensions, 9.9 px collision radius, 45 HP, Small armor class, unarmored infantry. Same terrain, damage and status rules. |
 | Movement | Normal ground pathing and collisions at 1.6 px/tick, 2.0 with Methamphetamines for existing and future units. |
 | Combat | No weapon, damage, attack range, windup, cooldown, target lock, pursuit, retaliation or projectile. Ignore direct attack orders. No work, repair or harvesting actions. |
@@ -49,11 +49,10 @@ Review N/E/S/W in those two poses before expanding or selecting live art. Defer 
   arcs. Click to confirm, Esc or right-click cancels the preview. Ignore other selected types.
   Shift+Z appends focus after queued movement and previews from each assigned destination.
   Remember queue intent on keypress. Store a bearing per observer, independent of arrival order.
-- Proposed fan control: aim from the group center toward the cursor. Order observers by
-  lateral position, breaking ties by ID. Offset headings outward in proportion to lateral
+- Fan control — aim from the group center toward the cursor. Offset each heading outward by lateral
   distance using atan2(lateral offset, forward distance), capped at 60° each way.
   A farther cursor tightens toward parallel. A nearer cursor opens the fan. One observer
-  points straight at the cursor. Keep the last valid direction at zero distance.
+  points straight at the cursor. Ignore zero-distance commands.
 - Focus is stationary, free and has no cooldown. Raising takes 30 ticks with normal sight
   until completion. Lowering takes 30 ticks with focused sight until completion. Never
   combine both footprints during a transition. Stop lowers and clears the queue. A move,
@@ -62,14 +61,16 @@ Review N/E/S/W in those two poses before expanding or selecting live art. Defer 
   restart lowering. Identical focus orders have no effect. Death clears sight immediately.
 - On attack-move check visible enemy units and buildings before moving each tick. Halt at
   six tiles center to center, or immediately if closer. Do not retreat, shoot or auto-focus.
-  Proposed behavior is to hold while a visible contact remains within six tiles, then resume
+  Hold while a visible contact remains within six tiles, then resume
   the route and preserve the queue. Ordinary Move bypasses this check. Other troops continue.
 
 ### Review and verification
 
-Proposed defaults to review are production slot, supply and time, fan response, transition
-and resume behavior, and the two seed poses. Tune after watching the local WebM.
-Verify production gates and parity, exact transition ticks, cone edges and rear blind spot,
-fog secrecy, movement speed, trench interactions, stale orders and mixed selection.
-Record idle and running close-ups, solo sight changes with enemy reveals, spread and queued
-fan aiming at two distances, mixed attack-move and trench use. Hold merge for footage review.
+This review uses a hand-authored animated SVG rig with a separate team-colored portrait.
+Generated sprite work and bespoke sounds remain deferred. The local Lab capture uses Crossroads
+in team vision for the solo and fan demonstrations. The formation travels first, then promotes
+the queued focus order. Attack-move and the close-up comparison use full vision. Hold merge for footage review.
+
+The global Auto-Build menu appends Binoculars after existing producers to preserve grid bindings.
+Run the Binoculars client contracts for production and Z targeting, and the simulation tests
+filtered to binoculars for transition timing, fog boundaries, entrenchment and standoff.

@@ -248,6 +248,7 @@ export function _rigRenderContextFor(e, colorByOwner, state) {
     selected: state.selection?.has?.(e.id) ?? false,
     map: this._map,
     occupiedTrench: hasOccupiedTrench(e),
+    observerMoving: e.kind === KIND.BINOCULARS ? this._frameStripMovementVisual(e, state).moving : null,
     now: rendererVisualNow(this),
   });
   context.swordReadyNearEnemy = !context.occupiedTrench && swordDiscipleReadyNearEnemy(e, this._swordReadyTargets?.get?.(e.targetId), this._map?.tileSize || 32);
