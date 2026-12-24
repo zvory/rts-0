@@ -57,6 +57,8 @@ pub(super) struct V1_1Memory {
     pub(super) main_unseen_blocks: u32,
     /// Decisions on which `natfirst` held the push home to clear the natural (the push trace's `nfw`).
     pub(super) natfirst_waits: u32,
+    /// `e2route`: whether the natural's Depot stands in the enemy's way in, noted once it stands.
+    pub(super) natural_on_route: Option<bool>,
     /// Entrenchment waits for Methamphetamines this decision: Meth's Oil comes in before
     /// Entrenchment's research would end, so the Training Centre stays free for Meth.
     pub(super) entrenchment_waits: bool,

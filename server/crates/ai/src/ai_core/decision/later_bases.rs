@@ -201,6 +201,9 @@ where
         note_low_steel(observation, &mut memory.later_bases);
     }
     jeff_v1_1::third_base::note_bank(observation, memory, profile.id);
+    if v1_1 {
+        jeff_v1_1::third_base::note_natural_route(observation, memory, map_analysis);
+    }
     let Some(expansion) = profile.expansion else {
         return status;
     };
@@ -322,7 +325,8 @@ where
             && (third_now || !factory_due);
         if v1_1 {
             let note = format!(
-                "/e{}a{}f{}c{}m{}x{}",
+                "/n{}e{}a{}f{}c{}m{}x{}",
+                memory.jeff_v1_1.natural_on_route.map_or(9, u8::from),
                 u8::from(escort_ready),
                 u8::from(army_ready),
                 u8::from(jeff_v1_1::front_line::covers_next_base(memory, depots)),

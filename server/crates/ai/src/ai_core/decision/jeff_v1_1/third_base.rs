@@ -139,6 +139,52 @@ fn escort_two_until() -> u32 {
     (super::param("e2max", 360.0) * config::TICK_HZ as f32) as u32
 }
 
+/// `e2route` (testing): notes once whether the natural's Depot stands within `e2rt` tiles (default
+/// 16) of the base route, the enemy's way in. `escort2` then holds base 3's escort for a second Tank
+/// only there: on The River the natural is Pressure AI's first stop (4:31) and fell without its
+/// Tank, while on Doppelganger it stands off the way in, Pressure's first raid came by the main
+/// instead (4:40) and the escort that had waited for Tank 2 walked into it.
+pub(in crate::ai_core::decision) fn note_natural_route(
+    observation: &AiObservation,
+    memory: &mut AiDecisionMemory,
+    map_analysis: Option<&AiMapAnalysis>,
+) {
+    if super::off("e2route") || memory.jeff_v1_1.natural_on_route.is_some() {
+        return;
+    }
+    let ts = observation.map.tile_size.max(1) as f32;
+    let home = crate::ai_core::decision::geometry::tile_center(
+        observation.own_start_tile,
+        observation.map.tile_size,
+    );
+    let Some(natural) = observation
+        .owned
+        .iter()
+        .filter(|unit| unit.kind == EntityKind::ResourceDepot && unit.is_complete && unit.hp > 0)
+        .filter(|unit| dist2(unit.x, unit.y, home.0, home.1) > (6.0 * ts) * (6.0 * ts))
+        .min_by(|a, b| {
+            dist2(a.x, a.y, home.0, home.1)
+                .total_cmp(&dist2(b.x, b.y, home.0, home.1))
+                .then(a.id.cmp(&b.id))
+        })
+    else {
+        return;
+    };
+    let Some(route) = map_analysis.and_then(|analysis| analysis.base_route_tiles(observation.player_id))
+    else {
+        return;
+    };
+    let reach = super::param("e2rt", 16.0) * ts;
+    memory.jeff_v1_1.natural_on_route = Some(route.iter().any(|step| {
+        dist2(
+            (step.x as f32 + 0.5) * ts,
+            (step.y as f32 + 0.5) * ts,
+            natural.x,
+            natural.y,
+        ) <= reach * reach
+    }));
+}
+
 /// The escort that would take a base at `site`: the two Tanks nearest it that no push and not the
 /// home Tank holds or, short of them, the nearest free Riflemen and guns.
 pub(in crate::ai_core::decision) fn escort(
@@ -190,6 +236,7 @@ pub(in crate::ai_core::decision) fn escort(
         // It costs base 3's Depot 23 s against Eco AI (4:58 -> 5:22 on Classic). Sending the
         // Riflemen on time and the second Tank after them lost on Schone Tage against Pressure AI.
         if !super::off("escort2")
+            && (super::off("e2route") || memory.jeff_v1_1.natural_on_route != Some(false))
             && observation.tick < escort_two_until()
             && observation
                 .owned
