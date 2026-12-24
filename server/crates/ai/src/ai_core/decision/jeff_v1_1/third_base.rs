@@ -314,6 +314,98 @@ pub(in crate::ai_core::decision) fn escort(
     Some(rifles.into_iter().chain(guns).collect())
 }
 
+/// `esctank`: an escort Riflemen this close to its post has arrived.
+const ESCORT_RIFLES_ARRIVED_TILES: f32 = 4.0;
+/// `esctank`: the escort Tanks stand this far in front of the site, behind the Riflemen's first rank.
+const ESCORT_TANK_POST_TILES: f32 = 2.0;
+const ESCORT_TANK_SPACING_TILES: f32 = 2.0;
+
+/// `esctank` (testing): the escort's Tanks walk with its Riflemen and stand behind their line.
+///
+/// The escort's posts go by unit id, so the Tank (the newest id) took the last post: alone in a third
+/// rank 9 tiles in front of the site, 2 tiles ahead of 12 Riflemen. Faster than them, it got there
+/// first and stood there alone. Against Pressure AI the base-3 Tank met its Panzerfausts there, unseen
+/// until 5 tiles: on Wald des Todes as player 1 (opening B, 5 of 5 games lost in the combined build)
+/// five rockets in 1.2 s killed it at 4:41, and on Chokes (new beta) two rockets from four
+/// Panzerfausts on its way at 4:27 left it to die alone to Pressure's first Tank. Games against
+/// Pressure AI with five or more rocket hits on Tanks before 7:00 scored 0.82 (28 of 240), the rest
+/// 0.95-0.97.
+///
+/// While fewer than half the escort's Riflemen stand at their posts, its Tanks go to the Riflemen's
+/// centre; then to `ESCORT_TANK_POST_TILES` in front of the site, `ESCORT_TANK_SPACING_TILES` apart.
+/// A standing Tank reaches 14 tiles, so from there it still covers the line.
+pub(in crate::ai_core::decision) fn tank_behind_rifles(
+    observation: &AiObservation,
+    map_analysis: Option<&AiMapAnalysis>,
+    site: (f32, f32),
+    enemy: (f32, f32),
+    posts: &mut [(u32, (f32, f32))],
+) {
+    let ts = observation.map.tile_size as f32;
+    let unit = |id: u32| {
+        observation
+            .owned
+            .iter()
+            .find(|unit| unit.id == id && unit.hp > 0)
+    };
+    let is_tank = |id: u32| unit(id).is_some_and(|unit| unit.kind == EntityKind::Tank);
+    let rifles: Vec<(&AiEntitySummary, (f32, f32))> = posts
+        .iter()
+        .filter(|(id, _)| !is_tank(*id))
+        .filter_map(|(id, slot)| unit(*id).map(|unit| (unit, *slot)))
+        .collect();
+    let tanks = posts.iter().filter(|(id, _)| is_tank(*id)).count();
+    if rifles.is_empty() || tanks == 0 {
+        return;
+    }
+    let arrived = rifles
+        .iter()
+        .filter(|(unit, slot)| {
+            dist2(unit.x, unit.y, slot.0, slot.1) <= squared(ESCORT_RIFLES_ARRIVED_TILES * ts)
+        })
+        .count();
+    let follow = arrived * 2 < rifles.len();
+    let count = rifles.len() as f32;
+    let centre = (
+        rifles.iter().map(|(unit, _)| unit.x).sum::<f32>() / count,
+        rifles.iter().map(|(unit, _)| unit.y).sum::<f32>() / count,
+    );
+    let direction = normalized_direction(site, enemy).unwrap_or((0.0, 1.0));
+    let across = (-direction.1, direction.0);
+    let mut index = 0usize;
+    for (id, slot) in posts.iter_mut() {
+        if !is_tank(*id) {
+            continue;
+        }
+        let side = (index as f32 - (tanks as f32 - 1.0) * 0.5) * ESCORT_TANK_SPACING_TILES;
+        index += 1;
+        if follow {
+            *slot = clamp_to_map(
+                (centre.0 + across.0 * side * ts, centre.1 + across.1 * side * ts),
+                observation.map,
+            );
+            continue;
+        }
+        let mut ahead = ESCORT_TANK_POST_TILES;
+        let mut post = site;
+        while ahead >= 0.0 {
+            let point = clamp_to_map(
+                (
+                    site.0 + (direction.0 * ahead + across.0 * side) * ts,
+                    site.1 + (direction.1 * ahead + across.1 * side) * ts,
+                ),
+                observation.map,
+            );
+            if defense::defensive_position_is_open(observation, map_analysis, point.0, point.1) {
+                post = point;
+                break;
+            }
+            ahead -= 1.0;
+        }
+        *slot = post;
+    }
+}
+
 /// One post per escort member, in a line in front of the site, pulled back toward the site until
 /// the ground is open.
 pub(in crate::ai_core::decision) fn escort_posts(

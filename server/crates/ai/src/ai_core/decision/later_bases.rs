@@ -513,6 +513,15 @@ where
         .copied()
         .zip(slots.iter().copied())
         .collect();
+    if memory.later_bases.v1_1 && escort > GUARD_TANKS && !jeff_v1_1::off("esctank") {
+        jeff_v1_1::third_base::tank_behind_rifles(
+            observation,
+            map_analysis,
+            site_center,
+            enemy,
+            &mut status.guard_posts,
+        );
+    }
 
     let Some(site) = memory.later_bases.site else {
         // The Depot exists; the guards only cover it until release.
