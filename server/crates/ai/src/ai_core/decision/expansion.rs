@@ -451,7 +451,46 @@ where
     F: FnMut(EntityKind, u32, u32) -> bool,
     A: Fn((u32, u32)) -> i32,
 {
-    let candidates = expansion_site_candidates(observation, expansion, kind, resources, placeable);
+    // In team games score bases against each other, without rewarding a shift away
+    // from the center toward home or into the neighboring resource field.
+    let mut candidates = Vec::new();
+    if let Some(map) = analysis.filter(|_| {
+        observation
+            .players
+            .iter()
+            .any(|p| p.id != observation.player_id && !observation.is_enemy_player(p.id))
+    }) {
+        for base in map.resource_clusters() {
+            let center = (base.center_tile.x, base.center_tile.y);
+            if observation.players.iter().any(|p| p.start_tile == center)
+                || map
+                    .ground_distance_from_start(observation.player_id, center)
+                    .is_none()
+            {
+                continue;
+            }
+            let patches: Vec<_> = resources
+                .iter()
+                .copied()
+                .filter(|r| base.resource_ids.contains(&r.id))
+                .collect();
+            if !patches.iter().any(|r| r.kind == EntityKind::Steel) {
+                continue;
+            }
+            let Some((x, y)) = footprint_top_left_for_center(center, kind) else {
+                continue;
+            };
+            if let Some(site) = expansion_site_candidate(observation, kind, x, y, &patches) {
+                if site.steel_in_range + site.oil_in_range == patches.len() && placeable(kind, x, y)
+                {
+                    candidates.push(site);
+                }
+            }
+        }
+    }
+    if candidates.is_empty() {
+        candidates = expansion_site_candidates(observation, expansion, kind, resources, placeable);
+    }
     let defended = analysis.and_then(|analysis| {
         candidates
             .iter()
@@ -1052,6 +1091,44 @@ mod tests {
             sum_resource_distance2: 500.0,
             own_distance2,
             approach_exposure: Some(approach_exposure),
+        }
+    }
+
+    #[test]
+    fn jeff_scores_centered_team_expansions() {
+        use rts_sim::game::{map::Map, Game, PlayerInit};
+        let players = [1, 2, 3, 4].map(|id| PlayerInit {
+            id,
+            team_id: if id <= 2 { 1 } else { 2 },
+            faction_id: "kriegsia".into(),
+            name: format!("P{id}"),
+            color: "#ffffff".into(),
+            is_ai: true,
+        });
+        let map =
+            Map::load_for_players("Afrika (2v2)", &[(1, 1), (2, 1), (3, 2), (4, 2)], 7).unwrap();
+        let centers = map.base_sites.clone();
+        let game = Game::new_with_random_ai_profiles_and_map(&players, 7, map);
+        let start = game.start_payload();
+        let analysis = AiMapAnalysis::analyze(&start);
+        let profile = crate::ai_core::profiles::profile_by_id("jeffs_ai_v1_1").unwrap();
+        for player in 1..=4 {
+            let snapshot = game.snapshot_for(player);
+            let obs = AiObservation::from_snapshot_with_alive(&start, &snapshot, player, [], None)
+                .unwrap();
+            let tile = expansion_resource_depot_site(
+                &obs,
+                profile.expansion.unwrap(),
+                EntityKind::ResourceDepot,
+                profile.id,
+                Some(&analysis),
+                &mut |_, _, _| true,
+            )
+            .unwrap();
+            assert!(
+                centers.contains(&(tile.0 + 2, tile.1 + 2)),
+                "player {player} picked {tile:?}"
+            );
         }
     }
 

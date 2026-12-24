@@ -272,7 +272,11 @@ checks for its recommendations; those do not establish authoritative movement or
 analysis: a site for each original player start and each non-home resource cluster. Start sites
 absorb their mapped home cluster; empty-resource starts still have a main landmark. IDs are
 `Start(player_id)` or `ResourceCluster(cluster_id)` and remain stable while public map inputs are
-unchanged. Cluster sites are inferred geography, not authoritative build footprints.
+unchanged. For symmetric Steel fields, analysis groups public resource IDs in spawn order
+(each base's Steel followed by its Oil) and uses the Steel centroid as the landmark. This keeps
+adjacent bases separate even where mining ranges overlap, including larger resource groups.
+If the groups fail tile-center, range or terrain checks, analysis falls back to spatial clustering.
+Landmarks still require placement checks.
 `WorldQueries::ranked_bases(player_id)` and `base(player_id, rank)` rank all sites relative to that
 player's original main: main is always 1, then increasing static ground path length in world
 pixels, with stable site-ID ties. The existing cached start-distance fields route around blocked
@@ -1022,6 +1026,10 @@ escorts and home incident reassignment. A second Factory, Methamphetamines, and 
 spending retain their opening gates. The profile uses the shared decision and action
 layers, receives only fog-filtered observations, and issues ordinary validated player commands for
 spending, placement, production, and combat.
+
+In team games, Jeff's ordinary expansion search scores reachable, placeable base centers
+using the same defensibility and route checks as before. Each center must cover its own
+available patches. If no center qualifies, Jeff falls back to the nearby footprint search.
 
 On The River, Jeff's first expansion uses the upper-right verified Resource Depot footprint at tile
 `(108, 93)` and its footprint-aware rotation `(15, 30)` from the lower-left start. The map spawns
