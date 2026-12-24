@@ -242,6 +242,11 @@ fn validate_materialized_binding(
     if authored.elevation != materialized.elevation || authored.sun != materialized.sun {
         return Err("Authored and materialized elevation lighting do not match.".to_string());
     }
+    if authored.night != materialized.night
+        || authored.moon_direction != materialized.moon_direction
+    {
+        return Err("Authored and materialized night lighting do not match.".to_string());
+    }
     if authored.doodads != materialized.doodads {
         return Err("Authored and materialized doodads do not match.".to_string());
     }
@@ -368,6 +373,8 @@ mod tests {
                 terrain: vec![terrain::GRASS; 126 * 126],
                 elevation: vec![0; 126 * 126],
                 sun: None,
+                night: false,
+                moon_direction: rts_contract::default_moon_direction(),
                 starts,
                 base_sites,
                 doodads: Vec::new(),
@@ -405,6 +412,22 @@ mod tests {
         assert!(validate_request(&request)
             .expect_err("mismatched resource counts must fail")
             .contains("do not match"));
+    }
+
+    #[test]
+    fn handoff_validation_binds_night_and_moon_direction() {
+        let mut request = valid_request();
+        request.authored_map["night"] = serde_json::json!(true);
+        assert!(validate_request(&request)
+            .unwrap_err()
+            .contains("night lighting"));
+        materialized(&mut request).night = true;
+        request.authored_map["moonDirection"] = serde_json::json!(0);
+        assert!(validate_request(&request)
+            .unwrap_err()
+            .contains("night lighting"));
+        materialized(&mut request).moon_direction = 0;
+        validate_request(&request).expect("matching night conditions");
     }
 
     #[test]
@@ -564,6 +587,8 @@ mod tests {
             terrain: vec![terrain::GRASS; (width * height) as usize],
             elevation: vec![0; (width * height) as usize],
             sun: None,
+            night: false,
+            moon_direction: rts_contract::default_moon_direction(),
             starts: starts.to_vec(),
             base_sites: starts
                 .iter()

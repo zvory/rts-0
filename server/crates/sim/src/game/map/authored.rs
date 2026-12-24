@@ -87,6 +87,8 @@ pub(super) fn load_for_players(
         terrain: materialized.terrain,
         elevation: materialized.elevation,
         sun: materialized.sun,
+        night: materialized.night,
+        moon_direction: materialized.moon_direction,
         starts,
         base_sites: materialized.base_sites,
         base_resource_counts: materialized.base_resource_counts,
@@ -117,7 +119,12 @@ pub(super) fn materialize(player_count: usize, json: &str) -> Result<AuthoredMap
         ));
     }
     let elevation = parse_elevation(&authored.elevation, width, height)?;
-    super::validate_elevation_sun(&elevation, authored.sun)?;
+    super::validate_map_lighting(
+        &elevation,
+        authored.sun,
+        authored.night,
+        authored.moon_direction,
+    )?;
     let start_locations =
         team_groups::parse_start_locations(width, height, &authored.start_locations)?;
     let start_team_groups = parse_team_groups(&authored.start_locations)?;
@@ -223,6 +230,8 @@ pub(super) fn materialize(player_count: usize, json: &str) -> Result<AuthoredMap
         terrain,
         elevation,
         sun: authored.sun,
+        night: authored.night,
+        moon_direction: authored.moon_direction,
         starts: start_locations,
         start_team_groups,
         base_sites: base_locations,
@@ -255,6 +264,10 @@ struct AuthoredMap {
     elevation: Vec<String>,
     #[serde(default)]
     sun: Option<MapSun>,
+    #[serde(default)]
+    night: bool,
+    #[serde(default = "rts_contract::default_moon_direction")]
+    moon_direction: u16,
     start_locations: Vec<AuthoredStartLocation>,
     base_sites: Vec<AuthoredBaseSite>,
     #[serde(default)]

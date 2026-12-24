@@ -312,6 +312,8 @@ function materializeStaticMap(staticMap) {
     terrain,
     elevation,
     sun: staticMap.sun ? { ...staticMap.sun } : null,
+    night: staticMap.night,
+    moonDirection: staticMap.moonDirection,
     resources: staticMap.resourceSites.map((resource) => ({ ...resource })),
     doodads: (staticMap.doodads || []).map((doodad) => ({ ...doodad })),
     concealmentTiles: (staticMap.concealmentTiles || []).map((tile) => ({ ...tile })),

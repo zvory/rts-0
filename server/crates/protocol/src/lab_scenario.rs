@@ -14,6 +14,13 @@ pub struct LabMapDraft {
     pub elevation: Vec<u8>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub sun: Option<MapSun>,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub night: bool,
+    #[serde(
+        default = "rts_contract::default_moon_direction",
+        skip_serializing_if = "rts_contract::is_default_moon_direction"
+    )]
+    pub moon_direction: u16,
     pub starts: Vec<LabMapTile>,
     pub base_sites: Vec<LabBaseSite>,
     #[serde(default)]
@@ -104,6 +111,13 @@ pub struct LabCheckpointScenarioMapData {
     pub elevation: Vec<u8>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub sun: Option<MapSun>,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub night: bool,
+    #[serde(
+        default = "rts_contract::default_moon_direction",
+        skip_serializing_if = "rts_contract::is_default_moon_direction"
+    )]
+    pub moon_direction: u16,
     pub starts: Vec<LabScenarioTile>,
     #[serde(rename = "baseSites", alias = "expansionSites")]
     pub base_sites: Vec<LabScenarioBaseSite>,
@@ -193,6 +207,8 @@ mod tests {
             terrain: vec![0; 16 * 12],
             elevation: Vec::new(),
             sun: None,
+            night: false,
+            moon_direction: rts_contract::default_moon_direction(),
             starts: vec![LabScenarioTile { x: 4, y: 4 }],
             base_sites: vec![LabScenarioBaseSite {
                 x: 12,

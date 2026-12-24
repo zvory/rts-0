@@ -29,6 +29,7 @@ const map = {
   terrain: [0, 1, 2, 3],
   elevation: [0, 2, 4, 1],
   sun: { azimuthDegrees: 315, elevationDegrees: 12, warmth: 75 },
+  night: true, moonDirection: 0,
   resources: [],
   concealmentTiles: [{ x: 1, y: 1 }],
 };
@@ -96,6 +97,12 @@ assert(mapMessage.transfer.every((buffer) => buffer.byteLength === 0)
   && mapClone.payload.map.elevation.values.length === 4,
   "map-generation transferable moves without detaching the assembler static map");
 assert(assembler.staticMap.terrain.values.length === 4, "map serialization never mutates its source snapshot");
+assert(mapClone.payload.map.night && mapClone.payload.map.moonDirection === 0, "map generation retains a northern moon");
+for (const override of [{ night: 1 }, { moonDirection: 360 }, { moonDirection: 45.5 }, { moonDirection: null }]) {
+  const bad = structuredClone(mapClone);
+  Object.assign(bad.payload.map, override);
+  assertThrows(() => validateRenderWorkerRequest(bad), "invalid night map fields must be rejected");
+}
 assert(mapClone.payload.map.sun.warmth === 75, "map generation preserves authored sun conditions");
 assert(mapClone.payload.map.concealmentTiles[0].x === 1 && mapClone.payload.map.concealmentTiles[0].y === 1,
   "map generation preserves authored concealment tiles across the worker boundary");

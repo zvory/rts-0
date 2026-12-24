@@ -555,6 +555,8 @@ impl Game {
             terrain: draft.terrain,
             elevation,
             sun: draft.sun,
+            night: draft.night,
+            moon_direction: draft.moon_direction,
             starts,
             base_sites,
             base_resource_counts,

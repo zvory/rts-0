@@ -309,6 +309,13 @@ pub struct MapInfo {
     /// this field and retain the renderer's unlit terrain path.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub sun: Option<MapSun>,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub night: bool,
+    #[serde(
+        default = "default_moon_direction",
+        skip_serializing_if = "is_default_moon_direction"
+    )]
+    pub moon_direction: u16,
     /// Positions of all neutral resource nodes (steel/oil). Included so the
     /// client can render them on the minimap before fog-of-war reveals them.
     pub resources: Vec<ResourceNode>,
@@ -339,6 +346,15 @@ pub struct MapInfo {
     /// Ground that retains its appearance but rejects movement and placement.
     #[serde(default)]
     pub unwalkable_tiles: Vec<MapTile>,
+}
+
+/// Compass azimuth in whole degrees, clockwise from north.
+pub const fn default_moon_direction() -> u16 {
+    315
+}
+
+pub fn is_default_moon_direction(direction: &u16) -> bool {
+    *direction == default_moon_direction()
 }
 
 /// Authored static sunlight used only to render elevated terrain.

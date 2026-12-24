@@ -99,6 +99,8 @@ fn map_draft() -> LabMapDraft {
         terrain,
         elevation: Vec::new(),
         sun: None,
+        night: false,
+        moon_direction: rts_contract::default_moon_direction(),
         starts: vec![LabMapTile { x: 12, y: 12 }, LabMapTile { x: 51, y: 51 }],
         base_sites: vec![LabBaseSite {
             x: 32,
@@ -182,6 +184,59 @@ fn lab_map_draft_rebuilds_the_battle_on_authoritative_terrain_and_bases() {
             .collect::<Vec<_>>(),
         vec![(12, 12), (51, 51)]
     );
+}
+
+#[test]
+fn night_map_preserves_player_visibility_and_simulation() {
+    let mut day = new_game();
+    let mut night = new_game();
+    for (game, enabled) in [(&mut day, false), (&mut night, true)] {
+        let mut draft = map_draft();
+        draft.night = enabled;
+        game.apply_lab_op(LabOp::ApplyMapDraft(Box::new(draft)))
+            .unwrap();
+    }
+    for _ in 0..3 {
+        day.tick();
+        night.tick();
+        for player in [1, 2] {
+            assert_eq!(day.snapshot_for(player), night.snapshot_for(player));
+        }
+    }
+}
+
+#[test]
+fn night_map_round_trips_start_draft_and_checkpoint() {
+    let mut game = new_game();
+    let mut draft = map_draft();
+    let old_wire = serde_json::to_value(&draft).unwrap();
+    assert!(old_wire.get("night").is_none() && old_wire.get("moonDirection").is_none());
+    draft.night = true;
+    draft.elevation = vec![0; 64 * 64];
+    draft.elevation[150] = 4;
+    draft.moon_direction = 360;
+    assert!(game
+        .apply_lab_op(LabOp::ApplyMapDraft(Box::new(draft.clone())))
+        .is_err());
+    assert!(!game.state.map.night);
+    draft.moon_direction = 90;
+    game.apply_lab_op(LabOp::ApplyMapDraft(Box::new(draft)))
+        .unwrap();
+    let exported = game.export_lab_map();
+    assert!(exported.night);
+    assert_eq!(exported.moon_direction, 90);
+    let start = serde_json::to_value(game.start_payload().map).unwrap();
+    assert_eq!(start["night"], true);
+    assert_eq!(start["elevation"][150], 4);
+    assert_eq!(start["moonDirection"], 90);
+
+    let mut scenario = game
+        .export_lab_checkpoint_scenario("Night".to_string(), "test-build")
+        .unwrap();
+    let restored = Game::restore_lab_checkpoint_scenario(scenario.clone()).unwrap();
+    assert_eq!(restored.export_lab_map(), exported);
+    scenario.map.data.moon_direction = 359;
+    assert!(Game::restore_lab_checkpoint_scenario(scenario).is_err());
 }
 
 #[test]
@@ -326,6 +381,8 @@ fn terrain_only_lab_map_draft_restarts_a_fresh_test() {
         terrain,
         elevation: Vec::new(),
         sun: None,
+        night: false,
+        moon_direction: rts_contract::default_moon_direction(),
         starts: game
             .state
             .map

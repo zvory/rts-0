@@ -15,6 +15,8 @@ pub struct AuthoredMapData {
     pub terrain: Vec<u8>,
     pub elevation: Vec<u8>,
     pub sun: Option<MapSun>,
+    pub night: bool,
+    pub moon_direction: u16,
     pub starts: Vec<(u32, u32)>,
     /// Empty for unrestricted maps; otherwise one authored team group per start.
     pub start_team_groups: Vec<u32>,

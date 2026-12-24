@@ -16,6 +16,8 @@ pub(super) fn export(map: &Map, name: &str) -> LabMapDraft {
         terrain: map.terrain.clone(),
         elevation: map.elevation.clone(),
         sun: map.sun,
+        night: map.night,
+        moon_direction: map.moon_direction,
         starts: map
             .starts
             .iter()
@@ -102,11 +104,15 @@ pub(super) fn normalized_elevation(
             ),
         });
     };
-    crate::game::map::validate_elevation_sun(&elevation, draft.sun).map_err(|reason| {
-        LabError::InvalidMap {
-            name: name.to_string(),
-            reason,
-        }
+    crate::game::map::validate_map_lighting(
+        &elevation,
+        draft.sun,
+        draft.night,
+        draft.moon_direction,
+    )
+    .map_err(|reason| LabError::InvalidMap {
+        name: name.to_string(),
+        reason,
     })?;
     Ok(elevation)
 }

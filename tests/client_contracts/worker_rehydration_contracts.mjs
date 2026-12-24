@@ -14,8 +14,11 @@ const staticMap = state.map(request("mapGeneration", {
     terrain: grid(1, [0]),
     elevation: grid(1, [3]),
     sun: { azimuthDegrees: 315, elevationDegrees: 12, warmth: 75 },
+    night: true, moonDirection: 0,
   },
 }));
+assert(staticMap.night && staticMap.moonDirection === 0,
+  "worker rehydration preserves a northern moon");
 assert(staticMap.elevation.values[0] === 3 && staticMap.sun.warmth === 75,
   "worker rehydration retains elevation and sun in the static map");
 state.revisions(request("revisionedGrids", {

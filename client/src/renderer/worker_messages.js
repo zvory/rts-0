@@ -3,6 +3,7 @@ import {
   PRESENTATION_FRAME_VERSION,
   STATIC_MAP_PRESENTATION_VERSION,
 } from "../presentation/frame.js";
+import { validateMapNight } from "../config.js";
 import { MAP_EDITOR_PRESENTATION_VERSION } from "../map_editor_presentation.js";
 
 export const RENDER_WORKER_MESSAGE_VERSION = 1;
@@ -62,6 +63,8 @@ export function createMapGenerationMessage(staticMap) {
       terrain: gridRecord(staticMap.terrain, terrain),
       elevation: gridRecord(staticMap.elevation, elevation),
       sun: clonePlain(staticMap.sun),
+      night: staticMap.night,
+      moonDirection: staticMap.moonDirection,
       resourceSites: clonePlain(staticMap.resourceSites || []),
       doodads: clonePlain(staticMap.doodads || []),
       concealmentTiles: clonePlain(staticMap.concealmentTiles || []),
@@ -207,6 +210,7 @@ export function validateRenderWorkerRequest(message, { requireCanvas = false } =
       validateGrid(payload?.map?.terrain, "terrain");
       validateGrid(payload?.map?.elevation, "elevation");
       validateMapSun(payload?.map?.sun);
+      validateMapNight(payload.map);
       requireId(payload?.map?.revision, "map revision", { allowZero: false });
       validateDoodads(payload?.map?.doodads);
       break;

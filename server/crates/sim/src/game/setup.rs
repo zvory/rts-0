@@ -410,13 +410,14 @@ impl Game {
             height: self.state.map.height,
             tile_size: config::TILE_SIZE,
             terrain: self.state.map.terrain.clone(),
-            elevation: self
-                .state
-                .map
-                .sun
-                .map(|_| self.state.map.elevation.clone())
-                .unwrap_or_default(),
+            elevation: if self.state.map.sun.is_some() || self.state.map.night {
+                self.state.map.elevation.clone()
+            } else {
+                Vec::new()
+            },
             sun: self.state.map.sun,
+            night: self.state.map.night,
+            moon_direction: self.state.map.moon_direction,
             resources,
             // Entity-backed authored objects must not bypass fog through the shared start payload.
             // They remain in the authoritative map for Lab/editor round-tripping, while clients
