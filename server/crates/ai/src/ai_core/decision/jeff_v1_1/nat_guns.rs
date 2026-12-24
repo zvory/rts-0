@@ -19,7 +19,7 @@
 //!   natural's Rifleman count, so the Depot goes down under the line.
 //! - **Rebuild**: every gun lost is trained again, up to `max_trained` in a game. A gun under
 //!   `retire_hp` of its health (off by default) with an enemy fighter near steps back and is let go.
-//! - **Fall back** (`ngfall`, testing): with no Depot down at the natural and `ngfl` guns lost, the
+//! - **Fall back** (`ngfall`): with no Depot down at the natural and `ngfl` guns lost, the
 //!   line is failing: its guns walk back to the main's front and return to the other systems, and
 //!   no more guns are trained or taken for it. On The River against Rush AI the line lost all 9-10
 //!   guns in most losses while the Depot never went down, and every other order for those guns was
@@ -109,7 +109,7 @@ fn max_trained() -> u32 {
 fn fall_lost() -> u32 {
     param("ngfl", 3.0).max(1.0) as u32
 }
-/// `ngfall` (testing): the line falls back when it is failing.
+/// `ngfall`: the line falls back when it is failing.
 fn fall_on() -> bool {
     !super::off("ngfall")
 }

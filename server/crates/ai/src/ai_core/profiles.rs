@@ -566,6 +566,9 @@ pub(crate) fn is_live_jeff(id: &str) -> bool {
 /// (Rush AI +0.087, Eco AI +0.037, Pressure AI unchanged; 13 results better, 4 worse); 11 other maps
 /// no result changed in 264 pairs. The main counts as gone only with its tile in view as well
 /// (`mainvis`, `frontal`): a unit in range had taken it for gone past buildings that hid it.
+/// The natural's gun line falls back to the main once it has lost 3 guns with no Depot down at the
+/// natural (`ngfall`, `jeff_v1_1::nat_guns`): The River vs Rush AI, where the line fired, 9-7 -> 14-2
+/// (+0.31 +- 0.15) on main 7014015ab; every other game where it fired played the same.
 /// Every other V1.1 switch stays off.
 const JEFF_V1_1_FEATURES: &str = "meth,earlyrifles,factoryfirst,natforward,natsupport,tankcharge,\
 surplus,committed,tankraid,scout,smokecover,raidcar,raidwindow,deny,tankplus,base3,tug,tug2,mghome,\
@@ -576,7 +579,7 @@ ncskipguards,sitewalk,stations,pushstation,wayhalf,riflestations,natseat,sitecle
 breakout,mainfront,rebuild,ncbreak,siteretry,mirror,skipmid,raidcamp,raidfight,fieldgate,mm,\
 standfire,pumpfirst,entafter,pfpack,pfscreen,pflate,pfready,pffill,pfsafe,pfwave,pfpush,natguns,\
 dedupe,masspush,scoutmeet,scoutcare,meetonly,escort2,e2new,trapdrive,fbkeep,fbface,\
-mainsee,squiet,spassive,mainvis";
+mainsee,squiet,spassive,mainvis,ngfall";
 /// The Tank line's numbers Jeff's AI plays with (`jeff_v1_1::front_line`).
 const JEFF_V1_1_LINE: &str = "shape=2,spacing=8";
 /// The matchup micro's tuning Jeff's AI plays with (`jeff_v1_1::matchup`, the `mm` feature), over
