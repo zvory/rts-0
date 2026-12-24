@@ -571,6 +571,10 @@ pub(crate) fn is_live_jeff(id: &str) -> bool {
 /// (+0.31 +- 0.15) on main 7014015ab; every other game where it fired played the same.
 /// On Schone Tage the mass push keeps the usual home Tanks (`mpschone`, `jeff_v1_1::mass_push`):
 /// Pressure AI there 19-17-4 -> 40-0-0 over s80-99 both sides; Rush AI there -0.117 +- 0.066.
+/// Base 3's escort waits for a second Tank (`escort2`) only where the natural stands on the enemy's
+/// way in (`e2route`, `jeff_v1_1::third_base`): on Doppelganger the escort that had waited walked
+/// into Pressure AI's 4:40 raid; 164 pairs on main c87cb7ca8 +0.088 +- 0.025 (Pressure AI +0.203,
+/// 14 better, none worse; Eco AI +0.029, 4 better, 2 worse; Rush AI unchanged).
 /// Every other V1.1 switch stays off.
 const JEFF_V1_1_FEATURES: &str = "meth,earlyrifles,factoryfirst,natforward,natsupport,tankcharge,\
 surplus,committed,tankraid,scout,smokecover,raidcar,raidwindow,deny,tankplus,base3,tug,tug2,mghome,\
@@ -581,7 +585,7 @@ ncskipguards,sitewalk,stations,pushstation,wayhalf,riflestations,natseat,sitecle
 breakout,mainfront,rebuild,ncbreak,siteretry,mirror,skipmid,raidcamp,raidfight,fieldgate,mm,\
 standfire,pumpfirst,entafter,pfpack,pfscreen,pflate,pfready,pffill,pfsafe,pfwave,pfpush,natguns,\
 dedupe,masspush,scoutmeet,scoutcare,meetonly,escort2,e2new,trapdrive,fbkeep,fbface,\
-mainsee,squiet,spassive,mainvis,ngfall,mpschone";
+mainsee,squiet,spassive,mainvis,ngfall,mpschone,e2route";
 /// The Tank line's numbers Jeff's AI plays with (`jeff_v1_1::front_line`).
 const JEFF_V1_1_LINE: &str = "shape=2,spacing=8";
 /// The matchup micro's tuning Jeff's AI plays with (`jeff_v1_1::matchup`, the `mm` feature), over
