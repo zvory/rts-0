@@ -1,0 +1,48 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import * as T from "../client/assets/experiments/rifleman-live-3d/three/three.module.js";
+import { GLTFLoader } from "../client/assets/experiments/rifleman-live-3d/three/loaders/GLTFLoader.js";
+import { mergeGeometries } from "../client/assets/experiments/rifleman-live-3d/three/utils/BufferGeometryUtils.js";
+import { binocularsPose, equipBinoculars } from "../client/src/renderer/binoculars_model.js";
+import { mergeHuman } from "../client/src/renderer/merge_infantry.js";
+import { bakeClips } from "../client/src/renderer/infantry_clip.js";
+
+const file = new URL("../client/assets/experiments/rifleman-live-3d/rifleman-animated.glb", import.meta.url);
+const gltf = await new GLTFLoader().parseAsync(Uint8Array.from(await readFile(file)).buffer, "");
+const human = gltf.scene;
+const node = name => human.getObjectByName(name);
+const pose = equipBinoculars(T, human);
+node("Rifle").traverse(part => assert.ok(!part.isMesh, "No rifle or flash geometry"));
+node("Helmet").traverse(part => assert.ok(!part.material?.userData.teamPaint, "No painted helmet shell"));
+mergeHuman(T, human, gltf, mergeGeometries);
+const baked = bakeClips(T, human, gltf.animations, [node("shoe_l"), node("shoe_r")],
+  node("MuzzleFire"), null, false, null, pose);
+assert.deepEqual([...baked.actions.keys()], ["run", "focus"]);
+assert.ok(baked.texture.image.data.every(Number.isFinite));
+const focus = baked.actions.get("focus");
+focus.sample(0);
+const feet = node("shoe_l").position.clone();
+const grip = node("hand_l").position.clone();
+focus.sample(1);
+assert.deepEqual(node("shoe_l").position, feet);
+assert.ok(node("hand_l").position.y > grip.y + .2);
+for (const side of ["l","r"]) {
+  assert.ok(Math.abs(node("Helmet").position.y - node("hand_" + side).position.y) < .06);
+}
+baked.texture.dispose();
+
+const instance = {};
+const entity = { id: 1, facing: .3 };
+const sample = (now, moving, prongFactor) =>
+  binocularsPose(instance, entity, {setupVisual: {prongFactor}}, moving, now, entity.facing);
+assert.deepEqual(sample(100, true), {facing: .3, lift: 0});
+assert.deepEqual(sample(100, false), {facing: .3, lift: 0});
+const scan = sample(1100, false);
+assert.equal(scan.lift, 1);
+assert.notEqual(scan.facing, entity.facing);
+entity.setupState = "setting_up";
+entity.setupFacing = 1.8;
+assert.deepEqual(sample(1100, false, 0), scan);
+entity.setupState = "deployed";
+assert.deepEqual(sample(2100, false, 1), {facing: 1.8, lift: 1});
+assert.deepEqual(sample(8000, false, 1), {facing: 1.8, lift: 1});

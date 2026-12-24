@@ -1,0 +1,131 @@
+import { SETUP } from "../protocol.js";
+import { angleLerp, smoothstep01 } from "./shared.js";
+
+// Idle turns are cosmetic. Ease from the last scan into the ordered bearing
+// without dropping the glasses first if they are already at eye level.
+export function binocularsPose(instance, entity, context, moving, now, bearing) {
+  if (moving) {
+    instance.lastStride = now;
+    instance.scanBearing = null;
+    return { facing: bearing, lift: 0 };
+  }
+  if (!entity.setupState || entity.setupState === SETUP.PACKED) {
+    const elapsed = (now - (instance.lastStride ?? -entity.id * 2400)) / 1000;
+    const scan = Math.max(0, elapsed - .35);
+    instance.scanBearing = (entity.facing ?? 0) + scan * .85 + Math.sin(scan * 2) * .35;
+    instance.scanLift = smoothstep01(elapsed / .65);
+    return { facing: instance.scanBearing, lift: instance.scanLift };
+  }
+  instance.lastStride = now;
+  const facing = entity.setupFacing ?? bearing;
+  const lift = context.setupVisual?.prongFactor ?? 0;
+  if (entity.setupState === SETUP.SETTING_UP && instance.scanBearing != null) {
+    return {
+      facing: angleLerp(instance.scanBearing, facing, lift),
+      lift: lift + (1 - lift) * instance.scanLift,
+    };
+  }
+  return { facing, lift };
+}
+
+// Rifleman GLB uses sibling rigid joints. Work in their shared coordinate
+// system so the boots, gait, body sway and proportions stay on the source clip.
+export function equipBinoculars(T, human) {
+  const joint = name => human.getObjectByName(name);
+  const head = joint("Helmet"), coat = joint("Coat");
+  const muzzle = joint("MuzzleFire");
+  joint("Rifle").clear().add(muzzle.clear());
+  // Keep the face, ears and brows. Remove the chin straps and steel shell.
+  head.remove(...head.children.filter(m => m.material.userData.teamPaint ||
+    (Math.abs(m.position.x) > .1 && m.material.color.getHex() === 0x58302a)));
+  const hair = head.children.find(m => m.material.color.getHex() === 0x612f29);
+  hair.material = new T.MeshStandardMaterial({color: 0xa37636});
+  function mesh(parent, geometry, color, x=0, y=0, z=0) {
+    const m = new T.Mesh(geometry, new T.MeshStandardMaterial({color, roughness: .76}));
+    m.position.set(x,y,z);
+    parent.add(m);
+    return m;
+  }
+  function lock(x,y,z,w,h,d,angle,color) {
+    const m = mesh(head,new T.SphereGeometry(1,10,7),color,x,y,z);
+    m.scale.set(w,h,d);
+    m.rotation.z = angle;
+  }
+  lock(0,.157,-.012,.164,.113,.164,0,0xd6a550);
+  lock(-.047,.198,.077,.122,.066,.091,.26,0xedc26a);
+  lock(.109,.178,.063,.061,.067,.094,-.38,0xbd883b);
+  // Retain team sleeves, collar and epaulettes over desert drill.
+  for (const part of [coat,joint("Skirt"),joint("leg_l"),joint("leg_r")]) {
+    for (const m of part.children) {
+      if (!m.material.userData.teamPaint || (part === coat && m !== coat.children[0])) continue;
+      m.material = new T.MeshStandardMaterial({color: m.material.userData.teamPaint < 1 ? 0x897046 : 0xc1a36b});
+    }
+  }
+
+  const optics = new T.Group();
+  const gear = new T.Group();
+  coat.add(gear);
+  gear.add(optics);
+  mesh(optics,new T.BoxGeometry(.31,.095,.14),0x303134,0,0,.14);
+  const sides = [-1,1].map(sign => {
+    function ring(x,z,r1,r2,length,color) {
+      const m = mesh(optics,new T.CylinderGeometry(r1,r2,length,14),color,sign*x,0,z);
+      m.rotation.x = Math.PI/2;
+      return m;
+    }
+    ring(.066,.046,.054,.045,.092,0x18181b);
+    ring(.122,.149,.101,.089,.158,0x363943);
+    ring(.128,.26,.115,.084,.113,0x23262b);
+    ring(.128,.32,.12,.12,.046,0x15161b);
+    ring(.128,.346,.089,.089,.009,0x397183);
+    ring(.109,.352,.031,.031,.004,0xa6dfdf).position.y = .036;
+    const suffix = sign > 0 ? "_l" : "_r";
+    const straps = [0,1].map(() => {
+      const pivot = new T.Group();
+      gear.add(pivot);
+      mesh(pivot,new T.BoxGeometry(.031,1,.02),0x43291d);
+      return pivot;
+    });
+    return { sign, straps, arm: joint("arm"+suffix), sleeve: joint("sleeve"+suffix), hand: joint("hand"+suffix) };
+  });
+  const up = new T.Vector3(0,1,0);
+  function span(node,a,b,center=false) {
+    const delta = b.clone().sub(a);
+    node.position.copy(a);
+    if (center) node.position.lerp(b,.5);
+    node.scale.y = delta.length();
+    node.quaternion.setFromUnitVectors(up,delta.normalize());
+  }
+  const offset = (node,x,y,z) => new T.Vector3(x,y,z).multiply(node.scale)
+    .applyQuaternion(node.quaternion).add(node.position);
+  return function pose(lift, swing=0) {
+    // Cancel the sampled coat transform while posing in joint space. The
+    // subsequent fall animation then carries the entire kit with the torso.
+    gear.quaternion.copy(coat.quaternion).invert();
+    gear.position.copy(coat.position).negate().applyQuaternion(gear.quaternion);
+    head.quaternion.slerp(new T.Quaternion(),lift);
+    optics.position.copy(offset(coat,0,.22,.31)).lerp(offset(head,0,.077,.145),lift);
+    optics.position.z += .13*Math.sin(Math.PI*lift);
+    optics.quaternion.copy(coat.quaternion).slerp(head.quaternion,lift);
+    optics.rotateX((1-lift)*(1.15+swing*.15));
+    for (const {sign:s,arm,sleeve,hand,straps} of sides) {
+      const shoulder = arm.position.clone();
+      const wrist = offset(optics,s*.223,-.042,.14);
+      const elbow = shoulder.clone().lerp(wrist,.48);
+      elbow.x += s*(.114+.065*lift);
+      elbow.y -= .194;
+      elbow.z += .1*lift;
+      span(arm,shoulder,elbow);
+      span(sleeve,elbow,wrist);
+      hand.position.copy(wrist);
+      hand.quaternion.copy(optics.quaternion);
+      const neck = offset(coat,s*.117,.465,.06);
+      const end = offset(optics,s*.15,-.049,.088);
+      const bend = neck.clone().lerp(end,.55);
+      bend.z += .085;
+      bend.y -= .28*lift;
+      span(straps[0],neck,bend,true);
+      span(straps[1],bend,end,true);
+    }
+  };
+}

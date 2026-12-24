@@ -44,7 +44,6 @@ export function createRigRenderContext(entity, {
   shotRevealAlpha = 1,
   map = null,
   occupiedTrench = false,
-  observerMoving = null,
 } = {}) {
   const facing = finite(entity.facing, 0);
   const weaponFacing = finite(entity.weaponFacing, facing);
@@ -150,15 +149,6 @@ export function createRigRenderContext(entity, {
     extractorSteelToolOffsetY: extractor.steelToolOffsetY,
     extractorPumpRotation: extractor.pumpRotation,
   };
-  if (entity.kind === KIND.BINOCULARS) {
-    const moving = observerMoving ?? (entity.state === STATE.MOVE);
-    const phase = now / 1000 + entity.id * 2.4;
-    const idle = !moving && (!entity.setupState || entity.setupState === SETUP.PACKED);
-    context.observerStride = moving ? Math.sin(phase * 15) : 0;
-    context.observerLift = idle ? clamp01(1.5 + 2 * Math.sin(phase * 1.6)) : deploy;
-    context.facing = idle ? facing + phase * 0.85 + Math.sin(phase * 2) * 0.35
-      : finite(entity.setupFacing, facing);
-  }
   Object.defineProperty(context, RIG_CONTEXT_READY, { value: true });
   return context;
 }

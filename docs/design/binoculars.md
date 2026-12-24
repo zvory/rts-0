@@ -66,7 +66,10 @@ Review N/E/S/W in those two poses before expanding or selecting live art. Defer 
 
 ### Review and verification
 
-This review uses a hand-authored animated SVG rig with a separate team-colored portrait.
+The revised local candidate uses the animated Rifleman GLB with its original face, legs,
+boots and team sleeves. A khaki tunic and trousers retain the Rifleman silhouette. Both
+hands follow the twin barrels, with articulated straps from the collar. The command
+portrait uses the same equipped model. The equipment glyph is for icon consumers only.
 Generated sprite work and bespoke sounds remain deferred. The local Lab capture uses Crossroads
 in team vision for the solo and fan demonstrations. The formation travels first, then promotes
 the queued focus order. Attack-move and the close-up comparison use full vision. Hold merge for footage review.

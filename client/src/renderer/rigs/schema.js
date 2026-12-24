@@ -59,8 +59,6 @@ export const ANIMATION_INPUTS = Object.freeze([
   "rocketRackCooling",
   "extractorSteelToolOffsetX",
   "extractorSteelToolOffsetY",
-  "observerLift",
-  "observerStride",
   "extractorPumpRotation",
 ]);
 export const ANIMATION_PROPERTIES = Object.freeze([

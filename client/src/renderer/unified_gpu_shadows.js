@@ -14,8 +14,10 @@ import { projectedUnitShadowCandidate } from "./projected_unit_shadow_model_cand
 
 // Presentation-only box models. Static terrain uses a cached directional horizon transform;
 // units are projected into a camera-bounded coverage mask every presentation frame.
+const infantryProxy = [{ length: 10, width: 7, height: 15 }, { length: 6, width: 6, height: 22, forward: 0.8 }];
 const PROXIES = Object.freeze({
-  [KIND.RIFLEMAN]: [{ length: 10, width: 7, height: 15 }, { length: 6, width: 6, height: 22, forward: 0.8 }],
+  [KIND.RIFLEMAN]: infantryProxy,
+  [KIND.BINOCULARS]: infantryProxy,
   [KIND.MACHINE_GUNNER]: [{ length: 13, width: 10, height: 15 }, { length: 7, width: 7, height: 22, forward: 0.8 }],
   [KIND.BOW_NOVICE]: [{ length: 15, width: 12, height: 16 }, { length: 7, width: 7, height: 22, forward: 0.8 }],
   [KIND.WARRIOR]: [{ length: 15, width: 12, height: 16 }, { length: 7, width: 7, height: 22, forward: 0.8 }],
@@ -367,7 +369,7 @@ export class UnifiedGpuShadowLayer {
         || infantryShadowVolumes(entity, viewport?.proneMachineGunnerIds?.has(entity.id))
         || proxyVolumesFor(entity, viewport);
       if (!volumes || entity?.visionOnly) continue;
-      if (!frameStripShadow && [KIND.RIFLEMAN,KIND.MACHINE_GUNNER,KIND.PANZERFAUST].includes(entity.kind)) {
+      if (!frameStripShadow && [KIND.BINOCULARS,KIND.RIFLEMAN,KIND.MACHINE_GUNNER,KIND.PANZERFAUST].includes(entity.kind)) {
         const scale = DIRECTIONAL_INFANTRY_VISUAL_SCALE * infantrySpriteTuning(entity.kind, Number(entity.occupiedTrenchId) > 0).size;
         volumes = volumes.map(part => ({
           ...part,

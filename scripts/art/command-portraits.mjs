@@ -13,6 +13,7 @@ async function render(kinds, colors) {
   const { GLTFLoader } = await import(path + "loaders/GLTFLoader.js");
   const { mergeGeometries } = await import(path + "utils/BufferGeometryUtils.js");
   const { createModelLighting } = await import("/src/renderer/model_lighting.js");
+  const { equipBinoculars } = await import("/src/renderer/binoculars_model.js");
   const { equipPanzerfaust } = await import("/src/renderer/panzerfaust_model.js");
   const gpu = new T.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
   gpu.setSize(512, 512);
@@ -22,7 +23,7 @@ async function render(kinds, colors) {
 
   // Desired full-body height and top offset in CSS pixels. Crop to show the weapon.
   const crops = {
-    worker: [55, 0], rifleman: [72, 0], machine_gunner: [66, 0], panzerfaust: [76, -9],
+    worker: [55, 0], rifleman: [72, 0], binoculars: [72, 0], machine_gunner: [66, 0], panzerfaust: [76, -9],
     command_car: [38, -6], warrior: [47, 0], bow_novice: [60, -7], magic_adept: [58, 0],
     war_adept: [43, 0], wind_adept: [39, 0],
   };
@@ -38,7 +39,7 @@ async function render(kinds, colors) {
   for (const [column, kind] of kinds.entries()) {
     const scene = new T.Scene();
     createModelLighting(T, scene);
-    const infantry = ["rifleman", "machine_gunner", "panzerfaust"].includes(kind);
+    const infantry = ["rifleman", "machine_gunner", "panzerfaust", "binoculars"].includes(kind);
     let root, paint;
     if (infantry) {
       const name = kind === "machine_gunner" ? "machine-gunner" : "rifleman";
@@ -48,6 +49,7 @@ async function render(kinds, colors) {
       const mixer = new T.AnimationMixer(root);
       mixer.clipAction(gltf.animations.find(a => a.name === (kit ? "shoot" : "idle"))).play();
       mixer.update(.1);
+      if (kind === "binoculars") equipBinoculars(T, root)(1);
       kit?.pose(1, false, true, "shoot", .1);
       const paints = new Set();
       root.traverse(o => {
