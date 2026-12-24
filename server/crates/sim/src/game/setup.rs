@@ -390,10 +390,8 @@ impl Game {
     /// `player_id` is left 0; the networking layer overwrites it per recipient.
     pub fn start_payload(&self) -> StartPayload {
         let overlays = self.state.map.protocol_overlay_tiles();
-        let resources = self
-            .state
-            .resource_memory
-            .nodes
+        let nodes = &self.state.resource_memory.nodes;
+        let resources = nodes
             .iter()
             .filter_map(|(&id, node)| {
                 Some(ResourceNode {

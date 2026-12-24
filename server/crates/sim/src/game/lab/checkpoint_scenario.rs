@@ -297,13 +297,8 @@ impl LabCheckpointScenarioMap {
                 reason: "checkpoint scenario map elevation length is invalid".to_string(),
             });
         }
-        let elevation = if self.data.elevation.is_empty() {
-            vec![0; tile_count]
-        } else {
-            self.data.elevation.clone()
-        };
         crate::game::map::validate_map_lighting(
-            &elevation,
+            &self.data.elevation,
             self.data.sun,
             self.data.night,
             self.data.moon_direction,
