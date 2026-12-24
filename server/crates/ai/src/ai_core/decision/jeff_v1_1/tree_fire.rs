@@ -289,6 +289,37 @@ fn footprint(map: AiMapSummary, entity: &AiEntitySummary, into: &mut BTreeSet<(u
     }
 }
 
+/// Every building footprint in sight, Jeff's and the enemy's: they block shots as stone does.
+pub(in crate::ai_core::decision) fn building_tiles(observation: &AiObservation) -> BTreeSet<(u32, u32)> {
+    let mut buildings = BTreeSet::new();
+    for entity in observation
+        .owned
+        .iter()
+        .chain(observation.visible_enemies.iter())
+        .filter(|entity| entity.hp > 0 && entity.kind.is_building())
+    {
+        footprint(observation.map, entity, &mut buildings);
+    }
+    buildings
+}
+
+/// The simulation's shot rule between two world points (see `Ground::clear_shot`), for any unit:
+/// stone and `buildings` block, and a shot never crosses a forest it entered from open ground.
+pub(in crate::ai_core::decision) fn clear_shot(
+    observation: &AiObservation,
+    analysis: &AiMapAnalysis,
+    buildings: &BTreeSet<(u32, u32)>,
+    from: (f32, f32),
+    to: (f32, f32),
+) -> bool {
+    Ground {
+        analysis,
+        map: observation.map,
+        buildings: buildings.clone(),
+    }
+    .clear_shot(from, to)
+}
+
 /// Takes over Jeff's home Tanks that have no shot at a raiding enemy Tank (see the module docs);
 /// runs after the matchup micro and the home duel and replaces their orders.
 pub(in crate::ai_core::decision) fn finish(

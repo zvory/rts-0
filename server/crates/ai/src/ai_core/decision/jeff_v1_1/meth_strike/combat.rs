@@ -47,8 +47,30 @@ pub(super) fn fight(
         .iter()
         .map(|enemy| (enemy.id, (enemy.x.round() as i32, enemy.y.round() as i32)))
         .collect();
-    let in_reach = |unit: &AiEntitySummary, enemy: &AiEntitySummary| {
+    // `fightlos` (testing): an enemy is in reach only with a clear shot at it. A shot never
+    // crosses a forest it entered from open ground, and the simulation walks only a blocked Tank in
+    // closer: a blocked Rifleman in range stands on its attack order. On Wald des Todes as player 2
+    // against Pressure AI (s82) three of the four sneaking Riflemen stood 5.3 tiles from a lone
+    // Rifleman with a forest corner between them for 8 s; one shot it, and Pressure's four starters
+    // caught the squad there and killed it, no raid. Blocked, a Rifleman walks at its target.
+    let los = analysis.filter(|_| fight_on(observation, "fightlos"));
+    let buildings = los
+        .map(|_| super::super::tree_fire::building_tiles(observation))
+        .unwrap_or_default();
+    let in_range = |unit: &AiEntitySummary, enemy: &AiEntitySummary| {
         dist2(unit.x, unit.y, enemy.x, enemy.y) <= squared(reach)
+    };
+    let in_reach = |unit: &AiEntitySummary, enemy: &AiEntitySummary| {
+        in_range(unit, enemy)
+            && los.is_none_or(|analysis| {
+                super::super::tree_fire::clear_shot(
+                    observation,
+                    analysis,
+                    &buildings,
+                    (unit.x, unit.y),
+                    (enemy.x, enemy.y),
+                )
+            })
     };
     // A wounded Rifleman under fire steps back while any of the squad is still healthy
     // (`fighttrade`: unless the squad loses the fight anyway).
@@ -218,7 +240,7 @@ pub(super) fn fight(
                 continue;
             }
         }
-        state.advance.remove(&unit.id);
+        let advancing = state.advance.remove(&unit.id);
         let target = if options.is_empty() {
             if reach_rule {
                 None
@@ -277,6 +299,20 @@ pub(super) fn fight(
             continue;
         };
         state.holding.remove(&unit.id);
+        // `fightlos`: in range of its target with no shot at it, the Rifleman walks at it.
+        if los.is_some() && options.is_empty() && in_range(unit, target) {
+            state.aim.remove(&unit.id);
+            let fresh = advancing != Some(target.id) || unit.state == AiEntityState::Idle;
+            if fresh {
+                if let Some(units) =
+                    actions::attack_move_units(actions, [unit.id], target.x, target.y)
+                {
+                    intents.push(AiIntent::Assemble { units });
+                }
+            }
+            state.advance.insert(unit.id, target.id);
+            continue;
+        }
         if !options.is_empty() {
             *committed.entry(target.id).or_insert(0) += damage;
         }
