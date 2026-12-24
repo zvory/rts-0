@@ -29,6 +29,11 @@
 //!   posts once the main has been clear for a few seconds. On Afrika (2v2) Rush AI's opening
 //!   Riflemen went past the natural into the main while four or five guns stood idle on the line and
 //!   five Riflemen at home would not take the fight (2026-12-24).
+//! - **Home line** (`nghome`, testing, off): with no line by then, an enemy gun in sight walking at
+//!   the main (nearer it than its own start, within `nghs` tiles) by `nghb` fires the defense at the
+//!   main instead: the guns stand `nghp` tiles out from it. Against Rush AI on Chokes, The River and
+//!   Crossroads the line never fired and the main's Riflemen fell back from the guns until its
+//!   Depot went down at 3:20-3:40 (2026-12-24).
 //! - **Watcher** (`ngwatcher`, testing, off): a free Rifleman standing on the enemy's walk to the
 //!   natural, `watch_tiles` walking steps out from the enemy start, to see the first gun earlier.
 
@@ -117,6 +122,19 @@ fn fall_lost() -> u32 {
 fn fall_on() -> bool {
     !super::off("ngfall")
 }
+/// `nghome`: a late sighting of a gun walking at the main fires the defense there (testing).
+fn home_on() -> bool {
+    !super::off("nghome")
+}
+fn home_by() -> u32 {
+    (param("nghb", 165.0).max(0.0) * config::TICK_HZ as f32) as u32
+}
+fn home_seen() -> f32 {
+    param("nghs", 40.0)
+}
+fn home_post() -> f32 {
+    param("nghp", 6.0)
+}
 /// `ngmain`: a raid on the main calls the line's guns to it (testing).
 fn main_on() -> bool {
     !super::off("ngmain")
@@ -187,6 +205,8 @@ pub(in crate::ai_core::decision) struct NatGunsMemory {
     /// they were last sent and when, and how many calls there were.
     called: Option<u32>,
     call_seen: u32,
+    /// `nghome`: the line stands in front of the main, not the natural.
+    home: bool,
     call_to: Option<(i32, i32)>,
     call_sent: u32,
     calls: u32,
@@ -417,6 +437,20 @@ pub(in crate::ai_core::decision) fn finish(
             state.seen = Some(((gun.x / ts) as i32, (gun.y / ts) as i32));
         }
     }
+    // `nghome`: no line yet, and a gun walking at the main fires it there.
+    if home_on() && state.fired.is_none() && tick <= home_by() {
+        let enemy = enemy_start(observation).map(|t| tile_center(t, observation.map.tile_size));
+        if let Some(gun) = observation.visible_enemies.iter().find(|e| {
+            e.kind == EntityKind::MachineGunner
+                && e.hp > 0
+                && dist2(e.x, e.y, main.0, main.1) <= squared(home_seen() * ts)
+                && enemy.is_none_or(|s| dist2(e.x, e.y, main.0, main.1) < dist2(e.x, e.y, s.0, s.1))
+        }) {
+            state.fired = Some(tick);
+            state.home = true;
+            state.seen = Some(((gun.x / ts) as i32, (gun.y / ts) as i32));
+        }
+    }
     let mut commands: Vec<Command> = Vec::new();
     // Watcher.
     let watching = watcher_on() && state.fired.is_none() && tick <= trigger_by();
@@ -517,7 +551,12 @@ pub(in crate::ai_core::decision) fn finish(
     state.lost += (before - state.guns.len()) as u32;
     // `ngfall`: a line losing guns with no Depot down at the natural covers nothing; its guns go
     // back to the main's front and to the other systems.
-    if fall_on() && state.fired.is_some() && state.fell.is_none() && state.lost >= fall_lost() {
+    if fall_on()
+        && !state.home
+        && state.fired.is_some()
+        && state.fell.is_none()
+        && state.lost >= fall_lost()
+    {
         let depot_down = state.natural.is_some_and(|nat| {
             observation.owned.iter().any(|b| {
                 b.kind == EntityKind::ResourceDepot
@@ -655,7 +694,13 @@ pub(in crate::ai_core::decision) fn finish(
     }
     // Posts: a line `post_out` tiles out from the natural, across the way the enemy comes at it:
     // toward the enemy fighters in sight within `FACE_TILES` of it, else down the walk field.
-    if let (false, false, Some(nat)) = (calling, state.guns.is_empty(), state.natural) {
+    let anchor = if state.home {
+        Some((main.0 as i32, main.1 as i32))
+    } else {
+        state.natural
+    };
+    let out = if state.home { home_post() } else { post_out() };
+    if let (false, false, Some(nat)) = (calling, state.guns.is_empty(), anchor) {
         let nat = (nat.0 as f32, nat.1 as f32);
         let near: Vec<(f32, f32)> = observation
             .visible_enemies
@@ -716,10 +761,7 @@ pub(in crate::ai_core::decision) fn finish(
             state.faced_at = tick;
             state.slots.clear();
         }
-        let front = (
-            nat.0 + dir.0 * post_out() * ts,
-            nat.1 + dir.1 * post_out() * ts,
-        );
+        let front = (nat.0 + dir.0 * out * ts, nat.1 + dir.1 * out * ts);
         let across = (-dir.1, dir.0);
         let n = guns().max(1);
         let points: Vec<(i32, i32)> = (0..n)
@@ -814,7 +856,7 @@ pub(in crate::ai_core::decision) fn finish(
     decision.trace.notes.insert(
         0,
         format!(
-            "natguns fired={} seen={} meth={} watch={} watcher={}{} guns={} q={} adopted={} lost={} retired={} fell={} called={} calls={} rd={}",
+            "natguns fired={} seen={} meth={} watch={} watcher={}{} guns={} q={} adopted={} lost={} retired={} fell={} called={} calls={} home={} rd={}",
             state.fired.map_or("-".to_string(), |t| t.to_string()),
             state.seen.map_or("-".to_string(), |s| format!("{},{}", s.0, s.1)),
             state.meth_seen.map_or("-".to_string(), |t| t.to_string()),
@@ -829,6 +871,7 @@ pub(in crate::ai_core::decision) fn finish(
             state.fell.map_or("-".to_string(), |t| t.to_string()),
             state.called.map_or("-".to_string(), |t| t.to_string()),
             state.calls,
+            state.home,
             memory.raid_defense.note,
         ),
     );
@@ -919,7 +962,7 @@ pub(in crate::ai_core::decision) fn covering(
         return false;
     }
     let state = &memory.jeff_v1_1.nat_guns;
-    if state.fired.is_none() {
+    if state.fired.is_none() || state.home {
         return false;
     }
     let ts = observation.map.tile_size as f32;
