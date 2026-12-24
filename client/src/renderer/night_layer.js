@@ -1,6 +1,7 @@
 import { makeNight } from "./night_gpu.js";
 
-// Insert the composite between battlefield art and informational overlays.
+// Grade the landscape before drawing the depth-sorted models. Their own cool
+// fill stays readable between flashes and outside headlight beams.
 // Fog, reveal ghosts, health bars, orders and editor controls stay in Pixi's
 // normal draw order and never participate in the shadow-caster list.
 export function installNight(renderer) {
@@ -29,7 +30,7 @@ export function installNight(renderer) {
     },
   };
   renderer._night = scene;
-  renderer.world.addChildAt(node, renderer.world.getChildIndex(renderer.layers.buildingOverlays));
+  renderer.world.addChildAt(node, renderer.world.getChildIndex(renderer.layers.units));
 }
 
 function draw(renderer, scene) {

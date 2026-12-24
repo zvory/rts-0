@@ -39,6 +39,10 @@ export class ModelGroups {
     group.selfShadow = this.selfShadow;
     for (let i = 0; i < this.lights.length; i++) {
       const light = this.lights[i], copy = group.scene.children[i];
+      // Pages can survive a Lab map replacement. Keep their shadow cameras intact.
+      copy.color.copy(light.color);
+      copy.intensity = light.intensity;
+      if (light.isHemisphereLight) copy.groundColor.copy(light.groundColor);
       copy.position.copy(light.position);
       copy.castShadow = light.castShadow;
       copy.updateMatrixWorld();

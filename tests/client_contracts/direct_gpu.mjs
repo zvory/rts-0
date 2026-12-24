@@ -71,10 +71,16 @@ assert.deepEqual([...modelLens.array], [-.25, .125, .5, -.25, .125, .5]);
 assert.deepEqual([...screenBox.array], [80, 0, 148, 68, 0, 0, 80, 80]);
 assert.deepEqual([...modelDepth.array], [31, 41, 0, 11, 21, 0]);
 assert.equal(gl.fb, surface);
-const shader = { uniforms: {}, vertexShader: "#include <project_vertex>", fragmentShader: "#include <clipping_planes_fragment>" };
+const shader = { uniforms: {}, vertexShader: "#include <project_vertex>", fragmentShader: T.ShaderLib.basic.fragmentShader };
 batch.material.onBeforeCompile(shader, direct.gpu);
 assert.match(shader.fragmentShader, /greaterThanEqual\(gl_FragCoord.xy, tileBounds.zw\)/);
 assert.match(shader.fragmentShader, /lessThan\(gl_FragCoord.xy, tileBounds.xy\)/);
+assert.match(shader.fragmentShader, /if \(!modelNight\) gl_FragColor/);
+for (const night of [false, true, false]) {
+  owner._map = { night };
+  direct.draw(group, views);
+  assert.equal(shader.uniforms.modelNight.value, night, "reused programs follow the map");
+}
 for (const body of group.targets) body.perspective = null;
 for (const [width, height, resolution, zoom] of [[320,200,.25,1], [481,321,1,1], [1280,800,2.2,3]]) {
   system.viewport = { width, height };

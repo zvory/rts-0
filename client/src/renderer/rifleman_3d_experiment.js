@@ -253,7 +253,9 @@ function configureInfantryMaterials(resources, soilY, gunner = false) {
     const teamPaint = Boolean(material.userData.teamPaint);
     const applyCloth = material.userData.cloth ? material.onBeforeCompile : null;
     // Keep the Panzerfaust camouflage at full display brightness.
-    const gain = gunner ? (teamPaint ? "0.3325" : "0.85") : teamPaint && !applyCloth ? "0.665" : "1.0";
+    const gain = gunner
+      ? (teamPaint ? "(modelNight ? 0.44 : 0.3325)" : "(modelNight ? 0.93 : 0.85)")
+      : teamPaint && !applyCloth ? "(modelNight ? 0.78 : 0.665)" : "1.0";
     material.customProgramCacheKey = function () {
       return (applyCloth ? "camo" : gain) + (this.userData.entrenched ? "-trench" : "");
     };

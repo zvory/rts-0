@@ -322,6 +322,8 @@ in both hands through setup and uses the trench clip for recoil. The tripod
 appears only on open ground. Setup timing still comes from the simulation.
 On daytime maps both model renderers light bodies from the effective map sun. The light compensates
 for the model camera's ground foreshortening so shadows align with world projections.
+Daylight uses a stronger key light, less fill and a display-space contrast adjustment
+after model shading. This keeps dark silhouettes distinct from grass.
 Live 3D units project solid mesh parts into
 the terrain shadow mask at every sun angle. The Tiger uses a dedicated
 564-triangle caster for terrain and flash masks. The wheel and
@@ -452,7 +454,10 @@ rounds, impacts and fading embers use the visual clock. Replacing the map clears
 the previous scene's lighting.
 
 The worker accumulates light with instanced WebGL draws and shades the world
-on the GPU. Avoid reading the framebuffer into JavaScript during normal play.
+on the GPU. The night composite runs before the depth-sorted units layer.
+Models on that layer, including 3D buildings, use stronger fill and a cool tint
+instead of receiving the terrain grade a second time. Smoke and forest outlines
+also draw after the composite. Avoid reading the framebuffer into JavaScript during normal play.
 Keep fog, health bars, placement feedback, editor tools, HUD and the minimap
 readable independently of local light intensity. The camera, selection and
 simulation use the same inputs in daylight and at night.

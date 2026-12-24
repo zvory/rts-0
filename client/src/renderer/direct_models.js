@@ -3,7 +3,7 @@ import { DirectGpu } from "./direct_gpu.js";
 import { bodyPixels, ModelPage } from "./model_pixels.js";
 import { updateUprightUnitSprite } from "./upright_unit_sprite.js";
 
-function present(instance, texture, size) {
+function present(instance, texture, size, night) {
   if (!instance.sprite) {
     instance.sprite = new PIXI.Sprite(texture);
     instance.container.addChild(instance.sprite);
@@ -11,6 +11,7 @@ function present(instance, texture, size) {
   }
   instance.strip.frameWidth = instance.strip.frameHeight = size;
   instance.sprite.texture = texture;
+  instance.sprite.tint = night ? 0x9cb7df : 0xffffff;
   instance.sprite.anchor.set(.5, instance.modelAnchor);
   instance.sprite.scale.set(instance.modelSize / size);
 }
@@ -64,7 +65,7 @@ export class DirectModels {
       width: size, height: size, resolution: 1, antialias: true, scaleMode: "nearest",
     });
     this.render(group, texture, [texture]);
-    present(instance, texture, size);
+    present(instance, texture, size, this.owner._night);
     instance.sprite.visible = true;
     this.effects.push(instance);
   }
@@ -83,7 +84,7 @@ export class DirectModels {
       this.render(group, page.target, page.views);
       for (let i = 0; i < group.targets.length; i++) {
         const body = group.targets[i], view = page.views[i];
-        present(body, view, view.frame.width);
+        present(body, view, view.frame.width, this.owner._night);
         // A queued page is presented before the world draw. Toggling both
         // objects off and on in between dirties Pixi's whole instruction list.
         if (!updateUprightUnitSprite(this.owner, body, null, crop)) {

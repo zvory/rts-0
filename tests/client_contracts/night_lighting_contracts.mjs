@@ -66,7 +66,7 @@ try {
   const owner = {
     _map: night,
     app: { renderer: { gl: {} } },
-    layers: { buildingOverlays: "buildingOverlays" },
+    layers: { units: "units", buildingOverlays: "buildingOverlays" },
     world: {
       getChildIndex(child) { return children.indexOf(child); },
       addChildAt(child, index) { children.splice(index, 0, child); child.parent = this; },
@@ -74,6 +74,7 @@ try {
     },
   };
   installNight(owner);
+  assert.equal(children.indexOf("units"), 1, "the terrain grade precedes the models");
   assert.equal(children.indexOf("buildingOverlays"), 2);
   const active = owner._night;
   active.gpu = { destroy() { freed++; } };
