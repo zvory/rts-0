@@ -1,3 +1,5 @@
+import { buildingFinishes } from "./building_finishes.js";
+import { barracksPaint, depotPaint, trainingPaint, industrialPaint, worksPaint } from "./building_palettes.js";
 import { VEHICLE_HULLS } from "../config.js";
 import { damageTier } from "./vehicle_damage.js";
 import { groupDiscipleParts } from "./disciple_parts.js";
@@ -90,9 +92,38 @@ export function createKjExperiment() {
   const instances = new Set();
   const shared = new Map();
   const surfaces = new Map();
+  // Shared building rigs own all paint maps until teardown. First sight of a
+  // base can otherwise trigger dozens of synchronous canvas uploads together.
+  const buildingMaps = new Set();
+  const preloaded = new Set();
+  function* futurePaint() {
+    for (const { seed, finishes } of [depotPaint, barracksPaint, trainingPaint, industrialPaint, worksPaint]) {
+      yield* buildingFinishes(THREE, surfaces, seed).preload(finishes);
+    }
+  }
+  let paint = futurePaint();
   return {
     supports: (kind, entity) => !entity?.daoMaster && Object.hasOwn(builders, kind),
     groups,
+    warmBuildingMap(group, gpu) {
+      // Only the first ordinary vehicle page draws once per frame. Isolated
+      // effects and overflow pages must not multiply the upload allowance.
+      if (group !== groups.groups[0]) return;
+      if (!buildingMaps.size) {
+        // Wait for a worker or painted building before preparing later tech.
+        if (!paint || (!surfaces.size && !shared.has(KIND.WORKER))) return;
+        const { done, value } = paint.next();
+        if (done) paint = null;
+        if (value) {
+          preloaded.add(value);
+          buildingMaps.add(value);
+        }
+        return;
+      }
+      const map = buildingMaps.values().next().value;
+      buildingMaps.delete(map);
+      gpu.initTexture(map);
+    },
     renderBuilding(renderer, entity, color, time) {
       const cultivator = cultivatorBuilding(entity)?.key;
       const constructing = !cultivator && isConstructionScaffold(entity);
@@ -273,6 +304,10 @@ export function createKjExperiment() {
     for (const rig of shared.values()) rig.dispose();
     shared.clear();
     surfaces.clear();
+    buildingMaps.clear();
+    paint = null;
+    for (const map of preloaded) map.dispose();
+    preloaded.clear();
     groups.destroy();
     sun.shadow.dispose();
   }
@@ -291,7 +326,13 @@ export function createKjExperiment() {
       }
       if (part.geometry) assets.add(part.geometry);
       if (part.material) assets.add(part.material);
-      if (part.material?.map) assets.add(part.material.map);
+      if (part.material?.map) {
+        const map = part.material.map;
+        assets.add(map);
+        if (map.isCanvasTexture && Object.hasOwn(buildingBuilders, constructionKind || kind)) {
+          buildingMaps.add(map);
+        }
+      }
       if (part.isInstancedMesh) assets.add(part);
     });
     return {

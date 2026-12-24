@@ -604,6 +604,11 @@ shares one construction rig with a separate batch key from the finished model.
 The renderer sets the whole pose per entity, so progress can pause or rewind.
 Completion selects the existing finished rig. Build times, gameplay footprints and visibility are unchanged.
 
+The vehicle renderer preloads at most one building canvas texture after its first
+ordinary page draw per frame, inside the existing WebGL state guard. Rig creation
+queues immutable maps and teardown releases any outstanding references. A visible
+object still uploads its paint immediately, even before that map reaches the front.
+
 Completed Kriegsia resource depots use a shared 3D warehouse
 model in the direct pass. A built observation post selects the variant with a rooftop
 lookout. Paint uses the owner tint, and only the roof fan moves with visual time.
@@ -1225,9 +1230,16 @@ the parity ledger; do not add speculative future implementation detail here.
 
 ### Resource Depot artwork sizing
 
-Kriegsia building rigs share immutable weathering canvases within one renderer. A cache
-hit restores the seed after painting so later procedural details remain identical.
-Each rig still owns its textures and materials. Teardown releases the canvas cache.
+Kriegsia building rigs share immutable weathering sources within one renderer.
+Each rig owns its materials and disposable texture wrappers. Three shares GPU
+storage for identical sources and sampler settings. Cache hits restore the seed
+after painting so later procedural details remain identical.
+
+Once a worker or painted building appears, frames without pending building uploads
+prepare the depot, barracks, training centre and industrial finishes in order.
+Each step paints up to 5,000 grain marks. Only finished surfaces enter the cache.
+An early request paints synchronously and takes precedence over speculative work.
+Teardown releases the preload textures, unfinished work and source cache.
 
 The Kriegsia warehouse and lookout use the direct model pass with a 4×4 footprint.
 The lookout raises the health bar to 93 world pixels above the anchor.

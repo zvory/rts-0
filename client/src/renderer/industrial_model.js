@@ -1,3 +1,4 @@
+import { industrialPaint, worksPaint } from "./building_palettes.js";
 import { buildingFinishes } from "./building_finishes.js";
 import { combineBuildingParts, rodSides } from "./building_geometry.js";
 // Each scratch rig owns its materials, geometry and animated roof fans.
@@ -5,30 +6,12 @@ export function createIndustrialModel(T, roofColor, { works = false, surfaces } 
   const pi = Math.PI,
     V = T.Vector3,
     root = new T.Group();
-  // Finish order determines the seeded weathering on each surface.
-  const { mats, finish, texture } = buildingFinishes(T, surfaces);
-  finish("roof", roofColor, 64);
-
-  if (works) {
-    finish("soot", 0x49443f, 64);
-    finish("firebrick", 0x9d6548);
-    finish("pane", 0x94bfcc);
-    finish("reflection", 0xb1cdd2);
-    finish("floor", 0xb2a68e, 128);
+  const palette = works ? worksPaint : industrialPaint;
+  const { mats, finish, texture } = buildingFinishes(T, surfaces, palette.seed);
+  for (const [name, color, spacing, brick] of palette.finishes) {
+    finish(name, name === "roof" ? roofColor : color, spacing, brick);
+    if (name === "trim") mats.lamp = new T.MeshBasicMaterial({ color: 0xd8ceac });
   }
-  finish("wall", 0xbcb59e, 32);
-  finish("steel", 0x9c9e99);
-  finish("dark", 0x414344);
-  finish("blue", 0x2885c9);
-  finish("wood", 0xaf9071, 128);
-  finish("door", 0x363737);
-  finish("glass", 0x87a6aa);
-  finish("gold", 0xc0a364);
-  finish("trim", 0xd2cfbd);
-  mats.lamp = new T.MeshBasicMaterial({ color: 0xd8ceac });
-  finish("brick", 0xa67155);
-  finish("olive", 0x787963);
-  if (works) finish("hazard", 0xc7aa64);
   for (const m of Object.values(mats)) m.side = T.DoubleSide;
 
   const unit = new T.BoxGeometry();

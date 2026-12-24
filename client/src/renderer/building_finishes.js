@@ -1,4 +1,5 @@
-// A renderer shares immutable canvas pixels. Each rig owns its own disposable textures.
+// Each rig has a disposable texture wrapper. Three shares immutable GPU storage
+// for wrappers with the same source and sampler settings.
 export function buildingFinishes(T, surfaces, seed = 942) {
   function rand() {
     seed = (seed * 16807) % 2147483647;
@@ -17,19 +18,34 @@ export function buildingFinishes(T, surfaces, seed = 942) {
     return tex;
   }
   const mats = {};
-  function weathering(name, spacing, brick) {
+  function* weathering(name, spacing, brick, speculative = false) {
     // Tint belongs to the material. Only the grain and overlays affect the canvas.
     const key = `${seed}:${name}:${spacing}:${brick}`;
     const cached = surfaces?.get(key);
     if (cached) {
       // Later model details consume the same random stream as the paint.
       seed = cached.nextSeed;
-      return canvasTexture(cached.image);
+      if (speculative) return;
+      const map = canvasTexture(cached.source.data);
+      map.source = cached.source;
+      return map;
     }
-    const map = texture((g, n) => {
+    const n = 512;
+    const canvas = new OffscreenCanvas(n, n);
+    const g = canvas.getContext("2d");
+    {
       g.fillStyle = name === "blue" ? "#ffffff" : "#e4e4e4";
       g.fillRect(0, 0, n, n);
       for (let k = 0; k < 35000; k++) {
+        if (speculative && k && k % 5000 === 0) {
+          yield;
+          // A visible rig may have painted this surface between slices.
+          const ready = surfaces?.get(key);
+          if (ready) {
+            seed = ready.nextSeed;
+            return;
+          }
+        }
         const x = rand() * n,
           y = rand() * n;
         g.fillStyle = rand() < 0.5 ? "#180e0620" : "#ffffff34";
@@ -132,12 +148,14 @@ export function buildingFinishes(T, surfaces, seed = 942) {
       gr.addColorStop(1, "#301e1288");
       g.fillStyle = gr;
       g.fillRect(0, 0, n, n);
-    });
-    surfaces?.set(key, { image: map.image, nextSeed: seed });
+    }
+    const map = canvasTexture(canvas);
+    surfaces?.set(key, { source: map.source, nextSeed: seed });
     return map;
   }
   function finish(name, color, spacing = 0, brick = false) {
-    const map = weathering(name, spacing, brick);
+    // Rendering never waits for a future frame or uses partial paint.
+    const map = weathering(name, spacing, brick).next().value;
     mats[name] = new T.MeshStandardMaterial({
       color,
       map,
@@ -146,5 +164,11 @@ export function buildingFinishes(T, surfaces, seed = 942) {
       bumpScale: 0.016,
     });
   }
-  return { mats, finish, texture, rand };
+  function* preload(finishes) {
+    for (const [name, , spacing = 0, brick = false] of finishes) {
+      const map = yield* weathering(name, spacing, brick, true);
+      if (map) yield map;
+    }
+  }
+  return { mats, finish, texture, rand, preload };
 }
