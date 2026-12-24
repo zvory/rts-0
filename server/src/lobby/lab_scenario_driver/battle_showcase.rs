@@ -125,6 +125,26 @@ mod tests {
             assert_eq!(start.players[0].color, "#009e73");
             assert_eq!(start.players[1].color, "#d55e00");
             let snapshot = game.snapshot_full_for(1);
+            for (id, kind, owner) in [
+                (218, "scout_car", 1),
+                (220, "scout_car", 1),
+                (230, "scout_car", 2),
+                (232, "scout_car", 2),
+                (219, "mortar_team", 1),
+                (221, "mortar_team", 1),
+                (231, "mortar_team", 2),
+                (233, "mortar_team", 2),
+                (222, "rocket_launcher", 1),
+                (234, "rocket_launcher", 2),
+            ] {
+                let entity = snapshot
+                    .entities
+                    .iter()
+                    .find(|entity| entity.id == id)
+                    .unwrap_or_else(|| panic!("missing scripted entity {id}"));
+                assert_eq!(entity.kind, kind, "scripted entity {id} has wrong kind");
+                assert_eq!(entity.owner, owner, "scripted entity {id} has wrong owner");
+            }
             for owner in [1, 2] {
                 let army: Vec<_> = snapshot
                     .entities
