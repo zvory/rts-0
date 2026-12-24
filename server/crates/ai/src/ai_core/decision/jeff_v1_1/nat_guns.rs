@@ -153,6 +153,12 @@ fn main_raid_min() -> usize {
 fn main_trade() -> bool {
     param("ngmt", 0.0) > 0.0
 }
+/// `ngmg` (default 1): a raid on the main with guns in it is met by the line re-formed in front of
+/// the main, dug in, not by the guns walking into it: on Afrika (2v2) the called guns attack-moved
+/// into Rush AI's set-up guns and died one after another (s82, 2026-12-24).
+fn main_guns_line() -> bool {
+    param("ngmg", 1.0) > 0.0
+}
 /// The main's own fighters this close count against the raid.
 const MAIN_DEFENDER_TILES: f32 = 20.0;
 /// Called guns go back to the line once the main has been clear this long.
@@ -207,6 +213,8 @@ pub(in crate::ai_core::decision) struct NatGunsMemory {
     call_seen: u32,
     /// `nghome`: the line stands in front of the main, not the natural.
     home: bool,
+    /// `ngmg`: the line stands in front of the main for now, against a raid there with guns.
+    home_now: bool,
     call_to: Option<(i32, i32)>,
     call_sent: u32,
     calls: u32,
@@ -648,8 +656,18 @@ pub(in crate::ai_core::decision) fn finish(
     }
     // `ngmain`: the main first. A raid there the main's own fighters do not beat calls the guns.
     let mut calling = false;
+    let mut home_now = false;
     if main_on() && state.fired.is_some() && state.fell.is_none() && !state.guns.is_empty() {
-        if let Some(center) = main_raid(observation, &state, main, ts) {
+        let raid = main_raid(observation, &state, main, ts);
+        if let Some((_, true)) = raid.filter(|_| main_guns_line()) {
+            // Guns in the raid: the line forms in front of the main instead.
+            if state.called.is_none() {
+                state.called = Some(tick);
+                state.calls += 1;
+            }
+            state.call_seen = tick;
+            home_now = true;
+        } else if let Some((center, _)) = raid {
             if state.called.is_none() {
                 state.called = Some(tick);
                 state.calls += 1;
@@ -687,19 +705,29 @@ pub(in crate::ai_core::decision) fn finish(
                 state.call_to = None;
                 state.slots.clear();
                 state.sent.clear();
+            } else if state.home_now {
+                home_now = true;
             } else {
                 calling = true;
             }
         }
     }
+    // The line moving between the natural and the main takes new posts.
+    if home_now != state.home_now {
+        state.home_now = home_now;
+        state.slots.clear();
+        state.sent.clear();
+        state.facing = None;
+    }
     // Posts: a line `post_out` tiles out from the natural, across the way the enemy comes at it:
     // toward the enemy fighters in sight within `FACE_TILES` of it, else down the walk field.
-    let anchor = if state.home {
+    let at_main = state.home || home_now;
+    let anchor = if at_main {
         Some((main.0 as i32, main.1 as i32))
     } else {
         state.natural
     };
-    let out = if state.home { home_post() } else { post_out() };
+    let out = if at_main { home_post() } else { post_out() };
     if let (false, false, Some(nat)) = (calling, state.guns.is_empty(), anchor) {
         let nat = (nat.0 as f32, nat.1 as f32);
         let near: Vec<(f32, f32)> = observation
@@ -886,7 +914,7 @@ fn main_raid(
     state: &NatGunsMemory,
     main: (f32, f32),
     ts: f32,
-) -> Option<(f32, f32)> {
+) -> Option<((f32, f32), bool)> {
     let armed = |e: &AiEntitySummary| {
         e.hp > 0
             && e.kind.is_unit()
@@ -945,9 +973,15 @@ fn main_raid(
         }
     }
     let n = raiders.len() as f32;
+    let guns = raiders
+        .iter()
+        .any(|e| matches!(e.kind, EntityKind::MachineGunner | EntityKind::AntiTankGun));
     Some((
-        raiders.iter().map(|e| e.x).sum::<f32>() / n,
-        raiders.iter().map(|e| e.y).sum::<f32>() / n,
+        (
+            raiders.iter().map(|e| e.x).sum::<f32>() / n,
+            raiders.iter().map(|e| e.y).sum::<f32>() / n,
+        ),
+        guns,
     ))
 }
 
