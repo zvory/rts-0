@@ -2668,11 +2668,9 @@ presentation, ownership, capture, backend, parity-gate, and benchmark contracts 
   fallback, and the optional weapon hint is forwarded to recoil timing. Authored main-cannon and
   coax muzzle anchors use sampled rig-part transforms so feedback origins follow the visible barrel
   tip during recoil scale and kick.
-- Kriegsia Resource Depot, Barracks, Training Centre, Engineering Complex, Steelworks, Vehicle Works,
-  Steel Mine, and Pump Jack use footprint-scaled raster atlases. The one-tile extractors use modular
-  fixed-color components: the Steel Mine swings a pickaxe once per 40-tick harvest period, while the
-  front-facing Pump Jack rocks its separate beam once per three harvest periods and both rest while
-  inactive. Other building atlases compose a fixed full-color base
+- Steel Mines use a team-tinted jackhammer sprite that hops seven times per second.
+  Pump Jacks use orthographic sprite frames on a 2.4-second cycle. Both rest during
+  construction and while inactive. Other building atlases compose a fixed full-color base
   with a grayscale mask extracted from authored white paint and tinted to the owning player at
   runtime; brick, doors, windows, machinery, outlines, and material shading stay fixed. Selected
   perspective buildings supply blurred, offset silhouette shadows instead of rectangular footprint
