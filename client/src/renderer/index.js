@@ -3,7 +3,7 @@ import { installWorldProjection } from "./world_projection.js";
 import { resetUnitModels, destroyUnitModels } from "./unit_model_loader.js";
 import { configureOverlayBatching } from "./frame_batching.js";
 import { HealthIcons } from "./health_icons.js";
-import { HpBarBatch } from "./hp_bar_batch.js";
+import { HpBarBatch, healthBarWorldScale } from "./hp_bar_batch.js";
 import { destroyCliffLoam } from "./cliff_loam.js";
 import { TrenchSpriteLayer } from "./trench_sprites.js";
 import { updateSwordDiscipleReadyTargets } from './rigs/sword_disciple_ready_pose.js';
@@ -636,6 +636,7 @@ export class Renderer {
     this._mapTiltDegrees = camera.mapTilt || 0;
     this.world.position.set(-camera.x * camera.zoom, -camera.y * camera.zoom);
     this.world.scale.set(camera.zoom);
+    this._healthBarScale = healthBarWorldScale(camera.zoom);
     time("renderer.doodads", () => this._doodads?.updateVisibility(camera, this));
     for (const key of Object.keys(this._seen)) this._seen[key].clear();
     let entities = [];
@@ -824,7 +825,7 @@ export class Renderer {
           else this._drawSelectionAndHp(e, selection, feedbackView, ownerColor);
         });
       }
-      this._hpBatch?.flush(this._pools.hpBars, this._seen.hpBars);
+      this._hpBatch?.flush(this._pools.hpBars, this._seen.hpBars, this._healthBarScale);
     });
     time("renderer.shotReveals", () => {
       for (const e of shotReveals) {
