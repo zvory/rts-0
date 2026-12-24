@@ -14,7 +14,7 @@ void main(){
  vec2 corner=vec2(float(gl_VertexID&1),float(gl_VertexID>>1));
  if(spec.x==0.){
    float d=corner.x*source.z;
-   q=d*shape.xy+vec2(shape.y,-shape.x)*((2.*corner.y-1.)*(10.+shape.z*d));
+   q=d*shape.xy+vec2(shape.y,-shape.x)*((2.*corner.y-1.)*(shape.w+shape.z*d));
  }else q=(2.*corner-1.)*source.z*vec2(1.,shape.w);
  lamp=source;info=shape;parameters=spec;
  gl_Position=vec4((source.xy+q+.5)/size*vec2(2.,-2.)+vec2(-1.,1.),0.,1.);
@@ -33,9 +33,9 @@ void main(){
  float power=lamp.w;
  if(kind==0){
    float d=dot(q,info.xy),t=d/lamp.z;
-   float s=dot(q,vec2(info.y,-info.x))/(10.+info.z*d);
+   float s=dot(q,vec2(info.y,-info.x))/(info.w+info.z*d);
    float f=max(0.,1.-s*s);
-   power*=f*f*f*(1.-t*t)*(1.-t*t)*smoothstep(0.,10.,d)/(1.+2.7*t);
+   power*=f*f*f*(1.-t*t)*(1.-t*t)*smoothstep(0.,info.w,d)/(1.+.65*t);
  }else{
    vec2 v=q/(lamp.z*vec2(1.,info.w));
    float rr=dot(v,v),f=max(0.,1.-rr);
