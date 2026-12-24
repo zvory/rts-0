@@ -10,6 +10,7 @@ mod resource_patch_start;
 mod starting_formation;
 
 use starting_formation::defensive_target_for_player;
+pub(in crate::game) use starting_formation::starting_protection_radius_tiles;
 
 const LIVE_PATHING_DEFAULT_BUDGET: usize = 32_768;
 const LIVE_PATHING_CACHE_CAPACITY: usize = 256;
@@ -641,36 +642,6 @@ fn oil_patch_local_offset(index: u32, count: u32) -> (f32, f32) {
         pair.1
     };
     (pair.0, lateral)
-}
-
-/// Maximum tile offset that can contain a formation-spawned starting entity center.
-pub(in crate::game) fn starting_protection_radius_tiles(players: &[PlayerInit]) -> i32 {
-    players
-        .iter()
-        .filter_map(|player| catalog_for_or_default_empty(&player.faction_id))
-        .flat_map(|catalog| catalog.loadout.starting_entities)
-        .filter(|group| group.count > 0)
-        .filter_map(|group| match group.formation {
-            StartingFormation::Rear { distance_tiles_x10 } => {
-                Some(f64::from(distance_tiles_x10) / 10.0)
-            }
-            StartingFormation::Ring { radius_tiles_x10 } => {
-                Some(f64::from(radius_tiles_x10) / 10.0)
-            }
-            StartingFormation::DefensiveLine {
-                distance_tiles_x10,
-                spacing_tiles_x10,
-            } => {
-                let distance = f64::from(distance_tiles_x10) / 10.0;
-                let lateral_extent =
-                    f64::from(spacing_tiles_x10) * f64::from(group.count.saturating_sub(1)) / 20.0;
-                Some(distance.det_hypot(lateral_extent))
-            }
-            StartingFormation::Center | StartingFormation::ResourcePatches => None,
-        })
-        .map(|radius_tiles| radius_tiles.ceil().min(f64::from(i32::MAX)) as i32)
-        .max()
-        .unwrap_or(0)
 }
 
 /// Spawn a player's catalog-defined starting entities and resource clusters.
