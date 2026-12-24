@@ -469,9 +469,9 @@ canary runs own a private server; the browser shard passes its existing loopback
   `cargo run --release --manifest-path server/Cargo.toml --bin generate_fixed_roster_hellhole`,
   then `cargo run --release --manifest-path server/Cargo.toml --bin generate_hellhole_snapshot_stream`.
   Run `node tests/client_contracts/snapshot_stream_contracts.mjs` to check the decoded Player 1
-  recording, including smoke overlap, mortar and rocket fire, planes and Breakthrough during
-  the default sample. The server harness checks its own observed effects after tick 240 and
-  again for the full 900 ticks. Shorter diagnostic runs skip unfinished windows.
+  recording, including all 90 active extractors throughout playback and smoke overlap,
+  mortar and rocket fire, planes and Breakthrough during the default sample. The server harness
+  checks its own observed effects after tick 240 and again for the full 900 ticks. Shorter diagnostic runs skip unfinished windows.
 - Hellhole server performance: run `scripts/hellhole-perf-harness.sh --ticks 900` in release mode.
   This direct API-in/API-out lane includes simulation, full-world projection, compaction, and
   MessagePack encoding plus pre-tick scripted commands and respawn placement, but no room task,

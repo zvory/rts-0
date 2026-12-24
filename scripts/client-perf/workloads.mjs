@@ -35,7 +35,7 @@ export function buildClientPerfWorkloads(env = process.env) {
     },
     {
       id: "fixed-roster-hellhole-stream",
-      description: "Client-only playback of Player 1's 2v2 Hellhole projection at the authored 30 Hz cadence.",
+      description: "Player 1's 2v2 Hellhole recording with six fully saturated mining bases at 30 Hz.",
       kind: "snapshotStream",
       url: `/?snapshotStream=fixed-roster-hellhole`,
       setup: {
@@ -50,7 +50,7 @@ export function buildClientPerfWorkloads(env = process.env) {
         gpuShadowTimingEnabled: env.RTS_CLIENT_PERF_GPU_TIMING === "1",
         uncappedPresentationsEnabled,
         gpuCompletePresentationsEnabled,
-        waitForMinEntities: 392,
+        waitForMinEntities: 589,
         resetPerfAfterSetup: true,
       },
     },
@@ -65,11 +65,11 @@ export function buildClientPerfWorkloads(env = process.env) {
           scenarioId: "fixed-roster-hellhole",
           mapWidth: 126,
           mapHeight: 126,
-          projectedEntityCount: 484,
-          // 480 initial entities plus up to four planes. Two 900-tick legs dip to 469 before respawns.
-          minimumProjectedEntityCount: 469,
+          projectedEntityCount: 670,
+          // 666 initial entities plus up to four planes. Two 900-tick legs dip to 657 before respawns.
+          minimumProjectedEntityCount: 657,
         },
-        waitForMinEntities: 469,
+        waitForMinEntities: 657,
         resetPerfAfterSetup: true,
       },
     },

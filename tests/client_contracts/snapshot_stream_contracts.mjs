@@ -167,7 +167,7 @@ const PLAYER_STREAM_SAMPLE = Object.freeze({
     "checked-in Hellhole snapshot stream contains the expected 30 seconds at 30 Hz",
   );
   assert(
-    checkedArtifact.header.initialEntityCount === 395 &&
+    checkedArtifact.header.initialEntityCount === 589 &&
       checkedArtifact.header.start?.playerId === 1 &&
       checkedArtifact.header.start?.spectator === false &&
       checkedArtifact.header.start?.players?.length === 4 &&
@@ -199,10 +199,23 @@ const PLAYER_STREAM_SAMPLE = Object.freeze({
   const checkedState = new GameState(checkedArtifact.header.start);
   const coverage = [];
   const mortarCharges = new Map();
+  const patches = new Map();
   let observationPost = false;
   let initialSnapshot;
   checkedNet.on(S.SNAPSHOT, (snapshot) => {
     initialSnapshot ??= snapshot;
+    const active = snapshot.entities.filter((entity) => entity.extractorActive && entity.owner === 3);
+    assert(active.filter((e) => e.kind === KIND.STEEL_MINE).length === 72 &&
+      active.filter((e) => e.kind === KIND.PUMP_JACK).length === 18,
+      `Hellhole's six allied mining bases stay saturated at tick ${snapshot.tick}`);
+    if (snapshot.tick === 1 || snapshot.tick === checkedArtifact.header.lastTick) {
+      for (const { kind, id, remaining } of snapshot.entities) {
+        if (kind !== KIND.STEEL && kind !== KIND.OIL) continue;
+        if (snapshot.tick === 1) patches.set(id, remaining);
+        else if (remaining < patches.get(id)) patches.delete(id);
+      }
+      if (snapshot.tick === 1) assert(patches.size === 90, "Hellhole exposes all six fields of 15 deposits");
+    }
     observationPost ||= snapshot.entities.some((entity) => entity.observationPost);
     checkedState.applySnapshot(snapshot);
     coverage.push({ tick: snapshot.tick, features: hellholeCoverage(snapshot, checkedState.tileSize, mortarCharges) });
@@ -213,6 +226,7 @@ const PLAYER_STREAM_SAMPLE = Object.freeze({
       coverage.length === checkedArtifact.frames.length,
     "current client decodes and applies every checked-in Hellhole snapshot frame",
   );
+  assert(patches.size === 0, "Every mining patch paid out during the recording");
   // The allied shuttle army is visible and invulnerable. The two central armies can lose
   // units on the very first tick and enemy projections are filtered through fog.
   const ally = initialSnapshot.entities.filter((entity) => entity.owner === 3 && isUnit(entity.kind));
@@ -347,8 +361,8 @@ const PLAYER_STREAM_SAMPLE = Object.freeze({
     scenarioId: "fixed-roster-hellhole",
     mapWidth: 126,
     mapHeight: 126,
-    projectedEntityCount: 484,
-    minimumProjectedEntityCount: 469,
+    projectedEntityCount: 670,
+    minimumProjectedEntityCount: 657,
   };
   globalThis.WebSocket = { OPEN: 1 };
   globalThis.window = {

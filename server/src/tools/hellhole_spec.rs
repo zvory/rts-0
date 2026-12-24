@@ -14,7 +14,15 @@ pub const SHUTTLE_UNIT_COUNT: usize = 77;
 pub const SHUTTLE_SELECTION_COUNT: usize = 43;
 pub const SHUTTLE_OFFSET_TILES: i32 = 18;
 pub const SCATTERED_TANK_TRAP_COUNT: usize = 120;
-pub const INITIAL_ENTITY_COUNT: usize = 480;
+// An allied god-mode shuttle player keeps every working extractor in Player 1's projection.
+pub const MINING_OWNER: u32 = 3;
+pub const MINING_SITES: [(u32, u32); 6] =
+    [(63, 50), (63, 76), (40, 60), (85, 60), (40, 73), (85, 73)];
+pub const STEEL_PER_SITE: u32 = 12;
+pub const OIL_PER_SITE: u32 = 3;
+pub const EXTRACTOR_COUNT: usize = MINING_SITES.len() * (STEEL_PER_SITE + OIL_PER_SITE) as usize;
+// Each new site has one depot and both a resource node and a building for every patch.
+pub const INITIAL_ENTITY_COUNT: usize = 480 + MINING_SITES.len() + 2 * EXTRACTOR_COUNT;
 pub const RESPAWN_CANDIDATE_COLUMNS: usize = 28;
 pub const RESPAWN_CANDIDATE_ROWS: usize = 18;
 pub const RESPAWN_CANDIDATE_LIMIT: usize = RESPAWN_CANDIDATE_COLUMNS * RESPAWN_CANDIDATE_ROWS;

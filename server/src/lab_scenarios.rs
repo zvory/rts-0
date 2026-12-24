@@ -680,7 +680,7 @@ mod tests {
     use super::*;
     use crate::protocol::Event;
     use crate::tools::hellhole_spec::{
-        fixed_roster_composition, INITIAL_ENTITY_COUNT, SCATTERED_TANK_TRAP_COUNT,
+        fixed_roster_composition, INITIAL_ENTITY_COUNT, MINING_OWNER, SCATTERED_TANK_TRAP_COUNT,
         SHUTTLE_UNIT_COUNT,
     };
     use std::collections::BTreeMap;
@@ -1250,9 +1250,15 @@ mod tests {
         }
         assert_eq!(counts_by_owner.len(), 4);
         for player_id in 1..=4 {
+            let mut expected = expected_counts.clone();
+            if player_id == MINING_OWNER {
+                expected.insert("resource_depot".to_string(), 7);
+                expected.insert("steel_mine".to_string(), 72);
+                expected.insert("pump_jack".to_string(), 18);
+            }
             assert_eq!(
                 counts_by_owner.get(&player_id),
-                Some(&expected_counts),
+                Some(&expected),
                 "player {player_id} hellhole composition drifted"
             );
         }
