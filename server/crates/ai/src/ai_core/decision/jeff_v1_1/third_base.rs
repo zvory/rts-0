@@ -175,14 +175,12 @@ pub(in crate::ai_core::decision) fn note_natural_route(
         return;
     };
     let reach = super::param("e2rt", 16.0) * ts;
-    memory.jeff_v1_1.natural_on_route = Some(route.iter().any(|step| {
-        dist2(
-            (step.x as f32 + 0.5) * ts,
-            (step.y as f32 + 0.5) * ts,
-            natural.x,
-            natural.y,
-        ) <= reach * reach
-    }));
+    let nearest = route
+        .iter()
+        .map(|step| dist2((step.x as f32 + 0.5) * ts, (step.y as f32 + 0.5) * ts, natural.x, natural.y))
+        .reduce(f32::min);
+    memory.jeff_v1_1.natural_route_tiles = nearest.map(|d2| (d2.sqrt() / ts).min(999.0) as u16);
+    memory.jeff_v1_1.natural_on_route = Some(nearest.is_some_and(|d2| d2 <= reach * reach));
 }
 
 /// The escort that would take a base at `site`: the two Tanks nearest it that no push and not the

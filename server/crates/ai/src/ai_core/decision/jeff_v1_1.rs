@@ -60,6 +60,8 @@ pub(super) struct V1_1Memory {
     pub(super) natfirst_waits: u32,
     /// `e2route`: whether the natural's Depot stands in the enemy's way in, noted once it stands.
     pub(super) natural_on_route: Option<bool>,
+    /// `e2route`: the natural Depot's distance to the base route in tiles (trace only).
+    pub(super) natural_route_tiles: Option<u16>,
     /// Entrenchment waits for Methamphetamines this decision: Meth's Oil comes in before
     /// Entrenchment's research would end, so the Training Centre stays free for Meth.
     pub(super) entrenchment_waits: bool,

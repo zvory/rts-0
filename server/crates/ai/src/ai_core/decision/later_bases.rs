@@ -325,8 +325,9 @@ where
             && (third_now || !factory_due);
         if v1_1 {
             let note = format!(
-                "/n{}e{}a{}f{}c{}m{}x{}",
+                "/n{}d{}e{}a{}f{}c{}m{}x{}",
                 memory.jeff_v1_1.natural_on_route.map_or(9, u8::from),
+                memory.jeff_v1_1.natural_route_tiles.unwrap_or(999),
                 u8::from(escort_ready),
                 u8::from(army_ready),
                 u8::from(jeff_v1_1::front_line::covers_next_base(memory, depots)),
