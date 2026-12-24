@@ -5,18 +5,21 @@ import { angleLerp, smoothstep01 } from "./shared.js";
 // without dropping the glasses first if they are already at eye level.
 export function binocularsPose(instance, entity, context, moving, now, bearing) {
   if (moving) {
-    instance.lastStride = now;
+    instance.idleSince = null;
     instance.scanBearing = null;
     return { facing: bearing, lift: 0 };
   }
   if (!entity.setupState || entity.setupState === SETUP.PACKED) {
-    const elapsed = (now - (instance.lastStride ?? -entity.id * 2400)) / 1000;
-    const scan = Math.max(0, elapsed - .35);
-    instance.scanBearing = (entity.facing ?? 0) + scan * .85 + Math.sin(scan * 2) * .35;
+    instance.idleSince ??= now;
+    const elapsed = (now - instance.idleSince) / 1000;
+    // Stagger groups by up to two seconds, then sweep once per 20 seconds.
+    const cycle = (elapsed - 20 - (entity.id % 9) * .25) % 20;
+    const turn = cycle > 0 && cycle < 5 ? smoothstep01(cycle / 5) * 2 * Math.PI : 0;
+    instance.scanBearing = (entity.facing ?? 0) + turn;
     instance.scanLift = smoothstep01(elapsed / .65);
     return { facing: instance.scanBearing, lift: instance.scanLift };
   }
-  instance.lastStride = now;
+  instance.idleSince = null;
   const facing = entity.setupFacing ?? bearing;
   const lift = context.setupVisual?.prongFactor ?? 0;
   if (entity.setupState === SETUP.SETTING_UP && instance.scanBearing != null) {
