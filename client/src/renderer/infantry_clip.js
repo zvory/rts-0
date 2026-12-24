@@ -1,7 +1,6 @@
 import { writeColor } from "./resident_stream.js";
 import { addGestures } from "./infantry_gestures.js";
 import { gunnerShiftSampler } from "./gunner_deployment.js";
-import { supportVertices } from "./model_outline.js";
 
 // Each loaded infantry clip drives every joint. Use Three's own interpolants
 // at the exact requested time, without stopping and rebinding a mixer per unit.
@@ -75,14 +74,9 @@ export function bakeClips(T, human, clips, shoes, muzzle, kit, gunner, gestures,
     } });
   }
   if (gestures) addGestures(T, human, actions, gestures, kit);
-  function pickable(node) {
-    if (node.material.isMeshBasicMaterial || node.material.transparent) return false;
-    for (let p = node; p; p = p.parent) if (p.userData.excludeFromPicking) return false;
-    return true;
-  }
   const parts = [];
   human.traverse(node => {
-    if (node.isMesh) parts.push({ node, mask: group(node), support: pickable(node) ? supportVertices(node.geometry) : null, part: parts.length });
+    if (node.isMesh) parts.push({ node, mask: group(node), part: parts.length });
   });
   const nodes = [...parts.map(item => item.node), ...shoes, muzzle];
   if (kit) nodes.push(kit.tip);
@@ -204,17 +198,12 @@ export function bakeClips(T, human, clips, shoes, muzzle, kit, gunner, gestures,
         shadow.layer.addRig(shadowRig, shadow, body.matrix, body.row, body.weight, mask);
         shadow = null;
       }
-      if (!models.outline.sampling && !shadow) return;
-      // The same texture backing data drives selection and detailed shadows.
-      // Reuse the sparse support vertices instead of baking every vertex
-      // into every frame of every clip.
+      if (!shadow) return;
       for (const item of parts) {
         const mesh = item.node;
-        if (!(item.mask & visible)) continue;
-        if (!(models.outline.sampling && item.support) && !(shadow && mesh.castShadow)) continue;
+        if (!(item.mask & visible) || !mesh.castShadow) continue;
         project(mesh, item.part, item.mask);
-        if (models.outline.sampling && item.support) models.outline.add(item.support, mesh.matrixWorld);
-        if (shadow && mesh.castShadow) shadow.layer.addModelPart(mesh.geometry, mesh.matrixWorld.elements, shadow);
+        shadow.layer.addModelPart(mesh.geometry, mesh.matrixWorld.elements, shadow);
       }
     },
   };

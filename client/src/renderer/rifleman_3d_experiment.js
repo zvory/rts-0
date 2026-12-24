@@ -8,7 +8,7 @@ import { bakeClips } from "./infantry_clip.js";
 import { createModelLighting, MODEL_CAMERA_ELEVATION } from "./model_lighting.js";
 import { mergeHuman } from "./merge_infantry.js";
 import { mergeGeometries } from "/assets/experiments/rifleman-live-3d/three/utils/BufferGeometryUtils.js";
-import { outlineDirection, recordModelOutline } from "./model_outline.js";
+import { recordModelOutline } from "./model_outline.js";
 import { ModelBatches } from "./model_batches.js";
 import { ModelGroups } from "./model_groups.js";
 import { KIND, SETUP, WEAPON_KIND } from "../protocol.js";
@@ -21,7 +21,6 @@ import { applyWorldYDepth } from "./world_y_depth.js";
 import { rigContainerScale } from "./rigs/animation.js";
 import { hexToInt } from "./shared.js";
 import { infantryGroundAnchor } from "./rigs/infantry_ground_alignment.js";
-const stanceIndex = { focus: 2, mountedSmoke: 3, mountedScan: 3, stepRight: 0, stepLeft: 0, cycle: 2, scan: 0, smoke: 0, idle: 0, run: 1, shoot: 2, setup: 3, trench: 4, windup: 5, launch: 6 };
 
 export async function createRifleman3dExperiment(panzerfaust = false) {
   const models = panzerfaust
@@ -41,7 +40,7 @@ export async function createRifleman3dExperiment(panzerfaust = false) {
   // Clip and anchor at a single world height so turning never moves the trench cut.
   const soilY = 0.91;
   const trenchBase = (1 - new THREE.Vector3(0, soilY, 0).project(camera).y) / 2;
-  const groups = new ModelGroups(ModelBatches, THREE, scene, camera, modelSize, soilY, mergeGeometries);
+  const groups = new ModelGroups(ModelBatches, THREE, scene, camera, modelSize, mergeGeometries);
   const instances = new Set();
   configureInfantryMaterials(models[0].resources, soilY);
   if (models[1]) configureInfantryMaterials(models[1].resources, soilY, true);
@@ -150,14 +149,7 @@ export async function createRifleman3dExperiment(panzerfaust = false) {
       }
       const shadow = renderer._projectedUnitShadows?.modelShadow(entity.id, options.poolName,
         anchor.x, anchor.y + (groundBase - base) * span * scale, scale, entrenched ? soilY : 0);
-      // Hold the body steady through stride and idle loops. Track large
-      // stance changes as the gun deploys or the launcher comes up.
       const stance = windup ? "windup" : launch ? "launch" : clip;
-      const phase = windup ? progress : launch ? release : mounted && watch ? 1 : mounted || aiming ? t : 0;
-      const pose = outlineDirection(facing) | (stanceIndex[stance] << 6) |
-        (entity.panzerfaustLoaded ? 1 << 9 : 0) | (gunner ? 1 << 10 : 0) |
-        (Math.round(phase * 8) << 11) |
-        (turn ? (outlineDirection(turn.yaw) << 15) | (Math.round(2 + 2 * turn.shift) << 21) : 0);
       if (options.poolName === "liveUnitRigs") {
         instance.lastPose = entrenched ? null : {
           kind: entity.kind, owner: entity.owner, clip: stance, color, facing, shadow,
@@ -167,7 +159,7 @@ export async function createRifleman3dExperiment(panzerfaust = false) {
           alpha: instance.container.alpha, draw: drawFall,
         };
       }
-      groups.push(renderer, human, entity.kind, instance, entrenched, shadow, pose);
+      groups.push(renderer, human, entity.kind, instance, entrenched, shadow);
       // Keep the bar over the helmet even when a carried launcher sticks up.
       instance.visualTopY = entrenched
         ? anchor.y - (gunner ? 0.76 : 0.62) * scale
@@ -175,7 +167,7 @@ export async function createRifleman3dExperiment(panzerfaust = false) {
       tip.setFromMatrixPosition((kit && (windup || launch) ? kit.tip : muzzle).matrixWorld);
       instance.muzzle = modelMuzzle(tip, camera, instance);
       instance.launchMuzzle = launch || windup ? instance.muzzle : null;
-      recordModelOutline(renderer, entity, instance);
+      recordModelOutline(renderer, entity, instance, facing, entrenched, mounted);
       return instance;
     },
     destroy() {
@@ -188,7 +180,7 @@ export async function createRifleman3dExperiment(panzerfaust = false) {
     const model = models[pose.kind === KIND.BINOCULARS ? 2 : pose.gunner ? 1 : 0];
     for (const m of model.paint) m.color.setHex(pose.color).multiplyScalar(m.userData.teamPaint);
     drawInfantryPose(THREE, model, pose, age);
-    groups.push(renderer, model.human, pose.kind, instance, false, shadow, null, true);
+    groups.push(renderer, model.human, pose.kind, instance, false, shadow, true);
   }
   function createInstance() {
     const container = new PIXI.Container();

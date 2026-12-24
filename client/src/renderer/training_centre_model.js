@@ -1,21 +1,11 @@
+import { trainingPaint } from "./building_palettes.js";
 import { productionActive } from "./production_activity.js";
 import { fieldBuilding } from "./field_building.js";
 export function build(T, stage, surfaces) {
   const school = new T.Group();
   const { mats, mesh, box, rod, combine, rand, texture, finish } =
-    fieldBuilding(T, school, 737, surfaces);
-  finish("roof", 0x74776f, 64);
-  finish("wall", 0xbcb59e, 32);
-  finish("steel", 0x9c9e99);
-  finish("dark", 0x414344);
-  finish("blue", 0x2885c9, 0, true);
-  finish("wood", 0xaf9071, 128);
-  finish("board", 0x3c5146);
-  finish("glass", 0x97adb1, 128);
-  finish("sand", 0xb9a482);
-  finish("ink", 0x232523);
-  finish("trim", 0xd2cfbd);
-  finish("brick", 0xad7960, 0, true);
+    fieldBuilding(T, school, trainingPaint.seed, surfaces);
+  for (const args of trainingPaint.finishes) finish(...args);
   mats.paper = new T.MeshStandardMaterial({ color: 0xe9dfbd });
   function crate(x, y, z, w, h, d, p) {
     box(x, y, z, w, h, d, "wood", p);
