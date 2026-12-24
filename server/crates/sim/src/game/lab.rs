@@ -286,12 +286,6 @@ impl Game {
         }
     }
 
-    /// Export only the authoritative map fields needed by the dedicated Map Editor boundary.
-    /// Simulation entities, orders, resources, fog, and timeline state are intentionally absent.
-    pub fn export_lab_map(&self) -> LabMapDraft {
-        map_draft::export(&self.state.map, &self.map_metadata().name)
-    }
-
     fn apply_lab_op_without_repair(&mut self, op: LabOp) -> Result<LabOpOutcome, LabError> {
         match op {
             LabOp::SpawnEntities(_) | LabOp::ApplyUpdates(_) | LabOp::DeleteEntities(_) => {

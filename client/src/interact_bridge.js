@@ -513,11 +513,17 @@ export class InteractBridge {
     // Successful setup mutations fan out their current authoritative state without advancing
     // paused simulation. Commands still need one tick so the queued order can be consumed.
     if (advancePaused && isPaused(match)) match.net.stepRoomTime();
+    // Imports that replace map lighting or players also replace the Match.
+    // The first snapshot of the new viewer starts a new sequence.
+    const current = () => result.op === "importScenario" ? this.app.match : match;
     await this.waitFor(
-      () => snapshotSequence(match) > before && observed(result.outcome || null),
+      () => {
+        const active = current();
+        return snapshotSequence(active) > (active === match ? before : 0) && observed(result.outcome || null);
+      },
       `authoritative snapshot for ${result.op || "lab operation"}`,
     );
-    return { ...result, snapshotTick: match.state.tick };
+    return { ...result, snapshotTick: current().state.tick };
   }
 
   outcomeMatchesProjection(outcome) {

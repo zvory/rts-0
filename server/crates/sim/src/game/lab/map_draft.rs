@@ -5,7 +5,20 @@ use crate::game::MapOverlayTiles;
 use crate::protocol::{LabBaseSite, LabMapDraft, LabMapTile, MapDoodad, MapTile};
 use rts_protocol::{MAX_OIL_PATCHES_PER_BASE, MAX_STEEL_PATCHES_PER_BASE};
 
-use super::LabError;
+use super::{Game, LabError};
+
+impl Game {
+    /// Lighting is delivered in Start, not in incremental Lab snapshots.
+    pub fn lab_map_lighting(&self) -> (bool, u16) {
+        (self.state.map.night, self.state.map.moon_direction)
+    }
+
+    /// Export only the authoritative map fields needed by the dedicated Map Editor boundary.
+    /// Simulation entities, orders, resources, fog, and timeline state are intentionally absent.
+    pub fn export_lab_map(&self) -> LabMapDraft {
+        export(&self.state.map, &self.map_metadata().name)
+    }
+}
 
 pub(super) fn export(map: &Map, name: &str) -> LabMapDraft {
     let overlays = map.protocol_overlay_tiles();
