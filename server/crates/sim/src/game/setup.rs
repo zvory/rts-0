@@ -651,6 +651,9 @@ pub(in crate::game) fn starting_protection_radius_tiles(players: &[PlayerInit]) 
         .flat_map(|catalog| catalog.loadout.starting_entities)
         .filter(|group| group.count > 0)
         .filter_map(|group| match group.formation {
+            StartingFormation::Rear { distance_tiles_x10 } => {
+                Some(f64::from(distance_tiles_x10) / 10.0)
+            }
             StartingFormation::Ring { radius_tiles_x10 } => {
                 Some(f64::from(radius_tiles_x10) / 10.0)
             }
@@ -693,6 +696,13 @@ fn spawn_player_start(
         for i in 0..group.count {
             let (x, y) = match group.formation {
                 StartingFormation::Center => (hx, hy),
+                StartingFormation::Rear { distance_tiles_x10 } => {
+                    let distance = ts * (distance_tiles_x10 as f32 / 10.0);
+                    (
+                        hx - defensive_forward.0 * distance,
+                        hy - defensive_forward.1 * distance,
+                    )
+                }
                 StartingFormation::Ring { radius_tiles_x10 } => {
                     let ring_r = ts * (radius_tiles_x10 as f32 / 10.0);
                     let ang = std::f32::consts::TAU * (i as f32) / (group.count.max(1) as f32);
