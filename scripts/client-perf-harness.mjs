@@ -21,7 +21,7 @@ import {
 } from "./client-perf/browser_profile.mjs";
 import {
   buildPresentationMetrics, cancelRenderWorkerProfile, endUncappedPresentations,
-  measurePresentationWindow, presentationConsoleLine, preparePresentationWindow,
+  measurePresentationWindow, presentationConsoleLines, preparePresentationWindow,
   renderWorkerErrors, resetPerfDiagnostics, scaledTimeoutMs, snapshotPacketBudgetSummary,
   startRenderWorkerProfile, stopRenderWorkerProfile, uncappedPresentationErrors, workloadTimeoutScale,
 } from "./client-perf/harness_runtime.mjs";
@@ -173,22 +173,11 @@ function reportWorkloadResult(result) {
   const status = result.status === "passed" ? "PASS" : "FAIL";
   const matrix = result.matrixCell ? ` ${result.matrixCell.configLabel} repeat ${result.matrixCell.repeatIndex}/${result.matrixCell.repeatCount}` : "";
   console.log(`${status} ${result.workloadId}${matrix} ${result.artifactDir}`);
-  const budgetText = formatRenderBudgetConsole(result.renderBudget);
-  if (budgetText) {
-    for (const line of budgetText.split("\n")) console.log(`  ${line}`);
+  const reports = [formatRenderBudgetConsole(result.renderBudget), formatRenderDiagnosticsConsole(result.renderDiagnostics)];
+  for (const report of reports) {
+    if (report) for (const line of report.split("\n")) console.log(`  ${line}`);
   }
-  const diagnosticsText = formatRenderDiagnosticsConsole(result.renderDiagnostics);
-  if (diagnosticsText) {
-    for (const line of diagnosticsText.split("\n")) console.log(`  ${line}`);
-  }
-  const presentationLine = presentationConsoleLine(result.presentations);
-  if (presentationLine) console.log(`  ${presentationLine}`);
-  for (const phase of result.camera?.phases || []) {
-    console.log(`  ${phase.mode}: ${phase.fps} FPS, p95 gap ${phase.intervalMs.p95 ?? "n/a"} ms, ${phase.gapsOver30FpsBudget} gaps over 33.3 ms`);
-  }
-  for (const jump of result.camera?.jumps || []) {
-    console.log(`  jump to ${jump.destination}: ${jump.acknowledgmentMs ?? "n/a"} ms to acknowledgment, gap ${jump.intervalMs ?? "n/a"} ms`);
-  }
+  for (const line of presentationConsoleLines(result)) console.log(`  ${line}`);
   if (result.status !== "passed") {
     for (const error of result.errors) console.error(`  ${error}`);
   }

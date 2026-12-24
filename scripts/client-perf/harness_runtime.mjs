@@ -213,6 +213,18 @@ export function renderWorkerErrors(worker) {
   return errors;
 }
 
+export function presentationConsoleLines({ presentations, camera }) {
+  const lines = [];
+  if (presentations) lines.push(presentationConsoleLine(presentations));
+  for (const phase of camera?.phases || []) {
+    lines.push(`${phase.mode}: ${phase.fps} FPS, p95 gap ${phase.intervalMs.p95 ?? "n/a"} ms, ${phase.gapsOver30FpsBudget} gaps over 33.3 ms`);
+  }
+  for (const jump of camera?.jumps || []) {
+    lines.push(`jump to ${jump.destination}: ${jump.acknowledgmentMs ?? "n/a"} ms to acknowledgment, gap ${jump.intervalMs ?? "n/a"} ms`);
+  }
+  return lines;
+}
+
 export function presentationConsoleLine(presentations) {
   if (!presentations) return null;
   return `presentations ${presentations.completedPerSecond.toFixed(2)}/s completed=${presentations.completed} `
