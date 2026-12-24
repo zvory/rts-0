@@ -642,6 +642,11 @@ pub(in crate::ai_core::decision) fn launch_ready(
     if !super::off("basehold") && memory.later_bases.covering() {
         return Some(memory.jeff_v1_1.push.strike.is_some());
     }
+    // `natfirst` (testing): the push waits while its Tanks clear the natural.
+    if super::natsiege::push_waits(memory) {
+        memory.jeff_v1_1.natfirst_waits += 1;
+        return Some(false);
+    }
     Some(
         memory.jeff_v1_1.push.strike.is_some()
             || ours
@@ -1360,10 +1365,11 @@ pub(in crate::ai_core::decision) fn trace_line(
         .count();
     Some(format!(
         // The trace keeps 256 characters a line: the aim comes before the unit ids.
-        "v1_1_push launched={launched} nat_dead={} main_dead={} mvb={} tanks={} enemy_army={:.0} ours={:.0} route_army={:.0} behind={:.0} fell={} target={:?} anchor={} short={} strike={:?} rally={:?} riflemen={} hot={} ids={:?} scout={:?} car={:?}{} {} convoy={} goin={} forced={}/{} enemy_depots_known={bases} enemies_known={} {}{}",
+        "v1_1_push launched={launched} nat_dead={} main_dead={} mvb={} nfw={} tanks={} enemy_army={:.0} ours={:.0} route_army={:.0} behind={:.0} fell={} target={:?} anchor={} short={} strike={:?} rally={:?} riflemen={} hot={} ids={:?} scout={:?} car={:?}{} {} convoy={} goin={} forced={}/{} enemy_depots_known={bases} enemies_known={} {}{}",
         memory.enemy_natural_destroyed,
         memory.enemy_main_destroyed,
         memory.jeff_v1_1.main_unseen_blocks,
+        memory.jeff_v1_1.natfirst_waits,
         memory.containment.active_tanks.len(),
         enemy_army(observation, memory),
         push_army(observation, &units, 0),

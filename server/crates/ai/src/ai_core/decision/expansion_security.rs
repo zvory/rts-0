@@ -1389,8 +1389,9 @@ pub(super) fn natural_clearers(
             .total_cmp(&dist2(right.x, right.y, point.0, point.1))
             .then_with(|| left.id.cmp(&right.id))
     });
+    let most = jeff_v1_1::natsiege::first_clear_tanks(memory).unwrap_or(NATURAL_CLEAR_TANKS);
     for unit in others {
-        if clearers.len() >= NATURAL_CLEAR_TANKS {
+        if clearers.len() >= most {
             break;
         }
         clearers.push(unit.id);

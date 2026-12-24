@@ -38,6 +38,28 @@ pub(in crate::ai_core::decision) enum SiegeOrder {
     Move((i32, i32)),
 }
 
+/// `natfirst` (testing, off): while enemy infantry holds the natural before its Depot is up, the
+/// push stays home and up to `nfn` (4) Tanks siege the natural, not 2. On Schone Tage against Rush
+/// AI, as player 2, Jeff never saw the first gun walk out, so `natguns` never fired; 4-11 guns
+/// killed the natural at 3:12 and dug in by it until 9:00 and later, while Jeff's first 2 Tanks
+/// left on the southern march at 5:30 and one Tank, held near home, was all that went at them:
+/// 7 of 8 games lost (2026-12-24).
+fn natfirst_on(memory: &AiDecisionMemory) -> bool {
+    memory.profile_id().is_some_and(is_jeff_v1_1) && !super::off("natfirst")
+}
+
+/// `natfirst`: the most Tanks sent to clear the natural, or `None` for the usual count.
+pub(in crate::ai_core::decision) fn first_clear_tanks(memory: &AiDecisionMemory) -> Option<usize> {
+    natfirst_on(memory).then(|| {
+        crate::ai_core::profiles::jeff_v1_1_param("nfn").unwrap_or(4.0).max(1.0) as usize
+    })
+}
+
+/// `natfirst`: whether the push waits at home, its Tanks clearing the natural.
+pub(in crate::ai_core::decision) fn push_waits(memory: &AiDecisionMemory) -> bool {
+    natfirst_on(memory) && !memory.expansion_security.clearers.is_empty()
+}
+
 /// Whether this profile sieges its natural (`natsiege`).
 pub(in crate::ai_core::decision) fn active(profile_id: &str) -> bool {
     is_jeff_v1_1(profile_id) && !super::off("natsiege")

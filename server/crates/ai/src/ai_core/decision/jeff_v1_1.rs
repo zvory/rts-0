@@ -55,6 +55,8 @@ pub(super) struct V1_1Memory {
     pub(super) start_views: Option<Vec<(u32, u32)>>,
     /// Decisions on which `mainvis` kept the main from counting as gone (the push trace's `mvb`).
     pub(super) main_unseen_blocks: u32,
+    /// Decisions on which `natfirst` held the push home to clear the natural (the push trace's `nfw`).
+    pub(super) natfirst_waits: u32,
     /// Entrenchment waits for Methamphetamines this decision: Meth's Oil comes in before
     /// Entrenchment's research would end, so the Training Centre stays free for Meth.
     pub(super) entrenchment_waits: bool,

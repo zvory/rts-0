@@ -103,8 +103,6 @@ fn spacing() -> f32 {
 fn max_trained() -> u32 {
     param("ngmax", 8.0).max(0.0) as u32
 }
-/// `ngwatcher=1` (testing, off): post a watcher. It died on the road to Rush AI's opening Riflemen
-/// and cost the Meth strike its early sighting, so the trigger runs on what Jeff sees anyway.
 /// `ngfl`: guns lost, with no Depot down at the natural, before the line falls back (`ngfall`).
 fn fall_lost() -> u32 {
     param("ngfl", 3.0).max(1.0) as u32
@@ -117,6 +115,8 @@ fn fall_on() -> bool {
 const FALL_FRONT_TILES: f32 = 6.0;
 /// A Depot this close to the natural site's centre counts as down there.
 const FALL_DEPOT_TILES: f32 = 4.0;
+/// `ngwatcher=1` (testing, off): post a watcher. It died on the road to Rush AI's opening Riflemen
+/// and cost the Meth strike its early sighting, so the trigger runs on what Jeff sees anyway.
 fn watcher_on() -> bool {
     param("ngwatcher", 0.0) > 0.0
 }
