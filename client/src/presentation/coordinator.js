@@ -84,7 +84,9 @@ export class PresentationCoordinator {
       (error) => this._rejectRetainedChannel(identity, error),
     );
     Promise.resolve(normalized.settled).then(
-      (outcome) => this.acceptTerminal(outcome),
+      (outcome) => {
+        if (identity.generation === this._activeGeneration) this.acceptTerminal(outcome);
+      },
       (error) => this._rejectTerminalChannel(identity, error),
     );
     return completion;
@@ -251,7 +253,7 @@ export class PresentationCoordinator {
   }
 
   _settleRetainedChannel(identity, outcome) {
-    if (this._destroyed) return;
+    if (this._destroyed || identity.generation !== this._activeGeneration) return;
     const pending = this._pending.get(identityKey(identity));
     if (!pending) {
       this._lateOutcome(identity, outcome?.status || "empty retained");
@@ -266,7 +268,7 @@ export class PresentationCoordinator {
   }
 
   _rejectRetainedChannel(identity, error) {
-    if (this._destroyed) return;
+    if (this._destroyed || identity.generation !== this._activeGeneration) return;
     const pending = this._pending.get(identityKey(identity));
     this._protocolError(`retained channel rejected for ${identityKey(identity)}: ${presentationError(error).message}`);
     if (!pending) return;
@@ -275,7 +277,7 @@ export class PresentationCoordinator {
   }
 
   _rejectTerminalChannel(identity, error) {
-    if (this._destroyed) return;
+    if (this._destroyed || identity.generation !== this._activeGeneration) return;
     this._protocolError(`terminal channel rejected for ${identityKey(identity)}: ${presentationError(error).message}`);
     this.acceptTerminal(outcomeRecord(PRESENTATION_OUTCOME.FAILED, identity, {
       error: presentationError(error),

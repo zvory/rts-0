@@ -999,9 +999,9 @@ blocks late selection/decal/capture side effects.
 
 Pixi's main-thread host returns asynchronous promise channels, while its module worker performs one
 `PIXI.Application.render()` for the accepted frame and acknowledges the exact generation/frame id.
-Duplicate, stale, unknown, impossibly
-ordered, or presented-after-destroy outcomes are bounded protocol diagnostics and cannot change the
-newest visible selection scene.
+On a generation change the coordinator resolves outstanding older work as superseded and ignores
+subsequent settlements of its promise channels. Unexpected duplicate, stale, unknown, or
+out-of-order acknowledgments remain bounded protocol diagnostics.
 
 The `PixiPresentationAdapter` is the sole bridge to existing Pixi helpers. Its exact private-read
 allowlist uses `{id, reviewTrigger}` records: a trigger is a concrete reason to reconsider a read,
@@ -1125,13 +1125,17 @@ query label; `staticBuilds`/`staticBuildMs` diagnostics and `renderer.present.to
 The worker treats an observed WebGL context loss as a terminal presentation failure; it does not
 silently keep acknowledging black frames. Worker uncaught errors, unhandled rejections, message
 decode failures, and context loss return a bounded stable code plus available source location.
-Terminal responses also carry a bounded stack when the browser provides one.
+Terminal responses carry the original bounded stack when the browser provides one.
 The ready response also carries bounded WebGL vendor/renderer/version context. The host retains
 those details with submitted/presented ids, in-flight/pending ids and ages, and last-message age.
 `MatchNetReporter` includes that state in its normal bounded report and immediately emits one
 report for a new terminal incident. A visible-tab frame that remains unacknowledged for at least
 two seconds is notable server-side even when no worker error event arrives; hidden-tab throttling
-does not classify as a worker stall.
+does not classify as a worker stall. After a replay seek, Match can attempt one recovery from
+Pixi's null `alphaMode` failure by preparing a fresh canvas and worker. Presentation pauses while
+assets initialize. The same replay room, camera and controls stay active, and the replacement
+worker receives the currently authorized durable marks and tank trails from the client cache.
+An initialization failure or a second fatal frame stops presentation.
 
 The production `PixiWorkerPresentationAdapter` transfers the sole visible canvas during
 construction. Before a match owns that adapter, App's exclusive renderer-preparation slot owns its

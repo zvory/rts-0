@@ -123,9 +123,12 @@ const scene = (generation, frameId) => ({ version: 1, generation, frameId, proje
   assert((await oldCompletion).status === PRESENTATION_OUTCOME.SUPERSEDED, "generation reset settles older pending frames as superseded");
   assert((await nextCompletion).status === PRESENTATION_OUTCOME.PRESENTED, "new generation can present frame id one");
   oldRetained.resolve(outcomeRecord(PRESENTATION_OUTCOME.RETAINED, frame(1, 1), { groundDecalRevision: 3 }));
-  oldTerminal.resolve(outcomeRecord(PRESENTATION_OUTCOME.PRESENTED, frame(1, 1)));
+  oldTerminal.resolve(outcomeRecord(PRESENTATION_OUTCOME.SUPERSEDED, frame(1, 1)));
   await Promise.resolve();
   assert(published.length === 1 && published[0].generation === 2, "late old-generation completion cannot replace the visible scene");
+  assert(coordinator.diagnostics().retained === 0, "old-generation retention cannot acknowledge a decal revision");
+  assert(coordinator.diagnostics().superseded === 1, "the adapter outcome cannot supersede the old frame twice");
+  assert(coordinator.diagnostics().protocolErrors === 0, "invalidated promise channels settle without protocol errors");
 }
 
 {

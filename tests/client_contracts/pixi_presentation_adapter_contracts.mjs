@@ -222,7 +222,10 @@ const presentFailureFrame = assembler.assemble({ ...frameInputs, visualTimeMs: 5
 engine.failPresentNext = true;
 const framesBeforePresentFailure = engine._renderFrameCount;
 const presentFailure = adapter.render(presentFailureFrame);
-assert((await presentFailure.settled).status === PRESENTATION_OUTCOME.FAILED, "Pixi present failure is bounded to the current frame");
+const failedPresent = await presentFailure.settled;
+assert(failedPresent.status === PRESENTATION_OUTCOME.FAILED, "Pixi present failure is bounded to the current frame");
+assert(failedPresent.error.stack.includes("pixi_presentation_adapter_contracts.mjs"),
+  "Pixi present failure keeps the original bounded stack");
 assert((await presentFailure.retained)?.groundDecalRevision === 3, "a failed present still reports its already retained durable revision");
 assert(engine._renderFrameCount === framesBeforePresentFailure, "a failed present does not advance renderer readiness");
 assert(engine.renders.at(-1).options.reconciledGroundDecals.length === 1, "the failed present had already staged its persistent decal batch");
