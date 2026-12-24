@@ -180,5 +180,8 @@ fn prepare_does_the_map_analysis_that_the_first_decision_uses() {
         let used = std::ptr::from_ref(ai.static_map_context.current().unwrap());
         assert_eq!(used, prepared, "player {player} analyzed the map again");
     }
-    assert_eq!(mirrored, 1, "one of the two starts plays the mirrored frame");
+    assert_eq!(
+        mirrored, 1,
+        "one of the two starts plays the mirrored frame"
+    );
 }

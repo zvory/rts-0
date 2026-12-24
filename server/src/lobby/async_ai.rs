@@ -11,6 +11,7 @@ use rts_ai::{sdk::AiResourceTotals, AiAlivePolicy, AiController, AiThinkContext}
 use rts_rules::EntityKind;
 use rts_sim::game::{replay::ChatLogEntry, Game, SimCommand, WorkerRetreatObservation};
 
+use super::live_tick::live_ai_alive_policy;
 use super::projection::ai_observation_snapshot;
 use crate::protocol::{Snapshot, StartPayload};
 
@@ -241,7 +242,11 @@ fn run_worker(
                 think_start.elapsed()
             });
         // Coarse thread clocks can read zero; a processed observation always counts.
-        inbox.charge(u64::try_from(think_time.as_nanos()).unwrap_or(u64::MAX).max(1));
+        inbox.charge(
+            u64::try_from(think_time.as_nanos())
+                .unwrap_or(u64::MAX)
+                .max(1),
+        );
         if commands.is_empty() && chat.is_empty() {
             continue;
         }
@@ -263,12 +268,19 @@ impl AsyncAi {
     /// covers it; `observe` begins play at launch.
     pub(super) fn prepare(
         game: &Game,
-        policy: AiAlivePolicy,
-        controllers: Vec<AiController>,
+        match_player_count: usize,
+        bots: impl Iterator<Item = (u32, &'static str)>,
     ) -> io::Result<Option<Self>> {
+        let controllers: Vec<_> = bots
+            .map(|(id, profile_id)| {
+                let profile_id = rts_ai::resolve_live_profile_id_for_match(profile_id);
+                AiController::with_profile_id(id, profile_id)
+            })
+            .collect();
         if controllers.is_empty() {
             return Ok(None);
         }
+        let policy = live_ai_alive_policy(match_player_count, controllers.len());
         Self::start(game, controllers, policy).map(Some)
     }
 
@@ -302,8 +314,7 @@ impl AsyncAi {
     /// Whether the match should stay at tick zero this turn because a bot is still analyzing the
     /// map. Matches without a countdown need this; it gives up after `OPENING_THINK_CAP_TICKS`.
     pub(super) fn hold_opening(&mut self, tick: u32) -> bool {
-        let hold =
-            tick == 0 && self.opening_holds < OPENING_THINK_CAP_TICKS && !self.is_prepared();
+        let hold = tick == 0 && self.opening_holds < OPENING_THINK_CAP_TICKS && !self.is_prepared();
         self.opening_holds += u32::from(hold);
         hold
     }

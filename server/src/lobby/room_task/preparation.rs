@@ -3,12 +3,10 @@ use super::super::connection::send_or_log;
 use super::super::dev_replay::match_seed;
 use super::super::faction_validation::ai_seat_faction_id;
 use super::super::launch::{LaunchPrediction, LaunchRecipient, StartPayloadBuilder};
-use super::super::live_tick::live_ai_alive_policy;
 use super::super::projection::{observer_view_or_all, selection_from_observer_view, RecipientRole};
 use super::super::session_policy::SessionPhase;
 use super::super::snapshots::compact_snapshot_for_wire;
 use super::super::{normalize_start_team_id, PlayerInit};
-use super::helpers::live_ai_controllers;
 use super::types::PreparedLiveMatch;
 use super::RoomTask;
 use crate::protocol::{MatchPreparation, ServerMessage};
@@ -97,9 +95,8 @@ impl RoomTask {
 
         let game =
             Game::new_with_random_ai_profiles_and_map_metadata(&inits, seed, map, map_metadata);
-        let alive_policy = live_ai_alive_policy(inits.len(), self.ai_players.len());
-        let controllers = live_ai_controllers(&inits, &self.ai_players);
-        let async_ai = match AsyncAi::prepare(&game, alive_policy, controllers) {
+        let bots = self.ai_players.iter().map(|ai| (ai.id, ai.profile_id));
+        let async_ai = match AsyncAi::prepare(&game, inits.len(), bots) {
             Ok(ai) => ai,
             Err(error) => {
                 crate::log_warn!(room = %self.room, %error, "async AI worker startup failed");

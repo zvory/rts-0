@@ -176,7 +176,10 @@ fn match_waits_at_tick_zero_for_map_analysis_up_to_the_cap() {
     for _ in 0..OPENING_THINK_CAP_TICKS {
         assert!(ai.hold_opening(0));
     }
-    assert!(!ai.hold_opening(0), "a slow bot cannot hold the match longer");
+    assert!(
+        !ai.hold_opening(0),
+        "a slow bot cannot hold the match longer"
+    );
 
     let (_sender, mut ai) = manual_ai();
     ai.workers[0].inbox.prepared.store(true, Ordering::Release);
