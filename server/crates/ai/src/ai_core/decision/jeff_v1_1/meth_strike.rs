@@ -60,6 +60,8 @@ const COVERED_TILES: f32 = 7.5;
 /// The raid runs only to extractors at least this far from every chaser, else this far away.
 const RUN_CLEAR_TILES: f32 = 8.0;
 const RUN_TILES: f32 = 12.0;
+/// `raidsafe`: how far out the sneak looks for a group closing in behind a trickle.
+const SAFE_SEE_TILES: f32 = 14.0;
 /// `raidrear`: the far-side point behind the enemy Depot when no Steel is known there.
 const REAR_TILES: f32 = 6.0;
 const RAID_TICKS: u32 = config::TICK_HZ * 90;
@@ -619,7 +621,30 @@ pub(in crate::ai_core::decision) fn strike(
                         })
                     })
                     .collect();
-                if !near.is_empty() {
+                // `raidsafe` (testing): a trickle is not stopped for while a bigger group the squad
+                // loses to closes in (`SAFE_SEE_TILES`). On Wald des Todes as player 2 the sneak
+                // stopped for Pressure AI's new Riflemen one at a time while its four starters
+                // walked back, and died to all of them at once before the main.
+                let outrun = !super::off("raidsafe") && !near.is_empty() && {
+                    let closing: Vec<&AiEntitySummary> = fighters
+                        .iter()
+                        .copied()
+                        .filter(|enemy| {
+                            squad.iter().any(|unit| {
+                                dist2(enemy.x, enemy.y, unit.x, unit.y)
+                                    <= squared(SAFE_SEE_TILES * ts)
+                            })
+                        })
+                        .collect();
+                    closing.len() > near.len()
+                        && (armored(&closing)
+                            || fight_outcome(
+                                volley_side(&mut squad.iter()),
+                                volley_side(&mut closing.iter()),
+                            )
+                            .0 == 0)
+                };
+                if !near.is_empty() && !outrun {
                     fight(
                         actions,
                         intents,
