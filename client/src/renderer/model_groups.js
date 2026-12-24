@@ -3,10 +3,14 @@ import { updateModelPerspective } from "./model_perspective.js";
 import { VEHICLE_MODEL_SPAN } from "./model_lighting.js";
 import { DirectModels } from "./direct_models.js";
 
+const BUILDING_WARMUP_INTERVAL = 12;
+
 // Each family owns its lights, camera and animation data. Additional groups
 // bound joint palette sizes, not the number of units we can draw in a frame.
 export class ModelGroups {
-  constructor(Batches, T, scene, camera, size, merge) {
+  constructor(Batches, T, scene, camera, size, merge, pendingBuildingMaps) {
+    this.pendingBuildingMaps = pendingBuildingMaps;
+    this.nextBuildingWarmup = BUILDING_WARMUP_INTERVAL;
     this.lights = scene.children.filter(child => child.isLight);
     this.create = (isolated = false) => {
       const target = new T.Scene();
@@ -75,6 +79,15 @@ export class ModelGroups {
     // updated independently, even when the complete color tile is offscreen.
     if (instance.building && !shadow && buildingOutsideView(renderer, instance)) {
       if (!group.selfShadow) {
+        // Use the already reserved tile once to populate this page's geometry,
+        // materials and shader programs. Wait for the paint uploads and share
+        // one allowance across all pages, even when many buildings arrive.
+        if (renderer._renderFrameCount >= this.nextBuildingWarmup &&
+            this.pendingBuildingMaps?.size === 0 && !group.plans.has(instance.model.root)) {
+          this.nextBuildingWarmup = renderer._renderFrameCount + BUILDING_WARMUP_INTERVAL;
+          group.push(root, kind, instance, entrenched, shadow, articulated);
+          return;
+        }
         group.begin(instance, null);
         return;
       }
