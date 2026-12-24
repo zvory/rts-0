@@ -109,7 +109,6 @@ export function build(T, kind) {
     cyl(hull, black, x, y, z, 0.112, 0.33);
     cyl(hull, steel, x, y + 0.09, z, 0.13, 0.18);
     const whip = make(hull, x, y + 0.16, z);
-    whip.userData.excludeFromPicking = true;
     const tip = make(whip, 0, h / 2, 0);
     whips.push({ whip, tip });
     cyl(whip, 0x282c37, 0, h / 4, 0, 0.071, h / 2, "y", 8, 0.0575);

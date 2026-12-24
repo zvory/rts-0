@@ -220,6 +220,7 @@ fn vector_field_leaves_one_third_progress_and_stacked_fields_reverse_it() {
                     tick,
                     &smokes,
                     &runtime,
+                    None,
                 );
                 let unit = entities.get(id).unwrap();
                 let expected = center.0 + tick as f32 * speed * (1.0 - count as f32 * (2.0 / 3.0));

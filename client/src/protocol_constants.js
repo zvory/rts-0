@@ -173,6 +173,7 @@ export const KIND = Object.freeze({
   WORKER: "worker",
   GOLEM: "golem",
   RIFLEMAN: "rifleman",
+  BINOCULARS: "binoculars",
   PANZERFAUST: "panzerfaust",
   WARRIOR: "warrior",
   BOW_NOVICE: "bow_novice",
@@ -217,6 +218,7 @@ export const UNIT_KINDS = Object.freeze([
   KIND.WORKER,
   KIND.GOLEM,
   KIND.RIFLEMAN,
+  KIND.BINOCULARS,
   KIND.PANZERFAUST,
   KIND.WARRIOR,
   KIND.BOW_NOVICE,
@@ -258,8 +260,10 @@ export const BUILDING_KINDS = Object.freeze([
 ]);
 export const RESOURCE_KINDS = Object.freeze([KIND.STEEL, KIND.OIL]);
 
-export const isUnit = (k) => UNIT_KINDS.includes(k);
-export const isBuilding = (k) => BUILDING_KINDS.includes(k);
+const UNIT_KIND_SET = new Set(UNIT_KINDS);
+const BUILDING_KIND_SET = new Set(BUILDING_KINDS);
+export const isUnit = (k) => UNIT_KIND_SET.has(k);
+export const isBuilding = (k) => BUILDING_KIND_SET.has(k);
 export const isResource = (k) => RESOURCE_KINDS.includes(k);
 
 // --- Entity states (must match protocol::states) ---
@@ -389,7 +393,7 @@ export const MOVEMENT_PATH_DIAGNOSTICS = Object.freeze({
 // --- Compact snapshot wire schema (must match protocol.rs) ---
 export const PREDICTION_PROTOCOL_VERSION = 1;
 export const DEFAULT_FACTION_ID = "kriegsia";
-export const COMPACT_SNAPSHOT_VERSION = 80;
+export const COMPACT_SNAPSHOT_VERSION = 81;
 export const MAX_COMPACT_GROUND_DECALS = 64;
 export const SNAPSHOT_CODEC_VERSION = 1;
 export const SNAPSHOT_CODEC = Object.freeze({
@@ -405,6 +409,7 @@ export const KIND_CODE = Object.freeze({
   [KIND.WORKER]: 1,
   [KIND.GOLEM]: 22,
   [KIND.RIFLEMAN]: 2,
+  [KIND.BINOCULARS]: 43,
   [KIND.PANZERFAUST]: 24,
   [KIND.MACHINE_GUNNER]: 3,
   [KIND.ANTI_TANK_GUN]: 4,

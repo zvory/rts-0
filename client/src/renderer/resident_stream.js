@@ -36,6 +36,15 @@ export function heightFor(count, capacity) {
   return Math.min(rows, capacity);
 }
 
+// Three's instance colors are tightly packed, linear RGB floats.
+// The first setColorAt allocates the attribute; keep later writes on its array.
+export function writeColor(colors, row, color) {
+  const i = row * 3;
+  colors[i] = color.r;
+  colors[i+1] = color.g;
+  colors[i+2] = color.b;
+}
+
 export function sync(attribute, count) {
   if (!changed(attribute, attribute.array, count * attribute.itemSize)) return;
   if (attribute.dirtyEnd) {

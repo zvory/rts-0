@@ -13,7 +13,10 @@ pub const ENTRENCHMENT_TRENCH_RADIUS_TILES: f32 = 0.375;
 pub fn is_entrenchment_eligible_infantry(kind: EntityKind) -> bool {
     matches!(
         kind,
-        EntityKind::Rifleman | EntityKind::Panzerfaust | EntityKind::MachineGunner
+        EntityKind::Binoculars
+            | EntityKind::Rifleman
+            | EntityKind::Panzerfaust
+            | EntityKind::MachineGunner
     )
 }
 
@@ -25,6 +28,7 @@ mod tests {
     fn entrenchment_eligibility_names_only_combat_infantry() {
         let eligible = [
             EntityKind::Rifleman,
+            EntityKind::Binoculars,
             EntityKind::Panzerfaust,
             EntityKind::MachineGunner,
         ];

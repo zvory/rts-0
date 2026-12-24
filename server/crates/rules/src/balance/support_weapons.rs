@@ -3,6 +3,12 @@
 use super::TICK_HZ;
 use crate::EntityKind;
 
+pub const BINOCULARS_RANGE_TILES: u32 = 28;
+pub const BINOCULARS_NEAR_TILES: i32 = 3;
+pub const BINOCULARS_ARC_RAD: f32 = std::f32::consts::FRAC_PI_6;
+pub const BINOCULARS_TRANSITION_TICKS: u16 = TICK_HZ as u16;
+pub const BINOCULARS_STANDOFF_TILES: u32 = 6;
+
 pub const MACHINE_GUNNER_SETUP_TICKS: u16 = TICK_HZ as u16;
 pub const METHAMPHETAMINES_MACHINE_GUNNER_SETUP_TICKS: u16 = MACHINE_GUNNER_SETUP_TICKS / 2;
 pub const ANTI_TANK_GUN_SETUP_TICKS: u16 = 120;
@@ -69,6 +75,7 @@ pub const ARTILLERY_OUTER_MIN_DAMAGE: u32 = 20;
 
 pub const fn support_weapon_setup_ticks(kind: EntityKind) -> Option<u16> {
     match kind {
+        EntityKind::Binoculars => Some(BINOCULARS_TRANSITION_TICKS),
         EntityKind::MachineGunner => Some(MACHINE_GUNNER_SETUP_TICKS),
         EntityKind::AntiTankGun => Some(ANTI_TANK_GUN_SETUP_TICKS),
         EntityKind::Artillery => Some(ARTILLERY_SETUP_TICKS),
@@ -78,6 +85,7 @@ pub const fn support_weapon_setup_ticks(kind: EntityKind) -> Option<u16> {
 
 pub const fn support_weapon_teardown_ticks(kind: EntityKind) -> Option<u16> {
     match kind {
+        EntityKind::Binoculars => Some(BINOCULARS_TRANSITION_TICKS),
         EntityKind::MachineGunner => Some(MACHINE_GUNNER_SETUP_TICKS),
         EntityKind::AntiTankGun => Some(ANTI_TANK_GUN_TEARDOWN_TICKS),
         EntityKind::Artillery => Some(ARTILLERY_SETUP_TICKS),

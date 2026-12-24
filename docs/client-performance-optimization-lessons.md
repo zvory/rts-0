@@ -1084,6 +1084,51 @@ DPR 1, visual time 120000 ms and seed `six-saturated` differed at 4,141 of
 15,552,000 pixels (0.0266%). Mean absolute RGB error was 0.000854 on the
 0–255 scale. Animation timing and geometry were unchanged.
 
+## Late-game Eco AI replays at 4K
+
+Compare stock `c87cb7ca8` with renderer commit `2a3ad7045` on that
+revision. These are match replays, separate
+from [fixed-roster Hellhole](design/client-stress-tests.md). Headless Chrome
+on an M5 Pro ran 12-minute recordings at 1×, 1920 × 1080 CSS pixels, DPR 2.
+Afrika used four Eco AIs, player 1 vision and the mean position of that
+player’s tanks at maximum zoom-out (0.679×). The Classic control used
+all-player vision at 0.60×. Compare builds within each row.
+
+The table gives uncapped render-worker throughput and p95 frame intervals
+during minutes 8–12 of one uninterrupted run per build. The final column
+shows the share of candidate intervals exceeding the 120 FPS budget of 8.33 ms.
+
+| Replay | FPS, stock → candidate | p95 ms, stock → candidate | Over budget |
+| --- | ---: | ---: | ---: |
+| Afrika 2v2, seed 7 | 61.6 → 111.3 | 22.7 → 13.3 | 55.4% |
+| Afrika 2v2, seed 19 | 71.9 → 121.5 | 19.4 → 12.4 | 38.2% |
+| Classic 1v1, seed 7 | 92.9 → 145.8 | 14.6 → 9.3 | 13.8% |
+
+Reversing run order on Afrika seed 7 reproduced 61.8 → 110.6 FPS.
+Late gaps over 33.3 ms fell from 249 to nine in the first pair. Early
+pacing regressed on one measure. In the first four minutes, intervals
+over 8.33 ms rose from 0.34% to 2.36%. All 174 deterministic 4K frame
+comparisons matched exactly.
+
+On the busy seed 7 stretch around 9:44–10:35, overlapping host and worker
+preparation and clipping tank tracks alone reached about 65 FPS. The
+broader build also batched model work, reused building textures, skipped
+redundant scene updates and limited GPU backlog. Two runs per build
+in stock, candidate, candidate, stock order with per-frame WebGL fences
+confirmed 49.8 → 89.4 GPU completions/s. This excludes display scanout
+and input latency. Both builds logged duplicate cancellation errors on
+the initial seek in short tests. Uninterrupted runs were clean.
+
+**Profile both population and motion.** In a fixed view with identical
+on-screen entity IDs (76 on average), switching vision raised the active
+population from 449 to 646 and cut throughput from 108 to 91 FPS. Fog
+also changed, so this does not isolate the cost of off-camera entities.
+Panning continuously with nearly unchanged on-screen counts cost another
+1.6–1.8 ms per frame in separate tests. Check Pixi transforms and click
+outline projection while preserving off-camera shadows and picking.
+The custom trench batch saved only 0.11–0.12 ms in submission and depends
+on Pixi 8.19 internals. Recheck its value when upgrading Pixi.
+
 ## Do not repeat these mistakes
 
 - Do not treat full SVG source parts or bindings as live PNG-route work.

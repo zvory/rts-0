@@ -25,19 +25,19 @@ const state = {
 const gridEntries = productionGridEntries(state, {
   getActiveProfile: () => ({ mode: "grid" }),
 });
-assert(gridEntries.length === 9 && gridEntries.every((entry) => entry.unit !== KIND.ARTILLERY), "global Auto-Build hides Artillery");
+assert(gridEntries.length === 10 && gridEntries.at(-1).unit === KIND.BINOCULARS && gridEntries.every((entry) => entry.unit !== KIND.ARTILLERY), "global Auto-Build hides Artillery");
 assertDeepEqual(
   gridEntries.map((entry) => entry.hotkey),
-  ["Q", "W", "E", "A", "S", "Z", "X", "C", ""],
+  ["Q", "W", "E", "A", "S", "Z", "X", "C", "", ""],
   "global Auto-Build grid uses the complete command-card keyboard grid and leaves overflow clickable",
 );
 const rifleman = gridEntries.find((entry) => entry.unit === KIND.RIFLEMAN);
-const directCodes = new Map(gridEntries.map((entry, index) => [entry.commandId, `Key${"ABCDEFGHI"[index]}`]));
+const directCodes = new Map(gridEntries.map((entry, index) => [entry.commandId, `Key${"ABCDEFGHIJ"[index]}`]));
 const directEntries = productionGridEntries(state, {
   getActiveProfile: () => ({ mode: "direct" }),
   hotkeyCodeForCommand: (commandId) => directCodes.get(commandId) || "",
 });
-assertDeepEqual(directEntries.map((entry) => entry.hotkey), [..."ABCDEFGHI"],
+assertDeepEqual(directEntries.map((entry) => entry.hotkey), [..."ABCDEFGHIJ"],
   "hidden Artillery's missing binding does not force valid direct bindings back to grid");
 assertDeepEqual(directEntries.map((entry) => entry.slotIndex), gridEntries.map((entry) => entry.slotIndex),
   "direct bindings preserve the same empty Artillery grid position");
@@ -60,7 +60,7 @@ const conflictingClassicEntries = productionGridEntries(state, {
 });
 assertDeepEqual(
   conflictingClassicEntries.map((entry) => entry.hotkey),
-  ["Q", "W", "E", "A", "S", "Z", "X", "C", ""],
+  ["Q", "W", "E", "A", "S", "Z", "X", "C", "", ""],
   "conflicting classic bindings fall back to the deterministic grid",
 );
 
@@ -93,5 +93,5 @@ assertDeepEqual(
   "global Auto-Build derives producer kinds and trainables from the local faction catalog",
 );
 
-assertDeepEqual(gridEntries.map((entry) => entry.slotIndex), [0, 1, 2, 3, 4, 6, 7, 8, 9],
+assertDeepEqual(gridEntries.map((entry) => entry.slotIndex), [0, 1, 2, 3, 4, 6, 7, 8, 9, 10],
   "Auto-Build preserves original grid positions and leaves the artillery slot empty");

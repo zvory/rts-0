@@ -43,7 +43,11 @@ pub(crate) fn death_system(
             owner: e.owner,
             x: e.pos_x(),
             y: e.pos_y(),
-            sight_tiles: e.sight_tiles(),
+            sight_tiles: if e.kind == EntityKind::Binoculars {
+                0
+            } else {
+                e.sight_tiles()
+            },
             kind: e.kind,
             facing: e.facing(),
             weapon_facing: e.weapon_facing(),

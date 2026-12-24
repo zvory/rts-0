@@ -10,7 +10,7 @@ import { modelScale } from "../../client/src/renderer/lab_model_render.js";
 import { FACTION_CATALOGS } from "../../client/src/config/factions.js";
 
 for (const kind of FACTION_CATALOGS.kriegsia.units) {
-  const infantry = [KIND.RIFLEMAN, KIND.MACHINE_GUNNER, KIND.PANZERFAUST].includes(kind);
+  const infantry = [KIND.BINOCULARS, KIND.RIFLEMAN, KIND.MACHINE_GUNNER, KIND.PANZERFAUST].includes(kind);
   if (!infantry) assert.ok(modelScale[kind] > 0, kind + " has a calibrated stage");
 }
 

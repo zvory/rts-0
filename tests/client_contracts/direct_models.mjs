@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import * as T from "../../client/assets/experiments/rifleman-live-3d/three/three.module.js";
-import { MODEL_BATCH_CAPACITY } from "../../client/src/renderer/model_batches.js";
+import { MODEL_BATCH_CAPACITY, ModelBatches } from "../../client/src/renderer/model_batches.js";
 import { buildingOutsideView } from "../../client/src/renderer/upright_building_sprite.js";
 import { ModelGroups } from "../../client/src/renderer/model_groups.js";
 
@@ -27,6 +27,32 @@ class Batch {
   reset() { this.targets.length = 0; }
   destroy() { this.destroyed = true; }
 }
+// Both regular and isolated pages track the sun without traversing the meshes.
+{
+  const scene = new T.Scene();
+  const sun = new T.DirectionalLight();
+  scene.add(sun, new T.HemisphereLight());
+  const family = new ModelGroups(Batch, T, scene, null, 192);
+  const pages = [family.create(), family.create(true)];
+  for (const page of pages) {
+    assert.equal(page.scene.matrixWorldAutoUpdate, false);
+    const lightLayers = page.scene.children[0].shadow.camera.layers;
+    assert.ok(lightLayers.isEnabled(0) && lightLayers.isEnabled(1));
+    const mesh = new T.InstancedMesh(new T.BoxGeometry(), new T.MeshBasicMaterial(), 1);
+    page.scene.add(mesh);
+    for (const x of [23, -71, 0]) {
+      sun.position.set(x, 45, -x);
+      sun.castShadow = x > 0;
+      family.start(page);
+      const before = page.scene.children.map(node => node.matrixWorld.clone());
+      assert.equal(page.scene.children[0].castShadow, sun.castShadow);
+      assert.ok(new T.Vector3().setFromMatrixPosition(before[0]).equals(sun.position));
+      page.scene.updateMatrixWorld();
+      assert.deepEqual(page.scene.children.map(node => node.matrixWorld), before);
+    }
+  }
+}
+
 // Offscreen color work can be omitted only if the next unit keeps its atlas slot.
 for (const tilt of [0, 35, 45]) {
   const units = new Container();
@@ -78,6 +104,49 @@ for (const tilt of [0, 35, 45]) {
     assert.equal(submitted.length, 6, "keep fallback body when projection crosses the horizon");
   }
   family.destroy();
+}
+
+// A hidden rig may warm through its reserved slot once per page. Real color
+// batches must receive current poses immediately if a jump outruns warmup.
+{
+  const units = new Container();
+  const renderer = {
+    layers: { units }, app: { renderer: { screen: { width: 800, height: 600 }, resolution: 1 } },
+    world: { x: 0, y: 0, scale: { x: 1 } }, _directModels: { groups: [] },
+  };
+  const paint = new Set(["roof"]);
+  const family = new ModelGroups(ModelBatches, T, new T.Scene(), new T.OrthographicCamera(), 192, null, paint);
+  const bodies = ["barracks", "factory", "depot"].map(kind => {
+    const container = new Container(units);
+    container.x = -500;
+    container.y = 200;
+    const root = new T.Mesh(new T.BoxGeometry(), new T.MeshBasicMaterial());
+    return { kind, model: { root }, container, modelAnchor: .5, modelSize: 192, building: true };
+  });
+  function draw(frame) {
+    family.reset();
+    renderer._directModels.groups.length = 0;
+    renderer._renderFrameCount = frame;
+    for (const body of bodies) family.push(renderer, body.model.root, body.kind, body);
+    assert.deepEqual(family.groups.flatMap(group => group.targets), bodies);
+    return family.groups.flatMap(group => group.active.map(batch => batch.directSlots[0]));
+  }
+  assert.deepEqual(draw(0), []);
+  family.groups[0].capacity = 2;
+  assert.deepEqual(draw(12), [], "do not force queued paint uploads");
+  paint.clear();
+  assert.deepEqual(draw(13), [0], "only one cold rig across regular and overflow pages");
+  assert.deepEqual(draw(14), []);
+  assert.deepEqual(draw(25), [1], "skip the resident rig without spending the allowance");
+  bodies[2].container.x = 400;
+  assert.deepEqual(draw(26), [0], "visible overflow tile need not wait");
+  bodies[2].container.x = -500;
+  assert.deepEqual(draw(37), [], "all plans resident");
+  family.destroy();
+  for (const { model: { root } } of bodies) {
+    root.material.dispose();
+    root.geometry.dispose();
+  }
 }
 
 const previous = globalThis.PIXI;
@@ -167,6 +236,7 @@ try {
   Object.assign(body.sprite, { x: 0, y: 0, anchor: { x: .5, y: .5, set() {} }, scale: { x: 1, y: 1, set() {} } });
   PIXI.PerspectiveMesh = class { setCorners(...points) { this.points = points; } };
   renderer.app.renderer.screen = { width: 1200, height: 800 };
+  renderer.app.renderer.resolution = 2;
   renderer.world = { scale: { x: 1 }, x: 0, y: 0 };
   renderer._mapTiltDegrees = 35;
   const queue = () => {
@@ -183,6 +253,25 @@ try {
   assert.equal(body.uprightMesh.visible, true);
   direct.prepare();
   assert.equal(body.uprightMesh.points, points);
+  body.container.x = -1800;
+  queue();
+  direct.prepare();
+  assert.equal(body.sprite.visible, false, "fully offsheet bodies never expose the flat fallback");
+  assert.equal(body.uprightMesh.visible, false);
+  assert.equal(body.uprightMesh.points, points, "skip offsheet 8×8 grid updates");
+  assert.equal(family.groups[0].targets[0], body, "preserve the body's page slot");
+  body.container.x = 600;
+  queue();
+  direct.prepare();
+  assert.equal(body.uprightMesh.visible, true, "restore an unchanged cached mesh on re-entry");
+  assert.equal(body.uprightMesh.points, points);
+  body.container.x = -1800;
+  body.sprite.filters = [{}];
+  queue();
+  direct.prepare();
+  assert.equal(body.uprightMesh.visible, true, "filters can expand a body beyond its corners");
+  body.sprite.filters = null;
+  body.container.x = 600;
   body.container.y = 5000;
   queue();
   direct.prepare();

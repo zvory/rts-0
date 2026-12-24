@@ -37,6 +37,8 @@ export function combineBuildingParts(T, parent) {
     }
     geometry.setIndex(indices);
     const mesh = new T.Mesh(geometry, material);
+    // Positions are baked. Only the parent pivot moves or changes visibility.
+    mesh.userData.buildingPivot = true;
     mesh.castShadow = mesh.receiveShadow = true;
     parent.add(mesh);
   }

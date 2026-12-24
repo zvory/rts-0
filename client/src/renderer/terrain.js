@@ -508,13 +508,21 @@ export function buildStaticMap(map, {
     x: Number(tile?.x),
     y: Number(tile?.y),
   }));
+  // Keep sparse numeric rows so moving units can query directly without
+  // formatting coordinate strings or aliasing off-map tiles onto another row.
+  const rows = new Map();
+  for (const { x, y } of concealmentTiles) {
+    let row = rows.get(y);
+    if (!row) rows.set(y, row = new Set());
+    row.add(x);
+  }
   this._map = {
     width: map.width,
     height: map.height,
     tileSize: map.tileSize,
     terrain: Array.from(map.terrain || []),
     concealmentTiles,
-    _concealmentTileKeys: new Set(concealmentTiles.map((tile) => `${tile.x},${tile.y}`)),
+    _concealmentRows: rows,
     elevation: Array.from(map.elevation || new Uint8Array(map.width * map.height)),
     ...rendererMapLighting(map),
   };

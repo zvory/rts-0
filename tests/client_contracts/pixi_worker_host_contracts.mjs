@@ -28,14 +28,19 @@ async function requiredModelFailureContract() {
 }
 
 async function queueAndLifecycleContracts() {
-  const fixture = createFixture({ gpuShadowTiming: true });
+  let lowGraphics = false;
+  const fixture = createFixture({ gpuShadowTiming: true, lowGraphics: () => lowGraphics });
   const { adapter, worker, canvas, root, assembler } = fixture;
   const frame1 = assemble(assembler, 1);
   const frame2 = assemble(assembler, 2);
   const frame3 = assemble(assembler, 3);
   const first = adapter.render(frame1);
+  lowGraphics = true;
   const second = adapter.render(frame2);
   const third = adapter.render(frame3);
+  assert(worker.frameMessages()[0].payload.lowGraphics === false &&
+    worker.frameMessages()[1].payload.lowGraphics === true,
+    "graphics changes follow the next dispatched frame without mutating an in-flight frame");
 
   const fourth = adapter.render(assemble(assembler, 4));
   assert((await third.settled).status === PRESENTATION_OUTCOME.SUPERSEDED,
@@ -207,7 +212,7 @@ async function pipelineContracts() {
   await b;
   assert(sent() === "1,2,4", "the freshest job is posted once both predecessors drain");
   const discarded = submit(4);
-  assert(sent() === "1,2,4", "live dispatch stays serial until caught up");
+  assert(sent() === "1,2,4", "without completion timestamps a burst still drains serially");
   adapter.enterFixedCapture();
   assert((await discarded).status === PRESENTATION_OUTCOME.SUPERSEDED, "capture discards unsent live work");
   const capture = submit(5);
@@ -223,6 +228,49 @@ async function pipelineContracts() {
   adapter.destroy();
   assert((await Promise.all(last)).every(x => x.status === PRESENTATION_OUTCOME.DESTROYED),
     "teardown settles both posted jobs and the unsent job");
+}
+
+async function sustainedPipelineContracts() {
+  const savedPerformance = globalThis.performance;
+  let now = 0;
+  globalThis.performance = { timeOrigin: 1000, now: () => now };
+  try {
+    for (const cost of [4, 10]) {
+      const { adapter, worker, assembler } = createFixture();
+      const frames = Array.from({ length: 7 }, (_, i) => assemble(assembler, i + 1));
+      const submit = i => adapter.render(frames[i]).settled;
+      const sent = () => worker.frameMessages().map(m => m.payload.frame.frameId).join(",");
+      const first = submit(0), second = submit(1), waiting = submit(2);
+      now += cost;
+      const completed = now;
+      now += 1; // Acknowledgement arrives after the worker started the second frame.
+      worker.present(frames[0], { presentedAtMs: 1000 + completed, workerUpdateMs: cost - 1 });
+      await first;
+      now = completed + cost - Math.min(3, cost / 2) - 0.1;
+      const newer = submit(3);
+      assert((await waiting).status === PRESENTATION_OUTCOME.SUPERSEDED && sent() === "1,2",
+        "input remains replaceable early in the next worker frame");
+      now += 0.2;
+      const latest = submit(4);
+      assert((await newer).status === PRESENTATION_OUTCOME.SUPERSEDED && sent() === "1,2,5",
+        "a fresh submission reaches the worker shortly before expected completion");
+      const queued = submit(5);
+      now = completed + cost;
+      worker.present(frames[1], { presentedAtMs: 1000 + now, workerUpdateMs: cost - 1 });
+      await second;
+      assert(sent() === "1,2,5", "an acknowledgement never posts the waiting job as a second frame");
+      now += cost;
+      worker.present(frames[4], { presentedAtMs: 1000 + now, workerUpdateMs: cost - 1 });
+      await latest;
+      assert(sent() === "1,2,5,6", "the latest pending job still proceeds without new input");
+      const early = submit(6);
+      assert(sent() === "1,2,5,6", "the new estimate also guards a just-dispatched pending job");
+      adapter.destroy();
+      await Promise.all([queued, early]);
+    }
+  } finally {
+    restoreGlobal("performance", savedPerformance);
+  }
 }
 
 async function generationAndFatalContracts() {
@@ -535,7 +583,7 @@ async function lazyDiagnosticsContracts() {
   }
 }
 
-function createFixture({ surface = "match", gpuShadowTiming = false } = {}) {
+function createFixture({ surface = "match", gpuShadowTiming = false, lowGraphics } = {}) {
   const map = { width: 2, height: 2, tileSize: 32, terrain: [0, 1, 2, 3], resources: [] };
   const assembler = new PresentationFrameAssembler({ map });
   const worker = new FakeWorker();
@@ -567,6 +615,7 @@ function createFixture({ surface = "match", gpuShadowTiming = false } = {}) {
       weaponRecoil: (id, kind, now, weaponKind) => weaponKind === "tank_coax" ? 0.4 : 0.7,
       weaponRecoilPhase: (id, kind, now, weaponKind) => weaponKind === "tank_coax" ? 0.6 : 0.2 }),
     staticMap: () => assembler.staticMap,
+    lowGraphics,
     renderIncident: (incident) => incidents.push(incident),
   }, { surface, gpuShadowTiming });
   return { adapter, worker, canvas, root, assembler, map, incidents };
@@ -644,6 +693,7 @@ try {
   await requiredModelFailureContract();
   await queueAndLifecycleContracts();
   await pipelineContracts();
+  await sustainedPipelineContracts();
   await captureBarrierContracts();
   await largeSurfaceContracts();
   await independentTankRecoilContracts();

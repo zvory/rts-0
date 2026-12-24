@@ -1,6 +1,7 @@
 use super::{config, Entity, EntityKind, LineOfSight, Map};
 use crate::game::services::occupancy::building_footprint;
 use crate::rules::terrain::elevation_sight_bonus_tiles;
+use rts_rules::math::GameplayMath as _;
 
 pub(super) trait SightRays {
     fn clear(&mut self, ray: usize, index: usize, check: impl FnOnce() -> bool) -> bool;
@@ -61,6 +62,7 @@ pub(super) fn stamp_sight_source(
             e.pos_y(),
             sight_tiles,
             los,
+            e.binocular_bearing(),
             rays,
         );
     }
@@ -134,7 +136,17 @@ pub(super) fn stamp_sight_at(
     sight_tiles: u32,
     los: &LineOfSight<'_>,
 ) {
-    stamp_sight_at_with(grid, width, height, x, y, sight_tiles, los, &mut FreshRays);
+    stamp_sight_at_with(
+        grid,
+        width,
+        height,
+        x,
+        y,
+        sight_tiles,
+        los,
+        None,
+        &mut FreshRays,
+    );
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -146,8 +158,16 @@ fn stamp_sight_at_with(
     y: f32,
     sight_tiles: u32,
     los: &LineOfSight<'_>,
+    bearing: Option<f32>,
     rays: &mut impl SightRays,
 ) {
+    let forward = bearing.map(|a| {
+        (
+            a.det_cos(),
+            a.det_sin(),
+            (config::BINOCULARS_ARC_RAD * 0.5).det_cos(),
+        )
+    });
     let r = sight_tiles as i32;
     if r <= 0 {
         return;
@@ -162,6 +182,15 @@ fn stamp_sight_at_with(
         for dx in -r..=r {
             if dx * dx + dy * dy > r2 {
                 continue;
+            }
+            if let Some((fx, fy, limit)) = forward {
+                let d2 = dx * dx + dy * dy;
+                let dot = fx * dx as f32 + fy * dy as f32;
+                if d2 > config::BINOCULARS_NEAR_TILES.pow(2)
+                    && (dot <= 0.0 || dot * dot < limit * limit * d2 as f32)
+                {
+                    continue;
+                }
             }
             let tx = cx + dx;
             let ty = cy + dy;

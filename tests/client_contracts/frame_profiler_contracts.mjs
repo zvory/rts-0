@@ -50,6 +50,11 @@ export function runFrameProfilerContracts() {
     const defaultIds = defaultClientPerfWorkloads(workloads).map((workload) => workload.id);
     assert(defaultIds.includes("fixed-roster-hellhole-stream"), "client-only Hellhole remains in the default renderer workload set");
     const stream = workloads.find((workload) => workload.id === "fixed-roster-hellhole-stream");
+    assert(stream.setup.cameraMode === "mixed" && workloads.filter((w) => w.setup?.cameraMode).length === 1,
+      "only the canonical Hellhole recording runs the mixed camera by default");
+    assert(buildClientPerfWorkloads({ RTS_CLIENT_PERF_STATIONARY: "1" })
+      .find((w) => w.id === stream.id).setup.cameraMode === "stationary",
+      "the same recording supports a stationary camera control");
     assert(
       stream?.setup?.snapshotStreamPlayerId === 1
         && stream?.setup?.snapshotStreamSpectator === false

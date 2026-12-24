@@ -26,6 +26,7 @@ app.settings?.setContext({
         }),
         onToggle: () => app.setUnitRangesEnabled(!app.unitRangesEnabled),
       },
+      lowGraphics: app.lowGraphics,
       healthBars: {
         state: () => ({
           enabled: app.healthBarsAlwaysEnabled,

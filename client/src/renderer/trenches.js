@@ -68,14 +68,14 @@ export class TrenchDecalLayer {
     return true;
   }
 
-  drawSnapshot(trenches, { tileSize = 32, excludedIds = null } = {}) {
+  drawSnapshot(trenches, { tileSize = 32, excludedIds = null, rows = null } = {}) {
     if (!this.ctx || !this.canvas) return 0;
     if (trenches === this.sourceRef && tileSize === this.sourceTileSize && excludedIds === this.excludedIds) {
       this.recordDiagnostic?.("renderer.trenches.visible", this.visibleCount + (excludedIds?.size ?? 0));
       return this.visibleCount;
     }
 
-    const normalized = normalizedTrenches(trenches, tileSize).filter(trench => !excludedIds?.has(trench.id));
+    const normalized = (rows ?? normalizedTrenches(trenches, tileSize)).filter(trench => !excludedIds?.has(trench.id));
     const signature = trenchSnapshotSignature(normalized);
     this.sourceRef = trenches;
     this.sourceTileSize = tileSize;
@@ -159,7 +159,8 @@ export function _drawTrenches(state) {
   }
   const map = this._map ?? state?.map;
   const excludedIds = this._trenchSprites?.draw(state?.trenches, map, tileSize);
-  return layer.drawSnapshot(state?.trenches, { tileSize, excludedIds }) + (excludedIds?.size ?? 0);
+  const rows = this._trenchSprites?.normalized;
+  return layer.drawSnapshot(state?.trenches, { tileSize, excludedIds, rows }) + (excludedIds?.size ?? 0);
 }
 
 export function trenchDiagnostics() {
@@ -178,8 +179,7 @@ export function trenchDiagnostics() {
 
 export function _drawOccupiedTrenches(entities, state) {
   const tileSize = (this._map && this._map.tileSize) || state?.map?.tileSize || 32;
-  const trenches = normalizedTrenches(state?.trenches, tileSize);
-  const trenchById = new Map(trenches.map((trench) => [trench.id, trench]));
+  let trenchById;
   let drawn = 0;
   const sprites = this._trenchSprites;
   sprites?.beginOccupants();
@@ -191,6 +191,12 @@ export function _drawOccupiedTrenches(entities, state) {
     if (sprites?.drawOccupant(trenchId, entity, lowerShadow)) {
       drawn += 1;
       continue;
+    }
+    // Only occupied procedural trenches need a separate lookup. Sprite
+    // occupants already found their current entry above.
+    if (!trenchById) {
+      const rows = normalizedTrenches(state?.trenches, tileSize);
+      trenchById = new Map(rows.map(t => [t.id, t]));
     }
     const trench = trenchById.get(trenchId);
     if (!trench) continue;

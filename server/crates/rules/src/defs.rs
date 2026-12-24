@@ -73,6 +73,7 @@ const BARRACKS_UNITS: &[EntityKind] = &[
     EntityKind::Rifleman,
     EntityKind::MachineGunner,
     EntityKind::Panzerfaust,
+    EntityKind::Binoculars,
 ];
 const STEELWORKS_UNITS: &[EntityKind] = &[
     EntityKind::MortarTeam,
@@ -242,6 +243,26 @@ pub const UNITS: &[UnitDef] = &[
             ..NOVICE_DEF.stats
         },
         ..NOVICE_DEF
+    },
+    UnitDef {
+        kind: EntityKind::Binoculars,
+        stats: balance::UnitStats {
+            hp: 45,
+            dmg: 0,
+            range_tiles: 0.0,
+            cooldown: 0,
+            speed: 1.6,
+            sight_tiles: 14,
+            cost_steel: 50,
+            cost_oil: 50,
+            supply: 1,
+            build_ticks: 300,
+            radius: 9.9,
+        },
+        armor_class: ArmorClass::Small,
+        weapon: WeaponClass::None,
+        trained_at: Some(EntityKind::Barracks),
+        train_requirement: TechRequirement::All(TRAINING_CENTRE_REQUIRED),
     },
     UnitDef {
         kind: EntityKind::Rifleman,
@@ -962,6 +983,7 @@ mod tests {
                 EntityKind::WindAdept,
                 EntityKind::WarAdept,
                 EntityKind::MagicAdept,
+                EntityKind::Binoculars,
                 EntityKind::Rifleman,
                 EntityKind::Panzerfaust,
                 EntityKind::MachineGunner,

@@ -343,6 +343,14 @@ fn ready_for_next_order(
     smokes: &SmokeCloudStore,
     e: &Entity,
 ) -> bool {
+    if e.kind == EntityKind::Binoculars
+        && !matches!(
+            e.weapon_setup(),
+            crate::game::entity::WeaponSetup::Packed | crate::game::entity::WeaponSetup::Deployed
+        )
+    {
+        return false;
+    }
     if !e.is_unit()
         || e.kind == EntityKind::ScoutPlane
         || e.movement

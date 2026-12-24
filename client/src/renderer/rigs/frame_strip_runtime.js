@@ -23,7 +23,7 @@ import { infantryFrameAlignmentY, infantryGroundShadowAlignmentY, infantryGround
 export function infantryModelFor(renderer, entity) {
   if (entity.kind === KIND.PANZERFAUST || (entity.kind === KIND.RIFLEMAN && entity.panzerfaustLoaded))
     return renderer._panzerfaust3dExperiment;
-  if (entity.kind === KIND.RIFLEMAN || entity.kind === KIND.MACHINE_GUNNER)
+  if (entity.kind === KIND.BINOCULARS || entity.kind === KIND.RIFLEMAN || entity.kind === KIND.MACHINE_GUNNER)
     return renderer._rifleman3dExperiment;
   return null;
 }

@@ -93,6 +93,8 @@ assert.equal(preparation.source, world); assert.equal(preparation.battlefield, w
 assert.equal(world.presentationAssembler.staticMap.revision, frames.at(-1).staticMapRevision);
 assert(battlefieldMatches(world, { ...start, t: 'start' }, options), 'nested untagged start and normal start share identity');
 assert(!battlefieldMatches(world, { ...start, matchRunId: 'other' }, options));
+assert(!battlefieldMatches(world, start, { lowGraphics: { enabled: true } }),
+  "a countdown frame with different shadow and AA settings cannot be adopted");
 assert(!battlefieldMatches(world, start, { unitRangesEnabled: false }));
 const viewport = { clientWidth: 640, clientHeight: 480 };
 assert.equal(claimCountdownBattlefield(preparation, start, options, viewport), world);

@@ -104,7 +104,7 @@ replays, Lab sessions, and the Map Editor retain their wider overview ranges.
 
 Matches and Lab require live Three.js models for the Worker, Tank, Scout Car,
 Command Car, Scout Plane, Anti-Tank Gun, Mortar, Artillery, Rocket Launcher, Rifleman,
-Machine Gunner and Panzerfaust, plus the Sword Disciple, Bow Novice, Wind Adept,
+Binoculars, Machine Gunner and Panzerfaust, plus the Sword Disciple, Bow Novice, Wind Adept,
 Magic Adept and War Adept. Masters retain their sprites.
 The Map Editor skips unit models, unit textures and building atlases. In matches and Lab,
 the worker loads every model family before reporting readiness. A failed model import or
@@ -113,7 +113,13 @@ still supplies anchors for bars and weapon effects. The three Master strips are 
 unit sprites in the startup texture queue. Explicit visual review profiles can request
 their own textures.
 
-In matches and Lab, render each 3D body to an antialiased square with one
+Low Graphics disables multisampling on model pages and isolated model textures.
+It disables the projected cast-shadow pass and associated model self-shadowing.
+Switching modes replaces the model targets and shadow layer before drawing the
+next submitted frame. Model scale, sampling density, lighting, fog, terrain
+materials and animation cadence stay unchanged.
+
+By default, in matches and Lab, render each 3D body to an antialiased square with one
 sample per world pixel, rounded to the nearest whole texture dimension.
 Use the orthographic model span times the body's display scale, including
 the 0.85 trench, 1.2 mortar and 0.75 artillery multipliers. The resulting
@@ -181,7 +187,7 @@ land. The tripod keeps its planted heading while the gun and gunner rotate
 around the cradle. Turning alternates small knee bends and foot lifts by angular
 travel. Feet settle at rest, independently of recoil. Three additional rows in
 the clip texture hold the planted and raised-foot poses. Body, legs and tripod
-use separate transforms for rendering, picking and shadows. Teardown releases
+use separate transforms for rendering and shadows. Teardown releases
 the tripod heading after the pads lift and reverses the step.
 Standing Sword Disciples and Bow Novices match the Rifleman from sole to crown.
 Wind, Magic and War Adepts stand approximately 25%, 35% and 50% taller respectively.
@@ -234,6 +240,16 @@ below, more armor, a fender or an antenna tip comes off and the truck wheel
 tilts further. The four motorized vehicles use four pooled smoke puffs at
 55% and five at 25%. Each shared rig restores transforms and visibility for
 the next instance. Damage has no effect on sight, movement or firing.
+
+Pixi 8.19 submits adjacent trench bases through one container per run.
+Each retains its own projected 3×3 geometry, texture, position and draw order.
+Visibility or membership changes rebuild the run. Occupied lips remain
+separate meshes sorted among units. Other versions retain individual meshes.
+The sprite and procedural layers share normalized rows for the current snapshot.
+On a new snapshot, the renderer checks each eligible sprite against its existing
+entry before reusing the exclusion set. Equal radii share offsets within a camera
+projection. Each visible base still projects at its own anchor and supplies the
+matching corners to its occupied lip.
 
 On Pixi 8.19 the smoke layer submits exhaust, engine damage and launch puffs
 as native sprite quads. Each run covers adjacent pool slots. A new effect
@@ -303,7 +319,7 @@ At load time each infantry rig samples its authored tracks at roughly 480 Hz,
 including separate launcher windup and release poses. The shader interpolates
 adjacent rigid transforms at the current animation time, then applies facing
 and camera projection. Launcher tube, warhead and muzzle flash visibility are
-independent. Feet, muzzle, selection outlines and terrain casters read from
+independent. Feet, muzzle and terrain casters read from
 the same CPU arrays that back the textures. Interpolation can shift edge
 pixels slightly. No animation updates are skipped.
 Entrenched Riflemen, Machine Gunners and Panzerfaust troops use distinct shader
@@ -317,8 +333,8 @@ the terrain shadow mask at every sun angle. The Tiger uses a dedicated
 564-triangle caster for terrain and flash masks. The wheel and
 shoe assemblies use two rounded belts. Hull, turret and barrel casters attach
 to their original joints, retaining suspension and recoil. Small details such as
-the pintle gun, grille slats and wheel hubs are omitted from the mask. Body shading,
-self-shadowing and picking retain full geometry. Mask compilation welds
+the pintle gun, grille slats and wheel hubs are omitted from the mask. Body shading
+and self-shadowing retain full geometry. Mask compilation welds
 coincident positions within each source mesh and joint. The Pixi terrain pass
 batches casters by rig and projects onto the same terrain as sprite shadows.
 Riflemen, Machine Gunners and Panzerfaust troops share one immutable clip
@@ -330,8 +346,9 @@ units each. Overflow uses another palette in the same frame. Visible tracks reta
 submit posed transforms per part, including nested instances. The terrain
 layer releases its batches and textures on map replacement and teardown.
 The mask excludes muzzle flashes, below-soil fragments, outlines and shot reveals.
-Only vehicle self-shading uses a separate directional shadow map, limited to displacement per
-unit height of at most 1.05 on each axis to prevent shadows crossing tiles.
+Vehicle and building pages use a separate directional map for self-shading when the sun
+displaces shadows at most 1.05 units per unit of height on each axis. This limits
+geometric reach. MSAA edge samples can still read another tile’s depth.
 Master sprites and explicit Lab strips retain their authored shadow volumes.
 
 Compact impacts project nearby casters away from
@@ -344,11 +361,21 @@ invalidates the terrain horizon cache.
 
 Within each model family, batches that always draw the same roster
 share projection attributes within a model group. Infantry with the same
-visibility mask also share their pose matrices. The first material owns the
+visibility mask also share their pose matrices. Building meshes marked
+`buildingPivot` have baked positions, identity local transforms and visibility
+controlled solely by their parent. Siblings with this tag share that pivot's
+pose and projection streams while keeping each draw and color separate.
+The first material owns the
 stream and all siblings retire with the group. The worker still evaluates each
 frame, compares live rows with CPU copies and publishes changes before drawing.
 Vehicle texture heights grow with use up to the existing capacity. Model, sun,
 flash and health bar buffers retain their previous storage when unchanged.
+
+Model batches join a page's active list on their first row. Projection and
+buffer preparation iterate this list, then reset hides the same meshes before
+the next frame. Three.js retains scene order, including dormant materials.
+The page meshes stay at identity because their poses live in instance data
+or joint palettes. Only cloned lights need their world matrices refreshed.
 
 The render worker borrows Pixi's WebGL2 context for one Three.js renderer.
 A group holds up to 225 infantry or 64 vehicle-family poses. Each group
@@ -364,20 +391,25 @@ upright mesh visibility once when the page is ready. The upright 8×8 mesh
 can reuse its projected grid when the local bounds, scale, camera projection
 and screen anchor are identical. Refresh the texture, tint, filters and glow
 each frame. A custom rocking transform always rebuilds the projected grid.
+The renderer can hide a plain unfiltered page mesh when the full prewarped
+quad lies outside the padded sheet. Its pose, world shadow and selection
+outline still update. Glow and filtered bodies keep their usual paths.
 
-3D buildings share the unit layer. Completed steel mines and pump jacks
-whose full tile lies outside the camera crop skip pose evaluation and page
-allocation, including on maps with self-shading. They have no terrain cast in
-this pass. Their position, status and selection overlays remain independent.
-The renderer checks tile visibility every frame and reuses the projected
-result while tile and camera inputs stay identical. On re-entry the current
-time, ID and active state determine the complete pose. Repacking can shift
-self-shadow edge samples slightly.
-
-For other 3D buildings, when the entire color tile lies
-outside the camera crop, reserve its original page slot and skip geometry
-submission unless self-shading or a shadow submission requires it. Test
-the full upright quad every frame, including zoom and tilt. Keep updating
+3D buildings share the unit layer. Steel mines and pump jacks normally use
+ground-aligned sprites. Their status and selection overlays remain independent.
+For 3D buildings, when the entire color tile lies
+outside the camera crop, reserve its original page slot. Skip all geometry
+only if directional self-shading and explicit world shadows are both absent.
+A thin triangle can cover one MSAA sample while its center-interpolated
+shadow coordinates reach a distant tile. Offscreen buildings on self-shaded
+pages therefore retain all directional casters. Without an explicit terrain
+cast they use layer 1, visible only to the shadow camera. Merge these depth
+draws by face side using each original position, index and Float32 pose in
+the vehicle palette, including nested instances and construction visibility.
+This grouping assumes opaque casters with standard depth behavior. A model with alpha
+cutouts, vertex displacement or a custom shadow side needs a compatible depth path.
+Explicit world casters keep the normal path. Test the full upright quad
+every frame, including zoom and tilt. Keep updating
 poses, ground shadows, selection footprints and overlays. Offscreen upright
 building atlas parts also retain their place in the rig without rebuilding
 their meshes until they re-enter the crop.
@@ -435,7 +467,9 @@ records. Public projection, ground picking, visible-ground polygons and selectio
 share the worker's homography. With centered screen coordinates `(u,v)`, angle `a`, and
 focal distance `d=3*viewportHeight`, projection is
 `(u/(1-v*sin(a)/d), v*cos(a)/(1-v*sin(a)/d))`. Camera movement changes the sampled ground;
-there is no orbit or yaw. In the direct renderer the worker applies this projection
+there is no orbit or yaw. Upright sprite corners reuse the anchor's tilt coefficients
+within the same projection. Each anchor and corner retains the same arithmetic as an
+independent point query. In the direct renderer the worker applies this projection
 to Pixi world vertices in the root framebuffer. The half-viewport shift belongs to a plain
 parent of the world layer. Its translation persists across projected frames,
 leaving camera coordinates unchanged for picking and model projections.
@@ -540,16 +574,10 @@ footprints, status overlays, the Healing Seal ground effect, SVG/loading fallbac
 kinds and world labels retain ground-sheet projection. Pooled rig teardown releases
 the compensated meshes and their GPU resources.
 
-Completed steel mines and pump jacks use the direct model pass
-over the existing deposits. Active breakers strike 6.3 times per second and move between
-target points in three strokes. Active pump jacks drive a linked crank, beam and piston
-on a 2.4-second cycle. Idle extractors reset to a resting pose on the shared rig.
-The pose palette starts at the extractor root. Parts merged into pivot-local
-geometry share that pivot's matrix across materials. Independently moving
-meshes such as debris, cables and pistons retain their own palette entries.
-
-The renderer uses ground-aligned orthographic renders for steel and oil deposits.
-Extractors under construction use the same sheet. Rebuild the shared sheet with
+Steel and oil deposits, steel mines and pump jacks use ground-aligned
+orthographic sprites at both graphics settings. Completed extractors can fall
+back to the direct model pass while the sheet loads or on asset failure.
+Rebuild the shared sheet with
 `node scripts/art/bake-resources.mjs`. Each pose pairs fixed materials and shadow with
 owner paint in adjacent cells. At load time the worker resamples the 156-pixel
 source cells into a nearest-sampled sheet. Extractors use 64-pixel cells for
@@ -568,6 +596,15 @@ foundation, temporary supports or hut ribs, walls, roofs and fittings. Each kind
 shares one construction rig with a separate batch key from the finished model.
 The renderer sets the whole pose per entity, so progress can pause or rewind.
 Completion selects the existing finished rig. Build times, gameplay footprints and visibility are unchanged.
+
+The vehicle renderer preloads at most one building canvas texture after its first
+ordinary page draw per frame, inside the existing WebGL state guard. Rig creation
+queues immutable maps and teardown releases any outstanding references. A visible
+object still uploads its paint immediately, even before that map reaches the front.
+When the paint queue is empty, an offscreen building can use its reserved
+tile to prepare its page's geometry and shaders. The vehicle renderer admits
+at most one unprepared rig per 12 rendered frames across all pages. Pages
+that need directional self-shadow depth retain their ordinary depth pass.
 
 Completed Kriegsia resource depots use a shared 3D warehouse
 model in the direct pass. A built observation post selects the variant with a rooftop
@@ -663,7 +700,7 @@ SelectionProxyV1 = {
   minScreenRadiusCssPx: 6,
   clickFootprint, directClickFootprint, // same shape union as footprint
   clickMinScreenRadiusCssPx, directClickMinScreenRadiusCssPx,
-  modelOutline?, // approximate tile bounds and billboard registration for point clicks
+  modelOutline?, // rendered foot and body dimensions for point clicks
   interaction: DetachedEntityView
 }
 SelectionSceneV1 = { version: 1, generation, frameId, projection, proxies[] }
@@ -694,30 +731,22 @@ rims, canopy sprites and effects in painter order without splitting the models
 into multiple color passes. The model vertex shader inverts the battlefield
 tilt locally around each unit anchor to keep its body upright.
 
-For live 3D units, the worker returns a modelOutlines map on the presented
-acknowledgement. Each unit id maps to the billboard foot x/y, world span, normalized anchor x/y
-and four min/max pairs for normalized model x, y, x+y and x−y. The worker caches extreme vertices along
-26 local directions for each rigid batch. Each live instance keeps one model-local click shape.
-Buildings and falling models skip sampling because they do not publish live-unit click shapes.
-The worker refreshes it when relative camera perspective changes, the heading changes bins (64 directions), the unit enters
-or leaves a trench, or a relevant stance, weapon or deployment state changes. It keeps the
-shape steady through small animation changes such as idle breathing and tread motion.
-The worker still records the current foot, scale and anchor every frame. A click near an
-animated edge can therefore select a different overlapping unit than full pose sampling.
-This approximation affects point picking alone. A refresh projects samples through the visible
-part and instance transforms. It excludes transparent effects,
-basic-material flashes, shadows and samples below trench soil. Builders mark entire attachment
-groups with `userData.excludeFromPicking` before batching. The tank turret (including its gun)
-and command car antenna whips still render and cast shadows but contribute to neither outline.
-The resulting convex octagon
-can bridge small gaps between limbs or between a gun and its chassis.
+For live 3D units, each presented acknowledgement carries a `modelOutlines`
+map keyed by entity ID. Each value holds five world-pixel numbers in order,
+`[footX, footY, halfWidth, aboveFoot, belowFoot]`. The worker takes the rendered
+foot and scale from the current instance. `renderer/model_outline.js` defines
+generous body rectangles by kind. Infantry use a shorter target in trenches,
+and deployed machine gunners get extra space for the tripod. Vehicle and gun
+boxes enclose a turned chassis using its visual heading and an allowance for
+height. Animated limbs, independent turrets and protruding equipment do not
+move the target. Empty corners can be clickable and extended weapons can
+reach beyond the target.
 
-Only an already admitted unit in that exact frame can receive an outline. The app projects
-it upright with the presented foot depth. The direct polygon follows the outline. The outer
-polygon offsets each edge by 10% of the direct outline’s projected horizontal width, with
-a minimum of 3 CSS pixels for distant units. Neither adds a ground
-anchor circle. These polygons supersede sprite tolerances for point picking only. Missing
-models and sprites use the existing fallback below.
+Only units admitted to that exact selection scene can receive a rectangle.
+The app projects it upright at the presented foot depth. The direct rectangle
+gets an outer margin on each side of 12.5% of its projected width or four CSS
+pixels, whichever is larger. Neither adds a circle at the ground anchor. This
+affects point picking only. Missing models and sprites retain the fallback below.
 
 `input/click_geometry.js` owns fallback point-click tolerances. Engineer, Rifleman, Panzerfaust and
 Machine Gunner radii grow 50%. Novice, Wind Adept and Magic Adept radii shrink 25%;
@@ -732,7 +761,7 @@ retain current click areas. Minimum screen click circles scale with circular adj
 During setup/teardown, a conservative box covers the full shortest-arc rotation between hull
 and weapon facing, including intermediate corner extrema, because the renderer owns setup timing.
 
-Click picking first admits direct hits: original bodies for expanded circles/vehicles, the
+Click picking first admits direct hits from model body rectangles, original bodies for expanded sprite circles/vehicles, the
 replacement circle for reductions, or the full Anti-Tank Gun sprite box. A direct hit always
 beats another entity’s near-miss region, including ownership preferences. With no direct hit,
 admitted halos rank by distance to the projected original hit area (polygon plus minimum anchor
@@ -970,7 +999,8 @@ Its payload lifetimes are explicit:
 - map generation: one static-map payload and transferred terrain/elevation copies per generation;
 - durable update: monotonic ground-decal revision plus its detached records;
 - revisioned data: transferred visible/explored copies only when each revision changes;
-- frame: dynamic layers, plain projection, visual time, ids, and grid revision references;
+- frame: dynamic layers, plain projection, visual time, ids, grid revision references
+  and the boolean `lowGraphics` preference supplied by the host at dispatch;
 - control: resize, capture/flush, generation reset, perspective-decal
   reset/empty-repair completion, and destroy. Perspective-decal reset retains the currently visible
   surface while a hidden replacement consumes bounded durable batches across normal frames, then
@@ -1109,8 +1139,26 @@ graphics path for HP bars and tank trap contacts. Resize updates both choices wi
 the requested resolution. Only the oldest posted id may be acknowledged. At capacity the host
 keeps one latest unsent frame. Only that unsent frame can be replaced by a newer submission,
 settling its id as `superseded`. When a third submission arrives before either posted
-frame has finished, drain both posted frames and dispatch serially until the queue
-empties. This keeps new input replaceable while the worker is behind. Map Editor and fixed capture post only one frame at a time.
+frame has finished, keep waiting input replaceable. After the oldest acknowledgement,
+a fresh submission can fill the second slot near the expected end of the active frame.
+For a frame already posted, estimate its start from the later of its post time and the
+preceding worker completion. For a pending frame about to be dispatched, use the
+acknowledgement time before building its packet. Add the last worker update and
+presentation duration to estimate completion. Allow up to
+3 ms for delivery, capped at half that duration. Without a completion timestamp the
+host drains serially. Acknowledgements only dispatch waiting work when both posted
+frames have finished. An empty queue ends this backpressure policy. Map Editor and
+fixed capture post only one frame at a time.
+
+Worker acknowledgements measure submission. For ordinary match frames the worker tracks
+the last six WebGL fences. Before beginning a seventh frame it polls the oldest fence
+without blocking. Only an unfinished fence triggers a retry. The worker requests a 1 ms
+timer between polls to avoid rapid chains of zero-delay timers under GPU load. It yields
+at most eight times before retiring that fence regardless of its status. This bounds tracked resources and
+avoids an indefinite wait. It does not guarantee completion. Waiting counts toward
+queue age. Generation resets and teardown release outstanding fences. Fixed capture
+and the editor do not use the queue.
+
 Durable decal messages have an independent retained lifetime. Only a current-generation `presented` acknowledgment publishes that frame's stored
 `SelectionSceneV1`. Fixed capture cancels ordinary pending work, waits for its exact frame, and
 reads decoded RGBA from that same worker render task. Lab Interact encodes those pixels as a
@@ -1171,6 +1219,17 @@ Update this document when those cross-file contracts change. Record actual backe
 the parity ledger; do not add speculative future implementation detail here.
 
 ### Resource Depot artwork sizing
+
+Kriegsia building rigs share immutable weathering sources within one renderer.
+Each rig owns its materials and disposable texture wrappers. Three shares GPU
+storage for identical sources and sampler settings. Cache hits restore the seed
+after painting so later procedural details remain identical.
+
+Once a worker or painted building appears, frames without pending building uploads
+prepare the depot, barracks, training centre and industrial finishes in order.
+Each step paints up to 5,000 grain marks. Only finished surfaces enter the cache.
+An early request paints synchronously and takes precedence over speculative work.
+Teardown releases the preload textures, unfinished work and source cache.
 
 The Kriegsia warehouse and lookout use the direct model pass with a 4×4 footprint.
 The lookout raises the health bar to 93 world pixels above the anchor.
@@ -1401,6 +1460,11 @@ are multiplied by the same relative scale as each calibrated body. The shared bu
 calibration keeps body and soil sizes coupled. Depot soil similarly scales its original
 224-pixel span by the body’s change from its historical 1.32 registration. All soil masks
 are clipped to the map’s tile bounds, including at every edge and corner. Direct models receive soil throughout construction and after completion.
+The renderer hides a soil slot only when its entire calibrated square falls outside
+the padded deposit view. Its terrain mask still follows edits while hidden, and the
+building body, shadows and overlays retain their own visibility rules. A square
+covered by consecutive eligible terrain runs with at least two world pixels of
+slack on every edge needs no stencil. Gaps and map edges restore clipping immediately.
 Last-reference teardown releases the shared texture. Health bars follow the footprint
 and the same upright projection as the body when tilted.
 

@@ -90,6 +90,7 @@ function renderGamePanel(root, game, preferredColor) {
   renderMinimapSizeControl(root);
   renderDefaultZoomControl(root);
   renderChatSizeControl(root);
+  if (game?.lowGraphics) renderLowGraphicsControl(root, game.lowGraphics);
   if (game?.prediction) renderPredictionControl(root, game.prediction);
   if (game?.exclusiveFullscreen) {
     renderExclusiveFullscreenControl(root, game.exclusiveFullscreen);
@@ -98,6 +99,25 @@ function renderGamePanel(root, game, preferredColor) {
   if (game?.unitRanges) renderUnitRangeControl(root, game.unitRanges);
   if (game?.healthBars) renderHealthBarControl(root, game.healthBars);
   if (preferredColor) return renderPreferredColorControl(root, preferredColor);
+}
+
+function renderLowGraphicsControl(root, setting) {
+  const button = document.createElement("button");
+  button.id = "low-graphics-toggle";
+  button.type = "button";
+  button.className = "settings-toggle";
+  button.title = "Turn off model antialiasing and projected shadows.";
+  button.setAttribute("role", "switch");
+  function sync() {
+    button.setAttribute("aria-checked", String(setting.enabled));
+    button.textContent = setting.enabled ? "Low Graphics: on" : "Low Graphics: off";
+  }
+  button.addEventListener("click", () => {
+    setting.toggle();
+    sync();
+  });
+  sync();
+  root.appendChild(button);
 }
 
 function renderExclusiveFullscreenControl(root, exclusiveFullscreen) {

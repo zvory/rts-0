@@ -356,7 +356,7 @@ pub fn default_weapon_kind(kind: EntityKind) -> Option<WeaponKind> {
         EntityKind::AntiTankGun => Some(WeaponKind::AntiTankGun),
         EntityKind::MortarTeam => Some(WeaponKind::MortarTeamMortar),
         EntityKind::Artillery => Some(WeaponKind::ArtilleryGun),
-        EntityKind::RocketLauncher => None,
+        EntityKind::RocketLauncher | EntityKind::Binoculars => None,
         EntityKind::ScoutCar => Some(WeaponKind::ScoutCarMg),
         EntityKind::Tank => Some(WeaponKind::TankCannon),
         EntityKind::ScoutPlane
@@ -822,6 +822,7 @@ mod tests {
             (EntityKind::WarAdept, Some(WeaponKind::WarriorSword)),
             (EntityKind::MagicAdept, Some(WeaponKind::DiscipleOrb)),
             (EntityKind::Rifleman, Some(WeaponKind::RiflemanRifle)),
+            (EntityKind::Binoculars, None),
             (EntityKind::Panzerfaust, Some(WeaponKind::RiflemanRifle)),
             (EntityKind::MachineGunner, Some(WeaponKind::MachineGunnerMg)),
             (EntityKind::AntiTankGun, Some(WeaponKind::AntiTankGun)),

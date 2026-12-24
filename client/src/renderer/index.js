@@ -115,7 +115,7 @@ import {
   createBuildingPngRigDefinitions,
 } from "./rigs/building_png.js";
 import { ResourceModels } from "./resource_models.js";
-import { _drawResource } from "./resources.js";
+import { _drawResource, resourceViewBounds } from "./resources.js";
 import { DoodadLayer } from "./doodad_layer.js";
 import { createUnitOutlineFilter } from "./unit_outline_filter.js";
 import {
@@ -212,7 +212,9 @@ export class Renderer {
     if (this._gpuCompletePresentations && typeof this.app.renderer.gl?.finish !== "function") {
       throw new Error("GPU-complete presentation benchmarking requires WebGL finish().");
     }
-    this._castShadowsEnabled = castShadowsEnabled !== false;
+    this._lowGraphics = false;
+    this._castShadowsAllowed = castShadowsEnabled !== false;
+    this._castShadowsEnabled = this._castShadowsAllowed;
     PIXI.TextureStyle.defaultOptions.scaleMode = "nearest";
     // Keep interpolated entity positions fractional. Nearest scaling preserves
     // the low-res look without snapping smooth server-snapshot interpolation.
@@ -254,13 +256,7 @@ export class Renderer {
       recordDiagnostic: (label, amount) => this._recordRenderDiagnostic(label, amount),
     });
     this._trenchSprites = new TrenchSpriteLayer({ renderer: this, pixi: PIXI, normalize: normalizedTrenches });
-    this._projectedUnitShadows = castShadowsEnabled === false ? null : new UnifiedGpuShadowLayer({
-      pixi: PIXI,
-      renderer: this.app.renderer,
-      layer: this.layers.decals,
-      recordDiagnostic: (label, amount) => this._recordRenderDiagnostic(label, amount),
-      gpuTimer: this._gpuShadowTimer,
-    });
+    this._projectedUnitShadows = this._createShadowLayer();
     this._visualSamples = new VisualSampleLayer({
       sampleLayer: this.layers.visualSamples,
       labelLayer: this.layers.visualSampleLabels,
@@ -390,6 +386,30 @@ export class Renderer {
 
     /** Map metadata captured by buildStaticMap (tileSize, width, height in tiles). */
     this._map = null;
+  }
+
+  _createShadowLayer() {
+    if (!this._castShadowsEnabled) return null;
+    const layer = new UnifiedGpuShadowLayer({
+      pixi: PIXI,
+      renderer: this.app.renderer,
+      layer: this.layers.decals,
+      recordDiagnostic: (label, amount) => this._recordRenderDiagnostic(label, amount),
+      gpuTimer: this._gpuShadowTimer,
+    });
+    // Restoring shadows mid-match must keep them below existing ground marks.
+    if (layer.mesh) this.layers.decals.setChildIndex(layer.mesh, 0);
+    return layer;
+  }
+
+  setLowGraphics(enabled) {
+    if (enabled === this._lowGraphics) return;
+    this._lowGraphics = enabled;
+    this._directModels?.clearTargets();
+    this._castShadowsEnabled = this._castShadowsAllowed && !enabled;
+    this._projectedUnitShadows?.destroy();
+    this._projectedUnitShadows = this._createShadowLayer();
+    if (this._map) this._projectedUnitShadows?.setMap(this._map);
   }
 
   setRenderClock(renderClock) {
@@ -725,38 +745,42 @@ export class Renderer {
     // Two passes so silhouettes layer correctly: resources + buildings first
     // (footprints sit under units), then units. Selection rings / hp bars are
     // their own layers and are filled inline.
+    // Reuse the admitted unit and tower lists for the outline passes.
+    // Remembered buildings are drawn separately and must never occlude.
+    const units = [], visionOnlyUnits = [], posts = [];
     time("renderer.resourcesBuildings", () => {
+      const resourceBounds = resourceViewBounds(this);
       for (const e of regularEntities) {
         liveIds.add(e.id);
-        if (isResource(e.kind)) {
-          this._drawEntitySafely("resource", e, "resources", () => this._drawResource(e, fog));
+        if (isUnit(e.kind)) {
+          (e.visionOnly ? visionOnlyUnits : units).push(e);
+        } else if (isResource(e.kind)) {
+          this._drawEntitySafely("resource", e, "resources", () => this._drawResource(e, fog, resourceBounds));
         } else if (isBuilding(e.kind)) {
-          this._drawEntitySafely("building", e, "buildings", () => this._drawBuilding(e, colorByOwner, state));
+          if (e.kind === KIND.OBSERVATION_POST) posts.push(e);
+          this._drawEntitySafely("building", e, "buildings", () => this._drawBuilding(e, colorByOwner, state, resourceBounds));
         }
       }
       for (const e of state.rememberedBuildings || []) {
         this._drawEntitySafely("rememberedBuilding", e, "buildings", () => {
-          this._drawBuilding(e, colorByOwner, state);
+          this._drawBuilding(e, colorByOwner, state, resourceBounds);
         });
       }
     });
     time("renderer.units", () => {
       this._unitRenderContexts.clear();
-      for (const e of regularEntities) {
-        liveIds.add(e.id);
-        if (isUnit(e.kind) && !e.visionOnly) {
-          this._drawEntitySafely("unit", e, "units", () => {
-            if (e.chargeActive) {
-              drawChargeStreaks(this._slot("chargeStreaks", e.id), e, this._renderClock?.now?.() ?? performance.now());
-            }
-            this._drawUnit(e, colorByOwner, state, {
-              visualOverride: visualUnitOverrideMap.get(e.id) || null,
-              visualFrameStrip: visualFrameStripOverrideMap.get(e.kind) || visualFrameStripOverrideMap.get(liveRigKeyForEntity(e)) || null,
-              projectedShadow: this._projectedUnitShadows?.hasShadowFor(e.id),
-              rememberRenderContext: true,
-            });
+      for (const e of units) {
+        this._drawEntitySafely("unit", e, "units", () => {
+          if (e.chargeActive) {
+            drawChargeStreaks(this._slot("chargeStreaks", e.id), e, this._renderClock?.now?.() ?? performance.now());
+          }
+          this._drawUnit(e, colorByOwner, state, {
+            visualOverride: visualUnitOverrideMap.get(e.id) || null,
+            visualFrameStrip: visualFrameStripOverrideMap.get(e.kind) || visualFrameStripOverrideMap.get(liveRigKeyForEntity(e)) || null,
+            projectedShadow: this._projectedUnitShadows?.hasShadowFor(e.id),
+            rememberRenderContext: true,
           });
-        }
+        });
       }
     });
     this._drawSafely("unitFalls", () => this._groundDecals?.falls?.draw(this.visualNow()));
@@ -764,7 +788,8 @@ export class Renderer {
     time("renderer.forestUnitOutlines", () => {
       this._drawSafely(
         "forestUnitOutlines",
-        () => this._drawConcealmentTileUnitOutlines(regularEntities, state, colorByOwner, {
+        () => this._drawConcealmentTileUnitOutlines(units, state, colorByOwner, {
+          posts,
           renderContexts: this._unitRenderContexts,
           visualUnitOverrides: visualUnitOverrideMap,
           visualFrameStripOverrides: visualFrameStripOverrideMap,
@@ -774,7 +799,7 @@ export class Renderer {
     time("renderer.concealmentUnitOutlines", () => {
       this._drawSafely(
         "concealmentUnitOutlines",
-        () => this._drawConcealmentUnitOutlines(regularEntities, state, colorByOwner, {
+        () => this._drawConcealmentUnitOutlines(visionOnlyUnits, state, colorByOwner, {
           visualUnitOverrides: visualUnitOverrideMap,
           visualFrameStripOverrides: visualFrameStripOverrideMap,
         }),
@@ -789,7 +814,6 @@ export class Renderer {
         this._hpBatch.active = this.layers.hpBars.rtsBatchEnabled && this._hpBatch.canBatch(regularEntities);
       }
       for (const e of regularEntities) {
-        liveIds.add(e.id);
         this._drawSafely(`selectionHp:${e.kind || "unknown"}`, () => {
           const ownerColor = this._tintFor(e.owner, colorByOwner);
           if (e.visionOnly) this._drawAboveFogHp(e, feedbackView, ownerColor);
@@ -884,28 +908,28 @@ export class Renderer {
   }
 
   _drawSafely(label, draw) {
-    const safeLabel = diagnosticSegment(label);
-    this._recordRenderDiagnostic(`renderer.redraw.attempt.${safeLabel}`);
+    const safeLabel = this._profiler && diagnosticSegment(label);
+    if (safeLabel) this._recordRenderDiagnostic(`renderer.redraw.attempt.${safeLabel}`);
     try {
       draw();
-      this._recordRenderDiagnostic(`renderer.redraw.completed.${safeLabel}`);
+      if (safeLabel) this._recordRenderDiagnostic(`renderer.redraw.completed.${safeLabel}`);
       return true;
     } catch (err) {
-      this._recordRenderDiagnostic(`renderer.redraw.failed.${safeLabel}`);
+      if (safeLabel) this._recordRenderDiagnostic(`renderer.redraw.failed.${safeLabel}`);
       this._recordRenderError(label, err);
       return false;
     }
   }
 
   _drawEntitySafely(label, entity, fallbackPool, draw) {
-    const safeLabel = diagnosticSegment(label);
-    this._recordRenderDiagnostic(`renderer.redraw.attempt.${safeLabel}`);
+    const safeLabel = this._profiler && diagnosticSegment(label);
+    if (safeLabel) this._recordRenderDiagnostic(`renderer.redraw.attempt.${safeLabel}`);
     try {
       draw();
-      this._recordRenderDiagnostic(`renderer.redraw.completed.${safeLabel}`);
+      if (safeLabel) this._recordRenderDiagnostic(`renderer.redraw.completed.${safeLabel}`);
       return true;
     } catch (err) {
-      this._recordRenderDiagnostic(`renderer.redraw.failed.${safeLabel}`);
+      if (safeLabel) this._recordRenderDiagnostic(`renderer.redraw.failed.${safeLabel}`);
       this._recordRenderError(`${label}:${entity?.kind || "unknown"}`, err);
       try {
         this._drawMissingTexture(entity, fallbackPool);

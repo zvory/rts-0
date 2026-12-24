@@ -238,6 +238,9 @@ export function validateRenderWorkerRequest(message, { requireCanvas = false } =
         }
       } else {
         validatePresentationFrame(payload?.frame, { valuesOptional: true });
+        if (payload.lowGraphics != null && typeof payload.lowGraphics !== "boolean") {
+          throw new TypeError("lowGraphics must be boolean");
+        }
       }
       if (payload?.submittedAtMs != null) nonNegativeFinite(payload.submittedAtMs, "submittedAtMs");
       if (payload?.capturePixels != null && typeof payload.capturePixels !== "boolean") {

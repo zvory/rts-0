@@ -58,7 +58,7 @@ const body = {
 };
 const group = {
   T, scene: { children: [batch] }, targets: [body, { ...body }],
-  offsets: [[11, 21], [31, 41]], prepareBatches() {},
+  offsets: [[11, 21], [31, 41]], prepareBatches() { return [batch]; },
 };
 
 const views = [{frame:{x:0,y:0,width:80,height:80}}, {frame:{x:80,y:0,width:68,height:68}}];

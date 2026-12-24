@@ -1,3 +1,4 @@
+import { binocularsPose, equipBinoculars } from "./binoculars_model.js";
 import { equipGestures } from "./infantry_gestures.js";
 import { watchPose } from "./infantry_watch.js";
 import { modelMuzzle } from "./model_perspective.js";
@@ -7,7 +8,7 @@ import { bakeClips } from "./infantry_clip.js";
 import { createModelLighting, MODEL_CAMERA_ELEVATION } from "./model_lighting.js";
 import { mergeHuman } from "./merge_infantry.js";
 import { mergeGeometries } from "/assets/experiments/rifleman-live-3d/three/utils/BufferGeometryUtils.js";
-import { outlineDirection, recordModelOutline } from "./model_outline.js";
+import { recordModelOutline } from "./model_outline.js";
 import { ModelBatches } from "./model_batches.js";
 import { ModelGroups } from "./model_groups.js";
 import { KIND, SETUP, WEAPON_KIND } from "../protocol.js";
@@ -20,12 +21,11 @@ import { applyWorldYDepth } from "./world_y_depth.js";
 import { rigContainerScale } from "./rigs/animation.js";
 import { hexToInt } from "./shared.js";
 import { infantryGroundAnchor } from "./rigs/infantry_ground_alignment.js";
-const stanceIndex = { mountedSmoke: 3, mountedScan: 3, stepRight: 0, stepLeft: 0, cycle: 2, scan: 0, smoke: 0, idle: 0, run: 1, shoot: 2, setup: 3, trench: 4, windup: 5, launch: 6 };
 
 export async function createRifleman3dExperiment(panzerfaust = false) {
   const models = panzerfaust
     ? [await loadModel("rifleman", true)]
-    : await Promise.all([loadModel("rifleman"), loadModel("machine-gunner")]);
+    : await Promise.all([loadModel("rifleman"), loadModel("machine-gunner"), loadModel("rifleman", false, true)]);
   const scene = new THREE.Scene();
   const lighting = createModelLighting(THREE, scene);
   const span = 384 / 90;
@@ -40,18 +40,20 @@ export async function createRifleman3dExperiment(panzerfaust = false) {
   // Clip and anchor at a single world height so turning never moves the trench cut.
   const soilY = 0.91;
   const trenchBase = (1 - new THREE.Vector3(0, soilY, 0).project(camera).y) / 2;
-  const groups = new ModelGroups(ModelBatches, THREE, scene, camera, modelSize, soilY, mergeGeometries);
+  const groups = new ModelGroups(ModelBatches, THREE, scene, camera, modelSize, mergeGeometries);
   const instances = new Set();
   configureInfantryMaterials(models[0].resources, soilY);
   if (models[1]) configureInfantryMaterials(models[1].resources, soilY, true);
+  if (models[2]) configureInfantryMaterials(models[2].resources, soilY);
   const sole = new THREE.Vector3();
   const tip = new THREE.Vector3();
   return {
     groups,
     render(renderer, entity, options) {
       lighting.sync(renderer._map?.sun, renderer._map?.night);
+      const observer = entity.kind === KIND.BINOCULARS;
       const gunner = entity.kind === KIND.MACHINE_GUNNER;
-      const { human, kit, actions, paint, shoeMatrices, packedShoes, muzzle } = models[gunner ? 1 : 0];
+      const { human, kit, actions, paint, shoeMatrices, packedShoes, muzzle } = models[observer ? 2 : gunner ? 1 : 0];
       const pool = renderer._liveRigPools[options.poolName];
       let instance = pool.get(entity.id);
       if (!instances.has(instance)) {
@@ -87,16 +89,18 @@ export async function createRifleman3dExperiment(panzerfaust = false) {
       const aiming = entrenched || windup || launch || age < 1.35 || (!moving && entity.targetId != null && instance.shot != null);
       const heldGun = gunner && entrenched;
       const bearing = (moving ? entity.facing : entity.weaponFacing) ?? entity.facing ?? 0;
-      const watch = watchPose(instance, entity, renderer._infantryFrame,
+      const watch = !observer && watchPose(instance, entity, renderer._infantryFrame,
         options.poolName === "liveUnitRigs" && !displaced && !burst && !aiming && !firing, bearing);
-      const cycling = !gunner && !windup && !launch && age >= 0 && age < actions.get("cycle").duration;
-      const clip = watch ? watch.clip : cycling ? "cycle" : heldGun ? "trench" : mounted ? (burst ? "shoot" : "setup") : moving ? "run" : aiming ? "shoot" : "idle";
+      const cycling = !observer && !gunner && !windup && !launch && age >= 0 && age < actions.get("cycle").duration;
+      const clip = observer ? (moving ? "run" : "focus") : watch ? watch.clip : cycling ? "cycle" : heldGun ? "trench" : mounted ? (burst ? "shoot" : "setup") : moving ? "run" : aiming ? "shoot" : "idle";
       const color = hexToInt(context.teamColor);
       for (const m of paint) m.color.setHex(color).multiplyScalar(m.userData.teamPaint);
-      const facing = bearing + (watch?.yaw ?? 0);
+      const scan = observer && binocularsPose(instance, entity, context, moving, now, bearing);
+      const facing = scan ? scan.facing : bearing + (watch?.yaw ?? 0);
       human.rotation.y = Math.PI / 2 - facing;
       const action = actions.get(clip);
-      const t = watch ? watch.t : cycling ? age : heldGun ? (burst ? context.recoilPhase : 0) : mounted
+      const t = clip === "focus" ? scan.lift
+        : watch ? watch.t : cycling ? age : heldGun ? (burst ? context.recoilPhase : 0) : mounted
         ? burst
           ? context.recoilPhase
           : context.setupVisual.frameProgress ?? context.setupVisual.prongFactor
@@ -145,14 +149,7 @@ export async function createRifleman3dExperiment(panzerfaust = false) {
       }
       const shadow = renderer._projectedUnitShadows?.modelShadow(entity.id, options.poolName,
         anchor.x, anchor.y + (groundBase - base) * span * scale, scale, entrenched ? soilY : 0);
-      // Hold the body steady through stride and idle loops. Track large
-      // stance changes as the gun deploys or the launcher comes up.
       const stance = windup ? "windup" : launch ? "launch" : clip;
-      const phase = windup ? progress : launch ? release : mounted && watch ? 1 : mounted || aiming ? t : 0;
-      const pose = outlineDirection(facing) | (stanceIndex[stance] << 6) |
-        (entity.panzerfaustLoaded ? 1 << 9 : 0) | (gunner ? 1 << 10 : 0) |
-        (Math.round(phase * 8) << 11) |
-        (turn ? (outlineDirection(turn.yaw) << 15) | (Math.round(2 + 2 * turn.shift) << 21) : 0);
       if (options.poolName === "liveUnitRigs") {
         instance.lastPose = entrenched ? null : {
           kind: entity.kind, owner: entity.owner, clip: stance, color, facing, shadow,
@@ -162,7 +159,7 @@ export async function createRifleman3dExperiment(panzerfaust = false) {
           alpha: instance.container.alpha, draw: drawFall,
         };
       }
-      groups.push(renderer, human, entity.kind, instance, entrenched, shadow, pose);
+      groups.push(renderer, human, entity.kind, instance, entrenched, shadow);
       // Keep the bar over the helmet even when a carried launcher sticks up.
       instance.visualTopY = entrenched
         ? anchor.y - (gunner ? 0.76 : 0.62) * scale
@@ -170,7 +167,7 @@ export async function createRifleman3dExperiment(panzerfaust = false) {
       tip.setFromMatrixPosition((kit && (windup || launch) ? kit.tip : muzzle).matrixWorld);
       instance.muzzle = modelMuzzle(tip, camera, instance);
       instance.launchMuzzle = launch || windup ? instance.muzzle : null;
-      recordModelOutline(renderer, entity, instance);
+      recordModelOutline(renderer, entity, instance, facing, entrenched, mounted);
       return instance;
     },
     destroy() {
@@ -180,10 +177,10 @@ export async function createRifleman3dExperiment(panzerfaust = false) {
     },
   };
   function drawFall(renderer, instance, pose, age, shadow) {
-    const model = models[pose.gunner ? 1 : 0];
+    const model = models[pose.kind === KIND.BINOCULARS ? 2 : pose.gunner ? 1 : 0];
     for (const m of model.paint) m.color.setHex(pose.color).multiplyScalar(m.userData.teamPaint);
     drawInfantryPose(THREE, model, pose, age);
-    groups.push(renderer, model.human, pose.kind, instance, false, shadow, null, true);
+    groups.push(renderer, model.human, pose.kind, instance, false, shadow, true);
   }
   function createInstance() {
     const container = new PIXI.Container();
@@ -201,15 +198,16 @@ export async function createRifleman3dExperiment(panzerfaust = false) {
   }
 }
 
-async function loadModel(name, panzerfaust = false) {
+async function loadModel(name, panzerfaust = false, observer = false) {
   const gunner = name === "machine-gunner";
   const gltf = await new GLTFLoader().loadAsync(`/assets/experiments/rifleman-live-3d/${name}-animated.glb`);
   const human = gltf.scene;
   const kit = panzerfaust ? equipPanzerfaust(THREE, human) : null;
+  const glasses = observer ? equipBinoculars(THREE, human) : null;
   mergeHuman(THREE, human, gltf, mergeGeometries);
   for (const clip of gunner ? ["idle", "run", "setup", "shoot", "trench"] : ["idle", "run", "shoot"])
     if (!gltf.animations.some(c => c.name === clip)) throw Error(`Missing ${name} clip: ${clip}`);
-  const gestures = equipGestures(THREE, human);
+  const gestures = !observer && equipGestures(THREE, human);
   const resources = new Set();
   human.traverse((o) => {
     if (!o.isMesh) return;
@@ -225,7 +223,7 @@ async function loadModel(name, panzerfaust = false) {
   const shoes = ["shoe_l", "shoe_r"].map((id) => human.getObjectByName(id));
   if (!muzzle || shoes.some((shoe) => !shoe)) throw Error(`Missing ${name} attachment`);
   if (gunner) prepareGunnerDeployment(THREE, human, gltf.animations);
-  human.baked = bakeClips(THREE, human, gltf.animations, shoes, muzzle, kit, gunner, gestures);
+  human.baked = bakeClips(THREE, human, gltf.animations, shoes, muzzle, kit, gunner, gestures, glasses);
   const packedShoes = [];
   if (gunner) {
     human.baked.pose(human.baked.actions.get("setup"), 0);

@@ -62,7 +62,7 @@ export function unitFallsFor(renderer) {
         entry.start ??= now;
         instance.lastPose = null;
         const age = now - entry.start;
-        const rifle = pose.kind === KIND.RIFLEMAN && !pose.launcher;
+        const rifle = (pose.kind === KIND.BINOCULARS || pose.kind === KIND.RIFLEMAN) && !pose.launcher;
         const duration = pose.wreck ? 1150 : pose.master ? 720 : rifle ? 650 : 710;
         if (age >= duration) {
           finish(id, entry);

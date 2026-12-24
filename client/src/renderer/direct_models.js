@@ -1,3 +1,4 @@
+import { visibleSheet } from "./map_tilt.js";
 import { DirectGpu } from "./direct_gpu.js";
 import { bodyPixels, ModelPage } from "./model_pixels.js";
 import { updateUprightUnitSprite } from "./upright_unit_sprite.js";
@@ -60,7 +61,7 @@ export class DirectModels {
     let pool = this.pools.get(size);
     if (!pool) this.pools.set(size, pool = { textures: [], used: 0, idle: 0 });
     const texture = pool.textures[pool.used++] ??= PIXI.RenderTexture.create({
-      width: size, height: size, resolution: 1, antialias: true, scaleMode: "nearest",
+      width: size, height: size, resolution: 1, antialias: !this.owner._lowGraphics, scaleMode: "nearest",
     });
     this.render(group, texture, [texture]);
     present(instance, texture, size);
@@ -70,19 +71,22 @@ export class DirectModels {
 
   prepare() {
     for (const instance of this.effects) updateUprightUnitSprite(this.owner, instance);
+    const tilt = this.owner._mapTiltDegrees;
+    const { screen, resolution } = this.owner.app.renderer;
+    const crop = tilt && visibleSheet(screen.width, screen.height, tilt, resolution);
     for (const group of this.groups) {
       if (!group.targets.length) continue;
       let page = this.pages.get(group);
       if (!page) this.pages.set(group, page = new ModelPage());
       page.idle = 0;
-      page.layout(group.targets);
+      page.layout(group.targets, !this.owner._lowGraphics);
       this.render(group, page.target, page.views);
       for (let i = 0; i < group.targets.length; i++) {
         const body = group.targets[i], view = page.views[i];
         present(body, view, view.frame.width);
         // A queued page is presented before the world draw. Toggling both
         // objects off and on in between dirties Pixi's whole instruction list.
-        if (!updateUprightUnitSprite(this.owner, body)) {
+        if (!updateUprightUnitSprite(this.owner, body, null, crop)) {
           body.sprite.visible = true;
           if (body.uprightMesh) body.uprightMesh.visible = false;
           if (body.uprightGlowMesh) body.uprightGlowMesh.visible = false;
@@ -91,12 +95,16 @@ export class DirectModels {
     }
   }
 
-  destroy() {
-    this.root.destroy({ children: true });
+  clearTargets() {
     for (const page of this.pages.values()) page.destroy();
     this.pages.clear();
     for (const pool of this.pools.values()) for (const texture of pool.textures) texture.destroy(true);
     this.pools.clear();
+  }
+
+  destroy() {
+    this.root.destroy({ children: true });
+    this.clearTargets();
     this.gpu.destroy();
   }
 }

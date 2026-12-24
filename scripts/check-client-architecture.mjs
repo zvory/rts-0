@@ -44,6 +44,7 @@ const AREA_BY_FILE = new Map(Object.entries({
   "auto_spectator.js": "app-shell",
   "match_health.js": "app-shell",
   "frame_profiler.js": "app-shell",
+  "stress_test_camera.js": "app-shell",
   "stress_test.js": "app-shell",
   "stress_test_profile.js": "app-shell",
   "frame_recovery.js": "app-shell",
@@ -94,6 +95,7 @@ const AREA_BY_FILE = new Map(Object.entries({
   "state_selection.js": "model",
   "state_queries.js": "model",
   "state_ground_decals.js": "model",
+  "state_interpolation.js": "model",
   "state_vehicle_hits.js": "model",
   "state_visual_effects.js": "model",
   "weapon_recoil_cycle.js": "model",
@@ -111,6 +113,7 @@ const AREA_BY_FILE = new Map(Object.entries({
   "preferred_color_control.js": "ui",
   "unit_range_settings.js": "platform",
   "health_bar_settings.js": "platform",
+  "graphics_settings.js": "platform",
   "exclusive_fullscreen_settings.js": "platform",
 
   "net.js": "transport",

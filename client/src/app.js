@@ -36,6 +36,7 @@ import {
   applyMatchHealthBars,
   applyMatchUnitRanges,
 } from "./match_settings_toggles.js";
+import { createLowGraphicsSetting } from "./graphics_settings.js";
 import { readPredictionEnabled, writePredictionEnabled } from "./prediction_settings.js";
 import { readUnitRangesEnabled, writeUnitRangesEnabled } from "./unit_range_settings.js";
 import {
@@ -291,6 +292,7 @@ export class App {
     this.predictionEnabled = readPredictionEnabled();
     this.unitRangesEnabled = readUnitRangesEnabled();
     this.healthBarsAlwaysEnabled = readAlwaysShowHealthBarsEnabled();
+    this.lowGraphics = createLowGraphicsSetting();
     this.exclusiveFullscreenEnabled = exclusiveFullscreenSupported() &&
       readExclusiveFullscreenEnabled();
     this.observerAnalysisOverlayPreferences = createObserverAnalysisOverlayPreferences();
@@ -877,6 +879,7 @@ export class App {
         predictionEnabled: this.predictionEnabled,
         unitRangesEnabled: this.unitRangesEnabled,
         healthBarsAlwaysEnabled: this.healthBarsAlwaysEnabled,
+        lowGraphics: this.lowGraphics,
         exclusiveFullscreenEnabled: this.exclusiveFullscreenEnabled,
         autoSpectatorEnabled: interactAutoSpectatorEnabled(),
         onPredictionEnabledChange: (enabled) => this.setPredictionEnabled(enabled),

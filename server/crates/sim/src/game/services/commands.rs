@@ -547,6 +547,11 @@ pub(in crate::game) fn apply_commands(
                     let Some(e) = entities.get_mut(id) else {
                         continue;
                     };
+                    if e.kind == EntityKind::Binoculars {
+                        e.clear_orders();
+                        e.lower_binoculars();
+                        continue;
+                    }
                     if !supports_manual_emplacement(e.kind) {
                         continue;
                     }
@@ -816,6 +821,9 @@ pub(in crate::game) fn apply_commands(
                         entities.release_miner(id);
                         if let Some(e) = entities.get_mut(id) {
                             e.clear_orders();
+                            if e.kind == EntityKind::Binoculars {
+                                e.lower_binoculars();
+                            }
                             e.clear_worker_carry();
                         }
                     }
@@ -964,6 +972,9 @@ mod planned_actions {
                             entities.release_miner(unit);
                             if let Some(e) = entities.get_mut(unit) {
                                 e.hold_position();
+                                if e.kind == EntityKind::Binoculars {
+                                    e.lower_binoculars();
+                                }
                                 e.clear_worker_carry();
                             }
                         }

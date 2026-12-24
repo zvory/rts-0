@@ -848,6 +848,9 @@ impl Serialize for CompactEntity<'_> {
         if entity.observation_post.is_some() {
             len = 57;
         }
+        if entity.binocular_range_tiles.is_some() {
+            len = 58;
+        }
         let mut seq = serializer.serialize_seq(Some(len))?;
         seq.serialize_element(&entity.id)?;
         seq.serialize_element(&entity.owner)?;
@@ -1033,6 +1036,9 @@ impl Serialize for CompactEntity<'_> {
         }
         if len > 56 {
             seq.serialize_element(&entity.observation_post)?;
+        }
+        if len > 57 {
+            seq.serialize_element(&entity.binocular_range_tiles)?;
         }
         seq.end()
     }

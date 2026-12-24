@@ -90,7 +90,7 @@ export function selectionProxyForEntity(entity, tileSize = DEFAULT_TILE_SIZE, pr
     pointClick.clickFootprint = polygonFootprint(entity.x, groundY - 16, 28, 48, 0);
     pointClick.directClickFootprint = polygonFootprint(entity.x, groundY - 16, 22, 42, 0);
   }
-  if ([KIND.RIFLEMAN,KIND.MACHINE_GUNNER,KIND.PANZERFAUST].includes(entity.kind)) {
+  if ([KIND.BINOCULARS,KIND.RIFLEMAN,KIND.MACHINE_GUNNER,KIND.PANZERFAUST].includes(entity.kind)) {
     const trenchId = Number(entity.occupiedTrenchId);
     const occupiedTrench = Number.isInteger(trenchId) && trenchId > 0;
     const tuning = infantrySpriteTuning(entity.kind, occupiedTrench);

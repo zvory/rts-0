@@ -100,6 +100,7 @@ pub(crate) fn movement_system(
         tick,
         &smokes,
         &ability_runtime,
+        None,
     );
 }
 
@@ -114,6 +115,7 @@ pub(crate) fn movement_system_with_context(
     tick: u32,
     smokes: &SmokeCloudStore,
     ability_runtime: &AbilityRuntime,
+    fog: Option<&crate::game::fog::Fog>,
 ) {
     let wire_positions = barbed_wire::positions(map, entities);
     for id in entities.ids() {
@@ -166,7 +168,7 @@ pub(crate) fn movement_system_with_context(
             allowed
         },
     );
-    waypoints::advance_moving_units(map, entities, players, occ, spatial, tick);
+    waypoints::advance_moving_units(map, entities, players, occ, spatial, tick, fog, smokes);
     apply_magic_anchor_pull(map, entities, players, occ, tick, ability_runtime);
     barbed_wire::apply_entries(map, entities, &wire_positions);
     for id in entities.ids() {

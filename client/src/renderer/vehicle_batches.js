@@ -1,8 +1,7 @@
 import { isExtractorKind } from "./entity_state.js";
-import { changed, heightFor, sync } from "./resident_stream.js";
+import { changed, heightFor, writeColor } from "./resident_stream.js";
 import { tankBelt, tracksGLSL } from "./tank_tracks.js";
 import { ModelBatches } from "./model_batches.js";
-import { supportVertices } from "./model_outline.js";
 
 const families = new Set(["tank", "scout_car", "command_car", "anti_tank_gun", "mortar_team", "artillery"]);
 
@@ -33,13 +32,12 @@ function compile(group, stage, projectedCasters, extractor) {
   const { T } = group;
   const joints = [];
   const groups = new Map();
-  function visit(node, parent, excluded) {
-    excluded ||= !!node.userData.excludeFromPicking;
+  function visit(node, parent) {
     // Vehicle parts inherit their group transform except for muzzle flashes.
     // Extractors animate individual meshes too (flecks, cables and pistons).
     let joint = parent;
     if (!node.isMesh || node.material.isMeshBasicMaterial || (extractor && !node.userData.extractorPivot)) {
-      joint = { node, parent, index: joints.length, support: [], casters: [] };
+      joint = { node, parent, index: joints.length, casters: [] };
       joints.push(joint);
     }
     if (node.isMesh) {
@@ -50,18 +48,59 @@ function compile(group, stage, projectedCasters, extractor) {
       const key = node.isInstancedMesh ? node : node.material;
       if (!groups.has(key)) groups.set(key, { source: node.material, tracks: node.isInstancedMesh, geometries: [] });
       groups.get(key).geometries.push(geom);
-      if (!excluded && !node.material.isMeshBasicMaterial) {
-        const points = supportVertices(geom);
+      if (node.isInstancedMesh && !extractor) joint.belt = node;
+    }
+    for (const child of node.children) visit(child, joint);
+  }
+  visit(stage, null);
+
+  return createRig(group, joints, groups, projectedCasters);
+}
+
+// Each hidden building still casts into the page's directional depth map.
+// Merge by face culling, retaining every original position, triangle and
+// instance transform. The color camera excludes layer 1.
+// This requires ordinary opaque depth materials. Cutouts, displacement or a
+// custom shadowSide would need their own depth path before joining this batch.
+function hiddenBuilding(group, stage) {
+  const { T } = group;
+  const joints = [], groups = new Map();
+  function visit(node, parent) {
+    if (node.isMesh && !node.castShadow && !node.children.length) return;
+    // Combined opaque siblings have the same parent transform and visibility.
+    let joint = node.userData.buildingPivot && parent?.pivot;
+    if (!joint) {
+      joint = { node, parent, index: joints.length };
+      joints.push(joint);
+      if (node.userData.buildingPivot && parent) parent.pivot = joint;
+    }
+    if (node.isMesh && node.castShadow) {
+      const source = node.material;
+      let draw = groups.get(source.side);
+      if (!draw) groups.set(source.side, draw = { source, geometries: [], tracks: false });
+      const copies = node.isInstancedMesh ? node.count : 1;
+      for (let i = 0; i < copies; ++i) {
+        let index = joint.index;
         if (node.isInstancedMesh) {
-          joint.belt = node;
-          joint.shoe = points;
-        } else joint.support.push(points);
+          index = joints.length;
+          joints.push({ node, parent: joint, index, copy: i });
+        }
+        const geometry = new T.BufferGeometry();
+        const position = node.geometry.attributes.position;
+        geometry.setAttribute("position", position);
+        geometry.setAttribute("jointIndex", new T.BufferAttribute(new Float32Array(position.count).fill(index), 1));
+        geometry.setIndex(node.geometry.index ?? Array.from({ length: position.count }, (_, j) => j));
+        draw.geometries.push(geometry);
       }
     }
-    for (const child of node.children) visit(child, joint, excluded);
+    for (const child of node.children) visit(child, joint);
   }
-  visit(stage, null, extractor); // Buildings use footprint picking.
+  visit(stage, null);
+  return createRig(group, joints, groups, null, true);
+}
 
+function createRig(group, joints, groups, projectedCasters, shadowOnly = false) {
+  const { T } = group;
   const capacity = group.capacity;
   const stride = joints.length * 16;
   const data = new Float32Array(stride * capacity);
@@ -84,25 +123,42 @@ function compile(group, stage, projectedCasters, extractor) {
       depth.onBeforeCompile = material.onBeforeCompile;
       depth.customProgramCacheKey = material.customProgramCacheKey;
     }
+    mesh.fixedMatrix = true; // The palette supplies every pose, including the tracks.
+    mesh.count = 0;
     mesh.visible = false;
-    if (!tracks) mesh.setColorAt(0, source.color);
+    if (shadowOnly) {
+      mesh.layers.set(1);
+      mesh.shadowOnly = true;
+    } else if (!tracks) mesh.setColorAt(0, source.color);
     batches.push({mesh, source, copies});
     group.scene.add(mesh);
     for (const g of geometries) g.dispose();
   }
-  return { projectedCasters, joints, batches, texture, data, stride, count: 0 };
+  return { projectedCasters, joints, batches, texture, data, stride, count: 0, shadowOnly };
 }
 
 export class VehicleBatches extends ModelBatches {
   rigs = new Map();
 
-  push(stage, kind, instance, entrenched = false, shadow = null, pose) {
+  pushBuildingDepth(stage, instance) {
+    const separation = this.begin(instance, null);
+    const key = instance.model.root;
+    let rig = this.rigs.get(key);
+    if (!rig) this.rigs.set(key, rig = hiddenBuilding(this, stage));
+    this.pushRig(rig, separation, null);
+  }
+
+  push(stage, kind, instance, entrenched = false, shadow = null) {
     const extractor = isExtractorKind(kind);
     if (!extractor && !families.has(kind))
-      return super.push(stage, kind, instance, entrenched, shadow, pose);
-    const separation = this.begin(instance, entrenched, pose, shadow);
+      return super.push(stage, kind, instance, entrenched, shadow);
+    const separation = this.begin(instance, shadow);
     let rig = this.rigs.get(kind);
     if (!rig) this.rigs.set(kind, rig = compile(this, stage, instance.model.projectedCasters, extractor));
+    this.pushRig(rig, separation, shadow);
+  }
+
+  pushRig(rig, separation, shadow) {
     const caster = shadow?.layer.addRig?.(rig, shadow);
     const offset = caster && (caster.count-1) * rig.stride;
     if (caster) shadow = null;
@@ -117,11 +173,15 @@ export class VehicleBatches extends ModelBatches {
         if (caster) caster.palette[offset + joint.index*16 + 15] = 0;
         continue;
       }
-      node.updateMatrix();
-      const m = node.matrixWorld;
-      if (parent) m.multiplyMatrices(parent.node.matrixWorld, node.matrix);
-      else m.copy(node.matrix);
-      if (this.outline.sampling) for (const points of joint.support) this.outline.add(points, m);
+      let m = node.matrixWorld;
+      if (joint.copy !== undefined) {
+        node.getMatrixAt(joint.copy, this.inner);
+        m = this.matrix.multiplyMatrices(m, this.inner);
+      } else {
+        if (!rig.shadowOnly || node.matrixAutoUpdate) node.updateMatrix();
+        if (parent) m.multiplyMatrices(parent.node.matrixWorld, node.matrix);
+        else m.copy(node.matrix);
+      }
       // Project into the independent terrain pass before adding directional light offsets.
       if (shadow) for (const geometry of joint.casters) shadow.layer.addModelPart(geometry, m.elements, shadow);
       if (caster) {
@@ -135,21 +195,19 @@ export class VehicleBatches extends ModelBatches {
       }
       if (belt) {
         data[i+3] = belt.travel;
-        if (!shadow && !this.outline.sampling) continue;
+        if (!shadow) continue;
         for (let b = 0; b < belt.count; ++b) {
-          if (!shadow && !belt.boundary[b]) continue;
           belt.getMatrixAt(b, this.inner);
           const shoe = this.matrix.multiplyMatrices(m, this.inner);
-          if (this.outline.sampling && belt.boundary[b]) this.outline.add(joint.shoe, shoe);
-          if (shadow) shadow.layer.addModelPart(belt.geometry, shoe.elements, shadow);
+          shadow.layer.addModelPart(belt.geometry, shoe.elements, shadow);
         }
       }
     }
     for (const { mesh, source, copies } of rig.batches) {
+      mesh.count += copies;
       this.register(mesh, row, copies);
-      if (mesh.instanceColor) mesh.setColorAt(row, source.color);
+      if (mesh.instanceColor) writeColor(mesh.instanceColor.array, row, source.color);
     }
-    instance.modelBounds = this.outline.bounds;
   }
 
   prepareBatches() {
@@ -163,13 +221,8 @@ export class VehicleBatches extends ModelBatches {
         }
         if (changed(rig, rig.data, rig.stride * rig.count) || resized) rig.texture.needsUpdate = true;
       }
-      for (const { mesh, copies } of rig.batches) {
-        mesh.visible = rig.count > 0;
-        mesh.count = rig.count * copies;
-        if (mesh.visible && mesh.instanceColor) sync(mesh.instanceColor, rig.count);
-      }
     }
-    super.prepareBatches();
+    return super.prepareBatches();
   }
 
   reset() {

@@ -70,7 +70,7 @@ export function isModeledProductionBuilding(kind) {
     || kind === KIND.STEELWORKS || kind === KIND.ENGINEERING_COMPLEX;
 }
 
-export function _drawBuilding(e, colorByOwner, state) {
+export function _drawBuilding(e, colorByOwner, state, resourceBounds) {
   if (e.kind === KIND.HEALING_SEAL) {
     const g = this._slot("buildingShadows", e.id);
     g.position.set(e.x, e.y);
@@ -102,15 +102,15 @@ export function _drawBuilding(e, colorByOwner, state) {
   const cultivator = cultivatorBuilding(e);
   const extractor = isExtractorKind(e.kind);
   if (cultivator || isModeledProductionBuilding(e.kind) || e.kind === KIND.RESOURCE_DEPOT) {
-    drawBuildingSoil(this, e, 1);
+    drawBuildingSoil(this, e, 1, resourceBounds);
     if (!cultivator && e.kind === KIND.RESOURCE_DEPOT && !underConstruction) {
       drawResourceDepotGrounding(this, e, bodyAlpha);
     }
     this._kjExperiment.renderBuilding(this, e, this._tintFor(e.owner, colorByOwner), rendererVisualNow(this) / 1000);
-  } else if (extractor && !underConstruction && this._kjExperiment) {
-    this._kjExperiment.renderBuilding(this, e, this._tintFor(e.owner, colorByOwner), rendererVisualNow(this) / 1000);
   } else if (extractor && this._resourceModels?.sheet) {
     this._resourceModels.extractor(this, e, this._tintFor(e.owner, colorByOwner), rendererVisualNow(this), underConstruction);
+  } else if (extractor && !underConstruction && this._kjExperiment) {
+    this._kjExperiment.renderBuilding(this, e, this._tintFor(e.owner, colorByOwner), rendererVisualNow(this) / 1000);
   } else {
     drawBuildingBody.call(this, e, colorByOwner, state, ts, w, h, underConstruction, bodyAlpha);
   }

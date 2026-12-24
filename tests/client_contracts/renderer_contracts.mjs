@@ -9,6 +9,7 @@ import { liveUnitIconMarkupFor } from "../../client/src/renderer/rigs/unit_icon_
 import { inlineSvgImageSources } from "../../client/src/minimap_icon_image.js";
 import { TrenchDecalLayer, _drawOccupiedTrenches, _drawTrenches } from "../../client/src/renderer/trenches.js";
 import { Renderer } from "../../client/src/renderer/index.js";
+import { unitOnConcealmentTile } from "../../client/src/renderer/tree_unit_occlusion.js";
 import { installPixiBatchBufferStreaming } from "../../client/src/renderer/pixi_streamed_batch_buffers.js";
 import {
   groundTransitionEdges,
@@ -510,7 +511,11 @@ assert(
       },
     };
     const renderer = await Renderer.create(parent);
-    renderer.buildStaticMap({ width: 8, height: 8, tileSize: 32, terrain: new Array(64).fill(0) });
+    renderer.buildStaticMap({ width: 8, height: 8, tileSize: 32, terrain: new Array(64).fill(0),
+      concealmentTiles: [{x: 7, y: 1}, {x: 0, y: 2}, {x: 0, y: 2}] });
+    assert(unitOnConcealmentTile(renderer._map, { x: 0, y: 64 }), "static map indexes concealment");
+    assert(!unitOnConcealmentTile(renderer._map, { x: -1, y: 64 }), "negative x must not wrap onto the previous row");
+    assert(!unitOnConcealmentTile(renderer._map, { x: 256, y: 32 }), "right edge must not wrap onto the next row");
     let decalLayerResets = 0;
     let trenchLayerResets = 0;
     renderer._initGroundDecalsForMap = () => { decalLayerResets += 1; };
@@ -1142,6 +1147,11 @@ function polygonAxisValues(points, offset) {
     renderer._profiler = {
       recordDiagnosticCounter(label, amount = 1) { diagnostics.push([label, amount]); },
     };
+
+    renderer._drawSafely("selectionHp:bad kind", () => {});
+    assert(diagnostics[0]?.[0] === "renderer.redraw.attempt.selectionHp:bad_kind" &&
+      diagnostics[1]?.[0] === "renderer.redraw.completed.selectionHp:bad_kind",
+    "profiled draws still report sanitized attempt and completion labels");
 
     const resource = { id: 601, kind: KIND.OIL, x: 48, y: 48, remaining: 1000 };
     renderer._miningNodes = new Set();

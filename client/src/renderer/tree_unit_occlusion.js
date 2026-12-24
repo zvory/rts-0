@@ -22,7 +22,7 @@ export function _drawConcealmentTileUnitOutlines(entities, state, colorByOwner, 
   }
   if (!Array.isArray(entities)) return 0;
   let count = 0;
-  const posts = observationPostOccluders(this, entities);
+  const posts = observationPostOccluders(this, options.posts ?? entities);
   for (const entity of entities) {
     if (!isUnit(entity?.kind) || entity.visionOnly) continue;
     if (!unitOnConcealmentTile(this._map, entity)
@@ -67,10 +67,10 @@ export function _drawConcealmentUnitOutlines(entities, state, colorByOwner, opti
 export function unitOnConcealmentTile(map, entity) {
   const { x, y } = entity || {};
   const size = map?.tileSize;
-  if (![x, y, size].every(Number.isFinite) || size <= 0) return false;
+  if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(size) || size <= 0) return false;
   const tx = Math.floor(x / size);
   const ty = Math.floor(y / size);
-  if (map._concealmentTileKeys instanceof Set) return map._concealmentTileKeys.has(`${tx},${ty}`);
+  if (map._concealmentRows) return map._concealmentRows.get(ty)?.has(tx) ?? false;
   return map.concealmentTiles?.some(tile => tile.x === tx && tile.y === ty) ?? false;
 }
 

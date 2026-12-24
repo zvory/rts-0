@@ -17,7 +17,8 @@ import { isUnit, isResource } from './protocol.js';
 export function battlefieldPreferences(options) {
   return JSON.stringify([
     options.unitRangesEnabled !== false,
-    !!options.healthBarsAlwaysEnabled]);
+    !!options.healthBarsAlwaysEnabled,
+    !!options.lowGraphics?.enabled]);
 }
 
 export function battlefieldMatches(world, payload, options) {
@@ -63,7 +64,7 @@ export async function prepareCountdownBattlefield(preparation, { start, snapshot
     createCanvas: () => surface.ownerDocument.createElement('canvas'),
   });
   const world = { startPayload: start, state, camera, fog, presentationAssembler, renderClock,
-    minimapUnitIcons, viewportSize, ready: false, adopted: false, preferences: battlefieldPreferences(options),
+    lowGraphics: options.lowGraphics, minimapUnitIcons, viewportSize, ready: false, adopted: false, preferences: battlefieldPreferences(options),
     destroy() { if (!world.adopted) { fog.destroy?.(); minimapUnitIcons.destroy(); } },
   };
   preparation.battlefield = world;

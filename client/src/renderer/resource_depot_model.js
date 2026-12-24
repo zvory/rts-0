@@ -1,127 +1,14 @@
+import { depotPaint } from "./building_palettes.js";
+import { buildingFinishes } from "./building_finishes.js";
 import { combineBuildingParts, rodSides } from "./building_geometry.js";
 import { productionActive } from "./production_activity.js";
 import { parts, tower } from "./resource_depot_geometry.js";
-export function build(T, lookout = false, stage) {
+export function build(T, lookout = false, stage, surfaces) {
   const pi = Math.PI,
     V = T.Vector3,
     depot = new T.Group();
-  let seed = 942;
-  function rand() {
-    seed = (seed * 16807) % 2147483647;
-    return seed / 2147483647;
-  }
-  function texture(fn, n = 512) {
-    const c = new OffscreenCanvas(n, n);
-    c.width = c.height = n;
-    fn(c.getContext("2d"), n);
-    const tex = new T.CanvasTexture(c);
-    tex.colorSpace = T.SRGBColorSpace;
-    tex.anisotropy = 4;
-    return tex;
-  }
-  const mats = {};
-  function finish(name, color, spacing = 0) {
-    const map = texture((g, n) => {
-      g.fillStyle = name === "blue" ? "#ffffff" : "#e4e4e4";
-      g.fillRect(0, 0, n, n);
-      for (let k = 0; k < 35000; k++) {
-        const x = rand() * n,
-          y = rand() * n;
-        g.fillStyle = rand() < 0.5 ? "#180e0620" : "#ffffff34";
-        g.fillRect(
-          x,
-          y,
-          name === "wood" ? rand() * 50 : rand() * 4,
-          rand() * 3,
-        );
-      }
-      for (let k = 0; k < 240; k++) {
-        g.fillStyle = rand() < 0.6 ? "#4c2b1320" : "#ffffff21";
-        g.fillRect(rand() * n, rand() * n, rand() * 5, rand() * 80);
-      }
-      g.globalAlpha = name === "blue" ? 0.16 : name === "roof" ? 0.77 : 0.49;
-      // Soot, oxidized joints and rain-carried dirt beneath chipped edges.
-      for (let i = 0; i < 55; i++) {
-        const x = rand() * n,
-          y = rand() * n,
-          r = 12 + rand() * 110;
-        const haze = g.createRadialGradient(x, y, 0, x, y, r);
-        haze.addColorStop(0, i % 3 === 0 ? "#fffbe778" : "#26261e60");
-        haze.addColorStop(1, "#42362400");
-        g.fillStyle = haze;
-        g.fillRect(x - r, y - r, r * 2, r * 2);
-      }
-      for (let i = 0; i < 52; i++) {
-        const x = spacing
-          ? Math.floor((rand() * n) / spacing) * spacing
-          : rand() * n;
-        const y = rand() * n;
-        for (let k = 0; k < 35; k++) {
-          const u = x + (rand() - 0.5) * 28,
-            v = y + rand() * 24;
-          g.fillStyle =
-            k % 5 === 0 ? "#fff7d487" : k % 2 ? "#5029104d" : "#18161245";
-          g.fillRect(u, v, rand() * 8, rand() * 8);
-          if (k % 8 === 0) {
-            g.fillStyle = "#49240b32";
-            g.fillRect(u, v, 2 + rand() * 5, rand() * 100);
-          }
-        }
-      }
-      g.globalAlpha = 1;
-      if (spacing)
-        for (let j = 0; j < n; j += spacing) {
-          const vert = name !== "wood" && name !== "door";
-          g.save();
-          if (vert) g.transform(0, 1, 1, 0, 0, 0);
-          g.fillStyle = "#171615aa";
-          g.fillRect(0, j, n, 5);
-          g.fillStyle = "#fff";
-          g.fillRect(0, j + 5, n, 3);
-          for (let x of [16, 492]) {
-            g.fillStyle = "#52483e";
-            g.fillRect(x, j + 12, 6, 6);
-          }
-          g.restore();
-        }
-      if (name === "hazard")
-        for (let j = -512; j < 550; j += 85) {
-          g.fillStyle = "#252629";
-          g.beginPath();
-          g.moveTo(j, 0);
-          g.lineTo(j + 42, 0);
-          g.lineTo(j + 110, 512);
-          g.lineTo(j + 68, 512);
-          g.fill();
-        }
-      const gr = g.createLinearGradient(0, 0, 0, n);
-      gr.addColorStop(0, "#38271544");
-      gr.addColorStop(0.08, "#0000");
-      gr.addColorStop(0.8, "#0000");
-      gr.addColorStop(1, "#301e1288");
-      g.fillStyle = gr;
-      g.fillRect(0, 0, n, n);
-    });
-    mats[name] = new T.MeshStandardMaterial({
-      color,
-      map,
-      roughness: 0.72,
-      bumpMap: map,
-      bumpScale: 0.016,
-    });
-  }
-  finish("roof", 0x74776f, 64);
-  finish("wall", 0xbcb59e, 32);
-  finish("steel", 0x9c9e99);
-  finish("dark", 0x414344);
-  finish("blue", 0x2885c9);
-  finish("wood", 0xaf9071, 128);
-  finish("door", 0x494944, 32);
-  finish("glass", 0x97adb1, 128);
-  finish("hazard", 0xb8a26e);
-  finish("gold", 0xc0a364);
-  finish("trim", 0xd2cfbd);
-  finish("rust", 0x855847);
+  const { mats, finish, rand, texture } = buildingFinishes(T, surfaces, depotPaint.seed);
+  for (const args of depotPaint.finishes) finish(...args);
   mats.lamp = new T.MeshBasicMaterial({ color: 0xd8ceac });
   const unit = new T.BoxGeometry();
   function mesh(geo, m, x, y, z, p = depot) {

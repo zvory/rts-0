@@ -14,7 +14,7 @@
 // their fog view between identical frames. The full union is rebuilt every update;
 // exact per-entity stamps may be reused only while every sight input is unchanged.
 
-import { STATS } from "./config.js";
+import { STATS, BINOCULARS_RANGE_TILES, BINOCULARS_ARC_RAD, BINOCULARS_NEAR_TILES } from "./config.js";
 import { TERRAIN } from "./protocol.js";
 
 // Sight (in tiles) used when an entity kind has no `sight` entry in STATS — keeps a
@@ -135,7 +135,11 @@ export class Fog {
       const sourceStampGeneration = ++this._sourceStampGeneration;
       for (const e of ownEntities) {
         const stat = STATS[e.observationPost === true ? "observation_post" : e.kind];
-        const sight = (stat && stat.sight) || DEFAULT_SIGHT_TILES;
+        const raising = e.setupState === "setting_up" && Number.isFinite(e.binocularRangeTiles);
+        const bearing = e.kind === "binoculars" && (raising || e.setupState === "deployed" || e.setupState === "tearing_down")
+          && Number.isFinite(e.setupFacing) ? e.setupFacing : null;
+        const sight = bearing == null ? (stat?.sight || DEFAULT_SIGHT_TILES)
+          : raising ? Math.min(BINOCULARS_RANGE_TILES, e.binocularRangeTiles) : BINOCULARS_RANGE_TILES;
         const cx = e.x / tileSize;
         const cy = e.y / tileSize;
         const sourceId = e.id;
@@ -145,6 +149,7 @@ export class Fog {
           && cached.x === e.x
           && cached.y === e.y
           && cached.tileSize === tileSize
+          && cached.bearing === bearing
           && cached.sight === sight
           && cached.footW === stat?.footW
           && cached.footH === stat?.footH;
@@ -172,7 +177,7 @@ export class Fog {
             exploredChanged;
         } else {
           exploredChanged =
-            this._stampCircle(cx, cy, sight, nextVisible, capturedIndices) || exploredChanged;
+            this._stampCircle(cx, cy, sight, nextVisible, capturedIndices, bearing) || exploredChanged;
         }
         if (sourceId != null) {
           this._sourceStampCache.set(sourceId, {
@@ -180,6 +185,7 @@ export class Fog {
             x: e.x,
             y: e.y,
             tileSize,
+            bearing,
             sight,
             footW: stat?.footW,
             footH: stat?.footH,
@@ -217,6 +223,7 @@ export class Fog {
     radius,
     visibleGrid = this.visibleGrid,
     capturedIndices = null,
+    bearing = null,
   ) {
     const r2 = radius * radius;
     const minTx = Math.max(0, Math.floor(cx - radius));
@@ -231,6 +238,8 @@ export class Fog {
       const rowBase = ty * this.width;
       for (let tx = minTx; tx <= maxTx; tx++) {
         const dx = tx + 0.5 - cx;
+        if (bearing != null && dx * dx + dy * dy > BINOCULARS_NEAR_TILES ** 2 &&
+            dx * Math.cos(bearing) + dy * Math.sin(bearing) < Math.cos(BINOCULARS_ARC_RAD / 2) * Math.hypot(dx, dy)) continue;
         if (dx * dx + dy * dy <= r2 && this._tileVisibleFrom(cx, cy, tx, ty)) {
           const i = rowBase + tx;
           visibleGrid[i] = 1;

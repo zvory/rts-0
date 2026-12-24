@@ -336,6 +336,26 @@ fn print_client_constants(indent: &str) {
         balance::ANTI_TANK_GUN_DEPLOYED_RANGE_TILES
     );
     println!(
+        "{indent}    \"binocularsRangeTiles\": {},",
+        balance::BINOCULARS_RANGE_TILES
+    );
+    println!(
+        "{indent}    \"binocularsNearTiles\": {},",
+        balance::BINOCULARS_NEAR_TILES
+    );
+    println!(
+        "{indent}    \"binocularsArcRad\": {},",
+        json_f32(balance::BINOCULARS_ARC_RAD)
+    );
+    println!(
+        "{indent}    \"binocularsTransitionTicks\": {},",
+        balance::BINOCULARS_TRANSITION_TICKS
+    );
+    println!(
+        "{indent}    \"binocularsStandoffTiles\": {},",
+        balance::BINOCULARS_STANDOFF_TILES
+    );
+    println!(
         "{indent}    \"antiTankGunFieldOfFireRad\": {},",
         json_f32(balance::ANTI_TANK_GUN_FIELD_OF_FIRE_RAD)
     );

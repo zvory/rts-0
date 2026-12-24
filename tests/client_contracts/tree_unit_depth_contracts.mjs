@@ -97,7 +97,7 @@ try {
     { tileSize: 32, concealmentTiles: [] },
     unit(22, 1, KIND.RIFLEMAN, 100, 70),
   ), false, "decorative canopy overlap without authored concealment does not receive an outline");
-  const keyedMap = { tileSize: 32, _concealmentTileKeys: new Set(["3,3"]) };
+  const keyedMap = { tileSize: 32, _concealmentRows: new Map([[3, new Set([3])]]) };
   for (const [x, y, expected] of [[96, 96, true], [95.99, 96, false], [100, 95.99, false],
     [127.99, 127.99, true], [128, 115, false], [115, 128, false]]) {
     assert.equal(unitOnConcealmentTile(keyedMap, { x, y }), expected, `centre at ${x},${y}`);

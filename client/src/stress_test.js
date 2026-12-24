@@ -1,3 +1,4 @@
+import { startHellholeCamera } from "./stress_test_camera.js";
 import {
   analyzeSelfProfile,
   renderSelfProfileFlamegraph,
@@ -122,12 +123,13 @@ export class StressTestRunner {
         const profilerState = startBrowserProfiler();
         const measuredAt = new Date().toISOString();
         const measuredStarted = performance.now();
+        const camera = startHellholeCamera(attempt.match, measuredStarted, this.launch.durationSeconds * 1000);
         const measurementComplete = await uninterruptedForegroundDelay(
           this.launch.durationSeconds * 1000,
         );
         const measuredDurationMs = Math.round(performance.now() - measuredStarted);
         const renderWorker = snapshotRenderWorkerDiagnostics(attempt.match);
-        const frameSummary = attempt.match.frameProfiler?.reportSummary?.() || {};
+        const frameSummary = { ...attempt.match.frameProfiler?.reportSummary?.(), camera: camera.finish() };
         const browserTiming = observer.stop();
 
         if (!measurementComplete || !this.isCurrentAttempt(attempt)) {
@@ -316,6 +318,15 @@ export class StressTestRunner {
     addMetric(metrics, "Worker frames", `${presentations.submitted} submitted · ${presentations.completed} completed · ${presentations.superseded} superseded · ${presentations.failed} failed · ${presentations.carriedCompleted || 0} prior-window carried`);
     if (worker.mode === "pixi-webgl-module-worker") {
       addMetric(metrics, "Worker timing p95", `queue ${timingP95(worker.queueAgeMs)} · display ${timingP95(worker.displayAgeMs)} · update ${timingP95(worker.workerUpdateMs)} · present ${timingP95(worker.workerPresentMs)}`);
+    }
+    const views = { fight: "Battle", pan: "Panning", depot: "Depots", westDepot: "west depot", northDepot: "north depot" };
+    for (const phase of frame.camera?.phases || []) {
+      addMetric(metrics, views[phase.mode],
+        `${phase.fps} FPS · gap p95 ${phase.intervalMs.p95 ?? "—"} ms · max ${phase.intervalMs.max ?? "—"} ms`);
+    }
+    for (const jump of frame.camera?.jumps || []) {
+      addMetric(metrics, `Jump to ${views[jump.destination].toLowerCase()}`, jump.acknowledgmentMs === null
+        ? "No completed view" : `${jump.acknowledgmentMs} ms to ack · gap ${jump.intervalMs ?? "—"} ms`);
     }
     addMetric(metrics, "Frame work p95", `${frame.frameWorkP95Ms || 0} ms`);
     addMetric(metrics, "Renderer p95", `${frame.rendererP95Ms || 0} ms`);

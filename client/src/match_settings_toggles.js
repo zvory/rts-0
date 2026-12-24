@@ -11,6 +11,7 @@ export function configureMatchDisplayPreferences(match, options = {}) {
   match.onUnitRangesEnabledChange = options.onUnitRangesEnabledChange;
   match.onHealthBarsAlwaysEnabledChange = options.onHealthBarsAlwaysEnabledChange;
   match.preferredColor = options.preferredColor;
+  match.lowGraphics = options.lowGraphics;
   match.onUnitRangeToggle = match.toggleUnitRangeOverlays.bind(match);
   match.onHealthBarToggle = () => toggleHealthBars(match);
   match.state.showUnitRangesEnabled = options.unitRangesEnabled !== false;

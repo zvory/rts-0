@@ -34,7 +34,6 @@ export function build(T, kind) {
   const hull = make(chassis);
   const turret = make(hull, 0, 1.56, 0.25);
   turret.visible = kind !== "assembly";
-  turret.userData.excludeFromPicking = true;
   const gun = make(turret);
   const batches = new Map();
   function add(part, c, geo, x, y, z, rx = 0, ry = 0, rz = 0) {
@@ -229,20 +228,16 @@ export function build(T, kind) {
   const belts = make(chassis);
   belts.add(tracks);
   const step = new T.Matrix4();
-  tracks.boundary = new Uint8Array(count);
-  function moveTracks(distance, boundaryOnly = false) {
+  function moveTracks(distance, gpuTracks = false) {
     // Wrap reverse travel like GLSL mod so CPU contacts match the rendered belt.
     tracks.travel = distance % (2 * half);
     if (tracks.travel < 0) tracks.travel += 2 * half;
+    for (const { part, r } of wheels) part.rotation.x = distance / r;
+    if (gpuTracks) return;
     for (let i = 0; i < count; i++) {
       const d = (tracks.travel + (i * 2 * half) / count) % (2 * half);
       const side = d < half ? 1 : -1;
       const u = d % half;
-      // Straight shoes have identical rotations. Only the two end shoes
-      // can contribute to a linear picking extremum.
-      const gap = 2 * half / count;
-      tracks.boundary[i] = u <= gap || u >= straight - gap;
-      if (boundaryOnly && !tracks.boundary[i]) continue;
       const angle = Math.max(0, u - straight) / radius;
       // Keep the edge of each rigid pad above ground as it rounds the wheel.
       const contact = 0.084 * Math.abs(Math.cos(angle)) + tankBelt.halfDepth * Math.sin(angle);
@@ -252,7 +247,6 @@ export function build(T, kind) {
       tracks.setMatrixAt(i, step);
     }
     tracks.instanceMatrix.needsUpdate = true;
-    for (const { part, r } of wheels) part.rotation.x = distance / r;
   }
   moveTracks(0);
   const flash = make(gun, 0, 0.39, 4.79);

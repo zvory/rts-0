@@ -111,6 +111,18 @@ import { GameState } from "../../client/src/state.js";
   assert(frameViews.debug.entityVariantBuildCalls === 1, "production frame views invoke one entity variant build");
   assert(frameViews.debug.entityTraversals === 1, "production frame views traverse current entities once");
   assert(frameViews.debug.entitiesInterpolatedCalls === 0, "production frame views bypass legacy interpolation calls");
+
+  state._applyPredictedEntity = (entity) => {
+    entity.x += 7;
+    return entity;
+  };
+  for (const alpha of [0.5, 1]) {
+    const views = state.entityVariants(alpha);
+    assert(views.currentEntities[0].x === 37 && views.authoritativeEntities[0].x === 30,
+      "prediction cannot alter the unpredicted latest sample at any alpha");
+    assert((views.interpolatedEntities === views.currentEntities) === (alpha === 1),
+      "predicted records are shared only at the current sample");
+  }
 }
 
 {

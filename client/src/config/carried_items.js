@@ -24,7 +24,7 @@ export const CARRIED_ITEMS = Object.freeze([
 ].map(Object.freeze));
 
 export function carriedItemMask(entity) {
-  if (!entity || isBuilding(entity.kind)) return 0;
+  if (!entity || (!entity.abilities?.length && entity.escapeTreasure !== true) || isBuilding(entity.kind)) return 0;
   let mask = 0;
   for (let i = 0; i < CARRIED_ITEMS.length; i++) {
     const { ability } = CARRIED_ITEMS[i];

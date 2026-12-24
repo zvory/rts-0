@@ -263,8 +263,8 @@ const CURRENT_STANDARD_START_ENTITIES: &[StartingEntityGroup] = &[
     StartingEntityGroup {
         kind: EntityKind::Worker,
         count: crate::balance::STARTING_WORKERS,
-        formation: StartingFormation::Ring {
-            radius_tiles_x10: 25,
+        formation: StartingFormation::Rear {
+            distance_tiles_x10: 40,
         },
         completed: true,
     },
@@ -376,6 +376,7 @@ pub const CULTIVATORS_LOADOUT: FactionLoadout = FactionLoadout {
 const DEFAULT_UNITS: &[EntityKind] = &[
     EntityKind::Worker,
     EntityKind::Rifleman,
+    EntityKind::Binoculars,
     EntityKind::Panzerfaust,
     EntityKind::MachineGunner,
     EntityKind::AntiTankGun,
@@ -948,6 +949,9 @@ impl AbilityCatalogEntry {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum StartingFormation {
     Center,
+    Rear {
+        distance_tiles_x10: u32,
+    },
     Ring {
         radius_tiles_x10: u32,
     },

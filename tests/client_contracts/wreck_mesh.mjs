@@ -52,10 +52,15 @@ const { buffer, indexBuffer } = mesh.geometry;
 assert.equal(buffer.count, (17 + 4) * 3);
 assert.deepEqual([...buffer.data.slice(0, 2)], [2, 4]);
 assert.equal(new Uint32Array(buffer.data.buffer)[2], 0x7f563412);
+for (let i = 0; i < 16; i++) {
+  assert.deepEqual([...indexBuffer.data.slice(3 * i, 3 * i + 3)], [i + 1, 0, i || 16]);
+}
 assert.deepEqual([...indexBuffer.data.slice(-6)], [17, 18, 19, 18, 19, 20]);
 mesh.spark(0, 0, 1, 0, 2, 0xff0000, 1);
+mesh.disk(3, 5, 1, 0x777777, 1);
 mesh.finish();
-assert.equal(indexBuffer.data.length, 6);
+assert.deepEqual([...indexBuffer.data.slice(6, 12)], [5, 4, 20, 6, 4, 5]);
+assert.equal(indexBuffer.data.length, 6 + 16 * 3);
 mesh.finish();
 assert.equal(mesh.visible, false);
 mesh.destroy();

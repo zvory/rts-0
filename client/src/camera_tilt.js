@@ -4,13 +4,25 @@ export function mapTiltDegrees(value) {
   return Number.isFinite(number) ? Math.max(0, Math.min(45, number)) : 0;
 }
 
-export function tiltScreen(state, point, inverse = false) {
+// Reuse these coefficients for points sharing one view. A level view uses
+// the identity mapping in both directions.
+export function prepareTiltProjection(state) {
   const angle = mapTiltDegrees(state.mapTilt) * Math.PI / 180;
-  if (!angle || !state.viewH) return { x: point.x, y: point.y, depth: 1 };
-  const cx = state.viewW / 2;
-  const cy = state.viewH / 2;
-  const sinDistance = Math.sin(angle) / (state.viewH * 3);
-  const cosine = Math.cos(angle);
+  if (!angle || !state.viewH) return null;
+  return {
+    cx: state.viewW / 2, cy: state.viewH / 2,
+    sinDistance: Math.sin(angle) / (state.viewH * 3),
+    cosine: Math.cos(angle),
+  };
+}
+
+export function tiltScreen(state, point, inverse = false) {
+  return projectTiltPoint(prepareTiltProjection(state), point, inverse);
+}
+
+export function projectTiltPoint(projection, point, inverse = false) {
+  if (!projection) return { x: point.x, y: point.y, depth: 1 };
+  const { cx, cy, sinDistance, cosine } = projection;
   const x = point.x - cx;
   const y = point.y - cy;
   if (inverse) {

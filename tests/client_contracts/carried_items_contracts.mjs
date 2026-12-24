@@ -15,6 +15,8 @@ const equipped = { id: 5, owner: 1, kind: KIND.WAR_ADEPT, dao: "war", daoMaster:
   x: 320, y: 400, hp: 100, maxHp: 300, escapeTreasure: true,
   abilities: CARRIED_ITEMS.filter(({ ability }) => ability !== ABILITY.ESCAPE_TREASURE && ability !== ABILITY.HASTE && ability !== ABILITY.BREAKTHROUGH_TREASURE).map(({ ability }) => ({ ability, remainingUses: 1 })) };
 assert.equal(carriedItemsForEntity(equipped).length, 6);
+assert.deepEqual(carriedItemsForEntity({ kind: KIND.WAR_ADEPT, escapeTreasure: true })
+  .map(item => item.ability), [ABILITY.ESCAPE_TREASURE], "escape can be carried without an ability list");
 assert.equal(carriedItemMask({ ...equipped, kind: KIND.SHOP }), 0, "Shop abilities are not inventory");
 assert.equal(carriedItemMask({ id: 9, kind: KIND.WAR_ADEPT, itemRadianceTier: 6 }), 0,
   "public radiance never reconstructs private inventory");

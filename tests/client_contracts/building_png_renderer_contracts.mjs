@@ -1,3 +1,4 @@
+import { buildingFinishes } from "../../client/src/renderer/building_finishes.js";
 import { mergeGeometries } from "../../client/assets/experiments/rifleman-live-3d/three/utils/BufferGeometryUtils.js";
 import { VehicleBatches } from "../../client/src/renderer/vehicle_batches.js";
 import { steelMine, pumpJack } from "../../client/src/renderer/extractor_models.js";
@@ -424,6 +425,31 @@ try {
   }
   strictAssert.deepEqual(directModels, modelKinds.flatMap(kind => [[kind, 0xc85050, military.buildProgress], [kind, 0xc85050, 0.5]]),
     "completed and unfinished military and industrial buildings with model graphics route to the direct renderer with owner tint");
+  const resources = renderer._resourceModels;
+  const poses = [];
+  renderer._resourceModels = {
+    sheet: {},
+    extractor(_, e, tint, now, constructing) {
+      poses.push([e.kind, tint, e.extractorActive, constructing]);
+      strictAssert.ok(Number.isFinite(now));
+    },
+  };
+  for (const kind of [KIND.STEEL_MINE, KIND.PUMP_JACK]) {
+    const machine = { ...military, kind, owner: 2, buildProgress: 1, extractorActive: true };
+    renderer._drawBuilding(machine, colorByOwner, state);
+    renderer._drawBuilding({ ...machine, extractorActive: false }, colorByOwner, state);
+    renderer._drawBuilding({ ...machine, buildProgress: 0.3 }, colorByOwner, state);
+    strictAssert.deepEqual(poses.splice(0), [
+      [kind, 0xc85050, true, false],
+      [kind, 0xc85050, false, false],
+      [kind, 0xc85050, true, true],
+    ], "completed and unfinished extractors use the shared sprite sheet");
+    renderer._resourceModels.sheet = null;
+    renderer._drawBuilding(machine, colorByOwner, state);
+    strictAssert.deepEqual(directModels.pop(), [kind, 0xc85050, 1], "retain model fallback until sheet loads");
+    renderer._resourceModels.sheet = {};
+  }
+  renderer._resourceModels = resources;
   delete renderer._kjExperiment;
 } finally {
   renderer?.destroy();
@@ -477,6 +503,43 @@ try {
         createLinearGradient: () => gradient, createRadialGradient: () => gradient };
     }
   };
+  // A hit must consume the same random sequence even when only part of a rig is shared.
+  const surfaces = new Map();
+  function paint(cache, color, brick = false) {
+    const { finish, mats, rand } = buildingFinishes(THREE, cache);
+    finish("blue", color, 0, brick);
+    return { map: mats.blue.map, next: rand() };
+  }
+  const first = paint(surfaces, 0xffffff);
+  const second = paint(surfaces, 0xff0000);
+  strictAssert.equal(first.map.image, second.map.image);
+  strictAssert.notEqual(first.map, second.map, "rigs own disposable wrappers");
+  strictAssert.equal(first.map.source, second.map.source);
+  const recipe = [["blue", 0xffffff], ["roof", 0xffffff, 64]];
+  const ahead = new Map();
+  const paints = buildingFinishes(THREE, ahead);
+  const maps = [...paints.preload(recipe)].filter(Boolean);
+  strictAssert.equal(maps.length, 2);
+  strictAssert.equal(paint(ahead, 0xff0000).map.source, maps[0].source);
+  strictAssert.deepEqual([...buildingFinishes(THREE, ahead).preload(recipe)], []);
+
+  // A building can appear halfway through painting. Use the complete on-demand
+  // source from then on and continue the next finish at the right seed.
+  const racing = new Map();
+  const late = buildingFinishes(THREE, racing);
+  const pending = late.preload(recipe);
+  strictAssert.deepEqual(pending.next(), { done: false, value: undefined });
+  strictAssert.equal(racing.size, 0);
+  const immediate = paint(racing, 0xffffff);
+  strictAssert.equal(immediate.next, first.next);
+  strictAssert.equal([...pending].filter(Boolean).length, 1);
+  strictAssert.equal(paint(racing, 0xffffff).map.source, immediate.map.source);
+  strictAssert.deepEqual([...racing.keys()], [...ahead.keys()]);
+  strictAssert.equal(late.rand(), paints.rand());
+  strictAssert.equal(second.next, first.next);
+  const brick = paint(surfaces, 0xffffff, true);
+  strictAssert.notEqual(first.map.image, brick.map.image);
+  strictAssert.equal(paint(surfaces, 0xffffff, true).next, paint(undefined, 0xffffff, true).next);
   // A single scratch rig supplies every visible building of the same kind.
   // Include roof fittings and off-duty machinery, even when temporarily hidden.
   function triangles(model) {
@@ -549,7 +612,7 @@ try {
     // transition between impact debris and an inactive machine in row zero.
     const kind = build === steelMine ? KIND.STEEL_MINE : KIND.PUMP_JACK;
     const camera = new THREE.OrthographicCamera(-96, 96, 96, -96, 0.01, 500);
-    const page = new VehicleBatches(THREE, new THREE.Scene(), camera, 192, -Infinity, mergeGeometries);
+    const page = new VehicleBatches(THREE, new THREE.Scene(), camera, 192, mergeGeometries);
     const stage = new THREE.Group().add(model.root);
     for (const active of [true, false, true]) {
       for (const [row, color] of [0x207bc1, 0xffcc00].entries()) {
@@ -559,7 +622,7 @@ try {
         stage.traverseVisible(part => {
           if (part.isMesh) expected.set(part, Float32Array.from(part.matrixWorld.elements));
         });
-        page.push(model.root, kind, { model }, false, null, null);
+        page.push(model.root, kind, { model }, false, null);
         const rig = page.rigs.get(kind);
         strictAssert.equal(rig.batches.length, 2, "one fixed and one team-painted draw per kind");
         const paint = rig.batches.find(batch => !batch.source.vertexColors);

@@ -481,7 +481,10 @@ export function productionGridEntries(state, hotkeyProfiles = null, entities = n
       producerKind: kind,
       producerLabel: STATS[kind]?.label || kind,
       commandId: factionCommandId(factionId, "train", unit),
-    }))).map((entry, slotIndex) => ({ ...entry, slotIndex }))
+    })))
+    // Keep existing global Auto-Build keys stable when adding a fourth Barracks unit.
+    .sort((a, b) => Number(a.unit === KIND.BINOCULARS) - Number(b.unit === KIND.BINOCULARS))
+    .map((entry, slotIndex) => ({ ...entry, slotIndex }))
     .filter((entry) => entry.unit !== KIND.ARTILLERY);
   const profile = hotkeyProfiles?.getActiveProfile?.();
   let hotkeyCodes = base.map((entry) =>

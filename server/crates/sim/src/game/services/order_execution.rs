@@ -66,7 +66,42 @@ pub(crate) fn execute_anti_tank_gun_setup(
         FutureOrderMode::Clear => e.clear_orders(),
     }
     e.set_path_goal(None);
-    if matches!(e.weapon_setup(), WeaponSetup::Packed) {
+    if e.kind == EntityKind::Binoculars {
+        let setup = match e.weapon_setup() {
+            WeaponSetup::Packed => {
+                e.set_emplacement_facing(Some(facing));
+                e.set_facing(facing);
+                e.set_weapon_facing(facing);
+                WeaponSetup::SettingUp {
+                    ticks: config::BINOCULARS_TRANSITION_TICKS,
+                }
+            }
+            WeaponSetup::TearingDown { ticks } | WeaponSetup::TearingDownToRedeploy { ticks } => {
+                WeaponSetup::TearingDownToRedeploy { ticks }
+            }
+            _ if e
+                .emplacement_facing()
+                .is_some_and(|old| (old - facing).det_cos() > 0.999999) =>
+            {
+                return true
+            }
+            WeaponSetup::Deployed => WeaponSetup::TearingDownToRedeploy {
+                ticks: config::BINOCULARS_TRANSITION_TICKS,
+            },
+            _ => {
+                e.set_emplacement_facing(Some(facing));
+                e.set_facing(facing);
+                e.set_weapon_facing(facing);
+                WeaponSetup::SettingUp {
+                    ticks: config::BINOCULARS_TRANSITION_TICKS,
+                }
+            }
+        };
+        if matches!(setup, WeaponSetup::TearingDownToRedeploy { .. }) {
+            e.set_pending_redeploy_facing(Some(facing));
+        }
+        e.set_weapon_setup(setup);
+    } else if matches!(e.weapon_setup(), WeaponSetup::Packed) {
         e.set_emplacement_facing(Some(facing));
         e.set_desired_weapon_facing(facing);
     } else {

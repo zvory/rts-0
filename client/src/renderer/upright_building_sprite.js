@@ -1,20 +1,5 @@
-import { visibleSheet } from "./map_tilt.js";
-import { uprightBodyCorners } from "./upright_unit_sprite.js";
-
-// The sheet encloses both the direct camera frustum and the fallback texture.
-// Test the entire prewarped quad against one side, allowing a physical pixel
-// for rounding. Keep drawing when a corner crosses the camera horizon.
-function outsideSheet(renderer, corners) {
-  const { screen: { width, height }, resolution } = renderer.app.renderer;
-  // Camera depth is 1 - (y - height/2) * sin(tilt) / (3 * height).
-  if (!corners || corners.some(p => !(p.y < 3.5 * height))) return false;
-  const crop = visibleSheet(width, height, renderer._mapTiltDegrees, resolution);
-  const left = crop.x - width / 2, top = crop.y - height / 2;
-  const pad = 1 / resolution;
-  return corners.every(p => p.x < left - pad) || corners.every(p => p.y < top - pad)
-    || corners.every(p => p.x > left + crop.width + pad)
-    || corners.every(p => p.y > top + crop.height + pad);
-}
+import { outsideSheet } from "./map_tilt.js";
+import { uprightBodyCorners, uprightRectCorners } from "./upright_unit_sprite.js";
 
 export function buildingOutsideView(renderer, instance) {
   const { container, modelSize, modelAnchor } = instance;
@@ -35,9 +20,9 @@ export function buildingOutsideView(renderer, instance) {
   if (last && last.x === x && last.y === y && last.span === span && last.top === top &&
       last.width === width && last.height === height && last.mapTilt === mapTilt &&
       last.resolution === resolution) return last.outside;
-  const outside = outsideSheet(renderer, uprightBodyCorners({ viewW: width, viewH: height, mapTilt },
-    { x: x - width / 2, y: y - height / 2 },
-    [{x:left, y:top}, {x:right, y:top}, {x:right, y:bottom}, {x:left, y:bottom}]));
+  const corners = uprightRectCorners({ viewW: width, viewH: height, mapTilt },
+    x - width / 2, y - height / 2, left, right, top, bottom);
+  const outside = outsideSheet(renderer, corners);
   instance.tileVisibility = { x, y, span, top, width, height, mapTilt, resolution, outside };
   return outside;
 }

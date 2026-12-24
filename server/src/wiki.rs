@@ -569,6 +569,7 @@ fn kind_label(kind: EntityKind) -> String {
         EntityKind::WindAdept => "Wind Adept",
         EntityKind::WarAdept => "War Adept",
         EntityKind::MagicAdept => "Magic Adept",
+        EntityKind::Binoculars => "Binoculars",
         EntityKind::Panzerfaust => "Panzerfaust",
         EntityKind::MachineGunner => "Machine Gunner",
         EntityKind::AntiTankGun => "Anti-Tank Gun",

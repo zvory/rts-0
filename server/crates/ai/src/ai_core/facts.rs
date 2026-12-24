@@ -322,7 +322,8 @@ fn is_combat_unit(kind: EntityKind) -> bool {
         | EntityKind::ScoutCar
         | EntityKind::Tank
         | EntityKind::Ekat => true,
-        EntityKind::Worker
+        EntityKind::Binoculars
+        | EntityKind::Worker
         | EntityKind::Warrior
         | EntityKind::BowNovice
         | EntityKind::WindAdept

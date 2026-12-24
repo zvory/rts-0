@@ -1,10 +1,39 @@
+// The shared rig has a fixed hierarchy. Keep references to its joints,
+// never the mutable transforms sampled for an individual soldier.
+const jointsByRig = new WeakMap();
+
+export function fallJoints(human) {
+  const known = jointsByRig.get(human);
+  if (known) return known;
+  const node = (name) => human.getObjectByName(name);
+  const joints = {
+    muzzle: node("MuzzleFire"),
+    body: node("Coat"),
+    helmet: node("Helmet"),
+    skirt: node("Skirt"),
+    rifle: node("Rifle"),
+    gun: node("MG42"),
+    limbs: ["l", "r"].map((side, i) => ({
+      s: i ? -1 : 1,
+      thigh: node("leg_" + side),
+      shin: node("boot_" + side),
+      boot: node("shoe_" + side),
+      arm: node("arm_" + side),
+      forearm: node("sleeve_" + side),
+      hand: node("hand_" + side),
+    })),
+  };
+  jointsByRig.set(human, joints);
+  return joints;
+}
+
 // The live model has rigid segments in model space.
 // Re-sample the last live clip on each frame so no transform accumulates.
 export function fallPose(T, human, ms) {
   const V = T.Vector3,
     Q = T.Quaternion;
-  const part = (name) => human.getObjectByName(name);
-  part("MuzzleFire").visible = false;
+  const { muzzle, body, helmet, skirt, rifle, limbs } = fallJoints(human);
+  muzzle.visible = false;
   // Reconnecting the limbs can slightly change interpolated bone lengths.
   // Preserve the sampled pose exactly on the handoff frame.
   if (ms === 0) return;
@@ -20,18 +49,16 @@ export function fallPose(T, human, ms) {
   const release = smooth((ms - 93) / 330);
   const lean = 0.19 * recoil + 1.43 * clamp(ms / 390) ** 2 - 0.068 * Math.sin(Math.PI * clamp((ms - 390) / 78));
   const rotation = pitch(-lean);
-  const origin = part("Coat").position.clone();
+  const origin = body.position.clone();
   const hip = origin.clone().lerp(new V(0, 0.192, -0.64), drop);
   const torso = (p) => p.sub(origin).applyQuaternion(rotation).add(hip);
-  for (const name of ["Coat", "Helmet"]) {
-    const node = part(name);
+  for (const node of [body, helmet]) {
     torso(node.position);
     node.quaternion.premultiply(rotation);
   }
-  const skirt = part("Skirt");
   skirt.position.copy(hip);
   skirt.quaternion.slerp(pitch(-1.68), smooth(ms / 350));
-  part("Helmet").rotateY(-0.43 * settle);
+  helmet.rotateY(-0.43 * settle);
   // Each long bone runs along its own positive Y axis, from joint to joint.
   function connect(node, start, end) {
     const axis = new V(0, 1, 0).applyQuaternion(node.quaternion);
@@ -40,28 +67,21 @@ export function fallPose(T, human, ms) {
     node.scale.y = delta.length();
     node.quaternion.premultiply(new Q().setFromUnitVectors(axis, delta.normalize()));
   }
-  for (const side of ["l", "r"]) {
-    const s = side === "l" ? 1 : -1;
-    const leg = part("leg_" + side),
-      boot = part("boot_" + side),
-      shoe = part("shoe_" + side);
-    const thigh = leg.position.clone().sub(origin).applyQuaternion(rotation).add(hip);
-    const ankle = shoe.position.clone().lerp(new V(0.25 * s, 0.102, s === 1 ? 0.235 : 0.086), settle);
-    const delta = ankle.clone().sub(thigh);
-    const knee = thigh.clone().lerp(ankle, 0.5);
+  for (const { s, thigh, shin, boot, arm, forearm, hand } of limbs) {
+    const hipJoint = thigh.position.clone().sub(origin).applyQuaternion(rotation).add(hip);
+    const ankle = boot.position.clone().lerp(new V(0.25 * s, 0.102, s === 1 ? 0.235 : 0.086), settle);
+    const delta = ankle.clone().sub(hipJoint);
+    const knee = hipJoint.clone().lerp(ankle, 0.5);
     const bend = Math.sqrt(Math.max(0, 0.434 ** 2 - delta.lengthSq() / 4));
     knee.addScaledVector(new V(0.18 * s, delta.z, -delta.y).normalize(), bend);
-    knee.lerp(boot.position, 1 - smooth(ms / 165));
-    connect(leg, thigh, knee);
-    connect(boot, knee, ankle);
-    shoe.position.copy(ankle);
-    shoe.quaternion.premultiply(pitch(-1.25 * settle));
-    const arm = part("arm_" + side),
-      sleeve = part("sleeve_" + side),
-      hand = part("hand_" + side);
+    knee.lerp(shin.position, 1 - smooth(ms / 165));
+    connect(thigh, hipJoint, knee);
+    connect(shin, knee, ankle);
+    boot.position.copy(ankle);
+    boot.quaternion.premultiply(pitch(-1.25 * settle));
     const shoulder = torso(arm.position.clone());
-    const upper = sleeve.position.clone().sub(arm.position).applyQuaternion(rotation);
-    const lower = hand.position.clone().sub(sleeve.position).applyQuaternion(rotation);
+    const upper = forearm.position.clone().sub(arm.position).applyQuaternion(rotation);
+    const lower = hand.position.clone().sub(forearm.position).applyQuaternion(rotation);
     function swing(link, target) {
       const length = link.length();
       const arc = new Q().setFromUnitVectors(link.clone().normalize(), target.normalize());
@@ -70,11 +90,10 @@ export function fallPose(T, human, ms) {
     const elbow = shoulder.clone().add(swing(upper, new V(0.18 * s, -0.105, 0.29)));
     const wrist = elbow.clone().add(swing(lower, new V(0.25 * s, -0.015, s === 1 ? 0.27 : -0.16)));
     connect(arm, shoulder, elbow);
-    connect(sleeve, elbow, wrist);
+    connect(forearm, elbow, wrist);
     hand.position.copy(wrist);
     hand.quaternion.premultiply(rotation);
   }
-  const rifle = part("Rifle");
   const free = clamp((ms - 105) / 340);
   const carried = pitch(-Math.min(lean, 0.3));
   rifle.position.sub(origin).applyQuaternion(carried).add(hip.clone().lerp(origin, free));

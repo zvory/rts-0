@@ -49,14 +49,14 @@ Lifecycle status is explicit and separate from catalog existence:
 
 ## Current Entity Identity
 
-Runtime identity is still global `EntityKind`. The current roster has 42 global kinds: 19 units,
+Runtime identity is still global `EntityKind`. The current roster has 43 global kinds: 20 units,
 20 buildings, 2 resource nodes, and 1 transient Shop delivery combat body. Server rules own the stable ids in
 `server/crates/rules/src/kind.rs`; protocol mirrors expose the same string ids in
 `server/crates/protocol/src/lib.rs` and `client/src/protocol.js`.
 
 The current production catalog is in `server/crates/rules/src/defs.rs`:
 
-- Units: Worker, Golem, Sword Disciple (Warrior), Bow Novice, Wind Adept, War Adept, Magic Adept, Rifleman, Panzerfaust, Machine Gunner, Anti-Tank Gun, Mortar Team,
+- Units: Worker, Golem, Sword Disciple (Warrior), Bow Novice, Wind Adept, War Adept, Magic Adept, Rifleman, Binoculars, Panzerfaust, Machine Gunner, Anti-Tank Gun, Mortar Team,
   Artillery, Rocket Truck, Scout Car, Scout Plane, Tank, Command Car, and Ekat.
 - Buildings: Resource Depot, Portal, Three Dao Pavilion, Technique Library, Tournament Grounds, Proving Grounds, Shop, Healing Seal, Zamok,
   Depot, Barracks, Training Centre, Observation Post, Engineering Complex, Factory, Gun

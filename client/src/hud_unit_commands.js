@@ -1,3 +1,5 @@
+import { KIND } from "./protocol.js";
+
 export function moveDescriptor(ctx, unitIds) {
   return {
     id: "unit:move",
@@ -67,15 +69,16 @@ export function pointTanksDescriptor(ctx) {
 }
 
 export function setupSupportWeaponDescriptor(ctx, setupWeapons) {
+  const focus = setupWeapons.some((e) => e.kind === KIND.BINOCULARS);
   return {
     id: "unit:setup",
     commandId: "unit.setupSupportWeapon",
     kind: "button",
     action: "setupAntiTankGuns",
     intent: { type: "beginCommandTarget", target: "setupAntiTankGuns" },
-    icon: "SET",
-    label: "Set Up",
-    title: "Set up selected support weapons toward a target point",
+    icon: focus ? "BI" : "SET",
+    label: focus ? "Binoculars" : "Set Up",
+    title: focus ? "Aim a 28-tile, 30° cone. Nearer spreads the fan. Shift queues. Stop lowers. Allow 1s each way." : "Set up selected support weapons toward a target point",
     enabled: true,
     cls: ctx.commandTarget === "setupAntiTankGuns" ? "active" : "",
   };

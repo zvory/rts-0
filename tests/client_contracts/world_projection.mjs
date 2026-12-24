@@ -1,7 +1,28 @@
 import assert from "node:assert/strict";
 import { installWorldProjection, drawWorld } from "../../client/src/renderer/world_projection.js";
-import { presentBattlefield } from "../../client/src/renderer/map_tilt.js";
+import { outsideSheet, presentBattlefield, visibleSheet } from "../../client/src/renderer/map_tilt.js";
 import { tiltScreen } from "../../client/src/camera_tilt.js";
+import { uprightBodyCorners, uprightRectCorners } from "../../client/src/renderer/upright_unit_sprite.js";
+
+for (const mapTilt of [0, 22.5, 45]) {
+  const view = { viewW: 1920, viewH: 1080, mapTilt };
+  const offsets = [{ x: -7.1, y: -35 }, { x: 9, y: -35 }, { x: 9, y: 7.4 }, { x: -7.1, y: 7.4 }];
+  for (const y of [-120, 540, 980, 5600]) {
+    assert.deepEqual(uprightRectCorners(view, 857.3, y, -7.1, 9, -35, 7.4),
+      uprightBodyCorners(view, { x: 857.3, y }, offsets));
+  }
+  for (const resolution of [1, 1.5, 2]) {
+    const screen = { width: view.viewW, height: view.viewH };
+    const owner = { _mapTiltDegrees: mapTilt, app: { renderer: { screen, resolution } } };
+    const crop = visibleSheet(screen.width, screen.height, mapTilt, resolution);
+    const left = crop.x - screen.width / 2 - 1 / resolution;
+    const far = { x: left - .01, y: 0 };
+    assert.equal(outsideSheet(owner, [far, far, far, far]), true);
+    assert.equal(outsideSheet(owner, [far, far, far, { x: left, y: 0 }]), false);
+    assert.equal(outsideSheet(owner, [far, far, far, { x: far.x, y: 3.5 * screen.height }]), false);
+    assert.equal(outsideSheet(owner, [far, far, far, { x: 0, y: -1e4 }]), false);
+  }
+}
 
 const previous = globalThis.PIXI;
 globalThis.PIXI = { VERSION: "8.19.0", RenderContainer: class {

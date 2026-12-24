@@ -21,7 +21,7 @@ import {
 } from "./client-perf/browser_profile.mjs";
 import {
   buildPresentationMetrics, cancelRenderWorkerProfile, endUncappedPresentations,
-  measurePresentationWindow, presentationConsoleLine, preparePresentationWindow,
+  measurePresentationWindow, presentationConsoleLines, preparePresentationWindow,
   renderWorkerErrors, resetPerfDiagnostics, scaledTimeoutMs, snapshotPacketBudgetSummary,
   startRenderWorkerProfile, stopRenderWorkerProfile, uncappedPresentationErrors, workloadTimeoutScale,
 } from "./client-perf/harness_runtime.mjs";
@@ -173,16 +173,11 @@ function reportWorkloadResult(result) {
   const status = result.status === "passed" ? "PASS" : "FAIL";
   const matrix = result.matrixCell ? ` ${result.matrixCell.configLabel} repeat ${result.matrixCell.repeatIndex}/${result.matrixCell.repeatCount}` : "";
   console.log(`${status} ${result.workloadId}${matrix} ${result.artifactDir}`);
-  const budgetText = formatRenderBudgetConsole(result.renderBudget);
-  if (budgetText) {
-    for (const line of budgetText.split("\n")) console.log(`  ${line}`);
+  const reports = [formatRenderBudgetConsole(result.renderBudget), formatRenderDiagnosticsConsole(result.renderDiagnostics)];
+  for (const report of reports) {
+    if (report) for (const line of report.split("\n")) console.log(`  ${line}`);
   }
-  const diagnosticsText = formatRenderDiagnosticsConsole(result.renderDiagnostics);
-  if (diagnosticsText) {
-    for (const line of diagnosticsText.split("\n")) console.log(`  ${line}`);
-  }
-  const presentationLine = presentationConsoleLine(result.presentations);
-  if (presentationLine) console.log(`  ${presentationLine}`);
+  for (const line of presentationConsoleLines(result)) console.log(`  ${line}`);
   if (result.status !== "passed") {
     for (const error of result.errors) console.error(`  ${error}`);
   }
@@ -258,7 +253,10 @@ async function runWorkload({ workload, server, browser, outputRoot, args, chrome
     await preparePresentationWindow(page, uncapped);
     cpuProfile = await startCpuProfile(page, args.cpuProfileIntervalUs, cdpSession);
     renderWorkerCpuProfile = await startRenderWorkerProfile(page, args.cpuProfileIntervalUs);
-    uncappedPresentations = await measurePresentationWindow(page, args.durationMs, uncapped);
+    const { camera, ...measurement } = await measurePresentationWindow(
+      page, args.durationMs, uncapped, workload.setup?.cameraMode,
+    ) || {};
+    uncappedPresentations = uncapped ? measurement : null;
     cpuProfilePath = cpuProfile ? path.join(artifactDir, "cpu-profile.cpuprofile") : null;
     await stopCpuProfile(cpuProfile, cpuProfilePath);
     renderWorkerCpuProfilePath = await stopRenderWorkerProfile(renderWorkerCpuProfile, artifactDir);
@@ -333,6 +331,7 @@ async function runWorkload({ workload, server, browser, outputRoot, args, chrome
         cpuProfileIntervalUs: args.cpuProfileIntervalUs,
       },
       workloadSetup,
+      camera,
       uncappedPresentations,
       stressMatrix: args.activeMatrixCell ? serializeMatrixCell(args.activeMatrixCell) : null,
       browser: {
@@ -404,6 +403,7 @@ async function runWorkload({ workload, server, browser, outputRoot, args, chrome
       renderBudget,
       renderDiagnostics,
       presentations,
+      camera,
       topMeasuredPhase: topMeasuredPhase(renderBudget),
       matrixCell: args.activeMatrixCell ? serializeMatrixCell(args.activeMatrixCell) : null,
     };

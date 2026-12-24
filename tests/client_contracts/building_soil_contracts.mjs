@@ -31,6 +31,15 @@ try {
   assert.equal(maskedSprite.visible, true);
   assert.equal(maskedSprite.mask, maskSlot.rtsSoilMask);
   const firstMask = maskSlot.rtsSoilMask;
+  const firstRows = soilTileRects(terrain, 48, 16, 96);
+  assert.equal(soilTileRects(terrain, 48, 16, 96, firstRows), firstRows, 'unchanged runs are retained');
+  terrain.terrain[2] = TERRAIN.ROAD_BARE;
+  const shorter = soilTileRects(terrain, 48, 16, 96, firstRows);
+  assert.deepEqual(shorter, [[0, 0, 32, 32]], 'an edit can remove the last run');
+  assert.equal(firstRows.length, 2, 'previous mask data remains intact until redraw succeeds');
+  terrain.terrain[1] = TERRAIN.GRASS;
+  assert.deepEqual(soilTileRects(terrain, 48, 16, 96, shorter), [[0, 0, 64, 32]],
+    'an in-place edit may change width without changing the run count');
   terrain.terrain.fill(TERRAIN.ROAD_BARE);
   maskBuildingSoil({ _map: terrain }, maskSlot, maskedSprite, { x: 48, y: 16 }, 96);
   assert.equal(maskedSprite.visible, false, 'road-only yard has no visible soil');
@@ -38,9 +47,19 @@ try {
   maskBuildingSoil({ _map: terrain }, maskSlot, maskedSprite, { x: 48, y: 16 }, 96);
   assert.equal(maskedSprite.visible, true, 'terrain edits restore soil on sand');
   assert.equal(maskSlot.rtsSoilMask, firstMask, 'mask is reused across terrain edits');
+  const edge = { _map: { width: 2, height: 2, tileSize: 32, terrain: Array(4).fill(TERRAIN.GRASS) } };
+  const edgeSlot = { addChild() {} }, edgeSprite = {};
+  maskBuildingSoil(edge, edgeSlot, edgeSprite, { x: 32, y: 32 }, 58);
+  assert.equal(edgeSlot.rtsSoilMask, undefined, 'a fully covered new slot allocates no mask');
+  const rows = edgeSlot.rtsSoilMaskRects;
+  maskBuildingSoil(edge, edgeSlot, edgeSprite, { x: 28, y: 32 }, 58);
+  assert.equal(edgeSlot.rtsSoilMaskRects, rows);
+  assert(edgeSprite.mask, 'moving across the map edge needs a mask even with identical rows');
+
   const slots = new Map();
-  const renderer = { _staticSlot(layer, id) {
+  const renderer = { _staticSlot(layer, id, key, parent, visible = true) {
     if (!slots.has(id)) slots.set(id, { position: { set() {} }, addChild() {}, destroy() {} });
+    slots.get(id).visible = visible;
     return slots.get(id);
   } };
   drawBuildingSoil(renderer, { id: 1, kind: 'barracks', x: 0, y: 0 });
@@ -52,6 +71,31 @@ try {
   assert.equal(barracks.width, 160 * 4 / (178 / 32));
   assert.equal(training.width, 176 * 4 / (209 / 32));
   assert.equal(training.alpha, .5, 'caller opacity applies to ground as well as body');
+  const yard = { id: 1, kind: 'barracks', x: 128, y: 128 };
+  const slot = slots.get('buildingSoil:1');
+  const bounds = { left: 128 + barracks.width / 2, top: 0, right: 512, bottom: 512 };
+  renderer._map = { width: 8, height: 8, tileSize: 32, terrain: Array(64).fill(TERRAIN.GRASS) };
+  drawBuildingSoil(renderer, yard, 1, bounds);
+  assert(slot.visible && barracks.visible, 'an edge touching the padded view still renders');
+  assert.equal(barracks.mask, null, 'a fully covered yard needs no stencil');
+  assert.equal(slot.rtsSoilMask.visible, false, 'a detached stencil must not draw as ordinary geometry');
+  renderer._map.terrain[4 * 8 + 3] = TERRAIN.ROAD_BARE;
+  drawBuildingSoil(renderer, yard, 1, bounds);
+  assert.equal(barracks.mask, slot.rtsSoilMask, 'a single interior road restores clipping');
+  assert.equal(slot.rtsSoilMask.visible, true);
+  renderer._map.terrain[4 * 8 + 3] = TERRAIN.DIRT_C;
+  drawBuildingSoil(renderer, yard, 1, bounds);
+  assert.equal(barracks.mask, null, 'filling an interior gap removes the stencil again');
+  bounds.left++;
+  drawBuildingSoil(renderer, yard, 1, bounds);
+  assert(!slot.visible && barracks.visible, 'the whole soil slot leaves the view together');
+  renderer._map.terrain.fill(TERRAIN.ROAD_BARE);
+  drawBuildingSoil(renderer, yard, 1, bounds);
+  assert(!slot.visible && !barracks.visible, 'terrain edits still update a culled sprite');
+  bounds.left = 0;
+  drawBuildingSoil(renderer, yard, 1, bounds);
+  assert(slot.visible && !barracks.visible, 'a returning slot retains its road exclusion');
+  assert.equal(slot.rtsBuildingSoil.sprite, barracks);
   for (const [id, kind, span] of [[4, 'factory', 256 * 4 / (347 / 48)], [5, 'steelworks', 208 * 4 / (366 / 48)], [6, 'engineering_complex', 224 * 4 / (351 / 48)], [7, 'resource_depot', 224 * (384 / 368) / 1.32]]) {
     drawBuildingSoil(renderer, { id, kind, x: 0, y: 0 });
     const sprite = slots.get(`buildingSoil:${id}`).rtsBuildingSoil.sprite;

@@ -341,7 +341,7 @@ assert(
   "compact snapshot scalar schema must match JS decoder",
 );
 assert(
-  protocolContract.compactSlotSchemas.entity.at(-1).name === "observationPost",
+  protocolContract.compactSlotSchemas.entity.at(-1).name === "binocularRangeTiles",
   "compact entity slot schema must include the latest appended field",
 );
 assert(
@@ -856,3 +856,10 @@ const lookoutSnapshot = decodeServerMessage({
 });
 assert(lookoutSnapshot.entities[0].observationPost === false, "queued depot lookout decodes at slot 56");
 assert(lookoutSnapshot.rememberedBuildings[0].observationPost === true, "remembered lookout survives compact decoding");
+
+const raisingObserver = [3, 1, KIND_CODE[KIND.BINOCULARS], 64, 64, 45, 45, STATE_CODE[STATE.IDLE]];
+const observerSnapshot = decodeServerMessage({
+  t: "snapshot", v: COMPACT_SNAPSHOT_VERSION, s: [15, 0, 0, 1, 10],
+  e: [[...raisingObserver, ...Array(49).fill(null), 21]], n: [0, 0, 0, 0, 0],
+});
+assert(observerSnapshot.entities[0].binocularRangeTiles === 21, "observer reach decodes at slot 57");

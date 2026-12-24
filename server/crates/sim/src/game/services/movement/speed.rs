@@ -34,15 +34,16 @@ pub(super) fn movement_speed(
         && players
             .iter()
             .any(|p| p.id == owner && p.has_upgrade(UpgradeKind::TankPlus));
-    let speed_multiplier = if crate::rules::is_rifle_infantry(kind) && has_meth {
-        config::METHAMPHETAMINES_SPEED_MULTIPLIER
-    } else if breakthrough_multiplier > 1.0 {
-        breakthrough_multiplier
-    } else if kind == EntityKind::MachineGunner && has_meth {
-        config::METHAMPHETAMINES_SPEED_MULTIPLIER
-    } else {
-        1.0
-    };
+    let speed_multiplier =
+        if (kind == EntityKind::Binoculars || crate::rules::is_rifle_infantry(kind)) && has_meth {
+            config::METHAMPHETAMINES_SPEED_MULTIPLIER
+        } else if breakthrough_multiplier > 1.0 {
+            breakthrough_multiplier
+        } else if kind == EntityKind::MachineGunner && has_meth {
+            config::METHAMPHETAMINES_SPEED_MULTIPLIER
+        } else {
+            1.0
+        };
     let terrain_speed_multiplier = {
         let (tx, ty) = map.tile_of(x, y);
         TerrainKind::from_map_code(map.terrain_at(tx, ty))

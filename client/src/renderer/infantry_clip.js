@@ -1,6 +1,6 @@
+import { writeColor } from "./resident_stream.js";
 import { addGestures } from "./infantry_gestures.js";
 import { gunnerShiftSampler } from "./gunner_deployment.js";
-import { supportVertices } from "./model_outline.js";
 
 // Each loaded infantry clip drives every joint. Use Three's own interpolants
 // at the exact requested time, without stopping and rebinding a mixer per unit.
@@ -21,13 +21,27 @@ function sampleClip(root, clip) {
 
 // Bake the existing rigid clips in model coordinates, without entity yaw.
 // Subdivide authored intervals to limit error when interpolating rotations.
-export function bakeClips(T, human, clips, shoes, muzzle, kit, gunner, gestures) {
+export function bakeClips(T, human, clips, shoes, muzzle, kit, gunner, gestures, glasses) {
   // Keep interpolants to reconstruct the final pose when a visible soldier dies.
   const actions = new Map(clips.map(clip => [clip.name, {
     duration: clip.duration,
     once: gunner && ["setup", "shoot", "trench"].includes(clip.name),
     sample: sampleClip(human, clip),
   }]));
+  if (glasses) {
+    const idle = actions.get("idle").sample;
+    const run = actions.get("run");
+    const stride = run.sample;
+    actions.clear();
+    actions.set("run", { duration: run.duration, sample(time) {
+      stride(time);
+      glasses(0, Math.sin(time * 4 * Math.PI / run.duration));
+    } });
+    actions.set("focus", { duration: 1, once: true, steps: 60, sample(lift) {
+      idle(.1);
+      glasses(lift);
+    } });
+  }
   const { tube, head } = kit ?? {};
   const BODY = 1, TUBE = 2, HEAD = 4, FLASH = 8, TRIPOD = 16, LEGS = 32, SMOKE = 64;
   function group(node) {
@@ -60,14 +74,9 @@ export function bakeClips(T, human, clips, shoes, muzzle, kit, gunner, gestures)
     } });
   }
   if (gestures) addGestures(T, human, actions, gestures, kit);
-  function pickable(node) {
-    if (node.material.isMeshBasicMaterial || node.material.transparent) return false;
-    for (let p = node; p; p = p.parent) if (p.userData.excludeFromPicking) return false;
-    return true;
-  }
   const parts = [];
   human.traverse(node => {
-    if (node.isMesh) parts.push({ node, mask: group(node), support: pickable(node) ? supportVertices(node.geometry) : null, part: parts.length });
+    if (node.isMesh) parts.push({ node, mask: group(node), part: parts.length });
   });
   const nodes = [...parts.map(item => item.node), ...shoes, muzzle];
   if (kit) nodes.push(kit.tip);
@@ -162,9 +171,13 @@ export function bakeClips(T, human, clips, shoes, muzzle, kit, gunner, gestures)
       for (const batch of list) {
         if (!(batch.mask & visible)) continue;
         const index = batch.count++;
+        if (!batch.instanceColor) batch.setColorAt(index, batch.paint);
+        else if (!batch.fixedColor) writeColor(batch.instanceColor.array, index, batch.paint);
+        if (batch.streamOwner) {
+          if (index === 0) models.register(batch, index);
+          continue;
+        }
         models.register(batch, index);
-        batch.setColorAt(index, batch.paint);
-        if (batch.streamOwner) continue;
         const { matrix, row, weight } = transform(batch.mask);
         batch.setMatrixAt(index, matrix);
         const a = batch.instanceMatrix.array;
@@ -185,17 +198,12 @@ export function bakeClips(T, human, clips, shoes, muzzle, kit, gunner, gestures)
         shadow.layer.addRig(shadowRig, shadow, body.matrix, body.row, body.weight, mask);
         shadow = null;
       }
-      if (!models.outline.sampling && !shadow) return;
-      // The same texture backing data drives selection and detailed shadows.
-      // Reuse the sparse support vertices instead of baking every vertex
-      // into every frame of every clip.
+      if (!shadow) return;
       for (const item of parts) {
         const mesh = item.node;
-        if (!(item.mask & visible)) continue;
-        if (!(models.outline.sampling && item.support) && !(shadow && mesh.castShadow)) continue;
+        if (!(item.mask & visible) || !mesh.castShadow) continue;
         project(mesh, item.part, item.mask);
-        if (models.outline.sampling && item.support) models.outline.add(item.support, mesh.matrixWorld);
-        if (shadow && mesh.castShadow) shadow.layer.addModelPart(mesh.geometry, mesh.matrixWorld.elements, shadow);
+        shadow.layer.addModelPart(mesh.geometry, mesh.matrixWorld.elements, shadow);
       }
     },
   };
@@ -260,12 +268,16 @@ function compile(models, kind, parts, texture, entrenched) {
     };
     const batch = new T.InstancedMesh(geometry, material, models.capacity);
     batch.count = 0;
+    batch.visible = false;
     batch.frustumCulled = false;
     batch.mask = group[0].mask;
     // Parts with the same visibility mask also share the pose and roster.
     batch.streamOwner = batches.find(part => part.mask === batch.mask);
     if (batch.streamOwner) batch.instanceMatrix = batch.streamOwner.instanceMatrix;
-    batch.paint = original.userData.teamPaint ? original.color : new T.Color(0xffffff);
+    // Fixed colors live in the vertices. Three initializes every instance
+    // multiplier to white on the first setColorAt, including unused rows.
+    batch.fixedColor = !original.userData.teamPaint;
+    batch.paint = batch.fixedColor ? material.color : original.color;
     batches.push(batch);
     models.scene.add(batch);
     models.batches.set(kind + ":clip:" + entrenched + ":" + key, batch);

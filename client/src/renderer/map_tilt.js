@@ -1,14 +1,14 @@
 import { drawWorld } from "./world_projection.js";
 // Full-battlefield plane; the HUD and marquee stay in screen space.
 // Overscan prevents missing terrain at the far corners after perspective projection.
-import { tiltScreen } from "../camera_tilt.js";
+import { prepareTiltProjection, projectTiltPoint } from "../camera_tilt.js";
 
 // The camera uses a virtual 2w × 2h sheet. Its far edge is the widest,
 // and both side edges are straight, so two opposite corners bound the view.
 export function visibleSheet(w, h, degrees, resolution) {
-  const state = { viewW: w, viewH: h, mapTilt: degrees };
-  const far = tiltScreen(state, { x: 0, y: 0 }, true);
-  const near = tiltScreen(state, { x: w, y: h }, true);
+  const projection = prepareTiltProjection({ viewW: w, viewH: h, mapTilt: degrees });
+  const far = projectTiltPoint(projection, { x: 0, y: 0 }, true);
+  const near = projectTiltPoint(projection, { x: w, y: h }, true);
   // Allow for interpolation across mesh triangles and linear texture filtering.
   // Snap the crop to physical texels on the original sheet, even at fractional DPR.
   const padX = w / 1000 + 2 / resolution;
@@ -21,6 +21,37 @@ export function visibleSheet(w, h, degrees, resolution) {
     x: left / resolution, y: top / resolution,
     width: (right - left) / resolution, height: (bottom - top) / resolution,
   };
+}
+
+// Buildings test the same sheet separately, including during camera pans.
+// Keep a single crop by viewport; the camera position only affects corners.
+let lastCrop;
+
+// The sheet encloses both the direct camera frustum and the fallback texture.
+// Test the entire prewarped quad against one side, allowing a physical pixel
+// for rounding. Keep drawing when a corner crosses the camera horizon.
+export function outsideSheet(renderer, corners, crop = null) {
+  const { screen: { width, height }, resolution } = renderer.app.renderer;
+  if (!corners) return false;
+  if (crop == null) {
+    const tilt = renderer._mapTiltDegrees;
+    if (!lastCrop || lastCrop.width !== width || lastCrop.height !== height ||
+        lastCrop.resolution !== resolution || lastCrop.tilt !== tilt) {
+      lastCrop = { width, height, resolution, tilt, crop: visibleSheet(width, height, tilt, resolution) };
+    }
+    crop = lastCrop.crop;
+  }
+  const left = crop.x - width / 2, top = crop.y - height / 2;
+  const pad = 1 / resolution;
+  // Reject only when every corner is beyond a common padded edge.
+  let edges = 0b1111;
+  for (const { x, y } of corners) {
+    if (!(y < 3.5 * height)) return false;
+    edges &= (x < left - pad ? 1 : 0) | (y < top - pad ? 2 : 0) |
+      (x > left + crop.width + pad ? 4 : 0) | (y > top + crop.height + pad ? 8 : 0);
+    if (!edges) return false;
+  }
+  return true;
 }
 
 export class MapTiltPresentation {
@@ -45,9 +76,9 @@ export class MapTiltPresentation {
     }
     // Retain the full plane's triangle positions and diagonals. Rebuilding the
     // mesh on just the crop moves the interpolation grid and shifts unit edges.
-    const state = { viewW: w, viewH: h, mapTilt: degrees };
+    const projection = prepareTiltProjection({ viewW: w, viewH: h, mapTilt: degrees });
     const project = (x, y) => {
-      const point = tiltScreen(state, { x: w / 2 + x, y: h / 2 + y });
+      const point = projectTiltPoint(projection, { x: w / 2 + x, y: h / 2 + y });
       return [point.x, point.y];
     };
     this.mesh.setCorners(...project(-w, -h), ...project(w, -h),

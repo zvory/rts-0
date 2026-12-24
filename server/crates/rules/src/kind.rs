@@ -13,6 +13,7 @@ pub enum EntityKind {
     WarAdept,
     MagicAdept,
     Rifleman,
+    Binoculars,
     Panzerfaust,
     MachineGunner,
     AntiTankGun,
@@ -64,7 +65,7 @@ impl EntityKind {
         }
     }
 
-    pub const ALL: [EntityKind; 42] = [
+    pub const ALL: [EntityKind; 43] = [
         EntityKind::Worker,
         EntityKind::Golem,
         EntityKind::Warrior,
@@ -73,6 +74,7 @@ impl EntityKind {
         EntityKind::WarAdept,
         EntityKind::MagicAdept,
         EntityKind::Rifleman,
+        EntityKind::Binoculars,
         EntityKind::Panzerfaust,
         EntityKind::MachineGunner,
         EntityKind::AntiTankGun,
@@ -175,6 +177,7 @@ impl EntityKind {
             EntityKind::Warrior => "warrior",
             EntityKind::BowNovice => "bow_novice",
             EntityKind::Rifleman => "rifleman",
+            EntityKind::Binoculars => "binoculars",
             EntityKind::Panzerfaust => "panzerfaust",
             EntityKind::MachineGunner => "machine_gunner",
             EntityKind::AntiTankGun => "anti_tank_gun",
@@ -226,6 +229,7 @@ impl FromStr for EntityKind {
             "warrior" => Ok(EntityKind::Warrior),
             "bow_novice" => Ok(EntityKind::BowNovice),
             "rifleman" => Ok(EntityKind::Rifleman),
+            "binoculars" => Ok(EntityKind::Binoculars),
             "panzerfaust" => Ok(EntityKind::Panzerfaust),
             "machine_gunner" => Ok(EntityKind::MachineGunner),
             "anti_tank_gun" => Ok(EntityKind::AntiTankGun),
@@ -285,7 +289,10 @@ pub fn uses_oriented_vehicle_body(kind: EntityKind) -> bool {
 }
 
 pub fn supports_manual_emplacement(kind: EntityKind) -> bool {
-    matches!(kind, EntityKind::AntiTankGun | EntityKind::Artillery)
+    matches!(
+        kind,
+        EntityKind::Binoculars | EntityKind::AntiTankGun | EntityKind::Artillery
+    )
 }
 
 pub fn is_anti_tank_gun(kind: EntityKind) -> bool {
@@ -378,6 +385,7 @@ pub fn death_ground_decal_class(kind: EntityKind) -> Option<&'static str> {
         | EntityKind::WarAdept
         | EntityKind::MagicAdept
         | EntityKind::Rifleman
+        | EntityKind::Binoculars
         | EntityKind::Panzerfaust
         | EntityKind::MachineGunner
         | EntityKind::MortarTeam
@@ -482,6 +490,7 @@ pub fn barbed_wire_affects(kind: EntityKind) -> bool {
             | EntityKind::WarAdept
             | EntityKind::MagicAdept
             | EntityKind::Rifleman
+            | EntityKind::Binoculars
             | EntityKind::Panzerfaust
             | EntityKind::MachineGunner
             | EntityKind::Ekat

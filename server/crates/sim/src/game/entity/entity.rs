@@ -32,6 +32,7 @@ mod production;
 mod production_repeat;
 mod rally;
 mod research;
+mod sight;
 
 use helpers::construction_hp_for_progress;
 
@@ -156,7 +157,7 @@ impl Entity {
             last_damage_tick: None,
             last_damage_pos: None,
             movement: Some(MovementState::default()),
-            combat: if s.dmg > 0 || kind == EntityKind::Artillery {
+            combat: if s.dmg > 0 || supports_manual_emplacement(kind) {
                 Some(initial_combat_state(kind))
             } else {
                 None
@@ -1129,6 +1130,10 @@ impl Entity {
         if self.kind == EntityKind::Artillery {
             self.reset_artillery_blanket_sequence();
         }
+        if self.kind == EntityKind::Binoculars {
+            self.lower_binoculars();
+            return matches!(self.weapon_setup(), WeaponSetup::Packed);
+        }
         if supports_manual_emplacement(self.kind) {
             self.set_emplacement_facing(None);
             self.set_pending_redeploy_facing(None);
@@ -1325,25 +1330,6 @@ impl Entity {
             config::TANK_PLUS_TURN_MULTIPLIER
         } else {
             1.0
-        }
-    }
-
-    /// Sight radius in tiles for fog computation.
-    pub fn sight_tiles(&self) -> u32 {
-        if let Some(s) = config::unit_stats(self.kind) {
-            s.sight_tiles
-                + if self.tank_plus() {
-                    config::TANK_PLUS_SIGHT_BONUS
-                } else {
-                    0
-                }
-        } else if self.has_observation_post() {
-            config::building_stats(EntityKind::ObservationPost).map_or(0, |s| s.sight_tiles)
-        } else if let Some(s) = config::building_stats(self.kind) {
-            s.sight_tiles
-        } else {
-            // Resource nodes contribute no sight.
-            0
         }
     }
 

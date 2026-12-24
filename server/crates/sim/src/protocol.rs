@@ -25,6 +25,7 @@ mod tests {
         kinds::WAR_ADEPT,
         kinds::MAGIC_ADEPT,
         kinds::RIFLEMAN,
+        kinds::BINOCULARS,
         kinds::PANZERFAUST,
         kinds::MACHINE_GUNNER,
         kinds::ANTI_TANK_GUN,
