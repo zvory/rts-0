@@ -726,6 +726,9 @@ profiles and explicit activation/autocast policy instead of being folded into de
   holding 625 steel each split into two six-wide fields four tiles out on opposite sides of the
   base + 3 oil patches with 962 oil each nearby. Each base therefore holds 7,500 steel and 2,886
   oil, a 2.599:1 Steel/Oil ratio (the nearest whole-unit node capacity to the 2.6:1 target).
+  The Rifleman line starts four tiles from the depot toward the nearest opposing start. The
+  Engineer starts four tiles directly behind the depot, opposite the center of that line.
+  With no opponent, the line faces map center.
 - Supply: every active player has an intrinsic `300` supply allowance, which is also the hard cap.
   Buildings do not provide supply: Resource Depots, Zamoks, and legacy fixture/replay Depots all grant
   `+0`. Supply remains an army-size limit without forcing expansion or supply-building chores.

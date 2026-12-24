@@ -158,3 +158,55 @@ import {
   trace.resources.push("a".repeat(2 * 1024 * 1024));
   assert(!profileFitsReport(payload), "oversized profiles cannot prevent frame timing uploads");
 }
+
+{
+  const { startHellholeCamera } = await import("../../client/src/stress_test_camera.js");
+  const match = { state: { map: { tileSize: 32 }, tick: 91 } };
+  let focus;
+  const camera = { focusAt(point) { focus = [point.x / 32, point.y / 32]; } };
+  let now = 0;
+  const run = startHellholeCamera(match, 1000, 15000, false, () => now);
+  const sample = (offset, x, y) => {
+    const frame = run.update(camera, 1000 + offset);
+    assert(focus[0] === x && focus[1] === y, "Hellhole camera follows the scheduled position");
+    return frame;
+  };
+  sample(0, 63, 63);
+  sample(2999, 63, 63);
+  sample(4500, 85, 60);
+  const pan = sample(5250, 74, 61.5);
+  const first = sample(6010, 6, 56);
+  // A late pan completion must not satisfy the jump, even if the first
+  // submitted depot frame is also superseded.
+  now = 7020;
+  run.observe(pan, Promise.resolve({ status: "presented" }));
+  run.observe(first, Promise.resolve({ status: "superseded" }));
+  await Promise.resolve();
+  now = 7080;
+  run.observe(sample(6030, 6, 56), Promise.resolve({ status: "presented" }));
+  await Promise.resolve();
+  now = 7120;
+  run.observe(sample(6100, 6, 56), Promise.resolve({ status: "presented" }));
+  await Promise.resolve();
+  sample(7500, 63, 63);
+  sample(10500, 40, 73);
+  sample(12000, 56, 6);
+  sample(13500, 63, 63);
+  assert(!run.update(camera, 16000), "draining the pipeline cannot extend the route");
+  const { phases, jumps } = run.finish();
+  assert(!match.benchmarkCamera && phases.map((p) => p.durationMs).join() === "6000,6000,3000",
+    "camera teardown releases the match and repeated phases aggregate by duration");
+  assert(jumps.length === 4 && jumps[0].schedulingMs === 10 && jumps[0].acknowledgmentMs === 70
+    && jumps[0].intervalMs === 60 && jumps[1].acknowledgmentMs === null,
+    "jumps separate scheduling, acknowledgment, transition gap and missing views");
+  assert(phases[1].completed === 1 && phases[2].superseded === 1 && phases[2].completed === 2
+    && phases[2].intervalMs.max === 40 && phases[2].gapsOver30FpsBudget === 1,
+    "steady intervals exclude the first jump gap and count stutters");
+
+  const control = startHellholeCamera(match, 0, 2000, true);
+  for (const at of [0, 600, 800, 1600, 1999]) {
+    control.update(camera, at);
+    assert(focus.join() === "63,63", "the stationary control stays at the battle");
+  }
+  assert(control.finish().jumps.length === 0, "the control reports no artificial jumps");
+}
