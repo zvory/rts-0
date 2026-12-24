@@ -625,6 +625,10 @@ mod tests {
         assert!(!ground(&walled).clear_shot(at(25.5, 30.5), at(37.5, 30.5)));
         // Into the forest is fine: the target stands in it.
         assert!(ground(&walled).clear_shot(at(25.5, 30.5), at(31.5, 30.5)));
+        // `tfnear`: the trees are what block it; open ground blocks nothing.
+        assert!(ground(&walled).tree_blocked(at(25.5, 30.5), at(37.5, 30.5)));
+        assert!(!ground(&open).tree_blocked(at(25.5, 30.5), at(37.5, 30.5)));
+        assert!(!ground(&walled).tree_blocked(at(25.5, 30.5), at(31.5, 30.5)));
     }
 
     #[test]
