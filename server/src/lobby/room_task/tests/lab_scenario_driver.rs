@@ -5,6 +5,10 @@ use crate::tools::hellhole_spec::INITIAL_ENTITY_COUNT;
 use rts_sim::game::entity::EntityKind;
 use rts_sim::game::lab::{LabCommandOptions, LabOp, LabSpawnEntity};
 
+// Open ground in the northwest corner, clear of the Hellhole rock field.
+const SPAWN_X: f32 = 8.0 * 32.0;
+const SPAWN_Y: f32 = 8.0 * 32.0;
+
 #[test]
 fn hellhole_scripted_shuttles_are_recorded_once_and_replayable() {
     let mut config = lab_config();
@@ -161,8 +165,8 @@ fn scripted_spawn_is_recorded_once_seekable_and_portable() {
     let spawn = LabSpawnEntity {
         owner: 1,
         kind: EntityKind::Rifleman,
-        x: 10.0 * 32.0,
-        y: 10.0 * 32.0,
+        x: SPAWN_X,
+        y: SPAWN_Y,
         completed: true,
         dao: None,
         dao_master: false,
@@ -181,8 +185,8 @@ fn scripted_spawn_is_recorded_once_seekable_and_portable() {
     assert!(lab_snapshot(&task).entities.iter().any(|entity| {
         entity.owner == 1
             && entity.kind == "rifleman"
-            && (entity.x - 10.0 * 32.0).abs() < 0.1
-            && (entity.y - 10.0 * 32.0).abs() < 0.1
+            && (entity.x - SPAWN_X).abs() < 0.1
+            && (entity.y - SPAWN_Y).abs() < 0.1
     }));
     let timeline = task.lab_timeline.as_ref().expect("lab timeline");
     assert_eq!(timeline.replay_entry_count(), 1);
@@ -200,8 +204,8 @@ fn scripted_spawn_is_recorded_once_seekable_and_portable() {
     assert!(lab_snapshot(&task).entities.iter().any(|entity| {
         entity.owner == 1
             && entity.kind == "rifleman"
-            && (entity.x - 10.0 * 32.0).abs() < 0.1
-            && (entity.y - 10.0 * 32.0).abs() < 0.1
+            && (entity.x - SPAWN_X).abs() < 0.1
+            && (entity.y - SPAWN_Y).abs() < 0.1
     }));
     task.apply_lab_scenario_actions();
     assert_eq!(task.lab_timeline.as_ref().unwrap().replay_entry_count(), 1);
@@ -243,8 +247,8 @@ fn scripted_spawn_replaces_retained_future_entry_after_earlier_seek() {
             op: LabOp::SpawnEntities(vec![LabSpawnEntity {
                 owner: 1,
                 kind: EntityKind::Rifleman,
-                x: 10.0 * 32.0,
-                y: 10.0 * 32.0,
+                x: SPAWN_X,
+                y: SPAWN_Y,
                 completed: true,
                 dao: None,
                 dao_master: false,
@@ -258,8 +262,8 @@ fn scripted_spawn_replaces_retained_future_entry_after_earlier_seek() {
     assert!(lab_snapshot(&task).entities.iter().any(|entity| {
         entity.owner == 1
             && entity.kind == "rifleman"
-            && (entity.x - 10.0 * 32.0).abs() < 0.1
-            && (entity.y - 10.0 * 32.0).abs() < 0.1
+            && (entity.x - SPAWN_X).abs() < 0.1
+            && (entity.y - SPAWN_Y).abs() < 0.1
     }));
     assert_eq!(task.lab_timeline.as_ref().unwrap().replay_entry_count(), 1);
 
@@ -271,8 +275,8 @@ fn scripted_spawn_replaces_retained_future_entry_after_earlier_seek() {
     assert!(lab_snapshot(&task).entities.iter().any(|entity| {
         entity.owner == 1
             && entity.kind == "rifleman"
-            && (entity.x - 10.0 * 32.0).abs() < 0.1
-            && (entity.y - 10.0 * 32.0).abs() < 0.1
+            && (entity.x - SPAWN_X).abs() < 0.1
+            && (entity.y - SPAWN_Y).abs() < 0.1
     }));
     let timeline = task.lab_timeline.as_ref().unwrap();
     assert_eq!(timeline.replay_entry_count(), 1);
@@ -320,7 +324,7 @@ fn scripted_action_batch_rebases_before_crossing_timeline_cap() {
             owner: 1,
             kind: EntityKind::Rifleman,
             x,
-            y: 10.0 * 32.0,
+            y: SPAWN_Y,
             completed: true,
             dao: None,
             dao_master: false,
@@ -330,8 +334,8 @@ fn scripted_action_batch_rebases_before_crossing_timeline_cap() {
     task.lab_driver = Some(LabScenarioDriver::scripted_actions_for_test(
         0,
         vec![
-            spawn_action(7001, 10.0 * 32.0),
-            spawn_action(7002, 12.0 * 32.0),
+            spawn_action(7001, SPAWN_X),
+            spawn_action(7002, SPAWN_X + 64.0),
         ],
     ));
 

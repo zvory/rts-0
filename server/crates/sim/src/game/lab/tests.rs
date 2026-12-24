@@ -47,6 +47,48 @@ fn new_game() -> Game {
     Game::new_lab(&lab_players(), 0xABCD, flat_lab_map(), lab_metadata())
 }
 
+#[test]
+fn mining_setup_is_atomic_and_only_available_before_play() {
+    let mut game = new_game();
+    let original = game.state.entities.ids();
+    assert!(game.lab_saturate_mining_setup().is_err());
+    assert_eq!(game.state.entities.ids(), original);
+
+    let remove = game
+        .state
+        .entities
+        .iter()
+        .filter(|entity| !entity.is_node() && entity.kind != EntityKind::ResourceDepot)
+        .map(|entity| entity.id)
+        .collect();
+    game.apply_lab_op(LabOp::DeleteEntities(remove)).unwrap();
+    let mut running = game.clone();
+    running.tick();
+    assert!(matches!(
+        running.lab_saturate_mining_setup(),
+        Err(LabError::InvalidScenario { .. })
+    ));
+
+    let count = game.lab_saturate_mining_setup().unwrap();
+    assert!(count > 0);
+    let mut matched = 0;
+    for node in game.state.entities.iter().filter(|entity| entity.is_node()) {
+        if let Some(id) = game.state.entities.resource_extractor_for_node(node.id) {
+            let extractor = game.state.entities.get(id).unwrap();
+            assert!(!extractor.under_construction());
+            let depot = game
+                .state
+                .entities
+                .get(extractor.resource_extractor_producer_id().unwrap())
+                .unwrap();
+            assert_eq!(depot.owner, extractor.owner);
+            matched += 1;
+        }
+    }
+    assert_eq!(matched, count);
+    assert!(game.lab_saturate_mining_setup().is_err());
+}
+
 fn map_draft() -> LabMapDraft {
     let mut terrain = vec![terrain::GRASS; 64 * 64];
     terrain[0] = terrain::WATER;

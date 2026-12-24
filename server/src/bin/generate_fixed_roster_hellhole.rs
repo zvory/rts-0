@@ -9,15 +9,16 @@ use rts_rules::balance::building_stats;
 use rts_rules::faction::catalog_for;
 use rts_rules::terrain::{MAP_TERRAIN_GRASS, MAP_TERRAIN_ROCK};
 use rts_server::tools::hellhole_spec::{
-    fixed_roster_composition, respawn_candidates, CENTER, SCATTERED_TANK_TRAP_COUNT, SEED,
-    SHUTTLE_OFFSET_TILES, TILE,
+    fixed_roster_composition, respawn_candidates, CENTER, EXTRACTOR_COUNT, MINING_OWNER,
+    MINING_SITES, OIL_PER_SITE, SCATTERED_TANK_TRAP_COUNT, SEED, SHUTTLE_OFFSET_TILES,
+    STEEL_PER_SITE, TILE,
 };
 use rts_sim::game::entity::EntityKind;
 use rts_sim::game::lab::{
     LabCommandOptions, LabError, LabOp, LabOpOutcome, LabSetCompletedResearch,
     LabSetPlayerResources, LabSpawnEntity,
 };
-use rts_sim::game::map::Map;
+use rts_sim::game::map::{BaseResourceCounts, Map};
 use rts_sim::game::{Game, PlayerInit};
 
 const OUT: &str = concat!(
@@ -27,7 +28,8 @@ const OUT: &str = concat!(
 const MAP_NAME: &str = "Chokes";
 const SCENARIO_NAME: &str = "Fixed Roster 2v2 Hellhole";
 const BUILD_SHA: &str = "bundled-lab-scenario-asset-v2";
-const ROCK_CELL_TILES: u32 = 5;
+const ROCK_CELL_TILES: u32 = 4;
+const TRAP_CELL_TILES: u32 = 5;
 const TARGET_ROCK_TILES: usize = 470;
 const TANK_TRAP_OWNER: u32 = 1;
 const UNIT_FOOTPRINT_CLEARANCE_TILES: i32 = 1;
@@ -65,7 +67,7 @@ fn main() {
 fn run(out: PathBuf) -> Result<(), String> {
     let composition = fixed_roster_composition();
     let mut game = blank_hellhole_lab(&composition)?;
-    clear_default_entities(&mut game)?;
+    seed_mining_bases(&mut game)?;
     grant_lab_state(&mut game)?;
 
     let mut units_by_player = BTreeMap::<u32, Vec<u32>>::new();
@@ -151,6 +153,21 @@ fn blank_hellhole_lab(composition: &[EntityKind]) -> Result<Game, String> {
     // Hellhole owns its terrain: begin with a flat canvas, then add the deterministic sparse
     // occluders below. This keeps the stress fixture independent of incidental terrain on the
     // selectable four-player base map.
+    map.starts = MINING_SITES[..players.len()].to_vec();
+    map.base_sites = MINING_SITES.to_vec();
+    map.base_resource_counts = MINING_SITES
+        .into_iter()
+        .map(|site| {
+            (
+                site,
+                BaseResourceCounts {
+                    steel_patches: STEEL_PER_SITE,
+                    oil_patches: OIL_PER_SITE,
+                    ..Default::default()
+                },
+            )
+        })
+        .collect();
     map.terrain.fill(MAP_TERRAIN_GRASS);
     populate_parallel_elevation_ridges(&mut map);
     let rock_count = populate_sparse_rock_occluders(&mut map, composition)?;
@@ -199,19 +216,7 @@ fn populate_sparse_rock_occluders(
     map: &mut Map,
     composition: &[EntityKind],
 ) -> Result<usize, String> {
-    let mut occupied = occupied_spawn_tiles(map.width, map.height, composition)?;
-    // Game::new_lab creates and validates starting formations before we can remove them.
-    for &(x, y) in &map.starts {
-        reserve_rect(
-            &mut occupied,
-            map.width,
-            map.height,
-            x as i32 - 7,
-            y as i32 - 7,
-            x as i32 + 7,
-            y as i32 + 7,
-        );
-    }
+    let occupied = occupied_spawn_tiles(map.width, map.height, composition)?;
     let mut candidates = Vec::new();
     for cell_y in (0..map.height).step_by(ROCK_CELL_TILES as usize) {
         for cell_x in (0..map.width).step_by(ROCK_CELL_TILES as usize) {
@@ -224,7 +229,10 @@ fn populate_sparse_rock_occluders(
             {
                 continue;
             }
-            candidates.push((hash, tile_x, tile_y));
+            // The six resource fields remove many central candidates. Prefer the remaining
+            // gaps there to keep the same obstacle pressure on the two armies.
+            let central = (43..=83).contains(&tile_x) && (43..=83).contains(&tile_y);
+            candidates.push((if central { hash / 3 } else { hash }, tile_x, tile_y));
         }
     }
     candidates.sort_unstable();
@@ -272,6 +280,19 @@ fn occupied_spawn_tiles(
             );
         }
     }
+    // Keep the initial loadouts and all rotated resource fields clear of rock and traps.
+    for (x, y) in MINING_SITES {
+        let (x, y) = (x as i32, y as i32);
+        reserve_rect(
+            &mut occupied,
+            map_width,
+            map_height,
+            x - 7,
+            y - 7,
+            x + 7,
+            y + 7,
+        );
+    }
     Ok(occupied)
 }
 
@@ -310,15 +331,35 @@ fn reserve_rect(
     }
 }
 
-fn clear_default_entities(game: &mut Game) -> Result<(), String> {
+fn seed_mining_bases(game: &mut Game) -> Result<(), String> {
     let ids: Vec<_> = game
         .snapshot_full_for(1)
         .entities
         .iter()
+        .filter(|entity| !matches!(entity.kind.as_str(), "steel" | "oil"))
         .map(|entity| entity.id)
         .collect();
     for chunk in ids.chunks(400) {
         apply(game, LabOp::DeleteEntities(chunk.to_vec()))?;
+    }
+    for (x, y) in MINING_SITES {
+        spawn(
+            game,
+            MINING_OWNER,
+            EntityKind::ResourceDepot,
+            x as f32 * TILE,
+            y as f32 * TILE,
+            true,
+        )
+        .map_err(|e| format!("mining depot {x},{y}: {e}"))?;
+    }
+    let count = game
+        .lab_saturate_mining_setup()
+        .map_err(|e| format!("saturating mines: {e:?}"))?;
+    if count != EXTRACTOR_COUNT {
+        return Err(format!(
+            "expected {EXTRACTOR_COUNT} active extractors, placed {count}"
+        ));
     }
     Ok(())
 }
@@ -424,13 +465,13 @@ fn spawn_scattered_tank_traps(game: &mut Game, composition: &[EntityKind]) -> Re
     let map = &game.start_payload().map;
     let occupied = occupied_spawn_tiles(map.width, map.height, composition)?;
     let mut candidates = Vec::new();
-    for cell_y in (0..map.height).step_by(ROCK_CELL_TILES as usize) {
-        for cell_x in (0..map.width).step_by(ROCK_CELL_TILES as usize) {
+    for cell_y in (0..map.height).step_by(TRAP_CELL_TILES as usize) {
+        for cell_x in (0..map.width).step_by(TRAP_CELL_TILES as usize) {
             let hash = (SEED ^ 0x7472_6170)
                 ^ cell_x.wrapping_mul(0x85eb_ca6b)
                 ^ cell_y.wrapping_mul(0xc2b2_ae35);
-            let tile_x = cell_x + 1 + hash.rotate_left(7) % (ROCK_CELL_TILES - 2);
-            let tile_y = cell_y + 1 + hash.rotate_left(19) % (ROCK_CELL_TILES - 2);
+            let tile_x = cell_x + 1 + hash.rotate_left(7) % (TRAP_CELL_TILES - 2);
+            let tile_y = cell_y + 1 + hash.rotate_left(19) % (TRAP_CELL_TILES - 2);
             if tile_x >= map.width - 1
                 || tile_y >= map.height - 1
                 || occupied.contains(&(tile_x, tile_y))
@@ -438,7 +479,8 @@ fn spawn_scattered_tank_traps(game: &mut Game, composition: &[EntityKind]) -> Re
             {
                 continue;
             }
-            candidates.push((hash, tile_x, tile_y));
+            let central = (38..=86).contains(&tile_x) && (53..=74).contains(&tile_y);
+            candidates.push((if central { hash / 3 } else { hash }, tile_x, tile_y));
         }
     }
     candidates.sort_unstable();

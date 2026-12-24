@@ -119,6 +119,9 @@ impl Game {
     /// normal `Game` simulation; the lab constructor only names the mode-specific setup seam.
     pub fn new_lab(players: &[PlayerInit], seed: u32, map: Map, map_metadata: MapMetadata) -> Game;
 
+    /// Offline checkpoint authoring with only completed depots and resource patches at tick zero.
+    pub fn lab_saturate_mining_setup(&mut self) -> Result<usize, lab::LabError>;
+
     /// Apply one typed, validated lab mutation and repair derived sim state before returning.
     /// Plural LabOp variants validate and commit atomically through this same seam.
     pub fn apply_lab_op(&mut self, op: lab::LabOp) -> Result<lab::LabOpOutcome, lab::LabError>;
@@ -791,6 +794,12 @@ Player 1's normal fog-filtered body and recipient events, including shared team 
 live Lab server and Pixi client may be run together only through the explicit `--integrated` mode
 for visual/end-to-end inspection; that mode is not server-isolation evidence.
 
+The Hellhole checkpoint generator gives Player 3 six additional depots around the fight.
+It calls `Game::lab_saturate_mining_setup` at tick zero with only depots and resource patches
+present. This offline setup step uses automatic production's exact patch positions and records
+the producing depot for every completed extractor. It has no wire command. The six fields
+carry 72 Steel Mines and 18 Pump Jacks in the full and allied projections.
+
 The churn driver runs before every tick. Players 1 and 2 are mortal; the driver tracks their
 authoritative unit ids and original kinds, preserves spent Panzerfaust kinds, and restores
 each owner's canonical 77-unit roster. A replacement that dies during its first tick is recovered by
@@ -805,7 +814,7 @@ every 900 ticks. It selects live casters by sorted id and issues replayable Lab 
 half of each rear mortar battery is reserved for manual salvos and the rest can acquire targets
 automatically. Rocket Trucks fire staggered barrages. Scout Cars and mortars cast smoke while
 Command Cars use Breakthrough and launch Scout Planes. Temporary planes are counted separately
-from the fixed ground roster and never replenished by the driver. Each Resource Depot starts
+from the fixed ground roster and never replenished by the driver. Each original Resource Depot starts
 with an Observation Post order. The harness counts effects from full snapshots and the union of
 recipient events. Tank HE shares the mortar impact event but has its own radius and is excluded
 from the mortar shell count.
