@@ -4,7 +4,7 @@ import * as T from "../../client/assets/experiments/rifleman-live-3d/three/three
 import { GLTFLoader } from "../../client/assets/experiments/rifleman-live-3d/three/loaders/GLTFLoader.js";
 import { mergeGeometries } from "../../client/assets/experiments/rifleman-live-3d/three/utils/BufferGeometryUtils.js";
 import { ModelBatches } from "../../client/src/renderer/model_batches.js";
-import { VehicleBatches } from "../../client/src/renderer/vehicle_batches.js";
+import { posedGroupMatrix, VehicleBatches } from "../../client/src/renderer/vehicle_batches.js";
 import { equipPanzerfaust } from "../../client/src/renderer/panzerfaust_model.js";
 import { mergeHuman } from "../../client/src/renderer/merge_infantry.js";
 import { gunnerTurn, gunnerDeploymentAnchor, infantrySoleBase, prepareGunnerDeployment } from "../../client/src/renderer/gunner_deployment.js";
@@ -134,7 +134,16 @@ for (const kind of ["tank", "scout_car", "command_car", "artillery", "mortar_tea
     model.update(opts);
     reference.push(stage, kind, expected, false, detailed ? shadow(before) : null);
     if (!detailed) model.update({ ...opts, gpuTracks: true });
+    const anchors = [model.muzzle, model.pintleMuzzle, model.lights?.[0]].filter(Boolean);
+    // Avoid accidentally testing a pose populated by the reference batch.
+    for (const group of anchors) group.matrixWorld.elements.fill(NaN);
     models.push(stage, kind, actual, false, detailed ? shadow(after) : null);
+    const poses = anchors.map(group => posedGroupMatrix(group).clone());
+    for (const [index, group] of anchors.entries()) {
+      assert.ok(group.isGroup);
+      group.updateWorldMatrix(true, false);
+      assert.deepEqual(poses[index], group.matrixWorld, kind + " posed muzzle or headlamp");
+    }
     assert.deepEqual(after.sort(), before.sort(), kind + " terrain casters");
     if (kind === "tank") {
       const rig = models.rigs.get(kind);
