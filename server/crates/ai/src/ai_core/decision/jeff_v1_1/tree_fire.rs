@@ -507,3 +507,119 @@ pub(in crate::ai_core::decision) fn finish(
     decision.commands.extend(orders);
     memory.jeff_v1_1.tree_fire = fire;
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const TS: f32 = config::TILE_SIZE as f32;
+    const SIZE: u32 = 64;
+
+    /// A 64x64 grass map whose analysis marks `forest` tiles as forest.
+    fn analysis_with_forest(forest: &[(u32, u32)]) -> AiMapAnalysis {
+        use rts_sim::protocol::{terrain, MapInfo, MapTile, PlayerStart, StartPayload};
+        let tiles = (SIZE * SIZE) as usize;
+        let start = StartPayload {
+            player_id: 1,
+            spectator: false,
+            prediction_build_id: None,
+            prediction_version: 0,
+            match_run_id: None,
+            capabilities: Default::default(),
+            diagnostics: Default::default(),
+            replay: None,
+            lab: None,
+            observer_view: None,
+            tick: 0,
+            map: MapInfo {
+                width: SIZE,
+                height: SIZE,
+                tile_size: config::TILE_SIZE,
+                elevation: vec![0; tiles],
+                sun: None,
+                night: false,
+                moon_direction: rts_contract::default_moon_direction(),
+                terrain: vec![terrain::GRASS; tiles],
+                resources: Vec::new(),
+                doodads: Vec::new(),
+                concealment_tiles: forest.iter().map(|&(x, y)| MapTile { x, y }).collect(),
+                no_vehicle_tiles: Vec::new(),
+                no_building_tiles: Vec::new(),
+                no_entrenchment_tiles: Vec::new(),
+                damage_reduction_tiles: Vec::new(),
+                slow_movement_tiles: Vec::new(),
+                unwalkable_tiles: Vec::new(),
+            },
+            players: [(1, (8, 8)), (2, (56, 56))]
+                .into_iter()
+                .map(|(id, (x, y))| PlayerStart {
+                    id,
+                    team_id: id,
+                    faction_id: "kriegsia".to_string(),
+                    name: format!("P{id}"),
+                    color: "#111111".to_string(),
+                    is_ai: true,
+                    start_tile_x: x,
+                    start_tile_y: y,
+                })
+                .collect(),
+        };
+        AiMapAnalysis::analyze(&start)
+    }
+
+    fn ground(analysis: &AiMapAnalysis) -> Ground<'_> {
+        Ground {
+            analysis,
+            map: AiMapSummary {
+                width: SIZE,
+                height: SIZE,
+                tile_size: config::TILE_SIZE,
+            },
+            buildings: BTreeSet::new(),
+        }
+    }
+
+    fn at(x: f32, y: f32) -> (f32, f32) {
+        (x * TS, y * TS)
+    }
+
+    /// A wall of forest three tiles thick at x = 30..=32, y = 10..=50.
+    fn wall() -> Vec<(u32, u32)> {
+        (10..=50).flat_map(|y| (30..=32).map(move |x| (x, y))).collect()
+    }
+
+    #[test]
+    fn a_shot_into_and_out_of_a_forest_is_blocked() {
+        let open = analysis_with_forest(&[]);
+        assert!(ground(&open).clear_shot(at(25.5, 30.5), at(37.5, 30.5)));
+        let walled = analysis_with_forest(&wall());
+        assert!(!ground(&walled).clear_shot(at(25.5, 30.5), at(37.5, 30.5)));
+        // Into the forest is fine: the target stands in it.
+        assert!(ground(&walled).clear_shot(at(25.5, 30.5), at(31.5, 30.5)));
+    }
+
+    #[test]
+    fn a_shot_may_leave_its_starting_forest_but_not_too_deep() {
+        let walled = analysis_with_forest(&wall());
+        // From the wall's far edge: one more forest tile, then open ground.
+        assert!(ground(&walled).clear_shot(at(31.5, 30.5), at(40.5, 30.5)));
+        // A forest six tiles deep stops it.
+        let deep: Vec<(u32, u32)> = (10..=50).flat_map(|y| (30..=36).map(move |x| (x, y))).collect();
+        let deep = analysis_with_forest(&deep);
+        assert!(!ground(&deep).clear_shot(at(30.5, 30.5), at(42.5, 30.5)));
+    }
+
+    #[test]
+    fn the_spot_has_a_shot_and_is_reached_round_the_trees() {
+        let walled = analysis_with_forest(&wall());
+        let g = ground(&walled);
+        let raider = at(37.5, 30.5);
+        let spot = g.spot(at(25.5, 30.5), raider).expect("a spot round the wall");
+        assert!(g.clear_shot(spot, raider));
+        let range = dist2(spot.0, spot.1, raider.0, raider.1).sqrt() / TS;
+        assert!((SPOT_MIN_TILES..=SPOT_MAX_TILES).contains(&range), "{range}");
+        // Not behind the wall: east of it, or past either end.
+        let tile = g.tile(spot);
+        assert!(tile.0 > 33 || tile.1 < 9 || tile.1 > 51, "{tile:?}");
+    }
+}
