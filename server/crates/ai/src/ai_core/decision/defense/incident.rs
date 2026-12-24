@@ -47,6 +47,7 @@ pub(in crate::ai_core::decision) fn respond_to_local_incident(
             map_analysis,
             true,
             super::raid::front_direction(profile_id, observation, map_analysis),
+            is_jeff_v1_1(profile_id) && !crate::ai_core::decision::jeff_v1_1::off("rdmain"),
         ) {
             memory.clear_defensive_incident();
             return (!units.is_empty()).then_some(units);
