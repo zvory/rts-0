@@ -12,7 +12,9 @@ While focused, he sees only 3 tiles around him outside the arc. Cannot attack.
 Match Rifleman proportions. Give him short blond hair, no helmet, a British WWII desert uniform with a
 short-sleeved khaki shirt, shorts, tall socks and ankle boots. Team color belongs on the
 crossbody strap and the binocular barrels. Oversized binoculars hang in front on a visible
-neck strap while running. At idle he raises them and turns repeatedly to scan. Stagger the scans across a group. This motion is cosmetic.
+neck strap while running. When he stops, he raises them and holds his last heading.
+After 20–22 seconds idle he makes one five-second turn, returning to that heading.
+These cosmetic turns repeat every 20 seconds, staggered across a group.
 When focused he holds the ordered bearing. Show raising and lowering distinctly, including
 inside a trench. Use the standard infantry death treatment. No weapon effects or firing sounds.
 ## Phase 1 — Rules and balance
