@@ -595,6 +595,10 @@ The vehicle renderer preloads at most one building canvas texture after its firs
 ordinary page draw per frame, inside the existing WebGL state guard. Rig creation
 queues immutable maps and teardown releases any outstanding references. A visible
 object still uploads its paint immediately, even before that map reaches the front.
+When the paint queue is empty, an offscreen building can use its reserved
+tile to prepare its page's geometry and shaders. The vehicle renderer admits
+at most one unprepared rig per 12 rendered frames across all pages. Pages
+that need directional self-shadow depth retain their ordinary depth pass.
 
 Completed Kriegsia resource depots use a shared 3D warehouse
 model in the direct pass. A built observation post selects the variant with a rooftop
