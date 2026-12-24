@@ -559,21 +559,29 @@ try {
         stage.traverseVisible(part => {
           if (part.isMesh) expected.set(part, Float32Array.from(part.matrixWorld.elements));
         });
-        page.push(stage, kind, { model }, false, null, null);
+        page.push(model.root, kind, { model }, false, null, null);
         const rig = page.rigs.get(kind);
         strictAssert.equal(rig.batches.length, 2, "one fixed and one team-painted draw per kind");
         const paint = rig.batches.find(batch => !batch.source.vertexColors);
         strictAssert.equal(new THREE.Color().fromArray(paint.mesh.instanceColor.array, row * 3).getHex(), color);
-        for (const joint of rig.joints) {
-          if (!joint.node.isMesh) continue;
-          const base = row * rig.stride + joint.index * 16;
-          if (expected.has(joint.node)) {
-            strictAssert.deepEqual(rig.data.slice(base, base + 16), expected.get(joint.node));
-            expected.delete(joint.node);
+        strictAssert.equal(rig.stride, 16 * (build === steelMine ? 7 : 11));
+        // Read the actual palette index on each mesh, including parts sharing
+        // their moving parent's matrix across separate material batches.
+        const offsets = new Map();
+        stage.traverse(part => {
+          if (!part.isMesh) return;
+          const batch = rig.batches.find(b => b.source === part.material);
+          const vertex = offsets.get(batch) ?? 0;
+          const index = batch.mesh.geometry.attributes.jointIndex.getX(vertex);
+          offsets.set(batch, vertex + part.geometry.attributes.position.count);
+          const base = row * rig.stride + index * 16;
+          if (expected.has(part)) {
+            strictAssert.deepEqual(rig.data.slice(base, base + 16), expected.get(part));
+            expected.delete(part);
           } else {
             strictAssert.equal(rig.data[base + 15], 0, "invisible debris clears its previous pose");
           }
-        }
+        });
         strictAssert.equal(expected.size, 0, "all visible parts have a pose");
       }
       page.prepareBatches();
