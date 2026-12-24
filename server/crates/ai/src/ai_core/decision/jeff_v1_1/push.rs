@@ -323,6 +323,47 @@ pub(in crate::ai_core::decision) fn army_seen_near(
     })
 }
 
+/// `nestclear` (testing): where the remembered enemy Machine Gunners and Riflemen seen within
+/// `radius` (px) of `at` at or after `since` were.
+pub(in crate::ai_core::decision) fn infantry_seen_near(
+    memory: &AiDecisionMemory,
+    at: (f32, f32),
+    radius: f32,
+    since: u32,
+) -> Vec<(f32, f32)> {
+    memory
+        .jeff_v1_1
+        .push
+        .enemies
+        .values()
+        .filter(|seen| matches!(seen.kind, EntityKind::MachineGunner | EntityKind::Rifleman))
+        .map(|seen| (seen.tick, point(seen.at)))
+        .filter(|(tick, p)| *tick >= since && dist2(p.0, p.1, at.0, at.1) <= squared(radius))
+        .map(|(_, p)| p)
+        .collect()
+}
+
+/// `nestclear` (testing): whether a remembered enemy Tank, anti-Tank Gun, artillery piece or rocket
+/// launcher was seen within `radius` (px) of `at` at or after `since`.
+pub(in crate::ai_core::decision) fn armor_seen_near(
+    memory: &AiDecisionMemory,
+    at: (f32, f32),
+    radius: f32,
+    since: u32,
+) -> bool {
+    memory.jeff_v1_1.push.enemies.values().any(|seen| {
+        let p = point(seen.at);
+        matches!(
+            seen.kind,
+            EntityKind::Tank
+                | EntityKind::AntiTankGun
+                | EntityKind::Artillery
+                | EntityKind::RocketLauncher
+        ) && seen.tick >= since
+            && dist2(p.0, p.1, at.0, at.1) <= squared(radius)
+    })
+}
+
 /// `basewait` (testing): the value of the remembered enemy fighters seen within `radius` (px) of
 /// `at` at or after `since`.
 pub(in crate::ai_core::decision) fn value_seen_near(
