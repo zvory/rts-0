@@ -21,7 +21,7 @@ import {
   tankTrapReady,
   buildingPngRigDefinitionFor,
 } from "./rigs/building_png.js";
-import { isConstructionScaffold } from "./entity_state.js";
+import { isConstructionScaffold, isExtractorKind } from "./entity_state.js";
 import { renderPngUnitRig } from "./rigs/png_runtime.js";
 import { renderLiveUnitRig } from "./rigs/runtime.js";
 import { KIND, SETUP, STATE, isBuilding, isResource } from "../protocol.js";
@@ -100,7 +100,7 @@ export function _drawBuilding(e, colorByOwner, state) {
   const bodyAlpha = underConstruction ? 0.45 : 1;
   const y0 = e.y - h / 2;
   const cultivator = cultivatorBuilding(e);
-  const extractor = e.kind === KIND.STEEL_MINE || e.kind === KIND.PUMP_JACK;
+  const extractor = isExtractorKind(e.kind);
   if (cultivator || isModeledProductionBuilding(e.kind) || e.kind === KIND.RESOURCE_DEPOT) {
     drawBuildingSoil(this, e, 1);
     if (!cultivator && e.kind === KIND.RESOURCE_DEPOT && !underConstruction) {

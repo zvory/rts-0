@@ -291,9 +291,13 @@ Other procedural models still use a flat parent-first list of visible parts.
 
 Building rods use fewer sides at small radii. Roof ribs, fittings, chimneys and
 parked vehicles use simpler geometry. Pump jacks and mines combine opaque
-parts only within a common parent and material. Moving parts and separately
-rising construction groups retain their own pivots. Picking and footprint
-placement continue to use the existing building rules.
+parts within a common parent and material when the rig loads. At draw time
+the renderer batches completed machines by material, with one instanced draw
+for fixed colors and one for team paint per kind on each page. The pose palette
+includes individual moving meshes such as piston rods, cables and flying chips.
+Moving parts and separately rising construction groups retain their own
+pivots. Picking and footprint placement continue to use the existing building
+rules.
 
 At load time each infantry rig samples its authored tracks at roughly 480 Hz,
 including separate launcher windup and release poses. The shader interpolates
@@ -361,7 +365,16 @@ can reuse its projected grid when the local bounds, scale, camera projection
 and screen anchor are identical. Refresh the texture, tint, filters and glow
 each frame. A custom rocking transform always rebuilds the projected grid.
 
-3D buildings share the unit layer. When a building’s entire color tile lies
+3D buildings share the unit layer. Completed steel mines and pump jacks
+whose full tile lies outside the camera crop skip pose evaluation and page
+allocation, including on maps with self-shading. They have no terrain cast in
+this pass. Their position, status and selection overlays remain independent.
+The renderer checks tile visibility every frame and reuses the projected
+result while tile and camera inputs stay identical. On re-entry the current
+time, ID and active state determine the complete pose. Repacking can shift
+self-shadow edge samples slightly.
+
+For other 3D buildings, when the entire color tile lies
 outside the camera crop, reserve its original page slot and skip geometry
 submission unless self-shading or a shadow submission requires it. Test
 the full upright quad every frame, including zoom and tilt. Keep updating

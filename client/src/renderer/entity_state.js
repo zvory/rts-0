@@ -1,4 +1,8 @@
-import { isBuilding } from "../protocol.js";
+import { isBuilding, KIND } from "../protocol.js";
+
+export function isExtractorKind(kind) {
+  return kind === KIND.STEEL_MINE || kind === KIND.PUMP_JACK;
+}
 
 export function isConstructionScaffold(entity) {
   return isBuilding(entity?.kind) &&

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import * as T from "../../client/assets/experiments/rifleman-live-3d/three/three.module.js";
 import { MODEL_BATCH_CAPACITY } from "../../client/src/renderer/model_batches.js";
+import { buildingOutsideView } from "../../client/src/renderer/upright_building_sprite.js";
 import { ModelGroups } from "../../client/src/renderer/model_groups.js";
 
 class Container {
@@ -62,6 +63,14 @@ for (const tilt of [0, 35, 45]) {
   renderer.world.x = 2400;
   family.push(renderer, {}, "barracks", distant);
   assert.equal(submitted.length, 5, "re-entry draws immediately");
+  assert.equal(buildingOutsideView(renderer, distant), false);
+  const cached = distant.tileVisibility;
+  assert.equal(buildingOutsideView(renderer, distant), false);
+  assert.equal(distant.tileVisibility, cached, "reuse unchanged projection");
+  renderer.world.scale.x = 0.25;
+  assert.equal(buildingOutsideView(renderer, distant), true, "zoom invalidates the tile test");
+  renderer.world.scale.x = 2;
+  assert.equal(buildingOutsideView(renderer, distant), false, "return to visible without a stale frame");
   if (tilt) {
     family.reset();
     distant.container.y = 5000;
