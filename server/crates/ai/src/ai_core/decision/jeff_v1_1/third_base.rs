@@ -403,6 +403,24 @@ pub(in crate::ai_core::decision) fn escort(
             wanted
         };
         if riflemen.len() < need {
+            // `lateesc` (testing, off): from `lesct` seconds (default 600) a later base short of
+            // free Riflemen leaves with `ESCORT_TANKS` free Tanks and the Riflemen there are. Late on
+            // Jeff trains few Riflemen: on Schone Tage against Eco AI (s80 p2) base 3 fell at 6:00 and
+            // no base followed, the gate waiting on 2-5 free Riflemen of 12 with 5-6 Tanks free
+            // from 10:00 to the cap while the extractors ran down 25 -> 0. The same wait stood 2+
+            // minutes after 10:00 in 16 of 49 games not won (10 of 19 draws) and 57 of 671 won.
+            if !super::off("lateesc")
+                && observation.tick
+                    >= (super::param("lesct", 600.0) * config::TICK_HZ as f32) as u32
+            {
+                let tanks = nearest(EntityKind::Tank, ESCORT_TANKS)?;
+                return Some(
+                    tanks
+                        .into_iter()
+                        .chain(riflemen.into_iter().map(|unit| unit.id))
+                        .collect(),
+                );
+            }
             return None;
         }
         riflemen.sort_by(|a, b| {
