@@ -228,6 +228,8 @@ export function createKjExperiment() {
       instance.container.visible = true;
       applyWorldYDepth(instance.container, entity);
       instance.radiant = !!itemRadianceTier;
+      const nightBody = options.poolName === "liveUnitRigs" ? renderer._night?.bodies.get(entity.id) : null;
+      if (nightBody) nightBody.receiver = instance;
       groups.push(renderer, stage, kind, instance, false, shadow);
       // The same rig can also be drawn as a fog reveal or an outline.
       // Collect only the visible, live body once.

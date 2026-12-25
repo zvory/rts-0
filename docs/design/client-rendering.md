@@ -462,16 +462,20 @@ Headlights follow vehicle hulls. The Scout Car and Command Car share a beam
 profile. The Rocket Truck uses the same spread with a shorter, dimmer beam.
 The worker groups projected silhouettes in a
 spatial grid and tests nearby blockers for each light. These approximate
-footprints soften and widen shadows with distance. Airborne rocket exhaust
+footprints soften and widen shadows with distance. Visible smoke clouds absorb
+light according to the distance a ray travels inside their projected footprint.
+Airborne rocket exhaust
 glows locally without projecting shadows. Muzzle flashes, moving cannon
 rounds, impacts and fading embers use the visual clock. Replacing the map clears
 the previous scene's lighting.
 
 The worker accumulates light with instanced WebGL draws and shades the world
 on the GPU. The night composite runs before the depth-sorted units layer.
-Models on that layer, including 3D buildings, use stronger fill and a cool tint
-instead of receiving the terrain grade a second time. Smoke and forest outlines
-also draw after the composite. Avoid reading the framebuffer into JavaScript during normal play.
+Models on that layer use a cool ambient tint and their own fill. Visible 3D unit
+models in the atlas also receive a small directional highlight from their strongest
+headlight beam after occlusion. The model shader applies it to surfaces facing
+the light, using the same smoke and body blockers as the terrain lights.
+Smoke and forest outlines also draw after the composite. Avoid reading the framebuffer into JavaScript during normal play.
 Keep fog, health bars, placement feedback, editor tools, HUD and the minimap
 readable independently of local light intensity. The camera, selection and
 simulation use the same inputs in daylight and at night.
