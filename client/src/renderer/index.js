@@ -1,4 +1,5 @@
 import { feedbackMesh } from "./feedback_mesh.js";
+import { collectBuildingFloodlights } from "./building_floodlights.js";
 import { installWorldProjection } from "./world_projection.js";
 import { resetUnitModels, destroyUnitModels } from "./unit_model_loader.js";
 import { configureOverlayBatching } from "./frame_batching.js";
@@ -764,6 +765,7 @@ export class Renderer {
           this._drawEntitySafely("resource", e, "resources", () => this._drawResource(e, fog, resourceBounds));
         } else if (isBuilding(e.kind)) {
           if (e.kind === KIND.OBSERVATION_POST) posts.push(e);
+          if (this._night) collectBuildingFloodlights(this._night, e, this._map?.tileSize || 32);
           this._drawEntitySafely("building", e, "buildings", () => this._drawBuilding(e, colorByOwner, state, resourceBounds));
         }
       }
