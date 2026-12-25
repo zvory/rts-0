@@ -225,3 +225,6 @@ When moving runners, update the workflow or external CI integration first, then
 update branch protection/rulesets to require the replacement check name. Keep
 standard GitHub-hosted `ubuntu-latest` runners as the default until a deliberate
 paid-runner or alternate-runner decision is recorded.
+
+For opt-in hourly cleanup of local browser test profiles, build caches and Interact
+media, see [macOS disk maintenance](../scripts/disk-care/README.md).
