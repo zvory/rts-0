@@ -590,6 +590,7 @@ async fn unused_map_editor_lab_rooms_expire_and_cannot_be_recreated_by_name() {
             sun: None,
             night: false,
             weather: Default::default(),
+            weather_cycle: None,
             moon_direction: rts_contract::default_moon_direction(),
             starts: vec![
                 crate::protocol::LabMapTile { x: 16, y: 16 },
@@ -633,6 +634,7 @@ async fn draining_rejects_new_map_editor_lab_rooms() {
             sun: None,
             night: false,
             weather: Default::default(),
+            weather_cycle: None,
             moon_direction: rts_contract::default_moon_direction(),
             starts: vec![crate::protocol::LabMapTile { x: 16, y: 16 }],
             base_sites: Vec::new(),

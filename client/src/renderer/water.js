@@ -88,6 +88,7 @@ export class WaterLayer {
     this.texture = pixi.Texture.from(canvas);
     this.texture.source.scaleMode = "nearest";
     this.uniforms = new pixi.UniformGroup({
+      ...(map.weatherCycle && { uRaining: { value: 0, type: "f32" } }),
       uTime: { value: 0, type: "f32" },
       uMapSize: { value: new Float32Array([map.width * ts, map.height * ts]), type: "vec2<f32>" },
       // Custom mesh shaders do not inherit the sprite pipeline's world tint.
@@ -120,9 +121,9 @@ export class WaterLayer {
       })),
     ]).then(([fragment, entries]) => {
       if (this.destroyed) return false;
-      const rain = waterRain(map.weather);
-      if (rain) fragment = fragment.replace("// RAIN_FUNCTIONS", rain)
-        .replace("// RAIN_LIGHT", "finalColor.rgb += rainLight(vWorld, shore);");
+      const rain = waterRain(map.weatherCycle ? "rain" : map.weather);
+      if (rain) fragment = fragment.replace("// RAIN_FUNCTIONS", map.weatherCycle ? "uniform float uRaining;\n" + rain : rain)
+        .replace("// RAIN_LIGHT", (map.weatherCycle ? "if (uRaining > 0.) " : "") + "finalColor.rgb += rainLight(vWorld, shore);");
       this.shader = pixi.Shader.from({
         gl: { vertex: VERTEX, fragment, name: "jess-pixel-water-port" },
         resources: { waterUniforms: this.uniforms, uShore: this.texture.source, ...Object.fromEntries(entries) },
@@ -135,7 +136,8 @@ export class WaterLayer {
     });
   }
 
-  update(nowMs) {
+  update(nowMs, raining) {
+    if (this.uniforms && raining !== undefined) this.uniforms.uniforms.uRaining = Number(raining);
     if (this.uniforms) this.uniforms.uniforms.uTime = nowMs / 1000;
   }
 

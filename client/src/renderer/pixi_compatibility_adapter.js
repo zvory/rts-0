@@ -314,6 +314,7 @@ function materializeStaticMap(staticMap) {
     sun: staticMap.sun ? { ...staticMap.sun } : null,
     night: staticMap.night,
     weather: staticMap.weather,
+    weatherCycle: staticMap.weatherCycle ? { ...staticMap.weatherCycle } : undefined,
     moonDirection: staticMap.moonDirection,
     resources: staticMap.resourceSites.map((resource) => ({ ...resource })),
     doodads: (staticMap.doodads || []).map((doodad) => ({ ...doodad })),

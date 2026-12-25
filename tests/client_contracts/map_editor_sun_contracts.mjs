@@ -169,6 +169,14 @@ assert.throws(() => createMapEditorPresentation({
 }), /elevation shape/, "editor presentation rejects malformed relief data");
 
 withFakeDocument((elements) => {
+  const cycleSession = new MapEditorSession();
+  const weatherCycle = { daySeconds: 540, nightSeconds: 60, rainChancePercent: 100 };
+  cycleSession.loadAuthoredMap({ ...authored, weatherCycle: { ...weatherCycle, rainSeed: 54 } });
+  assert.deepEqual(cycleSession.exportMap().weatherCycle, weatherCycle);
+  assert.deepEqual(cycleSession.materialized().weatherCycle, weatherCycle);
+  assert.throws(() => cycleSession.loadAuthoredMap({
+    ...authored, weatherCycle: { ...weatherCycle, daySeconds: -1 },
+  }), /weatherCycle/);
   const nightSession = new MapEditorSession();
   nightSession.loadAuthoredMap(authored);
   const view = Object.assign(Object.create(MapEditorViewport.prototype), {

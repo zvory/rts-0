@@ -117,7 +117,7 @@ export class GrassLayer {
     };
     this.geometry = new pixi.Geometry({ attributes: { aPosition: { buffer: new Float32Array(positions), format: "float32x2" } } });
     this.material = technique === DEFAULT_GRASS_TECHNIQUE
-      ? createGrassBakedCarpetMaterial(pixi, !!lighting?.hasRelief, map.night === true, map.weather)
+      ? createGrassBakedCarpetMaterial(pixi, !!lighting?.hasRelief, map.night === true, map.weatherCycle ? "cycle" : map.weather)
       : technique >= 9
       ? createGrassGroundMaterial(pixi, technique === 12 ? 9 : technique)
       : technique >= 6 ? createGrassCarpetMaterial(pixi, technique) : null;
@@ -132,6 +132,7 @@ export class GrassLayer {
         this.matting.field.height * this.matting.field.scale]), type: "vec2<f32>" };
     }
     if (technique === DEFAULT_GRASS_TECHNIQUE) {
+      if (map.weatherCycle) uniforms.uRaining = { value: 0, type: "f32" };
       uniforms.uZoom = { value: 1, type: "f32" };
       this.blast = new Float32Array(4);
       uniforms.uBlast = { value: this.blast, type: "vec4<f32>" };
@@ -145,10 +146,11 @@ export class GrassLayer {
     if (childIndex < 0) layer.addChild(this.mesh);
     else layer.addChildAt(this.mesh, childIndex);
   }
-  update(nowMs, zoom = 1) {
+  update(nowMs, zoom = 1, raining) {
     if (!this.uniforms) return;
     const { uniforms } = this.uniforms;
     uniforms.uTime = nowMs / 1000;
+    if (uniforms.uRaining !== undefined) uniforms.uRaining = Number(!!raining);
     if (uniforms.uZoom !== undefined) uniforms.uZoom = zoom;
   }
   // Presentation updates the clock after feedback has selected this frame's flash.
@@ -197,6 +199,6 @@ export function reconcileGrassLayer(renderer, requestedTechnique = 0) {
 
 export function updateTerrainMaterials(renderer, nowMs) {
   renderer._shorelineLayer?.update(nowMs);
-  renderer._waterLayer?.update(nowMs);
-  renderer._grassLayer?.update(nowMs, renderer.world?.scale?.x);
+  renderer._waterLayer?.update(nowMs, renderer._map?.raining);
+  renderer._grassLayer?.update(nowMs, renderer.world?.scale?.x, renderer._map?.raining);
 }

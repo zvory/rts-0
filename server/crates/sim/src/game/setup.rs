@@ -417,6 +417,12 @@ impl Game {
             sun: self.state.map.sun,
             night: self.state.map.night,
             weather: self.state.map.weather,
+            weather_cycle: self.state.map.weather_cycle.map(|schedule| {
+                rts_contract::MatchWeatherCycle {
+                    schedule,
+                    rain_seed: self.state.seed.wrapping_mul(0x9e37_79b9),
+                }
+            }),
             moon_direction: self.state.map.moon_direction,
             resources,
             // Entity-backed authored objects must not bypass fog through the shared start payload.

@@ -550,6 +550,7 @@ impl Game {
             sun: draft.sun,
             night: draft.night,
             weather: draft.weather,
+            weather_cycle: draft.weather_cycle,
             moon_direction: draft.moon_direction,
             starts,
             base_sites,

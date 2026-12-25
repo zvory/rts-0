@@ -156,13 +156,13 @@ export function createKjExperiment() {
       }
       model.update(time, hexToInt(color), entity);
       model.assemble?.(entity.buildProgress);
-      const fits = lighting.sync(renderer._map?.sun, renderer._map?.night);
+      const fits = lighting.sync(renderer._map?.sun, renderer._map?.darkness ?? renderer._map?.night);
       sun.castShadow = groups.selfShadow =
         renderer._castShadowsEnabled && fits;
       groups.push(renderer, extractor ? model.root : stage, modelKind, instance, false, null);
     },
     render(renderer, entity, options) {
-      const selfShadow = lighting.sync(renderer._map?.sun, renderer._map?.night);
+      const selfShadow = lighting.sync(renderer._map?.sun, renderer._map?.darkness ?? renderer._map?.night);
       const { kind } = entity;
       const pool = renderer._liveRigPools[options.poolName];
       let instance = pool.get(entity.id);

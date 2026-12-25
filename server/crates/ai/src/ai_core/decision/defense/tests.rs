@@ -446,6 +446,7 @@ fn forest_test_analysis(forest: &[(u32, u32)], rock: &[(u32, u32)]) -> AiMapAnal
             sun: None,
             night: false,
             weather: Default::default(),
+            weather_cycle: None,
             moon_direction: rts_contract::default_moon_direction(),
             terrain,
             resources: Vec::new(),

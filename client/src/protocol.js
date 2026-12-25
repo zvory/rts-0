@@ -1,3 +1,4 @@
+// Optional weatherCycle carries daySeconds, nightSeconds, rainChancePercent and a match rainSeed.
 // Static map DTOs may include weather ("clear", "rain", "storm"), night (boolean) and moonDirection (0–359 compass degrees).
 // MapInfo resource nodes may carry golden: true for double-yield patches.
 // MapDoodad tree.birch is mirrored in config/doodads.js and rts-contract.
@@ -427,6 +428,7 @@ export const cmd = Object.freeze({
 
 // Wind Dash uses windDash (ability 21, order stage 29); no return marker.
 
+// Optional weatherCycle carries daySeconds, nightSeconds, rainChancePercent and a match rainSeed.
 // Static map DTOs include unwalkableTiles: [{ x, y }], defaulting to [].
 // This overlay preserves terrain art and blocks ground movement/landing/placement on the server.
 

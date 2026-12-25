@@ -1,3 +1,6 @@
+import { beginWeatherFrame, weatherAtTick } from "../../client/src/renderer/weather_cycle.js";
+import { TICK_HZ } from "../../client/src/config.js";
+import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import { createRain } from "../../client/src/renderer/rain.js";
 import { waterRain } from "../../client/src/renderer/weather.js";
@@ -42,8 +45,39 @@ for (const weather of ["rain", "storm"]) {
   rain.update(2000);
   assert(uTilt.value[1] > 0 && uClock.value[0] < 0);
   assert.equal(children.length, 2);
+  rain.setWeather(false, 0);
+  assert(!mesh.visible && !film.visible);
+  assert.equal(owner.layers.unitShadows.alpha, .8);
+  rain.setWeather(true, .5);
+  assert(mesh.visible && film.visible);
+  assert.equal(owner.layers.buildingShadows.alpha, .275);
   rain.destroy();
   assert.equal(owner.layers.unitShadows.alpha, .8);
   assert.equal(owner.layers.buildingShadows.alpha, 1);
   assert([mesh, film, mesh.geometry, mesh.shader].every(resource => resource.destroyed));
+}
+
+const classic = JSON.parse(readFileSync(new URL("../../server/assets/maps/classic.json", import.meta.url)));
+const schedule = { ...classic.weatherCycle, rainSeed: 2026 };
+const at = seconds => weatherAtTick(schedule, seconds * TICK_HZ);
+for (const [seconds, darkness] of [[0,0], [540,0], [545,.5], [550,1], [590,1], [595,.5], [600,0], [1150,1]]) {
+  assert.equal(at(seconds).darkness, darkness);
+}
+const starts = new Set();
+for (let block = 0; block < 12; block++) {
+  const wet = Array.from({ length: 600 }, (_, i) => i).filter(i => at(block * 600 + i).raining);
+  assert.equal(wet.length, 60);
+  assert.equal(wet.at(-1) - wet[0], 59);
+  starts.add(wet[0]);
+}
+assert(starts.size > 1);
+const custom = { daySeconds: 20, nightSeconds: 40, rainChancePercent: 0 };
+assert.deepEqual(weatherAtTick(custom, 85 * TICK_HZ), { darkness: .5, raining: false });
+const night = { setDarkness(value) { this.value = value; }, beginFrame() {} };
+const renderer = { _map: { weatherCycle: schedule }, _cycleNight: night };
+for (const seconds of [555, 100, 555, 600]) {
+  beginWeatherFrame(renderer, seconds * TICK_HZ);
+  assert.equal(renderer._night, seconds === 555 ? night : null);
+  assert.equal(night.value, at(seconds).darkness);
+  assert.equal(renderer._map.raining, at(seconds).raining);
 }

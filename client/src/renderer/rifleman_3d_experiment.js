@@ -50,7 +50,7 @@ export async function createRifleman3dExperiment(panzerfaust = false) {
   return {
     groups,
     render(renderer, entity, options) {
-      lighting.sync(renderer._map?.sun, renderer._map?.night);
+      lighting.sync(renderer._map?.sun, renderer._map?.darkness ?? renderer._map?.night);
       const observer = entity.kind === KIND.BINOCULARS;
       const focusing = entity.kind === KIND.RIFLEMAN && entity.setupState != null
         && entity.setupState !== SETUP.PACKED;
@@ -265,8 +265,8 @@ function configureInfantryMaterials(resources, soilY, gunner = false) {
     const applyCloth = material.userData.cloth ? material.onBeforeCompile : null;
     // Keep the Panzerfaust camouflage at full display brightness.
     const gain = gunner
-      ? (teamPaint ? "(modelNight ? 0.44 : 0.3325)" : "(modelNight ? 0.93 : 0.85)")
-      : teamPaint && !applyCloth ? "(modelNight ? 0.78 : 0.665)" : "1.0";
+      ? (teamPaint ? "mix(0.3325, 0.44, modelDarkness)" : "mix(0.85, 0.93, modelDarkness)")
+      : teamPaint && !applyCloth ? "mix(0.665, 0.78, modelDarkness)" : "1.0";
     material.customProgramCacheKey = function () {
       return (this.userData.loadedOutline ? "loadedOutline" : applyCloth ? "camo" : gain) + (this.userData.entrenched ? "-trench" : "");
     };

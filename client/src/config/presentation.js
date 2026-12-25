@@ -202,7 +202,15 @@ export const DEFAULT_MAP_SUN = Object.freeze({
 // Compass degrees clockwise from map north. Keep in sync with rts_contract.
 export const DEFAULT_MOON_DIRECTION = 315;
 
-export function validateMapNight({ night, moonDirection, weather }) {
+export function validateMapNight({ night, moonDirection, weather, weatherCycle }) {
+  if (weatherCycle !== undefined) {
+    const { daySeconds, nightSeconds, rainChancePercent, rainSeed = 0 } = weatherCycle ?? {};
+    const valid = (value, max) => Number.isInteger(value) && value >= 0 && value <= max;
+    if (!valid(daySeconds, 65535) || !valid(nightSeconds, 65535)
+        || !valid(rainChancePercent, 100) || !valid(rainSeed, 0xffffffff)) {
+      throw new RangeError("Invalid weatherCycle durations, rain chance or seed");
+    }
+  }
   if (weather !== undefined && !["clear", "rain", "storm"].includes(weather)) {
     throw new RangeError("weather must be clear, rain or storm");
   }

@@ -528,6 +528,8 @@ export function buildStaticMap(map, {
     _concealmentRows: rows,
     elevation: Array.from(map.elevation || new Uint8Array(map.width * map.height)),
     weather: map.weather,
+    // A fixed preset overrides the entire schedule, including Classic (Night).
+    weatherCycle: map.night || (map.weather && map.weather !== "clear") ? null : map.weatherCycle,
     ...rendererMapLighting(map),
   };
   installNight(this);
@@ -571,7 +573,10 @@ export function buildStaticMap(map, {
   }
   rebuildWaterLayer(this, this._map);
   reconcileGrassLayer(this);
-  if (map.weather === "rain" || map.weather === "storm") this._rain = createRain(PIXI, this);
+  if (map.weather === "rain" || map.weather === "storm" || this._map.weatherCycle) {
+    this._rain = createRain(PIXI, this);
+    if (this._map.weatherCycle) this._rain.setWeather(false, 0);
+  }
   this._sandLayer = new SandLayer(PIXI, layer, this._map.cliffGroundMap, this.world.tint, this._terrainLighting);
   this._roadLayer = new RoadLayer(PIXI, layer, this._map, this.world.tint, this._terrainLighting);
   reconcileShorelineLayer(this);

@@ -30,6 +30,7 @@ const map = {
   elevation: [0, 2, 4, 1],
   sun: { azimuthDegrees: 315, elevationDegrees: 12, warmth: 75 },
   night: true, moonDirection: 0, weather: "rain",
+  weatherCycle: { daySeconds: 540, nightSeconds: 60, rainChancePercent: 100, rainSeed: 76 },
   resources: [],
   concealmentTiles: [{ x: 1, y: 1 }],
 };
@@ -97,9 +98,10 @@ assert(mapMessage.transfer.every((buffer) => buffer.byteLength === 0)
   && mapClone.payload.map.elevation.values.length === 4,
   "map-generation transferable moves without detaching the assembler static map");
 assert(assembler.staticMap.terrain.values.length === 4, "map serialization never mutates its source snapshot");
+assert(mapClone.payload.map.weatherCycle.rainSeed === 76, "cycle seed reaches the render worker");
 assert(mapClone.payload.map.weather === "rain", "map generation retains weather");
 assert(mapClone.payload.map.night && mapClone.payload.map.moonDirection === 0, "map generation retains a northern moon");
-for (const override of [{ weather: "fog" }, { weather: null }, { night: 1 }, { moonDirection: 360 }, { moonDirection: 45.5 }, { moonDirection: null }]) {
+for (const override of [{ weatherCycle: { ...mapClone.payload.map.weatherCycle, rainChancePercent: 101 } }, { weather: "fog" }, { weather: null }, { night: 1 }, { moonDirection: 360 }, { moonDirection: 45.5 }, { moonDirection: null }]) {
   const bad = structuredClone(mapClone);
   Object.assign(bad.payload.map, override);
   assertThrows(() => validateRenderWorkerRequest(bad), "invalid night map fields must be rejected");

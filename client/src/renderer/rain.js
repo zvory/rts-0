@@ -107,15 +107,19 @@ export function createRain(P, owner) {
     uView: { value: view, type: "vec4<f32>" },
   });
   const shader = P.Shader.from({
-    gl: { vertex: vertex(storm), fragment, name: weather },
+    gl: { vertex: vertex(storm), fragment, name: storm ? "storm" : "rain" },
     resources: { weather: uniforms },
   });
   const mesh = new P.Mesh({ geometry, shader });
   // Keep rain legible after the night composite but beneath models and bars.
-  if (owner._night) owner.world.addChildAt(mesh, owner.world.getChildIndex(owner.layers.units));
+  if (owner._night || owner._cycleNight) owner.world.addChildAt(mesh, owner.world.getChildIndex(owner.layers.units));
   else owner.layers.doodadUnderstory.addChild(mesh);
   return {
     cursor: null,
+    setWeather(raining, darkness) {
+      mesh.visible = film.visible = raining;
+      shadows.forEach((layer, i) => { layer.alpha = alphas[i] * (raining ? .55 : 1) * (1 - darkness); });
+    },
     update(ms) {
       const { width, height } = owner.app.screen;
       const zoom = owner.world.scale.x;
