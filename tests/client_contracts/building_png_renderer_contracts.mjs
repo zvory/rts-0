@@ -422,16 +422,21 @@ try {
 
   const depot = { ...nexus, factionId: "kriegsia" };
   const live = { live: true };
+  const floodlights = [];
+  renderer._kjExperiment.renderBuilding = (_, _building, _tint, _time, enabled) => floodlights.push(enabled);
   renderer._night = { lamps: [] };
   renderer._drawBuilding(depot, colorByOwner, state);
   renderer._drawBuilding({ ...depot, visionOnly: true }, colorByOwner, state, undefined, live);
   renderer._drawBuilding({ ...depot, buildProgress: 0.5 }, colorByOwner, state, undefined, live);
   renderer._drawBuilding({ ...depot, hp: 0 }, colorByOwner, state, undefined, live);
   renderer._drawBuilding(nexus, colorByOwner, state, undefined, live);
-  strictAssert.deepEqual(renderer._night.lamps, [], "remembered, intel-only, unfinished, destroyed and Cultivator depots stay dark");
+  strictAssert.deepEqual(floodlights, [false, false, false, false, false],
+    "remembered, intel-only, unfinished, destroyed and Cultivator depots stay dark");
   renderer._drawBuilding(depot, colorByOwner, state, undefined, live);
-  strictAssert.equal(renderer._night.lamps.length, 4, "a completed live Kriegsia depot collects its four floodlights");
+  strictAssert.equal(floodlights.at(-1), true, "a completed live Kriegsia depot activates its fixtures at night");
   renderer._night = null;
+  renderer._drawBuilding(depot, colorByOwner, state, undefined, live);
+  strictAssert.equal(floodlights.at(-1), false, "daylight keeps the fixtures unlit");
 
   const modelKinds = [KIND.PORTAL, KIND.SHOP, KIND.TECHNIQUE_LIBRARY, KIND.BARRACKS, KIND.TRAINING_CENTRE, KIND.FACTORY, KIND.STEELWORKS, KIND.ENGINEERING_COMPLEX];
   const directModels = [];

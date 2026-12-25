@@ -53,7 +53,7 @@ export function lightModels(renderer, scene, shadows) {
         if (energy <= threshold) break;
       }
       if (energy <= threshold) continue;
-      const lx = lamp.x - body.x, lz = lamp.y - body.y;
+      const lx = (lamp.groundX ?? lamp.x) - body.x, lz = (lamp.groundY ?? lamp.y) - body.y;
       const length = Math.hypot(lx, lz) || 1;
       // Keep the strongest visible beam and aim the fill almost horizontally.
       modelHeadlights.set(body.receiver, [lx / length, 0.1, lz / length, energy]);

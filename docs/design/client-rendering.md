@@ -462,8 +462,9 @@ Headlights follow vehicle hulls. The Scout Car and Command Car share a beam
 profile. The Rocket Truck uses the same spread with a shorter, dimmer beam.
 
 Completed, visible Kriegsia Resource Depots, Barracks, Training Centres,
-Engineering Complexes, Vehicle Works and Gun Works cast fixed floodlight
-patterns around their footprints. Remembered buildings and vision-only intel
+Engineering Complexes, Vehicle Works and Gun Works carry raised floodlights
+on their exterior corners. Beams start at the rendered lenses and spread
+down toward adjacent yards. Remembered buildings and vision-only intel
 do not emit light.
 
 The worker groups projected silhouettes in a

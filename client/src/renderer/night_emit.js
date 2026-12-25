@@ -71,8 +71,8 @@ export function emitHeadlights(r, scene, W, H, emit, spot) {
     const from = project(r, lamp);
     if (!(from.depth > 0)) continue;
     const to = project(r, {
-      x: lamp.x + Math.cos(lamp.facing) * reach,
-      y: lamp.y + Math.sin(lamp.facing) * reach + (lamp.floodlight ? 0 : 9),
+      x: (lamp.groundX ?? lamp.x) + Math.cos(lamp.facing) * reach,
+      y: (lamp.groundY ?? lamp.y) + Math.sin(lamp.facing) * reach + (lamp.floodlight ? 0 : 9),
     });
     const x = from.x * 0.5,
       y = from.y * 0.5,
@@ -94,14 +94,12 @@ export function emitHeadlights(r, scene, W, H, emit, spot) {
       y + Math.max(startY, dy + endY) + 0.5 >= 0 &&
       y + Math.min(-startY, dy - endY) + 0.5 < H
     ) {
-      emit(0, x, y, length, power, ux, uy, spread, width, lamp.id, 9, lamp);
+      emit(0, x, y, length, power, ux, uy, spread, width, lamp.id, lamp.sourceHeight ?? 9, lamp);
     }
     if (lamp.floodlight) {
       const zoom = (r.world?.scale?.x || 1) * 0.5 / from.depth;
       if (!(zoom > 0)) continue;
-      spot?.(1, x, y, 23 * zoom, 0.86);
-      spot?.(3, x, y, 8 * zoom, 0.28);
-      spot?.(3, x, y, 3 * zoom, 1.55);
+      spot?.(3, x, y, 15 * zoom, 0.32);
     } else {
       spot?.(1, x, y, width * 1.6, power * 0.16, 1);
       spot?.(3, x, y, Math.max(1, width * 0.48), 1.6, 1);

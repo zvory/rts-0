@@ -123,7 +123,13 @@ assert.equal(yardBeam[0], 0);
 assert.equal(yardBeam[9], yardLamp.id);
 assert.ok(Math.abs(yardBeam[3] - 146) < 1e-9 && Math.abs(yardBeam[6] - 1) < 1e-9,
   "a floodlight projects along its authored ground bearing");
-assert.deepEqual(yardGlow.map(([type]) => type), [1, 3, 3]);
+assert.deepEqual(yardGlow.map(([type]) => type), [3], "lens bloom never adds a ground-level pool");
+scene.lamps[0] = { ...yardLamp, groundX: 202, groundY: 180, sourceHeight: 30 };
+const [raisedBeam] = lights();
+assert.equal(raisedBeam[2], yardLamp.y, "a beam starts at the projected lens");
+assert.ok(Math.abs(raisedBeam[3] - Math.hypot(2, 176)) < 1e-9,
+  "the beam aims at the yard from the fixture's ground position");
+assert.equal(raisedBeam[10], 30);
 
 // Both blockers are inside the wide end of the beam but outside its reach
 // measured as a circle around the lamp.

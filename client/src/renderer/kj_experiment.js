@@ -1,3 +1,4 @@
+import { installBuildingFloodlights, poseBuildingFloodlights } from "./building_floodlights.js";
 import { buildingFinishes } from "./building_finishes.js";
 import { barracksPaint, depotPaint, trainingPaint, industrialPaint, worksPaint } from "./building_palettes.js";
 import { VEHICLE_HULLS } from "../config.js";
@@ -124,7 +125,7 @@ export function createKjExperiment() {
       buildingMaps.delete(map);
       gpu.initTexture(map);
     },
-    renderBuilding(renderer, entity, color, time) {
+    renderBuilding(renderer, entity, color, time, floodlights = false) {
       const cultivator = cultivatorBuilding(entity)?.key;
       const constructing = !cultivator && isConstructionScaffold(entity);
       const modelKind = cultivator ?? (constructing ? "construction:" + entity.kind
@@ -156,6 +157,7 @@ export function createKjExperiment() {
       }
       model.update(time, hexToInt(color), entity);
       model.assemble?.(entity.buildProgress);
+      poseBuildingFloodlights(renderer, instance, entity, floodlights, camera, tip);
       const fits = lighting.sync(renderer._map?.sun, renderer._map?.night);
       sun.castShadow = groups.selfShadow =
         renderer._castShadowsEnabled && fits;
@@ -313,6 +315,9 @@ export function createKjExperiment() {
       : undefined;
     const model = buildingBuilders[constructionKind || kind]?.(THREE, stage, surfaces)
       ?? builders[kind](THREE, kind, mergeGeometries);
+    if (!constructionKind && Object.hasOwn(buildingBuilders, kind)) {
+      model.floodlights = installBuildingFloodlights(THREE, model.root, kind);
+    }
     if (isDiscipleKind(kind)) groupDiscipleParts(model.root);
     const assets = new Set();
     model.root.traverse((part) => {
