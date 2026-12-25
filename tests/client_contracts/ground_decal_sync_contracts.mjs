@@ -347,6 +347,35 @@ assert(
       layer.children[1].texture.sourceUpdateCount === 1,
     "treads upload one bounded tile without modifying the whole-map permanent decal texture");
 
+    for (const [kind, strength] of [
+      [KIND.COMMAND_CAR, 0.42 / 3], [KIND.SCOUT_CAR, 0.42 / 3], [KIND.ROCKET_LAUNCHER, 0.42 / 2],
+    ]) {
+      const tireFills = [];
+      const wheels = new GroundDecalLayer({
+        layer: new PIXI.Container(),
+        createCanvas() {
+          const canvas = new OffscreenCanvas(1, 1);
+          const ctx = canvas.getContext("2d");
+          ctx.fillRect = (x, y, w, h) => tireFills.push({ h, color: ctx.fillStyle });
+          return canvas;
+        },
+      });
+      wheels.resetForMap(map);
+      const vehicle = { ...tank, kind };
+      wheels.stampLiveTankTreads([vehicle]);
+      assert(wheels.stampLiveTankTreads([{ ...vehicle, facing: 1 }]) === 0,
+        "stationary steering leaves no tire marks");
+      assert(wheels.stampLiveTankTreads([{ ...vehicle, x: 52 }]) === 1 &&
+        tireFills.length === 2 && tireFills.every(({ h, color }) =>
+          h < 2 && color === `rgba(84,72,40,${strength})`),
+      `${kind} paints two narrow tire strips at its assigned strength`);
+      assert(wheels.tankTreads.liveCoverage.size === 0, "tires never suppress historical tank tracks");
+      wheels.stampLiveTankTreads([]);
+      wheels.tankTreads.nextUploadAt = 0;
+      assert(wheels.stampLiveTankTreads([vehicle]) === 0, "tires never bridge a fog gap");
+      wheels.destroy();
+    }
+
     // At a backing-canvas corner only the southeast map cell is visible.
     // The tank moves due east, with its left belt entirely north of the clip.
     const corner = new GroundDecalLayer({

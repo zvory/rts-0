@@ -10,7 +10,14 @@ const UPLOAD_INTERVAL_MS = 100;
 const COVERAGE_CELL_WORLD_SIZE = 8;
 const COVERAGE_HEADING_BINS = 32;
 const MAX_LIVE_COVERAGE_CELLS = 65_536;
-const TREAD_OPACITY_SCALE = 0.42;
+const ORIGINAL_TRACK_STRENGTH = 0.42;
+const TREAD_OPACITY_SCALE = ORIGINAL_TRACK_STRENGTH * 1.2;
+// Rear axle contact in world pixels, using the midpoint of the truck's tandem axles.
+const TIRES = new Map([
+  [KIND.COMMAND_CAR, { rear: -9.5, offset: 7.2, width: 3, strength: ORIGINAL_TRACK_STRENGTH / 3 }],
+  [KIND.SCOUT_CAR, { rear: -11.2, offset: 8.45, width: 3.5, strength: ORIGINAL_TRACK_STRENGTH / 3 }],
+  [KIND.ROCKET_LAUNCHER, { rear: -13.3, offset: 7.75, width: 3.8, strength: ORIGINAL_TRACK_STRENGTH / 2 }],
+]);
 const BELT_OFFSET = 11.8;
 const SHOE_HALF_LENGTH = 1.15;
 const SHOE_HALF_WIDTH = 4.1;
@@ -18,8 +25,8 @@ const CONTACT_REACH = 25 + SHOE_HALF_LENGTH;
 const SHEAR_WIDTH = 2.1;
 
 /**
- * Renders approximate checkpointed tread history plus precise live marks for every tank currently
- * present in this client's fog-filtered entity view. Server chunks restore approximate history
+ * Renders approximate checkpointed tread history plus precise live marks for tracked and wheeled vehicles
+ * present in this client's fog-filtered entity view. Server chunks restore approximate tank history
  * after reconnects, replay seeks, and later fog discovery.
  */
 export class TankTreadLayer {
@@ -76,17 +83,17 @@ export class TankTreadLayer {
     if (!Array.isArray(entities) ||
         this.worldWidth <= 0 || this.worldHeight <= 0) return 0;
     const now = globalThis.performance?.now?.() ?? Date.now();
-    const visibleTanks = entities.filter((entity) => entity?.kind === KIND.TANK && entity.hp > 0 &&
+    const vehicles = entities.filter((entity) => (entity?.kind === KIND.TANK || TIRES.has(entity?.kind)) && entity.hp > 0 &&
       Number.isSafeInteger(entity.id) && finitePose(entity));
-    const seen = new Set(visibleTanks.map((entity) => entity.id));
-    // Visibility is authoritative even between the bounded texture uploads. Forget a tank as soon
+    const seen = new Set(vehicles.map((entity) => entity.id));
+    // Visibility is authoritative even between the bounded texture uploads. Forget a vehicle as soon
     // as it leaves the projected entity set so a brief fog/smoke gap can never be bridged by an
     // inferred trail when the same id reappears.
     for (const id of this.poses.keys()) {
       if (!seen.has(id)) this.poses.delete(id);
     }
     if (now < this.nextUploadAt) {
-      for (const entity of visibleTanks) {
+      for (const entity of vehicles) {
         if (!this.poses.has(entity.id)) {
           this.poses.set(entity.id, treadPose(entity.x, entity.y, entity.facing));
         }
@@ -95,20 +102,28 @@ export class TankTreadLayer {
     }
     const dirty = new Set();
     let stamped = 0;
-    for (const entity of visibleTanks) {
+    for (const entity of vehicles) {
       const previous = this.poses.get(entity.id);
       const current = treadPose(entity.x, entity.y, entity.facing, previous);
       if (!previous) {
         this.poses.set(entity.id, current);
         continue;
       }
-      const contactMotion = Math.hypot(current.x - previous.x, current.y - previous.y) +
+      const tires = TIRES.get(entity.kind);
+      const travel = Math.hypot(current.x - previous.x, current.y - previous.y);
+      // A pivot without rolling should neither stamp nor leave a stale axle heading.
+      if (tires && travel === 0) {
+        this.poses.set(entity.id, current);
+        continue;
+      }
+      const contactMotion = tires ? travel : travel +
         Math.abs(shortestAngleDelta(previous.facing, current.facing)) * 29;
       if (contactMotion < MIN_CONTACT_MOTION) continue;
       const segment = treadSegment(previous, current, entity.id);
+      if (tires) segment.tires = tires;
       if (this._stampSegment(segment, dirty)) {
         stamped += 1;
-        this._rememberLiveCoverage(segment);
+        if (!tires) this._rememberLiveCoverage(segment);
       }
       this.poses.set(entity.id, current);
     }
@@ -296,7 +311,8 @@ export class TankTreadLayer {
           );
           tile.ctx.clip();
         }
-        stampTankTreads(tile.ctx, segment, DOWNSAMPLE, clip);
+        if (segment.tires) stampTires(tile.ctx, segment);
+        else stampTankTreads(tile.ctx, segment, DOWNSAMPLE, clip);
         this._clearRoadPixels(tile.ctx, tx, ty, minX, minY, maxX, maxY, clip);
         tile.ctx.restore();
       }
@@ -504,6 +520,19 @@ function nearbyCoverageKey(pose, coverage, worldWidth) {
 function normalizedHeadingBin(facing) {
   const normalized = ((facing % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
   return Math.round(normalized * COVERAGE_HEADING_BINS / (Math.PI * 2)) % COVERAGE_HEADING_BINS;
+}
+
+function stampTires(ctx, segment) {
+  const { rear, offset, width, strength } = segment.tires;
+  const before = { x: segment.previousX, y: segment.previousY, facing: segment.previousFacing };
+  ctx.fillStyle = rgba(0x544828, strength);
+  for (const lateral of [-offset, offset]) {
+    const from = treadPoint(before, rear, lateral);
+    const to = treadPoint(segment, rear, lateral);
+    // Overlap by one texel to avoid hairline gaps between successive sweeps.
+    const length = Math.hypot(to.x - from.x, to.y - from.y) + DOWNSAMPLE;
+    stampSweptRect(ctx, from, to, length, width, DOWNSAMPLE);
+  }
 }
 
 function stampTankTreads(ctx, segment, downsample, clip) {
