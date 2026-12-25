@@ -862,7 +862,11 @@ fn occupied_trenches_reject_second_eligible_occupant() {
         Some(trench)
     );
 
-    let second_start = (trench_pos.0 + radius + 10.0, trench_pos.1);
+    let rifleman_radius = config::unit_stats(EntityKind::Rifleman).unwrap().radius;
+    let second_start = (
+        trench_pos.0 + radius.max(rifleman_radius) + rifleman_radius + 0.25,
+        trench_pos.1,
+    );
     let second = game
         .state
         .entities
@@ -901,7 +905,7 @@ fn adjacent_researched_infantry_dig_separate_trenches() {
     let mut game = empty_flat_game(&players());
     grant_entrenchment(&mut game, 1);
     let pos = game.state.map.tile_center(24, 24);
-    let separation = 22.0;
+    let separation = config::unit_stats(EntityKind::Rifleman).unwrap().radius * 2.0 + 0.25;
     let first = game
         .state
         .entities

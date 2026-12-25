@@ -24,11 +24,7 @@ fn tree_trunks_are_soft_for_infantry_hard_for_vehicles_and_flowers_remain_inert(
     });
     let entities = EntityStore::new();
     let tree_occupancy = Occupancy::build(&tree_map, &entities);
-    let rifleman_radius = config::unit_stats(EntityKind::Rifleman)
-        .expect("rifleman stats")
-        .radius;
-    let same_tile_clear_x =
-        trunk.0 + rifleman_radius + crate::game::map::doodads::TREE_TRUNK_RADIUS_PX + 0.1;
+    let same_tile_clear_x = trunk.0 + 1.0;
 
     assert!(unit_static_standable(
         &tree_map,

@@ -169,6 +169,7 @@ const EXPECTED_CONFIG_EXPORT_NAMES = Object.freeze([
   "infantryTrenchPoseTuning",
   "infantryTrenchScaleRatio",
   "isProducerBuilding",
+  "kriegsiaInfantryScale",
   "researchDefinition",
   "researchableUpgradesForFaction",
   "statsForFaction",

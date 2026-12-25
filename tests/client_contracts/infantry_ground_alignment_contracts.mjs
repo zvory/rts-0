@@ -7,13 +7,20 @@ import {PANZERFAUST_COMBINED_PAGES} from '../../client/src/renderer/rigs/panzerf
 import {scaleDirectionalInfantryStrip} from '../../client/src/renderer/rigs/infantry_visual_scale.js';
 import {frameStripFrameIndex,frameStripSpriteOffset,frameStripWorldScale} from '../../client/src/renderer/rigs/frame_strip_runtime.js';
 import {infantryGroundAnchor} from '../../client/src/renderer/rigs/infantry_ground_alignment.js';
-import {rigContainerScale} from '../../client/src/renderer/rigs/animation.js';
+import {createRigRenderContext, rigContainerScale} from '../../client/src/renderer/rigs/animation.js';
 import {infantryMuzzle} from '../../client/src/renderer/rigs/infantry_pose_animation.js';
 import {uprightBodyCorners} from '../../client/src/renderer/upright_unit_sprite.js';
 import {selectionProxyForEntity} from '../../client/src/input/selection_projection.js';
 import {frameStripRuntimeColorAdjustment} from '../../client/src/renderer/rigs/frame_strip_color_profile.js';
 import {_ringRadius} from '../../client/src/renderer/entities.js';
 import {tiltScreen} from '../../client/src/camera_tilt.js';
+
+for (const [kind, scale] of [
+  ["binoculars", 1.2], ["rifleman", 1.2], ["machine_gunner", 1.2],
+  ["panzerfaust", 1.2], ["mortar_team", 1.2], ["tank", 1],
+]) {
+  assert.equal(rigContainerScale(createRigRenderContext({ kind })), scale);
+}
 
 const families=[['rifleman',rifleman],['machine_gunner',mg],...PANZERFAUST_COMBINED_PAGES.map(s=>['panzerfaust',s])];
 for(const [kind,source] of families){
@@ -24,9 +31,9 @@ for(const [kind,source] of families){
  const ring=_ringRadius.call({_infantryFrameStrip:()=>({strip})},entity);
  const anchor=infantryGroundAnchor(entity);
  const previousRadius=kind==='machine_gunner'?10:9;
- assert(Math.abs(ring.rx-(previousRadius+6)*1.1)<1e-9,'entire selection oval grows by 10%');
+ assert(Math.abs(ring.rx-(previousRadius+6)*1.1*1.2)<1e-9,'selection oval follows the enlarged body and padding');
  const proxy=selectionProxyForEntity(entity, 32);
- assert(Math.abs(proxy.footprint.radiusPx-previousRadius*1.1)<1e-9,'marquee footprint follows enlarged physical radius');
+ assert(Math.abs(proxy.footprint.radiusPx-previousRadius*1.1*1.2)<1e-9,'marquee footprint follows enlarged physical radius');
  const bounds=points=>({width:Math.max(...points.map(p=>p.x))-Math.min(...points.map(p=>p.x)),height:Math.max(...points.map(p=>p.y))-Math.min(...points.map(p=>p.y))});
  const close=(actual,expected)=>assert(Math.abs(actual-expected)<1e-9);
  const trenchTuning=infantrySpriteTuning(kind,true);
@@ -34,10 +41,10 @@ for(const [kind,source] of families){
  for(const [extras,width,height] of [[{},28,52*1.1*tuning.size],[{occupiedTrenchId:1},28*.85,trenchClickHeight],...(kind==='machine_gunner'?[[{setupState:'deployed',facing:0,weaponFacing:0},58,22*1.1*tuning.size]]:[])]){
   const click=selectionProxyForEntity({...entity,...extras}, 32);
   const box=bounds(click.clickFootprint.points);
-  close(box.width,width*1.1*(extras.occupiedTrenchId?trenchTuning.size:tuning.size));close(box.height,height);
+  close(box.width,width*1.1*1.2*(extras.occupiedTrenchId?trenchTuning.size:tuning.size));close(box.height,height*1.2);
  }
  assert.equal(frameStripRuntimeColorAdjustment(strip).brightness,kind==='machine_gunner'?85:kind==='panzerfaust'?115:100,'approved role brightness reaches the texture pipeline');
- assert.equal(anchor.y,entity.y+ring.cy+ring.ry,'body ground anchor is the lower edge of the unchanged oval');
+ assert.equal(anchor.y,entity.y+ring.cy+ring.ry,'body ground anchor is the lower edge of the selection oval');
  for(const heading of strip.panzerfaustHeadingIndices??Array.from({length:16},(_,i)=>i)){
   entity.facing=entity.weaponFacing=Math.PI/2+heading*Math.PI/8;
   const held=new Set([0,100,650,1300,3000,10000].map(now=>frameStripFrameIndex(strip,entity,{now,frameStripMoving:false},{})));

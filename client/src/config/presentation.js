@@ -18,6 +18,14 @@ export const VEHICLE_HULLS = Object.freeze({
 // Approved readability enlargement; physical radii are mirrored separately in STATS.
 export const DIRECTIONAL_INFANTRY_SIZE_MULTIPLIER = 1.1;
 
+const KRIEGSIA_INFANTRY_KINDS = new Set([
+  KIND.BINOCULARS, KIND.RIFLEMAN, KIND.PANZERFAUST, KIND.MACHINE_GUNNER,
+]);
+
+export function kriegsiaInfantryScale(kind) {
+  return KRIEGSIA_INFANTRY_KINDS.has(kind) ? 1.2 : 1;
+}
+
 // Multipliers relative to the base infantry art. Extra sink is measured in
 // upright world pixels before the common occupied rig scale.
 const RIFLEMAN_SPRITE_TUNING = Object.freeze({ size: 1.15, sink: 7 });
@@ -75,8 +83,9 @@ export function infantryTrenchScaleRatio(kind, tuning) {
 }
 
 export function unitSelectionPadding(entity) {
-  return 6 * ([KIND.BINOCULARS, KIND.RIFLEMAN, KIND.PANZERFAUST, KIND.MACHINE_GUNNER].includes(entity?.kind)
-    ? DIRECTIONAL_INFANTRY_SIZE_MULTIPLIER : 1);
+  return KRIEGSIA_INFANTRY_KINDS.has(entity?.kind)
+    ? 6 * DIRECTIONAL_INFANTRY_SIZE_MULTIPLIER * kriegsiaInfantryScale(entity.kind)
+    : 6;
 }
 
 export const INFANTRY_SELECTION_OVAL_FLATTENING = 0.68;

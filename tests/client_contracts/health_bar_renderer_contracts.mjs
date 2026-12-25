@@ -58,7 +58,7 @@ try {
     const rows = batch.buffer.upload;
     assert(!first.renderable && batch.mesh.geometry.instanceCount === 130 * 9,
       "ordinary bars upload a background, a fill and all dividers, growing as needed");
-    assert(rows[8] === 120 - first.rtsHalfWidth && rows[10] === first.rtsHalfWidth && rows[12] === 255,
+    assert(rows[8] === Math.fround(120 - first.rtsHalfWidth) && rows[10] === Math.fround(first.rtsHalfWidth) && rows[12] === 255,
       "half health fills half the width with the owner tint");
     assert(rows[7] === 229.5 && rows[15] === 255 && rows[23] === 242.25,
       "alpha bytes retain fractional precision until the shader applies local tint");
@@ -67,7 +67,7 @@ try {
     draw(2, 90);
     draw(1, 170);
     batch.flush(pool, seen);
-    assert(batch.mesh.geometry.instanceCount === 18 && batch.buffer.upload[8] === 170 - first.rtsHalfWidth,
+    assert(batch.mesh.geometry.instanceCount === 18 && batch.buffer.upload[8] === Math.fround(170 - first.rtsHalfWidth),
       "only visible bars upload, retaining pool order across moves");
     const normalScale = healthBarWorldScale(1);
     assert(normalScale === 1.25, "health bars are 25% larger at standard zoom");
@@ -220,9 +220,10 @@ try {
     highHpDividers.length === 16 && majorDividers.length === 2,
     "250 HP health bar thickens two existing dividers without adding marks",
   );
+  const halfWidth = -highHpBar.rtsFill.position.x;
   assert(
-    Math.abs((majorDividers[0][1] + majorDividers[0][3] / 2) - (-10 + 20 * 7 / 17)) < 0.001
-      && Math.abs((majorDividers[1][1] + majorDividers[1][3] / 2) - (-10 + 20 * 14 / 17)) < 0.001,
+    Math.abs((majorDividers[0][1] + majorDividers[0][3] / 2) - (-halfWidth + 2 * halfWidth * 7 / 17)) < 0.001
+      && Math.abs((majorDividers[1][1] + majorDividers[1][3] / 2) - (-halfWidth + 2 * halfWidth * 14 / 17)) < 0.001,
     "every seventh health-cell divider is heavier",
   );
 
