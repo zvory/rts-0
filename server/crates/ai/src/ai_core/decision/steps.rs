@@ -506,10 +506,10 @@ pub(super) fn late_orders(
     held.extend(expansion_footprint_blockers.iter().copied());
     jeff_v1_1::counter::strike(actions, observation, map_analysis, memory, intents, &held);
     actions.mark("counter");
-    // Its free Tanks crush an enemy infantry nest near its bases (`nestclear`, testing), last.
+    // Its free Tanks crush an enemy infantry nest near its bases (`nestcrush`, testing), last.
     held.extend(memory.jeff_v1_1.counter.units());
-    jeff_v1_1::nest_clear::clear(actions, observation, memory, intents, &held);
-    actions.mark("nestclear");
+    jeff_v1_1::nest_crush::clear(actions, observation, memory, intents, &held);
+    actions.mark("nestcrush");
 }
 
 /// Home defense's staging when local defense did not take over: the current Jeff's home Riflemen,
@@ -699,7 +699,7 @@ pub(super) fn finish_trace(
         .chain(memory.jeff_v1_1.spotters.units())
         .chain(memory.jeff_v1_1.rifle_raid.units())
         .chain(memory.jeff_v1_1.counter.units())
-        .chain(memory.jeff_v1_1.nest_clear.units())
+        .chain(memory.jeff_v1_1.nest_crush.units())
         .chain(memory.jeff_v1_1.deny.units())
         // `brlook` (testing, off): the trap breach's Scout Car looks instead of fighting.
         .chain(memory.trap_breach.looking_scout())
@@ -739,7 +739,7 @@ pub(super) fn finish_trace(
     let before = final_labels(decision);
     jeff_v1_1::counter::finish(decision, memory);
     tag_final(decision, before, "counter");
-    jeff_v1_1::nest_clear::finish(decision, memory);
+    jeff_v1_1::nest_crush::finish(decision, memory);
     // `sitepass`: where each unit was last sent.
     jeff_v1_1::order_keep::note_points(&decision.commands, observation, memory);
     jeff_v1_1::squad_keep::note(decision, observation, memory);

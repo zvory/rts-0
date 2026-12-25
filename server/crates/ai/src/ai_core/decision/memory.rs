@@ -593,7 +593,7 @@ impl AiDecisionMemory {
             .chain(self.jeff_v1_1.nat_guns.units())
             .chain(self.jeff_v1_1.later_intel.units())
             .chain(self.jeff_v1_1.counter.units())
-            .chain(self.jeff_v1_1.nest_clear.units())
+            .chain(self.jeff_v1_1.nest_crush.units())
             .collect()
     }
 

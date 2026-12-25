@@ -1,4 +1,4 @@
-//! `nestclear` (testing): Jeff's AI V1.1's free Tanks crush an enemy infantry nest parked near its
+//! `nestcrush` (testing): Jeff's AI V1.1's free Tanks crush an enemy infantry nest parked near its
 //! bases with nothing near it that can hurt a Tank.
 //!
 //! Rifle and machine-gun fire does a Tank a quarter of its damage. Rush AI parks its Machine
@@ -7,7 +7,8 @@
 //! of Jeff's Tanks stood at home). On Schone Tage as player 2 the nest sits between the main and
 //! its north third site: the third's Rifle escort walked into 17-20 Machine Gunners and died at
 //! 6:00, and at 8:00 ten of Jeff's Tanks stood at the main 25 tiles from the nest while Jeff never
-//! took a third and lost 4 of 10.
+//! took a third and lost 4 of 10. (`nestclear`, in `expansion_security`, is narrower: the natural's
+//! Tank siege clears infantry camped on a given-up natural site.)
 //!
 //! - **Nest**: the densest knot of `NEST_MIN` enemy Riflemen and Machine Gunners within
 //!   `KNOT_TILES` of each other, seen within `SEEN_TICKS`, within `NEAR_TILES` of a Jeff Depot, with
@@ -45,9 +46,9 @@ const HOT_TICKS: u32 = config::TICK_HZ * 90;
 const REST_TICKS: u32 = config::TICK_HZ * 20;
 const REORDER_TICKS: u32 = config::TICK_HZ * 2;
 
-/// V1.1's nest clearing.
+/// V1.1's nest crush.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
-pub(in crate::ai_core::decision) struct NestClearMemory {
+pub(in crate::ai_core::decision) struct NestCrushMemory {
     tanks: BTreeSet<u32>,
     nest: Option<(i32, i32)>,
     since: u32,
@@ -58,14 +59,14 @@ pub(in crate::ai_core::decision) struct NestClearMemory {
     why: &'static str,
 }
 
-impl NestClearMemory {
+impl NestCrushMemory {
     pub(in crate::ai_core::decision) fn units(&self) -> impl Iterator<Item = u32> + '_ {
         self.tanks.iter().copied()
     }
 
     fn token(&self) -> String {
         format!(
-            " nc={}t s{}c{} {}",
+            " ncr={}t s{}c{} {}",
             self.tanks.len(),
             self.sent,
             self.cleared,
@@ -83,7 +84,7 @@ impl NestClearMemory {
 }
 
 pub(in crate::ai_core::decision) fn active(memory: &AiDecisionMemory) -> bool {
-    memory.profile_id().is_some_and(is_jeff_v1_1) && !super::off("nestclear")
+    memory.profile_id().is_some_and(is_jeff_v1_1) && !super::off("nestcrush")
 }
 
 fn hp_share(unit: &AiEntitySummary) -> f32 {
@@ -169,7 +170,7 @@ fn armored(
     tanks || fausts > MAX_FAUSTS
 }
 
-/// Runs the nest clearing (see the module docs). `held`: units other systems hold.
+/// Runs the nest crush (see the module docs). `held`: units other systems hold.
 pub(in crate::ai_core::decision) fn clear(
     actions: &mut AiActionContext<'_>,
     observation: &AiObservation,
@@ -178,7 +179,7 @@ pub(in crate::ai_core::decision) fn clear(
     held: &BTreeSet<u32>,
 ) {
     if !active(memory) {
-        memory.jeff_v1_1.nest_clear = NestClearMemory::default();
+        memory.jeff_v1_1.nest_crush = NestCrushMemory::default();
         return;
     }
     let tick = observation.tick;
@@ -191,7 +192,7 @@ pub(in crate::ai_core::decision) fn clear(
         .collect();
     let seen = enemies(observation, memory, SEEN_TICKS);
     {
-        let state = &mut memory.jeff_v1_1.nest_clear;
+        let state = &mut memory.jeff_v1_1.nest_crush;
         state.hot.retain(|(_, until)| tick < *until);
         state.tanks.retain(|id| {
             by_id
@@ -202,15 +203,15 @@ pub(in crate::ai_core::decision) fn clear(
             state.stop(tick, HOT_TICKS, "lost");
         }
     }
-    if memory.jeff_v1_1.nest_clear.nest.is_none() {
+    if memory.jeff_v1_1.nest_crush.nest.is_none() {
         launch(observation, memory, held, &by_id, &seen);
     }
-    let Some(nest) = memory.jeff_v1_1.nest_clear.nest.map(point) else {
+    let Some(nest) = memory.jeff_v1_1.nest_crush.nest.map(point) else {
         return;
     };
     let tanks: Vec<&AiEntitySummary> = memory
         .jeff_v1_1
-        .nest_clear
+        .nest_crush
         .tanks
         .iter()
         .filter_map(|id| by_id.get(id).copied())
@@ -233,11 +234,11 @@ pub(in crate::ai_core::decision) fn clear(
         .filter(|enemy| dist2(mid.0, mid.1, enemy.x, enemy.y) <= squared(FAUST_TILES * ts))
         .count();
     if tank_near || fausts_near > MAX_FAUSTS {
-        memory.jeff_v1_1.nest_clear.stop(tick, HOT_TICKS, "armor");
+        memory.jeff_v1_1.nest_crush.stop(tick, HOT_TICKS, "armor");
         return;
     }
-    if tick.saturating_sub(memory.jeff_v1_1.nest_clear.since) >= OUT_TICKS {
-        memory.jeff_v1_1.nest_clear.stop(tick, HOT_TICKS, "timeout");
+    if tick.saturating_sub(memory.jeff_v1_1.nest_crush.since) >= OUT_TICKS {
+        memory.jeff_v1_1.nest_crush.stop(tick, HOT_TICKS, "timeout");
         return;
     }
     // The knot as it stands now, near where it was.
@@ -256,17 +257,17 @@ pub(in crate::ai_core::decision) fn clear(
         .filter(|enemy| dist2(enemy.x, enemy.y, nest.0, nest.1) <= squared(CLEARED_TILES * ts))
         .count();
     if arrived && in_sight == 0 {
-        let state = &mut memory.jeff_v1_1.nest_clear;
+        let state = &mut memory.jeff_v1_1.nest_crush;
         state.cleared += 1;
         state.stop(tick, REST_TICKS, "cleared");
         return;
     }
     let aim = densest(&infantry, ts).map_or(nest, |(centre, _)| centre);
-    memory.jeff_v1_1.nest_clear.nest = Some(stored(aim));
-    if tick.saturating_sub(memory.jeff_v1_1.nest_clear.ordered) < REORDER_TICKS {
+    memory.jeff_v1_1.nest_crush.nest = Some(stored(aim));
+    if tick.saturating_sub(memory.jeff_v1_1.nest_crush.ordered) < REORDER_TICKS {
         return;
     }
-    memory.jeff_v1_1.nest_clear.ordered = tick;
+    memory.jeff_v1_1.nest_crush.ordered = tick;
     let ids = tanks.iter().map(|unit| unit.id);
     if let Some(units) = actions::attack_move_units(actions, ids, aim.0, aim.1) {
         intents.push(AiIntent::Attack { units });
@@ -304,7 +305,7 @@ fn launch(
     if size < NEST_MIN {
         return;
     }
-    let state = &memory.jeff_v1_1.nest_clear;
+    let state = &memory.jeff_v1_1.nest_crush;
     if state.hot.iter().any(|(at, _)| {
         let at = point(*at);
         dist2(at.0, at.1, nest.0, nest.1) <= squared(CLEARED_TILES * ts)
@@ -312,7 +313,7 @@ fn launch(
         return;
     }
     if armored(seen, tick, nest, ts) {
-        memory.jeff_v1_1.nest_clear.why = "covered";
+        memory.jeff_v1_1.nest_crush.why = "covered";
         return;
     }
     let reserved = memory.squad_reserved();
@@ -337,10 +338,10 @@ fn launch(
         .collect();
     let need = MIN_TANKS.max(size.div_ceil(NEST_PER_TANK));
     if tanks.len() < need {
-        memory.jeff_v1_1.nest_clear.why = "few";
+        memory.jeff_v1_1.nest_crush.why = "few";
         return;
     }
-    let state = &mut memory.jeff_v1_1.nest_clear;
+    let state = &mut memory.jeff_v1_1.nest_crush;
     state.tanks = tanks.into_iter().collect();
     state.nest = Some(stored(nest));
     state.since = tick;
@@ -354,7 +355,7 @@ pub(in crate::ai_core::decision) fn finish(decision: &mut AiDecision, memory: &A
     if !active(memory) {
         return;
     }
-    let token = memory.jeff_v1_1.nest_clear.token();
+    let token = memory.jeff_v1_1.nest_crush.token();
     match decision.trace.matchup.as_mut() {
         Some(line) => line.push_str(&token),
         None => decision.trace.matchup = Some(format!("v1_1_mm{token}")),
