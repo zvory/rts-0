@@ -163,7 +163,22 @@ pub(in crate::ai_core::decision) fn base_due(
         .count();
     let matched = !super::off("basematch")
         && enemy_bases as f32 >= own_bases as f32 + param("bmlead", 1.0);
-    let due = short && trading && (strong || matched) && quiet;
+    let gated = short && trading && (strong || matched) && quiet;
+    // `drainbase` (testing): keep `dbbases` (3) bases mining. A base is due whenever fewer of Jeff's
+    // complete Depots than that still hold `dbleft` (6) full patches, the home is quiet and his
+    // army is at least `dbarmy` (1.0) times the enemy's he remembers, with no floor. The main drops
+    // under 6 patches at ~6:00 and the natural at ~9:30, so bases 4-6 come at about 6:00, 9:30 and
+    // 12:00; the army test alone held base 4 to ~9:45 in the 720-game baseline while the main ran
+    // dry from 7:00.
+    let drain = !super::off("drainbase") && depots.len() >= 3 && quiet && {
+        let healthy = depots
+            .iter()
+            .filter(|depot| super::roll::patches_left(observation, **depot) >= param("dbleft", 6.0))
+            .count();
+        let remembered = push::remembered_army(memory) as f32;
+        (healthy as f32) < param("dbbases", 3.0) && ours as f32 >= param("dbarmy", 1.0) * remembered
+    };
+    let due = gated || drain;
     let peak = memory.jeff_v1_1.field_gate.peak;
     memory.jeff_v1_1.field_gate.note = format!(
         "{}:A{}({}/{})T{}S{}({}/{})Q{}E{}D{}M{}",
@@ -180,6 +195,9 @@ pub(in crate::ai_core::decision) fn base_due(
         dark,
         u8::from(matched)
     );
+    if drain && !gated {
+        memory.jeff_v1_1.field_gate.note.push_str("Dr");
+    }
     // `roll` (testing) diagnostic: patches left at the main and the natural, and whether each rolled.
     if !super::off("roll") || !super::off("rollwt") {
         let main = crate::ai_core::decision::geometry::tile_center(
