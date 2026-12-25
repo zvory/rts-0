@@ -225,7 +225,7 @@ function drawSelectionRing(renderer, entity, color) {
   if (!g.rtsStaticRedraw) return;
 
   if (dashed) {
-    gfxStrokePaths(g, ellipseDashes(rx, ry, 2.5, 3.5), 1.1, color, 0.85);
+    gfxStrokePaths(g, ellipseDashes(rx, ry, 2.5, 3.5), 1.65, color, 0.85);
   } else {
     gfxStroke(g, 4, color, 0.16);
     gfxEllipse(g, 0, 0, rx, ry);
