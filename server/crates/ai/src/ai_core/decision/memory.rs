@@ -70,6 +70,8 @@ pub(crate) struct ContainmentPush {
     pub(super) route_objective: Option<(i32, i32)>,
     pub(super) last_formation_command_tick: Option<u32>,
     pub(super) assembly_started_tick: Option<u32>,
+    /// Trace only: why the assembling push last stayed home (`gate=` on the push trace).
+    pub(super) gate_note: String,
     pub(super) waypoint_started_tick: Option<u32>,
     pub(super) repush_count: usize,
     pub(super) recall_active: bool,
