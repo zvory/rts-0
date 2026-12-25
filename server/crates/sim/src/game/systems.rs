@@ -29,7 +29,7 @@ use std::collections::{BTreeSet, HashMap};
 use crate::game::ability_runtime::AbilityRuntime;
 use crate::game::artillery::ArtilleryShellStore;
 use crate::game::building_memory::BuildingMemory;
-use crate::game::entity::EntityStore;
+use crate::game::entity::{EntityKind, EntityStore, WeaponSetup};
 use crate::game::firing_reveal::FiringRevealSource;
 use crate::game::fog::{Fog, LingeringSightSource};
 use crate::game::ground_decal::GroundDecalStore;
@@ -143,10 +143,10 @@ pub(crate) fn run_tick(
     tick: u32,
     mut perf: Option<&mut crate::perf::TickPerf>,
 ) -> SpatialIndex {
-    sync_tank_plus(entities, |owner| {
+    sync_unit_research(entities, |owner, upgrade| {
         players
             .iter()
-            .any(|p| p.id == owner && p.has_upgrade(UpgradeKind::TankPlus))
+            .any(|p| p.id == owner && p.has_upgrade(upgrade))
     });
     let pre_command = crate::perf::timed(perf.as_deref_mut(), "pre_command_derived", || {
         PreCommandDerivedState::rebuild(map, entities, occupancy_cache)
@@ -511,25 +511,43 @@ pub(crate) fn run_tick(
         services::supply::recompute_supply(players, entities);
     });
 
-    sync_tank_plus(entities, |owner| {
+    sync_unit_research(entities, |owner, upgrade| {
         players
             .iter()
-            .any(|p| p.id == owner && p.has_upgrade(UpgradeKind::TankPlus))
+            .any(|p| p.id == owner && p.has_upgrade(upgrade))
     });
     crate::perf::timed(perf, "final_derived", || {
         FinalDerivedState::rebuild(map, entities).spatial
     })
 }
 
-fn sync_tank_plus(entities: &mut EntityStore, researched: impl Fn(u32) -> bool) {
+pub(super) fn sync_unit_research(
+    entities: &mut EntityStore,
+    researched: impl Fn(u32, UpgradeKind) -> bool,
+) {
     for id in entities.ids() {
         let Some(entity) = entities.get_mut(id) else {
             continue;
         };
-        if entity.kind == crate::game::entity::EntityKind::Tank {
-            if let Some(combat) = entity.combat.as_mut() {
-                combat.tank_plus = researched(entity.owner);
+        match entity.kind {
+            EntityKind::Tank => {
+                if let Some(combat) = entity.combat.as_mut() {
+                    combat.tank_plus = researched(entity.owner, UpgradeKind::TankPlus);
+                }
             }
+            EntityKind::Rifleman => {
+                if let Some(combat) = entity.combat.as_mut() {
+                    let unlocked = researched(entity.owner, UpgradeKind::Binoculars);
+                    if combat.binoculars_researched && !unlocked {
+                        // Lab can revoke research or transfer a focusing Rifleman.
+                        combat.setup = WeaponSetup::Packed;
+                        combat.emplacement_facing = None;
+                        combat.pending_redeploy_facing = None;
+                    }
+                    combat.binoculars_researched = unlocked;
+                }
+            }
+            _ => {}
         }
     }
 }

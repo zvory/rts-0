@@ -2,8 +2,7 @@ use crate::config;
 use crate::game::ability::{AbilityKind, AbilityQueuePolicy};
 use crate::game::ability_runtime::AbilityRuntime;
 use crate::game::entity::{
-    supports_manual_emplacement, BuildPhase, Entity, EntityKind, EntityStore, MovePhase, Order,
-    OrderIntent, MAX_QUEUED_ORDERS,
+    BuildPhase, Entity, EntityKind, EntityStore, MovePhase, Order, OrderIntent, MAX_QUEUED_ORDERS,
 };
 use crate::game::fog::Fog;
 use crate::game::map::Map;
@@ -343,7 +342,7 @@ fn ready_for_next_order(
     smokes: &SmokeCloudStore,
     e: &Entity,
 ) -> bool {
-    if e.kind == EntityKind::Binoculars
+    if e.can_focus_binoculars()
         && !matches!(
             e.weapon_setup(),
             crate::game::entity::WeaponSetup::Packed | crate::game::entity::WeaponSetup::Deployed
@@ -622,11 +621,7 @@ fn setup_anti_tank_gun_intent_valid(entities: &EntityStore, id: u32, x: f32, y: 
     let Some(e) = entities.get(id) else {
         return false;
     };
-    if !supports_manual_emplacement(e.kind)
-        || e.under_construction()
-        || !x.is_finite()
-        || !y.is_finite()
-    {
+    if !e.can_set_up_manually() || e.under_construction() || !x.is_finite() || !y.is_finite() {
         return false;
     }
     let facing = (y - e.pos_y()).det_atan2(x - e.pos_x());

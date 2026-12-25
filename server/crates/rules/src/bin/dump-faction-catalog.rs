@@ -340,6 +340,10 @@ fn print_client_constants(indent: &str) {
         balance::BINOCULARS_RANGE_TILES
     );
     println!(
+        "{indent}    \"binocularsPassiveSightTiles\": {},",
+        balance::BINOCULARS_PASSIVE_SIGHT_TILES
+    );
+    println!(
         "{indent}    \"binocularsNearTiles\": {},",
         balance::BINOCULARS_NEAR_TILES
     );
@@ -710,6 +714,15 @@ fn print_upgrades(indent: &str) {
         balance::TANK_UNLOCK_COST_STEEL,
         balance::TANK_UNLOCK_COST_OIL,
         balance::TANK_UNLOCK_RESEARCH_TICKS,
+        None,
+        true,
+    );
+    print_upgrade(
+        indent,
+        faction::BINOCULARS_UPGRADE,
+        balance::BINOCULARS_COST_STEEL,
+        balance::BINOCULARS_COST_OIL,
+        balance::BINOCULARS_RESEARCH_TICKS,
         None,
         true,
     );

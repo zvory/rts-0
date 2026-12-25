@@ -14,7 +14,7 @@
 // their fog view between identical frames. The full union is rebuilt every update;
 // exact per-entity stamps may be reused only while every sight input is unchanged.
 
-import { STATS, BINOCULARS_RANGE_TILES, BINOCULARS_ARC_RAD, BINOCULARS_NEAR_TILES } from "./config.js";
+import { STATS, BINOCULARS_RANGE_TILES, BINOCULARS_ARC_RAD, BINOCULARS_NEAR_TILES, BINOCULARS_PASSIVE_SIGHT_TILES, canFocusBinoculars } from "./config.js";
 import { TERRAIN } from "./protocol.js";
 
 // Sight (in tiles) used when an entity kind has no `sight` entry in STATS — keeps a
@@ -136,9 +136,11 @@ export class Fog {
       for (const e of ownEntities) {
         const stat = STATS[e.observationPost === true ? "observation_post" : e.kind];
         const raising = e.setupState === "setting_up" && Number.isFinite(e.binocularRangeTiles);
-        const bearing = e.kind === "binoculars" && (raising || e.setupState === "deployed" || e.setupState === "tearing_down")
+        const binoculars = canFocusBinoculars(e);
+        const bearing = binoculars && (raising || e.setupState === "deployed" || e.setupState === "tearing_down")
           && Number.isFinite(e.setupFacing) ? e.setupFacing : null;
-        const sight = bearing == null ? (stat?.sight || DEFAULT_SIGHT_TILES)
+        const passiveSight = binoculars ? BINOCULARS_PASSIVE_SIGHT_TILES : (stat?.sight || DEFAULT_SIGHT_TILES);
+        const sight = bearing == null ? passiveSight
           : raising ? Math.min(BINOCULARS_RANGE_TILES, e.binocularRangeTiles) : BINOCULARS_RANGE_TILES;
         const cx = e.x / tileSize;
         const cy = e.y / tileSize;

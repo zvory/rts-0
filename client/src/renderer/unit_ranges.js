@@ -1,5 +1,6 @@
 import { gfxStrokePaths } from "./native_graphics.js";
 import {
+  BINOCULARS_PASSIVE_SIGHT_TILES, canFocusBinoculars,
   BINOCULARS_RANGE_TILES, BINOCULARS_ARC_RAD, BINOCULARS_NEAR_TILES,
   ANTI_TANK_GUN_DEPLOYED_RANGE_TILES,
   ANTI_TANK_GUN_FIELD_OF_FIRE_RAD,
@@ -61,16 +62,17 @@ export function _drawSelectedUnitRanges(state) {
     if (!finiteNumber(e.x) || !finiteNumber(e.y)) continue;
     if ((!drawEveryVisibleRange && !feedbackOwner(state, e.owner)) || !isUnit(e.kind)) continue;
     if (e.visionOnly || e.shotReveal || e.aboveFogReveal) continue;
-    if (e.kind === KIND.BINOCULARS && feedbackOwner(state, e.owner)) {
+    if (canFocusBinoculars(e) && feedbackOwner(state, e.owner)
+        && (e.kind === KIND.BINOCULARS || e.setupState !== SETUP.PACKED || drawAllRanges || drawEveryVisibleRange)) {
       const raising = e.setupState === SETUP.SETTING_UP && finiteNumber(e.binocularRangeTiles);
       const focused = raising || e.setupState === SETUP.DEPLOYED || e.setupState === SETUP.TEARING_DOWN;
       const reach = raising ? Math.min(e.binocularRangeTiles, BINOCULARS_RANGE_TILES) : BINOCULARS_RANGE_TILES;
-      dottedCircle(g, e.x, e.y, (focused ? BINOCULARS_NEAR_TILES : STATS[e.kind].sight) * tileSize, 15, UNIT_RANGE_COLOR, 0.72);
+      dottedCircle(g, e.x, e.y, (focused ? BINOCULARS_NEAR_TILES : BINOCULARS_PASSIVE_SIGHT_TILES) * tileSize, 15, UNIT_RANGE_COLOR, 0.72);
       if (finiteNumber(e.setupFacing)) {
         drawFacingWedge(g, e.x, e.y, reach * tileSize, e.setupFacing, BINOCULARS_ARC_RAD,
           UNIT_RANGE_COLOR, focused ? 0.13 : 0.04, 0.7, 0);
       }
-      continue;
+      if (e.kind === KIND.BINOCULARS || focused) continue;
     }
     const profile = selectedUnitRangeProfile(e, tileSize);
     if (!profile) continue;

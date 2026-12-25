@@ -31,7 +31,6 @@ fn default_catalog_routes_current_tech_tree() {
             EntityKind::Rifleman,
             EntityKind::MachineGunner,
             EntityKind::Panzerfaust,
-            EntityKind::Binoculars,
         ]
     );
     assert_eq!(
@@ -53,6 +52,8 @@ fn default_catalog_routes_current_tech_tree() {
     );
     assert!(catalog.allows_research(UpgradeKind::Methamphetamines, EntityKind::TrainingCentre));
     assert!(catalog.allows_research(UpgradeKind::Entrenchment, EntityKind::TrainingCentre));
+    assert!(catalog.allows_research(UpgradeKind::Binoculars, EntityKind::TrainingCentre));
+    assert!(catalog.allows_unit(EntityKind::Binoculars));
     assert!(!catalog.allows_research(UpgradeKind::AntiTankGunUnlock, engineering_complex));
     assert!(catalog.allows_research(UpgradeKind::BallisticTables, engineering_complex));
     assert!(catalog.allows_research(UpgradeKind::ArtilleryUnlock, engineering_complex));

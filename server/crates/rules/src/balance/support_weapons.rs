@@ -3,6 +3,7 @@
 use super::TICK_HZ;
 use crate::EntityKind;
 
+pub const BINOCULARS_PASSIVE_SIGHT_TILES: u32 = 14;
 pub const BINOCULARS_RANGE_TILES: u32 = 28;
 pub const BINOCULARS_NEAR_TILES: i32 = 3;
 pub const BINOCULARS_ARC_RAD: f32 = std::f32::consts::FRAC_PI_6;

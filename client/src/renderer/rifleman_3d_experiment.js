@@ -1,4 +1,4 @@
-import { binocularsPose, equipBinoculars } from "./binoculars_model.js";
+import { binocularsPose, equipBinoculars, equipRiflemanBinoculars } from "./binoculars_model.js";
 import { equipGestures } from "./infantry_gestures.js";
 import { watchPose } from "./infantry_watch.js";
 import { modelMuzzle } from "./model_perspective.js";
@@ -52,6 +52,8 @@ export async function createRifleman3dExperiment(panzerfaust = false) {
     render(renderer, entity, options) {
       lighting.sync(renderer._map?.sun, renderer._map?.night);
       const observer = entity.kind === KIND.BINOCULARS;
+      const focusing = entity.kind === KIND.RIFLEMAN && entity.setupState != null
+        && entity.setupState !== SETUP.PACKED;
       const gunner = entity.kind === KIND.MACHINE_GUNNER;
       const { human, kit, actions, paint, shoeMatrices, packedShoes, muzzle } = models[observer ? 2 : gunner ? 1 : 0];
       const pool = renderer._liveRigPools[options.poolName];
@@ -90,16 +92,18 @@ export async function createRifleman3dExperiment(panzerfaust = false) {
       const heldGun = gunner && entrenched;
       const bearing = (moving ? entity.facing : entity.weaponFacing) ?? entity.facing ?? 0;
       const watch = !observer && watchPose(instance, entity, renderer._infantryFrame,
-        options.poolName === "liveUnitRigs" && !displaced && !burst && !aiming && !firing, bearing);
+        options.poolName === "liveUnitRigs" && !focusing && !displaced && !burst && !aiming && !firing, bearing);
       const cycling = !observer && !gunner && !windup && !launch && age >= 0 && age < actions.get("cycle").duration;
-      const clip = observer ? (moving ? "run" : "focus") : watch ? watch.clip : cycling ? "cycle" : heldGun ? "trench" : mounted ? (burst ? "shoot" : "setup") : moving ? "run" : aiming ? "shoot" : "idle";
+      const clip = observer ? (moving ? "run" : "focus") : focusing ? "riflemanFocus" : watch ? watch.clip : cycling ? "cycle" : heldGun ? "trench" : mounted ? (burst ? "shoot" : "setup") : moving ? "run" : aiming ? "shoot" : "idle";
       const color = hexToInt(context.teamColor);
       for (const m of paint) m.color.setHex(color).multiplyScalar(m.userData.teamPaint);
       const scan = observer && binocularsPose(instance, entity, context, moving, now, bearing);
-      const facing = scan ? scan.facing : bearing + (watch?.yaw ?? 0);
+      const facing = scan ? scan.facing
+        : focusing ? (entity.setupFacing ?? entity.facing ?? bearing) : bearing + (watch?.yaw ?? 0);
       human.rotation.y = Math.PI / 2 - facing;
       const action = actions.get(clip);
       const t = clip === "focus" ? scan.lift
+        : focusing ? (context.setupVisual?.prongFactor ?? 0)
         : watch ? watch.t : cycling ? age : heldGun ? (burst ? context.recoilPhase : 0) : mounted
         ? burst
           ? context.recoilPhase
@@ -117,7 +121,7 @@ export async function createRifleman3dExperiment(panzerfaust = false) {
       human.baked.pose(windup ? actions.get("windup") : launch ? actions.get("launch") : action,
         windup ? progress : launch ? release : t,
         windup || launch || entity.panzerfaustLoaded === true, launch,
-        windup ? progress === 0 : launch ? release >= 1 : true, turn);
+        windup ? progress === 0 : launch ? release >= 1 : !focusing, turn);
       const groundBase = entrenched ? trenchBase : (1 - ground.y) / 2;
       const anchor = stepping
         ? gunnerDeploymentAnchor(THREE, entity, context, deployment,
@@ -179,6 +183,7 @@ export async function createRifleman3dExperiment(panzerfaust = false) {
   function drawFall(renderer, instance, pose, age, shadow) {
     const model = models[pose.kind === KIND.BINOCULARS ? 2 : pose.gunner ? 1 : 0];
     for (const m of model.paint) m.color.setHex(pose.color).multiplyScalar(m.userData.teamPaint);
+    if (model.riflemanOptics) model.riflemanOptics.gear.visible = pose.clip === "riflemanFocus";
     drawInfantryPose(THREE, model, pose, age);
     groups.push(renderer, model.human, pose.kind, instance, false, shadow, true);
   }
@@ -204,6 +209,7 @@ async function loadModel(name, panzerfaust = false, observer = false) {
   const human = gltf.scene;
   const kit = panzerfaust ? equipPanzerfaust(THREE, human) : null;
   const glasses = observer ? equipBinoculars(THREE, human) : null;
+  const riflemanOptics = !observer && !panzerfaust && !gunner ? equipRiflemanBinoculars(THREE, human) : null;
   mergeHuman(THREE, human, gltf, mergeGeometries);
   const outline = kit && addLoadedOutline(THREE, kit.head);
   for (const clip of gunner ? ["idle", "run", "setup", "shoot", "trench"] : ["idle", "run", "shoot"])
@@ -224,7 +230,7 @@ async function loadModel(name, panzerfaust = false, observer = false) {
   const shoes = ["shoe_l", "shoe_r"].map((id) => human.getObjectByName(id));
   if (!muzzle || shoes.some((shoe) => !shoe)) throw Error(`Missing ${name} attachment`);
   if (gunner) prepareGunnerDeployment(THREE, human, gltf.animations);
-  human.baked = bakeClips(THREE, human, gltf.animations, shoes, muzzle, kit, gunner, gestures, glasses);
+  human.baked = bakeClips(THREE, human, gltf.animations, shoes, muzzle, kit, gunner, gestures, glasses, riflemanOptics);
   // Only live clips show readiness. Falls traverse the original model directly.
   outline?.removeFromParent();
   const packedShoes = [];
@@ -238,6 +244,7 @@ async function loadModel(name, panzerfaust = false, observer = false) {
     human,
     kit,
     resources,
+    riflemanOptics,
     actions: human.baked.actions,
     paint,
     shoeMatrices: shoes.map(shoe => shoe.matrixWorld),

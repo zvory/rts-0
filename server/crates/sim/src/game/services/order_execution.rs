@@ -1,8 +1,6 @@
 use crate::config;
 use crate::game::ability::AbilityKind;
-use crate::game::entity::{
-    supports_manual_emplacement, Entity, EntityKind, EntityStore, Order, WeaponSetup,
-};
+use crate::game::entity::{Entity, EntityKind, EntityStore, Order, WeaponSetup};
 use rts_rules::math::GameplayMath as _;
 
 pub(crate) mod targeting;
@@ -46,11 +44,7 @@ pub(crate) fn execute_anti_tank_gun_setup(
     let Some(e) = entities.get(id) else {
         return false;
     };
-    if !supports_manual_emplacement(e.kind)
-        || e.under_construction()
-        || !x.is_finite()
-        || !y.is_finite()
-    {
+    if !e.can_set_up_manually() || e.under_construction() || !x.is_finite() || !y.is_finite() {
         return false;
     }
     let facing = (y - e.pos_y()).det_atan2(x - e.pos_x());
@@ -66,7 +60,7 @@ pub(crate) fn execute_anti_tank_gun_setup(
         FutureOrderMode::Clear => e.clear_orders(),
     }
     e.set_path_goal(None);
-    if e.kind == EntityKind::Binoculars {
+    if e.can_focus_binoculars() {
         let setup = match e.weapon_setup() {
             WeaponSetup::Packed => {
                 e.set_emplacement_facing(Some(facing));

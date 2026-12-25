@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { Fog } from "../client/src/fog.js";
-import { KIND, SETUP } from "../client/src/protocol.js";
+import { KIND, SETUP, UPGRADE } from "../client/src/protocol.js";
 import { supportWeaponSetupTargets } from "../client/src/input/support_weapon_setup_targeting.js";
 import { setupSupportWeaponDescriptor } from "../client/src/hud_unit_commands.js";
 import { createLiveRigDefinitions } from "../client/src/renderer/rigs/live_routing.js";
@@ -48,6 +48,16 @@ for (let tick = 0; tick < 30; tick++) {
 }
 
 const barracks = { id: 8, owner: 1, kind: KIND.BARRACKS };
+const centre = { id: 9, owner: 1, kind: KIND.TRAINING_CENTRE };
+const rifle = { ...observers[1], owner: 1, kind: KIND.RIFLEMAN };
+const equipped = { ...rifle, setupState: SETUP.PACKED };
+fog.update([rifle], 32);
+assert.equal(visible(0, 14), 0);
+fog.update([equipped], 32);
+assert.equal(visible(0, 14), 1);
+fog.update([{ ...equipped, setupState: SETUP.DEPLOYED, setupFacing: 0 }], 32);
+assert.equal(visible(0, 14), 0);
+assert.equal(visible(28, 0), 1);
 function card(entity, hasCentre) {
   return buildCommandCardDescriptors({
     playerId: 1, selection: [entity], entities: [entity],
@@ -58,13 +68,17 @@ function card(entity, hasCentre) {
 const focus = card({ ...observers[0], owner: 1 }, true);
 assert.equal(focus[6].label, "Binoculars");
 assert.equal(gridHotkeyForSlot(6), "Z");
-assert.equal(card(barracks, false)[3].enabled, false);
-assert.equal(card(barracks, true)[3].enabled, true);
-assert.equal(gridHotkeyForSlot(3), "A");
+assert.equal(card(barracks, true).some(slot => slot?.label === "Binoculars"), false);
+const research = card(centre, true).find(slot => slot?.id === `research:${UPGRADE.BINOCULARS}`);
+assert.ok(research.enabled);
+assert.deepEqual(research.researchDefinition.cost, { steel: 75, oil: 75 });
+assert.equal(research.researchDefinition.researchTicks, 600);
+assert.equal(card(rifle, true)[6], null);
+assert.equal(card(equipped, true)[6].label, "Binoculars");
 
 const input = Object.create(Input.prototype);
 const selected = observers.map(e => ({
-  ...e, owner: 1, orderPlan: [{ kind: ORDER_STAGE.MOVE, x: 1200, y: e.y }],
+  ...e, kind: KIND.RIFLEMAN, setupState: SETUP.PACKED, owner: 1, orderPlan: [{ kind: ORDER_STAGE.MOVE, x: 1200, y: e.y }],
 }));
 selected.push({ id: 8, kind: KIND.RIFLEMAN, owner: 1 });
 input.mouse = { x: 1600, y: 1040 };

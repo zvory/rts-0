@@ -3,6 +3,7 @@ import { buildShopBuyCard, isShopBuyer, shopBuyMenuDescriptor, shopCardExtras } 
 import { ABILITY, DEFAULT_FACTION_ID, KIND, SETUP, UPGRADE, isBuilding, isUnit } from "./protocol.js";
 import {
   STATS,
+  canSetUpManually,
   abilityCarriedByEntity,
   statsForFaction,
   UPGRADES,
@@ -297,9 +298,7 @@ export function buildUnitCard(ctx, selection) {
   const ownUnits = selectedOwnUnits(ctx, selection);
   const unitIds = ownUnits.map((e) => e.id);
   const setupGunIds = ownUnits
-    .filter((e) =>
-      e.kind === KIND.BINOCULARS || e.kind === KIND.ANTI_TANK_GUN ||
-      e.kind === KIND.ARTILLERY)
+    .filter(canSetUpManually)
     .map((e) => e.id);
   const setupWeapons = ownUnits.filter((e) => setupGunIds.includes(e.id));
   const abilityAffordances = selectedAbilityAffordances(ctx, ownUnits);
