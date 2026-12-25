@@ -1375,11 +1375,23 @@ pub(in crate::ai_core::decision) fn plan_home_infantry(
     held: &BTreeSet<u32>,
     assigned: &mut BTreeSet<u32>,
 ) {
+    // `chargekeep` (testing): Jeff's AI V1.1's Riflemen charging a Tank (`tankcharge`) are the
+    // charge's. The charge skips a Rifleman already attacking its Tank, so this step's move won every
+    // other decision and the two swapped its orders every 0.3 s: on Wald des Todes (player 2) against
+    // Pressure AI a lone parked Tank 7 tiles off the main's Rifle posts killed Riflemen one at a time
+    // for 3 minutes (5:50-7:25, 25 of them) while they turned between it and their posts.
+    let charging = memory.profile_id().is_some_and(is_jeff_v1_1)
+        && !crate::ai_core::decision::jeff_v1_1::off("chargekeep");
     let held: BTreeSet<u32> = held
         .iter()
         .copied()
         .chain(memory.containment.active_riflemen.iter().copied())
         .chain(memory.route_line.picket())
+        .chain(
+            charging
+                .then(|| memory.jeff_v1_1.charge.riflemen.iter().copied().collect::<Vec<_>>())
+                .unwrap_or_default(),
+        )
         .collect();
     let infantry: Vec<u32> = observation
         .owned
