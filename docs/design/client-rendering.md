@@ -149,7 +149,9 @@ Infantry team paint is darkest on the Machine Gunner, intermediate on the Riflem
 and lightest on the Panzerfaust. The Panzerfaust model reshapes the helmet rim and
 adjusts the shared Rifleman rig after clip sampling. Idle narrows the stance. Idle
 and run anchor the rifle to the right hand, leaving the shooting and launcher poses
-on their original tracks.
+on their original tracks. A loaded Panzerfaust has a 74% opaque ivory outline
+around the launcher. The unlit shell shares the warhead’s visibility and instance
+transforms. It casts no shadow and disappears on launch or death.
 
 Model sizes are calibrated against the displayed east-facing sprites at equal zoom.
 Compare the whole silhouette, including carriage and rack height. The AT gun, mortar,
@@ -241,15 +243,11 @@ tilts further. The four motorized vehicles use four pooled smoke puffs at
 55% and five at 25%. Each shared rig restores transforms and visibility for
 the next instance. Damage has no effect on sight, movement or firing.
 
-Pixi 8.19 submits adjacent trench bases through one container per run.
-Each retains its own projected 3×3 geometry, texture, position and draw order.
-Visibility or membership changes rebuild the run. Occupied lips remain
-separate meshes sorted among units. Other versions retain individual meshes.
-The sprite and procedural layers share normalized rows for the current snapshot.
-On a new snapshot, the renderer checks each eligible sprite against its existing
-entry before reusing the exclusion set. Equal radii share offsets within a camera
-projection. Each visible base still projects at its own anchor and supplies the
-matching corners to its occupied lip.
+Vehicle muzzle and headlight anchors read the current unshifted group matrices
+immediately after batch submission, before the shared rig poses another unit.
+Hidden flashes refresh their own transform. A hidden ancestor requires updating
+the entire chain. This leaves lamp emission, beam dimensions and shader falloff
+independent of the transform lookup.
 
 On Pixi 8.19 the smoke layer submits exhaust, engine damage and launch puffs
 as native sprite quads. Each run covers adjacent pool slots. A new effect
@@ -328,6 +326,8 @@ in both hands through setup and uses the trench clip for recoil. The tripod
 appears only on open ground. Setup timing still comes from the simulation.
 On daytime maps both model renderers light bodies from the effective map sun. The light compensates
 for the model camera's ground foreshortening so shadows align with world projections.
+Daylight uses a stronger key light, less fill and a display-space contrast adjustment
+after model shading. This keeps dark silhouettes distinct from grass.
 Live 3D units project solid mesh parts into
 the terrain shadow mask at every sun angle. The Tiger uses a dedicated
 564-triangle caster for terrain and flash masks. The wheel and
@@ -395,8 +395,9 @@ The renderer can hide a plain unfiltered page mesh when the full prewarped
 quad lies outside the padded sheet. Its pose, world shadow and selection
 outline still update. Glow and filtered bodies keep their usual paths.
 
-3D buildings share the unit layer. Steel mines and pump jacks normally use
-ground-aligned sprites. Their status and selection overlays remain independent.
+3D buildings share the unit layer. Steel mines use an upright jackhammer sprite
+and pump jacks normally use ground-aligned sprites. Their status and selection
+overlays remain independent.
 For 3D buildings, when the entire color tile lies
 outside the camera crop, reserve its original page slot. Skip all geometry
 only if directional self-shading and explicit world shadows are both absent.
@@ -451,7 +452,10 @@ rounds, impacts and fading embers use the visual clock. Replacing the map clears
 the previous scene's lighting.
 
 The worker accumulates light with instanced WebGL draws and shades the world
-on the GPU. Avoid reading the framebuffer into JavaScript during normal play.
+on the GPU. The night composite runs before the depth-sorted units layer.
+Models on that layer, including 3D buildings, use stronger fill and a cool tint
+instead of receiving the terrain grade a second time. Smoke and forest outlines
+also draw after the composite. Avoid reading the framebuffer into JavaScript during normal play.
 Keep fog, health bars, placement feedback, editor tools, HUD and the minimap
 readable independently of local light intensity. The camera, selection and
 simulation use the same inputs in daylight and at night.
@@ -544,7 +548,13 @@ authoritative trench center and diameter register both layers, and the trench ID
 shape. Both layers render at 75% scale around the trench center. On load the
 worker downsamples each 276 by 210 source cell to 35 by 26 pixels, including
 both shadow variants. Bases and rims use matching nearest sampling. This leaves unit size and
-trench occupation unchanged. The model sources and packing command are recorded with the
+trench occupation unchanged. Bases and occupied rims are ordinary Pixi sprites on the same ground plane.
+The shared map projection intentionally foreshortens their artwork with tilt.
+Each rim sorts immediately in front of its occupant. Camera changes update
+visibility from the anchored sprite bounds and keep offscreen sprites resident.
+The procedural fallback and sprite layer share normalized rows. On each snapshot
+the renderer checks the eligible rows before reusing the procedural exclusion set.
+The model sources and packing command are recorded with the
 [atlas provenance](../../client/assets/entrenchments/model-earthworks-v1.json). The base sits in the ground layer. The front rim and a soft cavity shadow draw just
 ahead of the occupant in the world-Y-sorted unit layer. Selected unit headings use a lower
 cavity shadow so it covers less of the pose. The procedural trench handles the
@@ -568,24 +578,29 @@ Loaded Panzerfausts keep their launcher for movement and rifle fire, equip it du
 authoritative windup, and return to Rifleman art after launch recovery. New frame origins
 and muzzle points are explicit packed metadata.
 PNG building bodies use the same upright compensation,
-including Tournament Grounds, Three Dao Pavilion and the fallback pump jack and steel mine rigs.
+including Tournament Grounds, Three Dao Pavilion, steel mines and the fallback pump jack rig.
 Every atlas part retains its animated pivot, team tint, alpha and authored paint order. Ground shadows, selection/placement
 footprints, status overlays, the Healing Seal ground effect, SVG/loading fallbacks, other unit
 kinds and world labels retain ground-sheet projection. Pooled rig teardown releases
 the compensated meshes and their GPU resources.
 
-Steel and oil deposits, steel mines and pump jacks use ground-aligned
-orthographic sprites at both graphics settings. Completed extractors can fall
-back to the direct model pass while the sheet loads or on asset failure.
+Steel mines use a team-tinted jackhammer sprite at both graphics settings. The
+active tool hops seven times per second, with a small sideways drift. It rests
+during construction and when mining is inactive. The ore is drawn separately by
+the resource layer.
+
+Steel and oil deposits and pump jacks use ground-aligned orthographic sprites
+at both graphics settings. Completed pump jacks can fall back to the direct
+model pass while the sheet loads or on asset failure.
 Rebuild the shared sheet with
 `node scripts/art/bake-resources.mjs`. Each pose pairs fixed materials and shadow with
 owner paint in adjacent cells. At load time the worker resamples the 156-pixel
-source cells into a nearest-sampled sheet. Extractors use 64-pixel cells for
+source cells into a nearest-sampled sheet. Pump jacks use 64-pixel cells for
 their 64-world-pixel span. Both deposits have a frame for each whole size from
 35 to 64 pixels. Depletion selects the nearest frame while the displayed span
 shrinks continuously to 55%. Camera zoom never changes the selected frame.
-On the sheet, active pump jacks cycle in 2.4 seconds and steel mines strike
-five times per second. Construction and inactive extractors hold a resting pose. Node size,
+On the sheet, active pump jacks cycle in 2.4 seconds. Construction and inactive
+pump jacks hold a resting pose. Node size,
 fog dimming, gold rims and mining marks remain independent of the baked art. The older
 building rigs and procedural deposits cover loading or asset failure.
 
@@ -836,6 +851,16 @@ Tank Point crosses `tacticalFeedback` as a detached `pointTargetPreview` contain
 controllable tanks’ centroid and the cursor world point. The Pixi worker draws a center dot and
 an outlined heading arrow, with no simulation or protocol changes.
 
+Input rechecks the viewport pointer against the last presented selection proxies every frame,
+including under a stationary cursor. Only the nullable `hoverUnitId` crosses the detached feedback
+context. The worker checks it against this frame's live visible units, excluding temporary reveals
+and vision-only records. Matching owner/kind rigs share one filter, restoring earlier filters on
+exit, disappearance or rig replacement. The health bar pool retains clipped sprites from one
+worker-owned silhouette atlas. Bars and their marks use 125% of their authored size at 1×.
+They retain 80% of that size on screen, with the remaining 20% following camera zoom
+up to 2×. The bar's lower edge keeps its sprite-relative anchor. Each mark overlaps the
+first cell, whose fill extends into the mark in both the batch and Graphics paths.
+
 The detached feedback context also carries the observer-only all-unit-range preference. When it is
 enabled, Pixi draws the existing range profile for every currently visible, non-reveal unit record,
 independent of selection or owner; remembered intel and transient shot reveals never gain ranges.
@@ -941,7 +966,10 @@ approximate at edges and for different unit heights. The server still uses the o
 Flat views restore the baked placements.
 
 `tree_canopies.js` composites these planes on the model pixel grid and reuses the page
-while the camera, viewport and doodads are stationary. Dense or highly stretched views fit
+while the camera, viewport and doodads are stationary. The vertical trunk uses a
+6×6 perspective grid. Each horizontal layer has constant elevation, so the crown
+uses seven ordered quads in one mesh. The coarser triangulation can change which
+texel is sampled along a leaf edge. Dense or highly stretched views fit
 the projected trees into a maximum 2048×2048 page by reducing per-tree sample density.
 This presentation change leaves the baked tree placements and gameplay mask intact.
 
@@ -979,9 +1007,9 @@ blocks late selection/decal/capture side effects.
 
 Pixi's main-thread host returns asynchronous promise channels, while its module worker performs one
 `PIXI.Application.render()` for the accepted frame and acknowledges the exact generation/frame id.
-Duplicate, stale, unknown, impossibly
-ordered, or presented-after-destroy outcomes are bounded protocol diagnostics and cannot change the
-newest visible selection scene.
+On a generation change the coordinator resolves outstanding older work as superseded and ignores
+subsequent settlements of its promise channels. Unexpected duplicate, stale, unknown, or
+out-of-order acknowledgments remain bounded protocol diagnostics.
 
 The `PixiPresentationAdapter` is the sole bridge to existing Pixi helpers. Its exact private-read
 allowlist uses `{id, reviewTrigger}` records: a trigger is a concrete reason to reconsider a read,
@@ -1105,13 +1133,17 @@ query label; `staticBuilds`/`staticBuildMs` diagnostics and `renderer.present.to
 The worker treats an observed WebGL context loss as a terminal presentation failure; it does not
 silently keep acknowledging black frames. Worker uncaught errors, unhandled rejections, message
 decode failures, and context loss return a bounded stable code plus available source location.
-Terminal responses also carry a bounded stack when the browser provides one.
+Terminal responses carry the original bounded stack when the browser provides one.
 The ready response also carries bounded WebGL vendor/renderer/version context. The host retains
 those details with submitted/presented ids, in-flight/pending ids and ages, and last-message age.
 `MatchNetReporter` includes that state in its normal bounded report and immediately emits one
 report for a new terminal incident. A visible-tab frame that remains unacknowledged for at least
 two seconds is notable server-side even when no worker error event arrives; hidden-tab throttling
-does not classify as a worker stall.
+does not classify as a worker stall. After a replay seek, Match can attempt one recovery from
+Pixi's null `alphaMode` failure by preparing a fresh canvas and worker. Presentation pauses while
+assets initialize. The same replay room, camera and controls stay active, and the replacement
+worker receives the currently authorized durable marks and tank trails from the client cache.
+An initialization failure or a second fatal frame stops presentation.
 
 The production `PixiWorkerPresentationAdapter` transfers the sole visible canvas during
 construction. Before a match owns that adapter, App's exclusive renderer-preparation slot owns its

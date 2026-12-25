@@ -304,6 +304,8 @@ export class PixiWorkerPresentationAdapter {
       try { this._post(createDestroyMessage(this._generation)); } catch {}
     }
     this._teardownWorker();
+    this._fatalNotice?.remove();
+    this._fatalNotice = null;
     this._stats.destroyed = true;
     if (Object.getOwnPropertyDescriptor(globalThis, "__rtsRenderWorkerStats")?.get === this._statsGetter) {
       // Preserve the final diagnostic record without retaining this host globally.
@@ -522,9 +524,10 @@ export class PixiWorkerPresentationAdapter {
     // FAILED and then closes, so ignoring an older generation here would strand
     // any current-generation job that was queued behind the failed frame.
     if (message.type === RENDER_WORKER_RESPONSE.FAILED) {
-      this._failFatal(new Error(message.payload.message || "Pixi render worker failed."), {
+      const error = new Error(message.payload.message || "Pixi render worker failed.");
+      if (message.payload.stack) error.stack = message.payload.stack;
+      this._failFatal(error, {
         code: message.payload.code,
-        stack: message.payload.stack,
         source: message.payload.source,
         line: message.payload.line,
         column: message.payload.column,
@@ -713,6 +716,7 @@ export class PixiWorkerPresentationAdapter {
     error.setAttribute("role", "alert");
     error.textContent = `Renderer stopped: ${message}`;
     this._parent.appendChild(error);
+    this._fatalNotice = error;
   }
 
   _flushResize() {

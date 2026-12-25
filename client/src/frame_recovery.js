@@ -19,7 +19,7 @@ export function runMatchFrameSafely(match, now) {
   if (!match.running || match.uncappedPerfBenchmark) return;
 
   try {
-    runMatchFrame(match, now);
+    if (!match.replayRendererRecovery) runMatchFrame(match, now);
   } catch (err) {
     recordFrameError(match.frameErrors, err);
   } finally {
@@ -247,7 +247,8 @@ function presentationCoordinatorFor(match) {
         match.frameErrors || (match.frameErrors = createFrameErrorState()),
         new Error(error?.message || "Renderer failed a presentation frame."),
       );
-      if (match.renderer?.terminalFailure?.()) {
+      const fatal = match.renderer?.terminalFailure?.();
+      if (fatal && !match.recoverReplayRenderer?.(fatal)) {
         if (typeof match.stop === "function") match.stop();
         else match.running = false;
       }

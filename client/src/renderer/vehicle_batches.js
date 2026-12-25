@@ -5,6 +5,20 @@ import { ModelBatches } from "./model_batches.js";
 
 const families = new Set(["tank", "scout_car", "command_car", "anti_tank_gun", "mortar_team", "artillery"]);
 
+// Immediately after submission, visible groups have current, unshifted
+// world matrices. A hidden muzzle flash still supplies the launch point.
+// Refresh only that group unless the batch skipped a whole parent chain.
+export function posedGroupMatrix(group) {
+  for (let parent = group.parent; parent; parent = parent.parent) {
+    if (!parent.visible) {
+      group.updateWorldMatrix(true, false);
+      return group.matrixWorld;
+    }
+  }
+  if (!group.visible) group.updateWorldMatrix(false, false);
+  return group.matrixWorld;
+}
+
 function paletteMaterial(source, texture, tracks) {
   const material = source.clone();
   material.color.set(0xffffff);

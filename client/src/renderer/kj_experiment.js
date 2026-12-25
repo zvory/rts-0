@@ -12,7 +12,7 @@ import { isDiscipleKind, KIND } from "../protocol.js";
 import { cultivatorItemTier, updateItemRadiance, destroyItemRadiance } from "./item_radiance.js";
 import { createModelLighting, MODEL_CAMERA_ELEVATION, VEHICLE_MODEL_SPAN as span } from "./model_lighting.js";
 import { recordModelOutline } from "./model_outline.js";
-import { VehicleBatches } from "./vehicle_batches.js";
+import { posedGroupMatrix, VehicleBatches } from "./vehicle_batches.js";
 import { pintlePitch } from "./pintle.js";
 import { uprightWorldPoint } from "./upright_unit_sprite.js";
 import { modelMuzzle } from "./model_perspective.js";
@@ -233,8 +233,9 @@ export function createKjExperiment() {
       // Collect only the visible, live body once.
       if (renderer._night && instance.model.lights && !entity.dead && options.poolName === "liveUnitRigs") {
         const [base, x, y, z] = instance.model.lights;
+        const matrix = posedGroupMatrix(base);
         for (const side of [-1, 1]) {
-          const point = modelMuzzle(base.localToWorld(tip.set(side * x, y, z)), camera, instance);
+          const point = modelMuzzle(tip.set(side * x, y, z).applyMatrix4(matrix), camera, instance);
           const pos = uprightWorldPoint(renderer, instance.container.position, point);
           renderer._night.lamps.push({ ...pos, facing, kind, id: entity.id });
         }
@@ -242,9 +243,12 @@ export function createKjExperiment() {
         if (body) body.angle = facing;
       }
       if (instance.model.muzzle) {
-        instance.muzzle = modelMuzzle(instance.model.muzzle.getWorldPosition(tip), camera, instance);
+        if (disciple) instance.model.muzzle.getWorldPosition(tip);
+        else tip.setFromMatrixPosition(posedGroupMatrix(instance.model.muzzle));
+        instance.muzzle = modelMuzzle(tip, camera, instance);
         if (instance.model.pintleMuzzle) {
-          instance.pintleMuzzle = modelMuzzle(instance.model.pintleMuzzle.getWorldPosition(tip), camera, instance);
+          tip.setFromMatrixPosition(posedGroupMatrix(instance.model.pintleMuzzle));
+          instance.pintleMuzzle = modelMuzzle(tip, camera, instance);
         }
       }
       if (disciple) {

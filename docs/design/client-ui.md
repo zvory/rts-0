@@ -697,8 +697,9 @@ accumulate samples from observer analysis. History arrival invalidates each tab 
 of the latest analysis payload.
 Research groups
 completed permanent upgrades by player, retaining an explicit empty row when a player has
-completed none. The Losses tab lists destroyed units and buildings by kind, including zero-cost
-Steel Mines and Pump Jacks. Resources Lost uses the same panel width and chart dimensions as Resources and Alive Resources, with its definition in a tooltip instead of a heading and paragraph. Resources Lost is the spent steel/oil value of units and buildings that
+completed none. The Losses tab shows the loss charts and combined resource total by default.
+Expand Destroyed units and buildings to see per-player totals and losses by kind, including
+zero-cost Steel Mines and Pump Jacks. Resources Lost uses the same panel width and chart dimensions as Resources and Alive Resources, with its definition in a tooltip instead of a heading and paragraph. Resources Lost is the spent steel/oil value of units and buildings that
 died, excluding stockpile changes, harvesting, refunds, and cancelled queues.
 
 `match_observer_diagnostics.js` owns the ordinary observer analysis overlay for `Match`,
@@ -2668,11 +2669,9 @@ presentation, ownership, capture, backend, parity-gate, and benchmark contracts 
   fallback, and the optional weapon hint is forwarded to recoil timing. Authored main-cannon and
   coax muzzle anchors use sampled rig-part transforms so feedback origins follow the visible barrel
   tip during recoil scale and kick.
-- Kriegsia Resource Depot, Barracks, Training Centre, Engineering Complex, Steelworks, Vehicle Works,
-  Steel Mine, and Pump Jack use footprint-scaled raster atlases. The one-tile extractors use modular
-  fixed-color components: the Steel Mine swings a pickaxe once per 40-tick harvest period, while the
-  front-facing Pump Jack rocks its separate beam once per three harvest periods and both rest while
-  inactive. Other building atlases compose a fixed full-color base
+- Steel Mines use a team-tinted jackhammer sprite that hops seven times per second.
+  Pump Jacks use orthographic sprite frames on a 2.4-second cycle. Both rest during
+  construction and while inactive. Other building atlases compose a fixed full-color base
   with a grayscale mask extracted from authored white paint and tinted to the owning player at
   runtime; brick, doors, windows, machinery, outlines, and material shading stay fixed. Selected
   perspective buildings supply blurred, offset silhouette shadows instead of rectangular footprint
@@ -2720,6 +2719,16 @@ presentation, ownership, capture, backend, parity-gate, and benchmark contracts 
   each cell represents approximately 15 HP. Those cell dividers use 0.75-world-pixel marks so they
   remain visible across camera scales and display resolutions; every seventh existing divider uses
   a heavier 1.5-world-pixel mark to identify approximately 105 HP without adding another mark.
+  Riflemen, Machine Gunners, Panzerfausts, Mortar Teams, Tanks, Anti-Tank Guns, Rocket Launchers,
+  Scout Cars, Command Cars, Engineers, Serfs, Sword and Bow Disciples and War, Magic and Wind Adepts
+  have an owner-colored silhouette joined to the left end of a visible health bar. Workers use the
+  owner's faction to choose a wrench or sickle and clear the top of the upright model.
+  The last remaining cell drains through the silhouette from right to left. Its extra
+  width leaves the other cell boundaries and the visibility setting unchanged.
+  Hovering a live unit in the viewport immediately brightens visible models of its exact kind and
+  owner with a subtle ivory edge. This works on opponents too. It never selects or issues an order.
+  Pointer gestures, targeting, placement and HUD interactions suppress the effect. Neither the marks
+  nor the highlight extend to remembered intel or temporary reveals.
   Construction and deconstruction keep their existing status colors on the shared bar layer.
   Detailed unit shadows are part of every match. Simple presentation-only box
   models for supported units rotate with each unit and project along the authored sun vector into

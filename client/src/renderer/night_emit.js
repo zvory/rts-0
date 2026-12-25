@@ -24,7 +24,10 @@ export function emitLights(r, scene, time, W, H, emit) {
     const length = Math.sqrt(dx * dx + dy * dy);
     const power = tank ? 0.79 : scout ? 1.04 : 0.9,
       spread = tank ? 0.32 : 0.31;
-    const padding = length * spread + 10;
+    // Use projected reach so both the cone and bulb shrink with the hull.
+    // The blocker search conservatively allows a 10px half-width at the source.
+    const width = Math.min(10, Math.max(1, length * 0.05));
+    const padding = length * spread + width;
     if (
       length > 0 &&
       x + Math.max(0, dx) + padding >= 0 &&
@@ -32,12 +35,10 @@ export function emitLights(r, scene, time, W, H, emit) {
       y + Math.max(0, dy) + padding >= 0 &&
       y + Math.min(0, dy) - padding < H
     ) {
-      emit(0, x, y, length, power, dx / length, dy / length, spread, 1, lamp.id, 9);
+      emit(0, x, y, length, power, dx / length, dy / length, spread, width, lamp.id, 9);
     }
-    spot(1, x, y, tank ? 23 : 36, power * 1.14, 1);
-    spot(3, x, y, tank ? 3.35 : 4.1, 2.4, 1);
-    spot(3, x, y, tank ? 7 : 12, power * 0.66, 1);
-    spot(3, x, y, tank ? 12 : 27, power * 0.34, 0.065);
+    spot(1, x, y, width * 1.6, power * 0.16, 1);
+    spot(3, x, y, Math.max(1, width * 0.48), 1.6, 1);
   }
 
   for (const rocket of scene.rockets || []) {

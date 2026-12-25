@@ -1,9 +1,7 @@
-import { makeTrenchBase } from "./trench_batch.js";
 import { TERRAIN } from "../protocol.js";
-import { outsideSheet, visibleSheet } from "./map_tilt.js";
+import { visibleSheet } from "./map_tilt.js";
 import { modelPixels } from "./model_pixels.js";
 import { createWorkerSafeCanvas, loadWorkerSafeTexture } from "./raster_primitives.js";
-import { uprightBodyCorners } from "./upright_unit_sprite.js";
 
 const ATLAS_URL = "/assets/entrenchments/model-earthworks-v1.png?v=lower-shadow";
 const SOURCE_WIDTH = 276;
@@ -12,12 +10,16 @@ const VARIANT_COUNT = 3;
 const ATLAS_ROWS = 3;
 const AUTHORED_DIAMETER = 24;
 const TRENCH_MODEL_SCALE = 0.75;
-const CELL_CORNERS = [[-22, -20], [24, -20], [24, 15], [-22, 15]];
+// The trench center is offset from the center of its painted cell.
+const CELL_LEFT = 22;
+const CELL_TOP = 20;
+const WORLD_WIDTH = SOURCE_WIDTH / 6;
+const WORLD_HEIGHT = SOURCE_HEIGHT / 6;
 
 // Six authored samples per world pixel. Resample each layer independently
 // so color or alpha from adjacent variants cannot bleed into the rim.
-const CELL_WIDTH = modelPixels(SOURCE_WIDTH / 6 * TRENCH_MODEL_SCALE);
-const CELL_HEIGHT = modelPixels(SOURCE_HEIGHT / 6 * TRENCH_MODEL_SCALE);
+const CELL_WIDTH = modelPixels(WORLD_WIDTH * TRENCH_MODEL_SCALE);
+const CELL_HEIGHT = modelPixels(WORLD_HEIGHT * TRENCH_MODEL_SCALE);
 
 function pixelateAtlas(pixi, atlas, createCanvas) {
   try {
@@ -89,7 +91,7 @@ export class TrenchSpriteLayer {
       this.tileSize = tileSize;
     }
 
-    this.project();
+    this.updateVisibility();
     return this.drawnIds;
   }
 
@@ -126,13 +128,18 @@ export class TrenchSpriteLayer {
       const entry = this.entries.get(trench.id);
       if (sameSprite(entry, trench, key)) continue;
       if (entry) this.remove(trench.id);
+      const scale = trench.radius * 2 / AUTHORED_DIAMETER * TRENCH_MODEL_SCALE;
       this.entries.set(trench.id, {
+        left: trench.x - CELL_LEFT * scale,
+        top: trench.y - CELL_TOP * scale,
+        right: trench.x + (WORLD_WIDTH - CELL_LEFT) * scale,
+        bottom: trench.y + (WORLD_HEIGHT - CELL_TOP) * scale,
         ...trench,
         key,
-        base: this.makeMesh(this.renderer.layers.trenches, this.cells[key], trench),
-        lip: this.makeMesh(this.renderer.layers.units, this.cells[key + VARIANT_COUNT], trench),
+        base: this.makeSprite(this.renderer.layers.trenches, this.cells[key], trench, scale),
+        lip: this.makeSprite(this.renderer.layers.units, this.cells[key + VARIANT_COUNT], trench, scale),
       });
-      this.projectionKey = null;
+      this.visibilityKey = null;
     }
     for (const id of this.entries.keys()) {
       if (!ids.has(id)) this.remove(id);
@@ -151,42 +158,34 @@ export class TrenchSpriteLayer {
     return entries.next().done;
   }
 
-  makeMesh(layer, texture, trench) {
-    const gpu = this.renderer.app.renderer;
-    if (layer === this.renderer.layers.trenches && this.pixi.VERSION === "8.19.0" && gpu.renderPipes) {
-      return makeTrenchBase(this.pixi, layer, gpu, texture, trench);
-    }
-    const mesh = new this.pixi.PerspectiveMesh({ texture, verticesX: 3, verticesY: 3 });
-    mesh.position.set(trench.x, trench.y);
-    mesh.visible = false;
-    layer.addChild(mesh);
-    return mesh;
+  makeSprite(layer, texture, trench, scale) {
+    // Both layers follow the ground through the shared map projection.
+    const sprite = new this.pixi.Sprite(texture);
+    sprite.anchor.set(CELL_LEFT / WORLD_WIDTH, CELL_TOP / WORLD_HEIGHT);
+    sprite.position.set(trench.x, trench.y);
+    sprite.scale.set(WORLD_WIDTH * scale / CELL_WIDTH, WORLD_HEIGHT * scale / CELL_HEIGHT);
+    sprite.visible = false;
+    layer.addChild(sprite);
+    return sprite;
   }
 
-  project() {
+  updateVisibility() {
     const { app, world, _mapTiltDegrees: tilt } = this.renderer;
     const { screen, resolution } = app.renderer;
     const zoom = world.scale.x;
     const key = `${world.x}|${world.y}|${zoom}|${screen.width}|${screen.height}|${tilt}|${resolution}`;
-    if (key === this.projectionKey) return;
-    this.projectionKey = key;
-    const view = { viewW: screen.width, viewH: screen.height, mapTilt: tilt };
-    const crop = tilt && visibleSheet(screen.width, screen.height, tilt, resolution);
-    // Every base of the same radius uses identical offsets at this zoom.
-    let radius, offsets, flat;
+    if (key === this.visibilityKey) return;
+    this.visibilityKey = key;
+    const crop = tilt ? visibleSheet(screen.width, screen.height, tilt, resolution) : screen;
+    const pad = 1 / resolution;
+    const x = (tilt ? crop.x : 0) - world.x;
+    const y = (tilt ? crop.y : 0) - world.y;
+    const left = (x - pad) / zoom, right = (x + crop.width + pad) / zoom;
+    const top = (y - pad) / zoom, bottom = (y + crop.height + pad) / zoom;
     for (const entry of this.entries.values()) {
-      if (!offsets || entry.radius !== radius) {
-        radius = entry.radius;
-        const scale = radius * 2 / AUTHORED_DIAMETER * TRENCH_MODEL_SCALE;
-        offsets = CELL_CORNERS.map(([x, y]) => ({ x: x * scale * zoom, y: y * scale * zoom }));
-        if (!tilt) flat = offsets.flatMap(p => [p.x / zoom, p.y / zoom]);
-      }
-      const corners = tilt ? projectedTrenchCorners(entry, world, zoom, view, this.renderer, crop, offsets) : flat;
-      entry.base.visible = Boolean(corners);
-      // The lip uses this exact projection, but only an occupant can expose it.
-      entry.pendingLipCorners = corners;
-      if (corners) entry.base.setCorners(...corners);
-      else entry.lip.visible = false;
+      const visible = entry.right >= left && entry.left <= right && entry.bottom >= top && entry.top <= bottom;
+      entry.base.visible = visible;
+      if (!visible) entry.lip.visible = false;
     }
   }
 
@@ -199,10 +198,6 @@ export class TrenchSpriteLayer {
     const entry = this.entries.get(id);
     if (!entry) return false;
     if (entry.base.visible) {
-      if (entry.pendingLipCorners) {
-        entry.lip.setCorners(...entry.pendingLipCorners);
-        entry.pendingLipCorners = null;
-      }
       // Draw just in front of this body, so a unit farther south can still cover the rim.
       entry.lip.zIndex = entity.y + 0.001;
       const row = lowerShadow ? 2 : 1;
@@ -228,32 +223,15 @@ export class TrenchSpriteLayer {
     this.normalized = null;
     this.snapshot = null;
     this.map = null;
-    this.projectionKey = null;
+    this.visibilityKey = null;
   }
 
   destroy() {
     this.destroyed = true;
-    const pipes = this.renderer.app.renderer.renderPipes;
-    if (pipes) delete pipes.rtsTrenches;
     this.reset();
     for (const cell of this.cells) cell.destroy(false);
     this.cells = [];
     this.atlas?.destroy(true);
     this.atlas = null;
   }
-}
-
-function projectedTrenchCorners(trench, world, zoom, view, renderer, crop, offsets) {
-  const anchor = {
-    x: trench.x * zoom + world.x - view.viewW / 2,
-    y: trench.y * zoom + world.y - view.viewH / 2,
-  };
-  const corners = uprightBodyCorners(view, anchor, offsets);
-  if (!corners || outsideSheet(renderer, corners, crop)) return null;
-  const points = trench.points ??= new Array(8);
-  for (let i = 0; i < corners.length; i++) {
-    points[2 * i] = (corners[i].x - anchor.x) / zoom;
-    points[2 * i + 1] = (corners[i].y - anchor.y) / zoom;
-  }
-  return points;
 }

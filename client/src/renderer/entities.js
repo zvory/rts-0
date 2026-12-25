@@ -165,11 +165,13 @@ export function _vehicleShadow(g, cx, cy, body, facing) {
 export function _drawSelectionAndHp(e, selection, state, ownerColor = null) {
   if (e.kind === KIND.SHOP_DELIVERY) {
     const g = this._slot("shotReveals", e.id);
+    const scale = this._healthBarScale ?? 1;
+    const y = e.y - 7 - 3 * scale;
     gfxStroke(g, 0);
     gfxFill(g, 0x000000, 0.9);
-    gfxRect(g, e.x - 7, e.y - 10, 14, 3);
+    gfxRect(g, e.x - 7 * scale, y, 14 * scale, 3 * scale);
     gfxFill(g, 0x65e879, 1);
-    gfxRect(g, e.x - 6, e.y - 9, 12 * clamp01(e.hp / e.maxHp), 1);
+    gfxRect(g, e.x - 6 * scale, y + scale, 12 * scale * clamp01(e.hp / e.maxHp), scale);
     gfxNoFill(g);
     return;
   }
@@ -238,13 +240,15 @@ export function _hpBarSlot(id, poolName = "hpBars") {
     this._recordRenderDiagnostic?.(`renderer.pixi.displayObject.reused.${poolName}`);
   }
   container.rtsBatch = poolName === "hpBars" && !!this._hpBatch?.active;
-  container.renderable = !container.rtsBatch;
+  container.renderable = !container.rtsBatch || !!container.roleIcon;
   container.rtsBatchVisible = false;
   if (!container.rtsBatch && !container.rtsBackground) {
     container.rtsBackground = new PIXI.Graphics();
     container.rtsFill = new PIXI.Graphics();
     container.rtsTicks = new PIXI.Graphics();
     container.addChild(container.rtsBackground, container.rtsFill, container.rtsTicks);
+    // A batched bar may already own a mark when a Disciple joins the view.
+    if (container.roleIcon) container.addChild(container.roleIcon);
   }
   this._seen[poolName].add(id);
   container.visible = true;
@@ -364,6 +368,8 @@ export function _hpBar(g, e, status = null, ownerColor = null, showHp = true, ow
         + (this._unitRenderContexts?.get?.(e.id)?.occupiedTrench ? INFANTRY_TRENCH.sinkPx * (strip.infantryVisualScale ?? 1) * scale : 0) - 8;
     } else if (!renderedTop) topY = e.y - 48 * scale;
   }
+  // Workers have upright models but no authored frame strip clearance.
+  if (e.kind === KIND.WORKER && !directional) topY -= 25;
   const barH = 4;
   if (isDiscipleKind(e.kind) || (e.kind === KIND.WORKER && ownerFactionId === "cultivators")) topY += barH / 2;
   const maxHp = Number.isFinite(e.maxHp) && e.maxHp > 0 ? e.maxHp : 0;
@@ -392,7 +398,11 @@ export function _hpBar(g, e, status = null, ownerColor = null, showHp = true, ow
   const barOrigin = directional || e.kind === KIND.OBSERVATION_POST || isModeledProductionBuilding(e.kind) || depotLookout
     || cultivator
     ? uprightWorldPoint(this, bodyAnchor, { x: barX, y: topY }) : { x: barX, y: topY };
-  g.position.set(barOrigin.x, barOrigin.y);
+  const scale = this._healthBarScale ?? 1;
+  // Grow away from the sprite so the bar's lower edge keeps its clearance.
+  const barOffset = (1 - scale) * (barH + 1);
+  g.position.set(barOrigin.x, barOrigin.y + barOffset);
+  g.scale.set(scale);
   let color = Number.isFinite(ownerColor)
     ? ownerColor
     : hexToInt(typeof e.teamColor === "string" ? e.teamColor : "#9aa0a8");
@@ -402,17 +412,20 @@ export function _hpBar(g, e, status = null, ownerColor = null, showHp = true, ow
     color = COLORS.hpGood;
   }
   if (e.kind === KIND.HEALING_SEAL) color = 0x46eb81;
+  const fillFraction = this._healthIcons?.draw(g, e.kind, halfW, segmentCount, frac, color,
+    showHp && !e.shotReveal && !e.visionOnly && !e.aboveFogReveal, ownerFactionId) ?? frac;
   if (g.rtsBatch) {
+    if (g.rtsBackground) g.rtsBackground.visible = g.rtsFill.visible = g.rtsTicks.visible = false;
     g.rtsBatchVisible = showHp;
     g.rtsHalfWidth = halfW;
     g.rtsBarHeight = barH;
-    g.rtsFraction = frac;
+    g.rtsFraction = fillFraction;
     g.rtsColor = color;
     return;
   }
   g.rtsBackground.visible = g.rtsFill.visible = g.rtsTicks.visible = showHp;
   g.rtsFill.tint = color;
-  g.rtsFill.scale.set(frac, 1);
+  g.rtsFill.scale.set(fillFraction, 1);
   // Most health bars never need Dao overlays. Allocate them only for Disciples,
   // retaining the same child order so their radiance stays behind the HP bar.
   if (!isDiscipleKind(e.kind)) {
@@ -429,7 +442,9 @@ export function _hpBar(g, e, status = null, ownerColor = null, showHp = true, ow
     g.addChild(g.rtsInsight, g.rtsDao);
   }
   g.rtsInsight.visible = g.rtsDao.visible = g.rtsRadiance.visible = true;
-  g.rtsRadiance.update(e, e.y - topY, this._renderClock?.now?.() ?? performance.now());
+  // The corona belongs to the unit and keeps its world size and center.
+  g.rtsRadiance.scale.set(1 / scale);
+  g.rtsRadiance.update(e, e.y - topY - barOffset, this._renderClock?.now?.() ?? performance.now());
   const insightKey = `${e.insight ?? ""}|${e.dao ?? ""}|${e.daoMaster}|${halfW}`;
   if (g.rtsInsightKey !== insightKey) {
     g.rtsInsightKey = insightKey;

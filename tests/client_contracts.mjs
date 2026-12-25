@@ -76,6 +76,7 @@ await import("./client_contracts/machine_gunner_white_strip_contracts.mjs");
 await import("./client_contracts/rifleman_png_strip_contracts.mjs");
 await import("./client_contracts/launch_url_contracts.mjs");
 await import("./client_contracts/health_bar_renderer_contracts.mjs");
+await import("./client_contracts/role_health_hover.mjs");
 await import("./client_contracts/dao_corona_contracts.mjs");
 await import("./client_contracts/renderer_contracts.mjs");
 await import("./client_contracts/water_contracts.mjs");

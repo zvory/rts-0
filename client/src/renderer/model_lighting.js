@@ -14,10 +14,10 @@ export function fitsModelShadow(mapSun) {
 }
 
 export function createModelLighting(THREE, scene) {
-  scene.add(new THREE.HemisphereLight(0xe3ebf5, 0x4c4941, 2));
-  const sun = new THREE.DirectionalLight(0xffecd4, 3);
-  const fill = new THREE.DirectionalLight(0xb7d4f3, 1.1);
-  scene.add(sun, fill);
+  const sky = new THREE.HemisphereLight(0xe3ebf5);
+  const sun = new THREE.DirectionalLight();
+  const fill = new THREE.DirectionalLight();
+  scene.add(sky, sun, fill);
   let previous, previousNight, fits;
   function sync(mapSun, night = false) {
     const conditions = mapSun ?? DEFAULT_MAP_SUN;
@@ -26,7 +26,11 @@ export function createModelLighting(THREE, scene) {
     previous = conditions;
     fits = !night && fitsModelShadow(conditions);
     sun.color.setHex(night ? 0xebeefe : 0xffecd4);
-    sun.intensity = night ? 2.4 : 3;
+    sun.intensity = night ? 2.4 : 4.3;
+    sky.groundColor.setHex(night ? 0xb5a58d : 0x403b38);
+    sky.intensity = night ? 3.7 : 1.35;
+    fill.color.setHex(night ? 0xe5efff : 0xb7d4f3);
+    fill.intensity = night ? 2.6 : 0.6;
     const { directionX, directionY, slope } = shadowSunModel(conditions);
     // The model camera compresses ground Z into screen Y. Undo that
     // compression so a projected metre matches the map on both axes.

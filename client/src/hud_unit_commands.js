@@ -69,7 +69,9 @@ export function pointTanksDescriptor(ctx) {
 }
 
 export function setupSupportWeaponDescriptor(ctx, setupWeapons) {
-  const focus = setupWeapons.some((e) => e.kind === KIND.BINOCULARS);
+  const observers = setupWeapons.some((e) => e.kind === KIND.BINOCULARS);
+  const paired = observers && setupWeapons.some((e) => e.kind === KIND.ANTI_TANK_GUN);
+  const focus = observers && !paired;
   return {
     id: "unit:setup",
     commandId: "unit.setupSupportWeapon",
@@ -78,7 +80,7 @@ export function setupSupportWeaponDescriptor(ctx, setupWeapons) {
     intent: { type: "beginCommandTarget", target: "setupAntiTankGuns" },
     icon: focus ? "BI" : "SET",
     label: focus ? "Binoculars" : "Set Up",
-    title: focus ? "Aim a 28-tile, 30° cone. Nearer spreads the fan. Shift queues. Stop lowers. Allow 1s each way." : "Set up selected support weapons toward a target point",
+    title: paired ? "Aim guns and binoculars together. Aim farther to widen the fan. Shift queues." : focus ? "Aim a 28-tile, 30° cone. Nearer spreads the fan. Shift queues. Stop lowers. Allow 1s each way." : "Set up selected support weapons toward a target point",
     enabled: true,
     cls: ctx.commandTarget === "setupAntiTankGuns" ? "active" : "",
   };

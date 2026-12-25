@@ -11,6 +11,21 @@ export function withModelOutlines(scene, outlines) {
   return Object.freeze({ ...scene, proxies: Object.freeze(proxies) });
 }
 
+// The usual model path needs just a point and four bounds for the broad
+// phase. Only survivors need the full polygons and overlap ranking.
+export function modelClickMayContain(proxy, projection, point) {
+  const [x, y, halfWidth, above, below] = proxy.modelOutline;
+  const foot = projection.project({ x, y, heightPx: 0 });
+  if (!(foot.depth > 0)) return false;
+  const scale = projection.camera.framingScale / foot.depth;
+  const width = halfWidth * scale;
+  const pad = modelClickPadding(width);
+  return Math.abs(point.x - foot.x) <= width + pad &&
+    point.y >= foot.y - above * scale - pad && point.y <= foot.y + below * scale + pad;
+}
+
+const modelClickPadding = width => Math.max(4, width * 0.25);
+
 export function projectModelClick(proxy, projection) {
   const [x, y, halfWidth, above, below] = proxy.modelOutline;
   const foot = projection.project({ x, y, heightPx: 0 });
@@ -29,7 +44,7 @@ export function projectModelClick(proxy, projection) {
   }
   return {
     screenDirectClickPolygon: rectangle(0),
-    screenClickPolygon: rectangle(Math.max(4, width * 0.25)),
+    screenClickPolygon: rectangle(modelClickPadding(width)),
     clickMinScreenRadiusCssPx: 0,
     directClickMinScreenRadiusCssPx: 0,
   };

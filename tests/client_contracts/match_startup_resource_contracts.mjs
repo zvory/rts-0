@@ -136,6 +136,7 @@ for (const messages of [
 
 /** Exercise the actual App -> Match.create path with deferred preparation and real GameState. */
 export async function testAppResourceStartup({ App, Match, dom }) {
+  await testReplayRendererRecovery(Match, dom);
   {
     const app = Object.create(App.prototype);
     app.net = { async connect() { throw new Error("404"); } };
@@ -226,4 +227,51 @@ export async function testAppResourceStartup({ App, Match, dom }) {
     Match.create = originalCreate;
     Object.assign(dom, savedDom);
   }
+}
+
+async function testReplayRendererRecovery(Match, dom) {
+  const error = new TypeError("Cannot read properties of null (reading 'alphaMode')");
+  const previousViewport = dom.viewport;
+  dom.viewport = { clientWidth: 1000, clientHeight: 700 };
+  for (const leavingReplay of [false, true]) {
+    let finishPreparing;
+    let destroyedNew = 0;
+    let destroyedOld = 0;
+    let restoredMarks = 0;
+    let prepared = 0;
+    let sources;
+    const replacement = { resize() {}, destroy() { destroyedNew += 1; } };
+    const failed = { destroy() { destroyedOld += 1; } };
+    const match = Object.assign(Object.create(Match.prototype), {
+      running: true,
+      replayViewer: true,
+      renderer: failed,
+      state: { requeueAuthoritativeGroundDecals() { restoredMarks += 1; } },
+      rendererBackendBundle: {
+        createRenderer(_viewport, rendererSources) {
+          prepared += 1;
+          sources = rendererSources;
+          return new Promise((resolve) => { finishPreparing = resolve; });
+        },
+      },
+    });
+    assert.ok(!match.recoverReplayRenderer(error), "the renderer only recovers after a replay seek");
+    match.replayHasSeeked = true;
+    assert.ok(!match.recoverReplayRenderer(new Error("WebGL context was lost")), "unrelated worker failures remain fatal");
+    assert.ok(match.recoverReplayRenderer(error) && match.recoverReplayRenderer(error) && prepared === 1,
+      "multiple frame failures from a stopped worker share one recovery attempt");
+    const recovery = match.replayRendererRecovery;
+    if (leavingReplay) match.running = false;
+    finishPreparing(replacement);
+    await recovery;
+    if (leavingReplay) {
+      assert.ok(match.renderer === failed && destroyedNew === 1 && restoredMarks === 0,
+        "a replacement prepared after leaving the replay is released");
+    } else {
+      assert.ok(match.renderer === replacement && destroyedOld === 1 && restoredMarks === 1
+        && sources.state() === match.state, "recovery attaches the fresh renderer and queues authorized ground marks");
+      assert.ok(!match.recoverReplayRenderer(error), "a repeat failure after recovery stays fatal");
+    }
+  }
+  dom.viewport = previousViewport;
 }

@@ -236,14 +236,18 @@ strictAssert.ok(
   ) < 0.2,
   "steel extractor drifts only slightly across one impact stroke",
 );
-const inactiveSteel = { ...activeSteel, extractorActive: false };
-const inactiveSample = sampleRigAnimation(
-  steelDefinition,
-  inactiveSteel,
-  createRigRenderContext(inactiveSteel, { now: extractorCycleMs }),
-);
-strictAssert.equal(inactiveSample.parts["part.jackhammer"].transform.x, 0);
-strictAssert.equal(inactiveSample.parts["part.jackhammer"].transform.y, 8);
+for (const restingSteel of [
+  { ...activeSteel, extractorActive: false },
+  { ...activeSteel, buildProgress: 0.3 },
+]) {
+  const restingSample = sampleRigAnimation(
+    steelDefinition,
+    restingSteel,
+    createRigRenderContext(restingSteel, { now: 1000 / 14 }),
+  );
+  strictAssert.equal(restingSample.parts["part.jackhammer"].transform.x, 0);
+  strictAssert.equal(restingSample.parts["part.jackhammer"].transform.y, 8);
+}
 
 const pumpDefinition = definitions.get(KIND.PUMP_JACK);
 const activePump = { id: 902, kind: KIND.PUMP_JACK, extractorActive: true };
@@ -407,7 +411,7 @@ try {
   const nexus = { ...steelMine, id: 508, kind: KIND.RESOURCE_DEPOT, factionId: "cultivators" };
   nexus.factionId = "kriegsia";
   const models = [];
-  renderer._kjExperiment = { renderBuilding: (_, e) => models.push(!!e.observationPost) };
+  renderer._kjExperiment = { renderBuilding: (_, e) => models.push(!!e.observationPost), destroy() {} };
   renderer._drawBuilding(nexus, colorByOwner, state);
   renderer._drawBuilding({ ...nexus, observationPost: true }, colorByOwner, state);
   renderer._drawBuilding({ ...nexus, buildProgress: 0.3 }, colorByOwner, state);
@@ -429,26 +433,34 @@ try {
   const poses = [];
   renderer._resourceModels = {
     sheet: {},
+    destroy() {},
     extractor(_, e, tint, now, constructing) {
       poses.push([e.kind, tint, e.extractorActive, constructing]);
       strictAssert.ok(Number.isFinite(now));
     },
   };
-  for (const kind of [KIND.STEEL_MINE, KIND.PUMP_JACK]) {
-    const machine = { ...military, kind, owner: 2, buildProgress: 1, extractorActive: true };
-    renderer._drawBuilding(machine, colorByOwner, state);
-    renderer._drawBuilding({ ...machine, extractorActive: false }, colorByOwner, state);
-    renderer._drawBuilding({ ...machine, buildProgress: 0.3 }, colorByOwner, state);
-    strictAssert.deepEqual(poses.splice(0), [
-      [kind, 0xc85050, true, false],
-      [kind, 0xc85050, false, false],
-      [kind, 0xc85050, true, true],
-    ], "completed and unfinished extractors use the shared sprite sheet");
-    renderer._resourceModels.sheet = null;
-    renderer._drawBuilding(machine, colorByOwner, state);
-    strictAssert.deepEqual(directModels.pop(), [kind, 0xc85050, 1], "retain model fallback until sheet loads");
-    renderer._resourceModels.sheet = {};
-  }
+  const mine = { ...steelMine, owner: 2, extractorActive: true };
+  const pump = { ...military, kind: KIND.PUMP_JACK, owner: 2, buildProgress: 1, extractorActive: true };
+  const priorModelCount = directModels.length;
+  renderer._drawBuilding(mine, colorByOwner, state);
+  renderer._drawBuilding({ ...mine, buildProgress: 0.3 }, colorByOwner, state);
+  strictAssert.deepEqual(poses, [], "steel mines use the jackhammer even when both renderer paths are available");
+  strictAssert.equal(directModels.length, priorModelCount);
+  strictAssert.ok(renderer._liveRigPools.buildingRigs.get(mine.id)?.parts.has("sprite.jackhammer"));
+
+  renderer._drawBuilding(pump, colorByOwner, state);
+  renderer._drawBuilding({ ...pump, extractorActive: false }, colorByOwner, state);
+  renderer._drawBuilding({ ...pump, buildProgress: 0.3 }, colorByOwner, state);
+  strictAssert.deepEqual(poses, [
+    [KIND.PUMP_JACK, 0xc85050, true, false],
+    [KIND.PUMP_JACK, 0xc85050, false, false],
+    [KIND.PUMP_JACK, 0xc85050, true, true],
+  ], "completed and unfinished pump jacks use the shared sprite sheet");
+  renderer._resourceModels.sheet = null;
+  renderer._drawBuilding(mine, colorByOwner, state);
+  strictAssert.equal(directModels.length, priorModelCount, "steel mines bypass the direct model with no sheet");
+  renderer._drawBuilding(pump, colorByOwner, state);
+  strictAssert.deepEqual(directModels.pop(), [KIND.PUMP_JACK, 0xc85050, 1], "retain pump model fallback until sheet loads");
   renderer._resourceModels = resources;
   delete renderer._kjExperiment;
 } finally {

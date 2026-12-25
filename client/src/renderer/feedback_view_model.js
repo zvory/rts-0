@@ -73,6 +73,7 @@ export function buildRendererFeedbackView(
     unitRangeEntities: () => arrayOrEmpty(entities),
     enemyAntiTankGunThreats: () => enemyAntiTankGunThreats,
     showUnitRangesEnabled: state?.showUnitRangesEnabled !== false,
+    hoverUnitId: previewSurface ? null : intent?.hoverUnitId ?? null,
     showHealthBarsAlwaysEnabled: !!state?.showHealthBarsAlwaysEnabled,
     showAllUnitRangesEnabled: !!state?.showAllUnitRangesEnabled,
     showSelectedFieldOfFireEnabled: controlOwner.showSelectedFieldOfFireEnabled,

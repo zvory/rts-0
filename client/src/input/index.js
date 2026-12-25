@@ -140,6 +140,7 @@ import {
   _commitClickSelection,
   _dragGroundCoverage,
   _entityAtScreen,
+  hoverUnitId,
   _groundAtScreen,
   _ownBuildingsOfKindInViewport,
   _rememberedEntityAtScreen,
@@ -329,6 +330,7 @@ export class Input {
     this._artilleryFireGesture = null;
     this.exitPointerLock();
     this.screenOverlay?.destroy?.();
+    this._intent()?.updateHoverUnit?.(null);
     this.shopFullCursor?.destroy();
     this.clientIntent?.clearPlannedOrders?.();
     const el = this.dom;
@@ -408,6 +410,7 @@ export class Input {
   update(dt) {
     void dt;
     this._flushPointerLockCursor();
+    this._intent()?.updateHoverUnit?.(hoverUnitId(this));
     this.shopFullCursor?.update(this);
     updateShopDeliveryPreview(this);
     this._intent()?.updateContextualBuildPreview?.(null);
@@ -935,8 +938,6 @@ export class Input {
    * but shift-clicking an already-selected entity removes it from the selection.
    * Ctrl+click selects all own units of the same kind visible in the viewport.
    */
-  /** All own buildings of `kind` whose center lies in the viewport. */
-  /** Own units of `kind` in the viewport, closest to `anchor`. */
   /**
    * Box release: select all OWN units fully/partly inside the box. If the box
    * captured no units, fall back to OWN buildings inside it. Shift adds.

@@ -127,3 +127,44 @@ fn binoculars_focus_and_lower_take_thirty_ticks_without_side_vision() {
         WeaponSetup::SettingUp { .. }
     ));
 }
+
+#[test]
+fn mixed_setup_matches_five_headings_across_thirty_tiles_in_place() {
+    let map = flat_map(80);
+    let mut entities = EntityStore::new();
+    let mut ranks = Vec::new();
+    for i in -2..=2 {
+        let x = 1200.0 + i as f32 * 240.0;
+        let gun = entities
+            .spawn_unit(1, EntityKind::AntiTankGun, x, 1500.0)
+            .unwrap();
+        let observer = entities
+            .spawn_unit(1, EntityKind::Binoculars, x + 16.0, 1550.0)
+            .unwrap();
+        ranks.push((gun, observer, x));
+    }
+    let units = ranks.iter().rev().flat_map(|&(g, b, _)| [b, g]).collect();
+    apply(
+        &map,
+        &mut entities,
+        vec![(
+            1,
+            SimCommand::SetupAntiTankGuns {
+                units,
+                x: 1200.0,
+                y: 700.0,
+                queued: false,
+            },
+        )],
+    );
+    for (index, (gun, observer, x)) in ranks.into_iter().enumerate() {
+        let expected =
+            -std::f32::consts::FRAC_PI_2 + (index as f32 - 2.0) * std::f32::consts::FRAC_PI_8;
+        for (id, position) in [(gun, (x, 1500.0)), (observer, (x + 16.0, 1550.0))] {
+            let unit = entities.get(id).unwrap();
+            assert_eq!((unit.pos_x(), unit.pos_y()), position);
+            assert!(unit.move_intent().is_none());
+            assert!((unit.emplacement_facing().unwrap() - expected).abs() < 0.001);
+        }
+    }
+}

@@ -1,3 +1,4 @@
+import { modelClickMayContain } from "./model_click.js";
 import { isBuilding, isResource, isUnit, KIND, SETUP } from "../protocol.js";
 import {
   groundCoverageForScreenRect,
@@ -22,6 +23,24 @@ export function _groundAtScreen(sx, sy) {
     return null;
   }
   return finiteClampedGroundPoint(this, point);
+}
+
+// Re-evaluate the last presented scene even when only the camera or units move.
+// The HUD is a sibling of #viewport. Locked pointers use the router instead.
+export function hoverUnitId(input) {
+  const { mouse, selectionScene: scene, inputRouter, clientIntent } = input;
+  if (!mouse || !scene || input._drag || input._panDrag || input._formationGesture ||
+      input._artilleryFireGesture || clientIntent?.activeLabTool || clientIntent?.placement ||
+      clientIntent?.commandTarget || inputRouter?.activePreviewSurface?.() ||
+      inputRouter?.hoverZone || inputRouter?.captureZone ||
+      (!input.pointerLocked && input.dom?.matches?.(":hover") === false)) return null;
+
+  const hit = pickSelectionProxy(scene, mouse, { eligible: proxy => (
+    proxy.selectClass === "unit" && proxy.interaction?.hp > 0 &&
+    !proxy.interaction.aboveFogReveal && !proxy.interaction.shotReveal && !proxy.interaction.visionOnly &&
+    (!proxy.modelOutline || modelClickMayContain(proxy, scene.projection, mouse))
+  ) });
+  return hit?.id ?? null;
 }
 
 export function _entityAtScreen(

@@ -190,6 +190,7 @@ export class PresentationFrameAssembler {
         feedbackOwnerIds: feedback.feedbackOwnerIds,
         issueAsOwnerId: feedback.issueAsOwnerId,
         showUnitRangesEnabled: feedback.showUnitRangesEnabled,
+        hoverUnitId: feedback.hoverUnitId ?? null,
         showHealthBarsAlwaysEnabled: feedback.showHealthBarsAlwaysEnabled,
         showAllUnitRangesEnabled: feedback.showAllUnitRangesEnabled,
         showSelectedFieldOfFireEnabled: feedback.showSelectedFieldOfFireEnabled,

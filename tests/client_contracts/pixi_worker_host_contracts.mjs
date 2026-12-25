@@ -322,6 +322,7 @@ async function generationAndFatalContracts() {
   adapter.destroy();
   adapter.destroy();
   assert(worker.terminated === 1, "destroy after fatal remains idempotent");
+  assert(root.children.length === 0, "destroy removes the failed worker's alert");
 
   const staleFailureFixture = createFixture();
   const staleFailureOldFrame = assemble(staleFailureFixture.assembler, 1);
@@ -348,6 +349,8 @@ async function generationAndFatalContracts() {
   }
   assert((await staleFailureFresh.settled).status === PRESENTATION_OUTCOME.FAILED,
     "a worker-closing failure from an old generation settles current-generation work");
+  assert(staleFailureFixture.adapter.terminalFailure()?.stack.includes("pixi_render_worker.js:42:7"),
+    "the original render-worker stack is available from the host error");
   assert(staleFailureFixture.adapter.terminalFailure()?.message === "old generation render failed"
       && staleFailureFixture.worker.terminated === 1,
     "stale-generation worker failure remains lifecycle-fatal instead of leaving a dead worker active");
@@ -606,6 +609,7 @@ function createFixture({ surface = "match", gpuShadowTiming = false, lowGraphics
         role: "",
         textContent: "",
         setAttribute(name, value) { this[name] = value; },
+        remove() { root.children = root.children.filter((child) => child !== this); },
       };
     },
   };

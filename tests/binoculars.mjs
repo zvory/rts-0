@@ -83,3 +83,21 @@ input._resourceAtScreen = () => null;
 input._addCommandFeedback = () => {};
 input._issueTargetedCommand(input.mouse);
 assert.deepEqual(commands, [{ c: "setupAntiTankGuns", units: [1,2,3], x: 1600, y: 1040, queued: true }]);
+
+const battery = Array.from({length: 5}, (_, i) => ({
+  id: 10+i, kind: KIND.ANTI_TANK_GUN, x: 800 + 96*i, y: 1100,
+}));
+const spotters = battery.map(e => ({ ...e, id: e.id+5, kind: KIND.BINOCULARS, y: e.y+64 })).reverse();
+const mixed = [...battery, ...spotters];
+assert.equal(setupSupportWeaponDescriptor({}, mixed).label, "Set Up");
+const aim = {x: 992, y: 300};
+const paired = supportWeaponSetupTargets(mixed, aim);
+assert.deepEqual(paired.slice(0,5), supportWeaponSetupTargets(battery, aim));
+assert.deepEqual(paired.slice(5).reverse().map(t => t.facing), paired.slice(0,5).map(t => t.facing));
+const closeAim = { x: 992, y: 900 };
+const closeTargets = supportWeaponSetupTargets(mixed, closeAim);
+assert.deepEqual(closeTargets.slice(0,5), supportWeaponSetupTargets(battery, closeAim));
+for (const target of closeTargets.slice(5)) {
+  assert.equal(target.x, closeAim.x);
+  assert.equal(target.y, closeAim.y + 64);
+}

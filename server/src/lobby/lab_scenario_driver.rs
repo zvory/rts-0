@@ -1,3 +1,4 @@
+mod battle_showcase;
 mod combined_arms;
 
 use std::collections::BTreeMap;
@@ -17,6 +18,9 @@ const CORRIDOR_ALONG_RADIUS_TILES: i32 = 5;
 const CORRIDOR_LATERAL_RADIUS_TILES: i32 = 2;
 
 pub(crate) fn lab_scenario_driver_for(scenario_id: &str) -> Option<LabScenarioDriver> {
+    if matches!(scenario_id, "battle-showcase-day" | "battle-showcase-night") {
+        return Some(LabScenarioDriver::scripted(battle_showcase::schedule()));
+    }
     if scenario_id != SCENARIO_ID {
         return None;
     }
@@ -255,6 +259,15 @@ impl LabScenarioDriver {
 
     #[cfg(test)]
     pub(crate) fn scripted_actions_for_test(tick: u32, actions: Vec<LabScenarioAction>) -> Self {
+        Self::scripted(
+            actions
+                .into_iter()
+                .map(|action| ScheduledAction { tick, action })
+                .collect(),
+        )
+    }
+
+    fn scripted(scheduled_actions: Vec<ScheduledAction>) -> Self {
         Self {
             shuttles: Vec::new(),
             target_composition: Vec::new(),
@@ -262,10 +275,7 @@ impl LabScenarioDriver {
             central_unit_provenance: BTreeMap::new(),
             pending_replacements: Vec::new(),
             reset_roster_on_next_tick: true,
-            scheduled_actions: actions
-                .into_iter()
-                .map(|action| ScheduledAction { tick, action })
-                .collect(),
+            scheduled_actions,
             last_processed_tick: None,
             retained_entries_at_tick: Vec::new(),
         }

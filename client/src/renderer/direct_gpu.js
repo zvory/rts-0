@@ -39,12 +39,17 @@ function install(batch, T, uniforms) {
     ` + shader.vertexShader.replace("#include <project_vertex>", project);
     // Clip protruding weapons and off-axis poses at the tile edge. Adjacent
     // frames share a depth buffer and must never receive another pose's pixels.
-    shader.fragmentShader = "flat in highp vec4 tileBounds;\n" + shader.fragmentShader.replace(
+    shader.fragmentShader = "uniform bool modelNight;\nflat in highp vec4 tileBounds;\n" + shader.fragmentShader.replace(
       "#include <clipping_planes_fragment>", `
         #include <clipping_planes_fragment>
         if (any(lessThan(gl_FragCoord.xy, tileBounds.xy)) ||
             any(greaterThanEqual(gl_FragCoord.xy, tileBounds.zw))) discard;
       `);
+    // Apply contrast in display space, after material and trench shading.
+    shader.fragmentShader = shader.fragmentShader.replace("#include <dithering_fragment>", `
+      #include <dithering_fragment>
+      if (!modelNight) gl_FragColor.rgb = clamp((gl_FragColor.rgb - 0.38) * 1.26 + 0.38, 0.0, 1.0);
+    `);
     if (hull) addScorches(shader);
   };
   if (batch.streamOwner) {
@@ -121,7 +126,7 @@ export class DirectGpu {
     const set = gpu.state.setMaterial;
     gpu.state.setMaterial = (material, cw) =>
       set(material, gpu.getRenderTarget() === this.target ? !cw : cw);
-    this.uniforms = { scorchMap: { value: scorchTexture(T) }, directSheet: { value: new T.Vector2() } };
+    this.uniforms = { modelNight: { value: false }, scorchMap: { value: scorchTexture(T) }, directSheet: { value: new T.Vector2() } };
   }
 
   draw(group, views) {
@@ -135,6 +140,7 @@ export class DirectGpu {
       gl.bindVertexArray(null);
       if (!this.gpu) this.init(gl, group.T);
       const { gpu, target, uniforms } = this;
+      uniforms.modelNight.value = this.owner._map?.night === true;
       uniforms.directSheet.value.set(2 / width, 2 / height);
       gpu.resetState();
       target.viewport.set(x, y, width, height);

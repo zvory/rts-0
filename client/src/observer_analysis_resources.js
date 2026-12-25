@@ -194,7 +194,7 @@ export function renderAliveResourcesMetric({ analysis, players, collectionHistor
   return wrap;
 }
 
-export function renderResourcesLostMetric({ analysis, players, collectionHistory = [] }) {
+export function renderResourcesLostMetric({ analysis, players, collectionHistory = [], breakdown }) {
   const wrap = renderAnalysisMetric("replay-resources-lost", "Resources lost");
   wrap.title = "Destroyed unit and building value. Higher graph values mean more resources lost.";
 
@@ -224,7 +224,7 @@ export function renderResourcesLostMetric({ analysis, players, collectionHistory
   }));
 
   for (const player of rows) {
-    wrap.appendChild(renderResourceLostRow({
+    breakdown.appendChild(renderResourceLostRow({
       className: "replay-resources-lost-row",
       name: player.name,
       color: player.color,

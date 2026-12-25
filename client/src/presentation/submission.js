@@ -65,7 +65,8 @@ export function presentationError(error) {
   const message = typeof error?.message === "string" && error.message
     ? error.message
     : String(error || "Unknown presentation failure");
-  return Object.freeze({ name, message: message.slice(0, 1000) });
+  const stack = typeof error?.stack === "string" ? error.stack.slice(0, 1000) : "";
+  return Object.freeze({ name, message: message.slice(0, 1000), ...(stack && { stack }) });
 }
 
 export function isTerminalPresentationOutcome(status) {

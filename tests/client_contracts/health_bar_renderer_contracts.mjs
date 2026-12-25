@@ -1,4 +1,4 @@
-import { HpBarBatch } from "../../client/src/renderer/hp_bar_batch.js";
+import { HpBarBatch, healthBarWorldScale } from "../../client/src/renderer/hp_bar_batch.js";
 import { KIND, SETUP } from "../../client/src/protocol.js";
 import {
   _drawAboveFogHp,
@@ -69,10 +69,23 @@ try {
     batch.flush(pool, seen);
     assert(batch.mesh.geometry.instanceCount === 18 && batch.buffer.upload[8] === 170 - first.rtsHalfWidth,
       "only visible bars upload, retaining pool order across moves");
+    const normalScale = healthBarWorldScale(1);
+    assert(normalScale === 1.25, "health bars are 25% larger at standard zoom");
+    const zoom = 0.4;
+    const scale = renderer._healthBarScale = healthBarWorldScale(zoom);
+    draw(1, 170);
+    batch.flush(pool, seen, scale);
+    assert(Math.abs(batch.buffer.upload[10] * zoom / (first.rtsHalfWidth * normalScale) - 0.88) < 0.001,
+      "zoomed-out batched fills retain 88% of their normal screen width");
+    const batchedY = batch.buffer.upload[9];
+    assert(Math.abs(batch.buffer.upload[11] - first.rtsBarHeight * scale) < 0.001,
+      "batched fill height follows the same scale as width");
     batch.active = false;
     draw(1, 220);
-    batch.flush(pool, seen);
+    batch.flush(pool, seen, scale);
     assert(!batch.mesh.visible && first.renderable && first.rtsFill.visible, "fallback restores the graphics");
+    assert(first.scaleX === scale && first.scaleY === scale && Math.abs(first.y - batchedY) < 0.001,
+      "fallback bars use the same scale and vertical anchor as the batch");
     batch.destroy();
     assert(batch.mesh.destroyed && batch.mesh.geometry.destroyed && batch.mesh.shader.destroyed, "batch teardown");
   }

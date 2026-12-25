@@ -1,0 +1,391 @@
+{
+  "channel": "beta",
+  "workload": "fixed-roster-hellhole",
+  "recordingCommit": "0a6d6005b",
+  "runs": [
+    {
+      "receivedUtcMinute": "2026-12-23T20:20Z",
+      "build": "ba63c1a10d51",
+      "platform": "macOS Chrome",
+      "estimatedRefreshHz": 120,
+      "dpr": 2,
+      "measuredDurationMs": 5005,
+      "status": "completed",
+      "presentation": {
+        "submitted": 502,
+        "superseded": 396,
+        "completed": 104,
+        "failed": 0,
+        "completedPerSecond": 20.78,
+        "hostRafFrames": 502,
+        "hostRafPerSecond": 100.3,
+        "carriedCompleted": 1,
+        "inFlight": true,
+        "pending": true
+      },
+      "worker": {
+        "mainSubmitMs": {
+          "avg": 1,
+          "max": 1.5,
+          "p50": 1,
+          "p95": 1.2,
+          "samples": 105
+        },
+        "queueAgeMs": {
+          "avg": 4.64,
+          "max": 45.3,
+          "p50": 3.6,
+          "p95": 5.7,
+          "samples": 104
+        },
+        "workerUpdateMs": {
+          "avg": 29.77,
+          "max": 561,
+          "p50": 18.3,
+          "p95": 36.1,
+          "samples": 104
+        },
+        "workerPresentMs": {
+          "avg": 3.78,
+          "max": 6.7,
+          "p50": 3.6,
+          "p95": 4.8,
+          "samples": 104
+        },
+        "displayAgeMs": {
+          "avg": 41.05,
+          "max": 570.7,
+          "p50": 27.4,
+          "p95": 64.9,
+          "samples": 104
+        }
+      },
+      "host": {
+        "frameWorkP95Ms": 8,
+        "frameWorkMaxMs": 11.2,
+        "frameWorkBudgetMs": 16.7,
+        "frameWorkBudgetMissCount": 0,
+        "clientFramePhases": [
+          {
+            "count": 502,
+            "label": "frame.rafDispatch",
+            "maxMs": 8.8,
+            "p95Ms": 4
+          },
+          {
+            "count": 502,
+            "label": "match.minimap",
+            "maxMs": 4.6,
+            "p95Ms": 2
+          },
+          {
+            "count": 502,
+            "label": "match.input",
+            "maxMs": 4.3,
+            "p95Ms": 2
+          },
+          {
+            "count": 502,
+            "label": "match.frameEntityViews",
+            "maxMs": 2.2,
+            "p95Ms": 2
+          },
+          {
+            "count": 502,
+            "label": "frame.unattributed",
+            "maxMs": 0.5,
+            "p95Ms": 1
+          }
+        ]
+      }
+    },
+    {
+      "receivedUtcMinute": "2026-12-23T20:39Z",
+      "build": "7709f35a15a7",
+      "platform": "macOS Chrome",
+      "estimatedRefreshHz": 120,
+      "dpr": 2,
+      "measuredDurationMs": 5009,
+      "status": "completed",
+      "presentation": {
+        "submitted": 600,
+        "superseded": 362,
+        "completed": 237,
+        "failed": 0,
+        "completedPerSecond": 47.31,
+        "hostRafFrames": 600,
+        "hostRafPerSecond": 119.78,
+        "carriedCompleted": 1,
+        "inFlight": true,
+        "pending": false
+      },
+      "worker": {
+        "mainSubmitMs": {
+          "avg": 0.89,
+          "max": 1.3,
+          "p50": 0.9,
+          "p95": 1.1,
+          "samples": 238
+        },
+        "queueAgeMs": {
+          "avg": 3.9,
+          "max": 8.5,
+          "p50": 3.5,
+          "p95": 6,
+          "samples": 237
+        },
+        "workerUpdateMs": {
+          "avg": 13.42,
+          "max": 30.2,
+          "p50": 13.4,
+          "p95": 17.9,
+          "samples": 237
+        },
+        "workerPresentMs": {
+          "avg": 3.48,
+          "max": 6,
+          "p50": 3.6,
+          "p95": 5,
+          "samples": 237
+        },
+        "displayAgeMs": {
+          "avg": 23.23,
+          "max": 42.5,
+          "p50": 22.3,
+          "p95": 27.8,
+          "samples": 237
+        }
+      },
+      "host": {
+        "frameWorkP95Ms": 8,
+        "frameWorkMaxMs": 14.1,
+        "frameWorkBudgetMs": 16.7,
+        "frameWorkBudgetMissCount": 0,
+        "clientFramePhases": [
+          {
+            "count": 600,
+            "label": "match.input",
+            "maxMs": 10.2,
+            "p95Ms": 2
+          },
+          {
+            "count": 600,
+            "label": "frame.rafDispatch",
+            "maxMs": 6.1,
+            "p95Ms": 1
+          },
+          {
+            "count": 600,
+            "label": "match.frameEntityViews",
+            "maxMs": 2.2,
+            "p95Ms": 2
+          },
+          {
+            "count": 600,
+            "label": "match.minimap",
+            "maxMs": 2,
+            "p95Ms": 1
+          },
+          {
+            "count": 600,
+            "label": "frame.unattributed",
+            "maxMs": 0.4,
+            "p95Ms": 1
+          }
+        ]
+      }
+    },
+    {
+      "receivedUtcMinute": "2026-12-23T21:08Z",
+      "build": "9b1d57abba7e",
+      "platform": "macOS Chrome",
+      "estimatedRefreshHz": 120,
+      "dpr": 2,
+      "measuredDurationMs": 15001,
+      "status": "completed",
+      "presentation": {
+        "submitted": 1794,
+        "superseded": 1054,
+        "completed": 738,
+        "failed": 0,
+        "completedPerSecond": 49.2,
+        "hostRafFrames": 1794,
+        "hostRafPerSecond": 119.59,
+        "carriedCompleted": 1,
+        "inFlight": true,
+        "pending": true
+      },
+      "worker": {
+        "mainSubmitMs": {
+          "avg": 0.97,
+          "max": 1.4,
+          "p50": 1,
+          "p95": 1.2,
+          "samples": 739
+        },
+        "queueAgeMs": {
+          "avg": 5.85,
+          "max": 82.1,
+          "p50": 4.9,
+          "p95": 10.4,
+          "samples": 738
+        },
+        "workerUpdateMs": {
+          "avg": 13.18,
+          "max": 92.8,
+          "p50": 12.6,
+          "p95": 17.1,
+          "samples": 738
+        },
+        "workerPresentMs": {
+          "avg": 4.08,
+          "max": 6.8,
+          "p50": 4,
+          "p95": 5.3,
+          "samples": 738
+        },
+        "displayAgeMs": {
+          "avg": 24.13,
+          "max": 102.3,
+          "p50": 23.4,
+          "p95": 31.2,
+          "samples": 738
+        }
+      },
+      "host": {
+        "frameWorkP95Ms": 8,
+        "frameWorkMaxMs": 10.9,
+        "frameWorkBudgetMs": 16.7,
+        "frameWorkBudgetMissCount": 0,
+        "clientFramePhases": [
+          {
+            "count": 1794,
+            "label": "frame.rafDispatch",
+            "maxMs": 9.2,
+            "p95Ms": 8
+          },
+          {
+            "count": 1794,
+            "label": "match.input",
+            "maxMs": 6.6,
+            "p95Ms": 2
+          },
+          {
+            "count": 1794,
+            "label": "match.minimap",
+            "maxMs": 2.5,
+            "p95Ms": 2
+          },
+          {
+            "count": 1794,
+            "label": "match.frameEntityViews",
+            "maxMs": 2.4,
+            "p95Ms": 2
+          },
+          {
+            "count": 1794,
+            "label": "frame.unattributed",
+            "maxMs": 0.4,
+            "p95Ms": 1
+          }
+        ]
+      }
+    },
+    {
+      "receivedUtcMinute": "2026-12-23T21:46Z",
+      "build": "9afd2716f4bb",
+      "platform": "Windows Firefox",
+      "estimatedRefreshHz": 60,
+      "dpr": 1,
+      "measuredDurationMs": 14999,
+      "status": "completed",
+      "presentation": {
+        "submitted": 894,
+        "superseded": 446,
+        "completed": 446,
+        "failed": 0,
+        "completedPerSecond": 29.74,
+        "hostRafFrames": 894,
+        "hostRafPerSecond": 59.6,
+        "carriedCompleted": 1,
+        "inFlight": true,
+        "pending": true
+      },
+      "worker": {
+        "mainSubmitMs": {
+          "avg": 0.89,
+          "max": 5,
+          "p50": 1,
+          "p95": 2,
+          "samples": 447
+        },
+        "queueAgeMs": {
+          "avg": 9.78,
+          "max": 56,
+          "p50": 8,
+          "p95": 16,
+          "samples": 446
+        },
+        "workerUpdateMs": {
+          "avg": 23.35,
+          "max": 167,
+          "p50": 22,
+          "p95": 34,
+          "samples": 446
+        },
+        "workerPresentMs": {
+          "avg": 5.38,
+          "max": 12,
+          "p50": 5,
+          "p95": 7,
+          "samples": 446
+        },
+        "displayAgeMs": {
+          "avg": 39.29,
+          "max": 221,
+          "p50": 37,
+          "p95": 54,
+          "samples": 446
+        }
+      },
+      "host": {
+        "frameWorkP95Ms": 12,
+        "frameWorkMaxMs": 14,
+        "frameWorkBudgetMs": 16.7,
+        "frameWorkBudgetMissCount": 0,
+        "clientFramePhases": [
+          {
+            "count": 894,
+            "label": "match.minimap",
+            "maxMs": 7,
+            "p95Ms": 4
+          },
+          {
+            "count": 894,
+            "label": "frame.rafDispatch",
+            "maxMs": 6.3,
+            "p95Ms": 1
+          },
+          {
+            "count": 894,
+            "label": "match.frameEntityViews",
+            "maxMs": 5,
+            "p95Ms": 2
+          },
+          {
+            "count": 894,
+            "label": "frame.unattributed",
+            "maxMs": 2,
+            "p95Ms": 1
+          },
+          {
+            "count": 894,
+            "label": "match.alpha",
+            "maxMs": 1,
+            "p95Ms": 1
+          }
+        ]
+      }
+    }
+  ]
+}

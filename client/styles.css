@@ -3897,6 +3897,13 @@ input[type="text"]:focus {
   letter-spacing: 0;
   text-transform: uppercase;
 }
+.replay-losses-breakdown > summary {
+  color: var(--ink-dim);
+  cursor: pointer;
+}
+.replay-losses-breakdown[open] > summary {
+  margin-bottom: 6px;
+}
 .replay-analysis-empty {
   color: var(--ink-dim);
 }

@@ -394,6 +394,7 @@ function buildFeedbackView(frame, entities, { smokes, abilityObjects, resourceSi
     feedbackOwnerIds,
     issueAsOwnerId: context?.issueAsOwnerId ?? null,
     showUnitRangesEnabled: context?.showUnitRangesEnabled !== false,
+    hoverUnitId: context?.hoverUnitId ?? null,
     showHealthBarsAlwaysEnabled: !!context?.showHealthBarsAlwaysEnabled,
     showAllUnitRangesEnabled: !!context?.showAllUnitRangesEnabled,
     showSelectedFieldOfFireEnabled: !!context?.showSelectedFieldOfFireEnabled,
