@@ -2,19 +2,6 @@ use super::{Entity, EntityKind, WeaponSetup};
 use crate::config;
 
 impl Entity {
-    pub fn can_focus_binoculars(&self) -> bool {
-        self.kind == EntityKind::Binoculars
-            || (self.kind == EntityKind::Rifleman
-                && self
-                    .combat
-                    .as_ref()
-                    .is_some_and(|c| c.binoculars_researched))
-    }
-
-    pub(in crate::game) fn can_set_up_manually(&self) -> bool {
-        self.can_focus_binoculars() || super::supports_manual_emplacement(self.kind)
-    }
-
     pub(in crate::game) fn tick_binoculars(&mut self) {
         self.tick_weapon_setup();
         if self.weapon_setup() == WeaponSetup::Packed {

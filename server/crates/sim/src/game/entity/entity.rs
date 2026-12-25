@@ -1321,6 +1321,19 @@ impl Entity {
         }
     }
 
+    pub fn can_focus_binoculars(&self) -> bool {
+        self.kind == EntityKind::Binoculars
+            || (self.kind == EntityKind::Rifleman
+                && self
+                    .combat
+                    .as_ref()
+                    .is_some_and(|c| c.binoculars_researched))
+    }
+
+    pub(in crate::game) fn can_set_up_manually(&self) -> bool {
+        self.can_focus_binoculars() || supports_manual_emplacement(self.kind)
+    }
+
     pub(in crate::game) fn tank_plus(&self) -> bool {
         self.kind == EntityKind::Tank && self.combat.as_ref().is_some_and(|c| c.tank_plus)
     }
