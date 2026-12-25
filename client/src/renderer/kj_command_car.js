@@ -100,10 +100,14 @@ export function build(T, kind) {
       0,
     );
   }
-  function lamp(x, y, z, r) {
-    cyl(hull, black, x, y, z, r, 0.145, "z");
-    cyl(hull, edge, x, y, z + 0.077, r * 0.84, 0.04, "z");
-    cyl(hull, 0xffedac, x, y, z + 0.1, r * 0.68, 0.04, "z", 12, r * 0.52);
+  const lampX = 0.725, lampY = 1.148, lampZ = 2.124;
+  const lensZ = lampZ + 0.1, lensDepth = 0.04;
+  function lamp(side) {
+    const x = side * lampX;
+    const r = 0.178;
+    cyl(hull, black, x, lampY, lampZ, r, 0.145, "z");
+    cyl(hull, edge, x, lampY, lampZ + 0.077, r * 0.84, 0.04, "z");
+    cyl(hull, 0xffedac, x, lampY, lensZ, r * 0.68, lensDepth, "z", 12, r * 0.52);
   }
   function antenna(x, y, z, h) {
     cyl(hull, black, x, y, z, 0.112, 0.33);
@@ -140,7 +144,7 @@ export function build(T, kind) {
         box(hull, team, s * 0.997, 0.51 + 0.643 * Math.cos(a), z + 0.643 * Math.sin(a), 0.521, 0.103, 0.239, a);
       }
     }
-    lamp(s * 0.725, 1.148, 2.124, 0.178);
+    lamp(s);
     box(hull, 0xee4432, s * 0.742, 0.981, -2.126, 0.193, 0.143, 0.092);
   }
   box(hull, team, 0, 1.063, -2.034, 1.768, 0.568, 0.143);
@@ -259,5 +263,5 @@ export function build(T, kind) {
       tip.rotation.set(-0.8 * flex * whipPitch, 0, -0.8 * flex * whipRoll);
     });
   }
-  return { root, update };
+  return { root, lights: [hull, lampX, lampY, lensZ + lensDepth / 2], update };
 }

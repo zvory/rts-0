@@ -458,7 +458,9 @@ pass is disabled at night. Lighting has no effect on sight, fog authority,
 targeting, movement or damage.
 
 Only visible bodies and permitted combat effects contribute to the light field.
-Headlights follow vehicle hulls. The worker groups projected silhouettes in a
+Headlights follow vehicle hulls. The Scout Car and Command Car share a beam
+profile. The Rocket Truck uses the same spread with a shorter, dimmer beam.
+The worker groups projected silhouettes in a
 spatial grid and tests nearby blockers for each light. These approximate
 footprints soften and widen shadows with distance. Airborne rocket exhaust
 glows locally without projecting shadows. Muzzle flashes, moving cannon
