@@ -1,3 +1,4 @@
+import { poseBuildingInterior } from "../../client/src/renderer/building_interior.js";
 import { buildingFinishes } from "../../client/src/renderer/building_finishes.js";
 import { mergeGeometries } from "../../client/assets/experiments/rifleman-live-3d/three/utils/BufferGeometryUtils.js";
 import { VehicleBatches } from "../../client/src/renderer/vehicle_batches.js";
@@ -588,6 +589,18 @@ try {
     const model = build(THREE);
     const count = triangles(model);
     strictAssert.ok(count > 0 && count <= limit, `${build.name} has ${count} triangles`);
+  }
+  for (const model of [depot(THREE), depot(THREE, true), trainingCentre(THREE)]) {
+    const scene = { interiorSpills: [] };
+    const entity = { x: 200, y: 300 };
+    strictAssert.equal(model.interior.group.visible, false);
+    poseBuildingInterior(scene, { model }, entity, true);
+    strictAssert.equal(model.interior.group.visible, true);
+    strictAssert.ok(scene.interiorSpills.length > 0);
+    scene.interiorSpills.length = 0;
+    poseBuildingInterior(scene, { model }, entity, false);
+    strictAssert.equal(model.interior.group.visible, false);
+    strictAssert.equal(scene.interiorSpills.length, 0);
   }
   for (const build of [trainingCentre, depot, factory, steelworks]) {
     const model = build(THREE);

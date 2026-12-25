@@ -66,10 +66,13 @@ export function createBuildingInterior(T, root) {
       const t = uv.getY(i) ** 1.6;
       uv.setY(i, t);
       const halfWidth = width / 2 + reach * t * 0.46;
-      position.setXYZ(i, x + drift * t + (2 * uv.getX(i) - 1) * halfWidth,
-        top + (0.25 - top) * t, z + reach * t);
+      position.setXYZ(i, drift * t + (2 * uv.getX(i) - 1) * halfWidth,
+        top + (0.25 - top) * t, reach * t);
     }
-    group.add(new T.Mesh(geometry, material));
+    const light = new T.Mesh(geometry, material);
+    light.position.set(x, 0, z);
+    group.add(light);
+    return light;
   }
   return { group, spills, warmGlass, softGlass, pool, fan };
 }

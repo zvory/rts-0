@@ -461,7 +461,8 @@ Only visible bodies and permitted combat effects contribute to the light field.
 Headlights follow vehicle hulls. The Scout Car and Command Car share a beam
 profile. The Rocket Truck uses the same spread with a shorter, dimmer beam.
 
-Completed, visible Kriegsia Barracks, Engineering Complexes, Vehicle Works
+Completed, visible Kriegsia Resource Depots (including the Observation Post
+upgrade), Training Centres, Barracks, Engineering Complexes, Vehicle Works
 and Gun Works show warm interior light through windows, roof glass, vents
 and open bays. Short translucent shafts start at the lit windows and bays,
 and nearby terrain receives soft spill from those openings.
