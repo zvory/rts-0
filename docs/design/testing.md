@@ -330,7 +330,11 @@ fetchable after the Lab publisher closes and its originating worktree is removed
 proves daemon shutdown leaves issued screenshot links valid, while concurrent recording wait/stop
 callers receive the same deduplicated durable publication. Media finishing is a local CLI scope
 outside daemon/session lanes. Captures register immutable machine-local media IDs, preserving video,
-provenance, and optional lossless FFV1 sources through session/worktree cleanup. Real media contracts
+provenance, and optional lossless FFV1 sources through session/worktree cleanup. The selected media
+gate runs `tests/interact_media_retention.mjs` to check registry retention, pins, active reads,
+and safe source expiry. [Retention policy](../interact-cli.md#media-finishing-and-artifact-recovery)
+allows retiring lossless sources separately while preserving the finished video ID and provenance.
+Real media contracts
 verify exact lossless RGBA preservation, VP9/MP4 exports, labeled grid/concat/before-after layouts,
 playback acceleration, full output decoding, and alignment rejection for difference videos. Differences
 operate on original RGB frames, never compressed outputs. These checks run in

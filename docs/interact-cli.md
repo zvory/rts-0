@@ -525,8 +525,9 @@ fixed visual-time contract.
 Prefer these commands over temporary FFmpeg/Python wrappers. All video captures (`capture-fixed`,
 `record-stop`, `record-wait`, and time lapses) return `artifactId`. The machine-local registry copies
 video, provenance, and any fixed-capture lossless source into private OS temporary storage. IDs work
-across worktrees and survive session shutdown and removal of the originating worktree. They last
-until manually removed or OS temporary cleanup; they are not permanent storage or remote IDs.
+across worktrees and survive session shutdown and removal of the originating worktree. On macOS,
+capture registration requests a copy-on-write clone. Files remain independently editable. IDs can
+expire through local maintenance or OS temporary cleanup. Save permanent deliverables elsewhere.
 Repeated wait/stop results for the same file return the same ID. Capture setup/replay `artifact_*`
 IDs remain a separate contract.
 
@@ -543,6 +544,26 @@ processing metadata. They do not publish automatically. `publish` also republish
 without recapturing or encoding. It returns a 24-hour Tailnet link or a durable local fallback;
 use the returned delivery instructions. No game server is needed for media commands. Missing
 artifacts report `mediaArtifactMissing` rather than silently recapturing a different scene.
+
+Run registry maintenance locally with Node 22.18 or later. Replace the placeholder with a real
+artifact ID. The default dry run reports every proposed action in JSON. Use the same optional
+`--since` UTC timestamp on each invocation to exclude recordings created before rollout.
+
+```bash
+node scripts/interact/media_retention.ts --dry-run
+node scripts/interact/media_retention.ts --pin 'media_<capture>'
+node scripts/interact/media_retention.ts --unpin 'media_<capture>'
+node scripts/interact/media_retention.ts --apply --since 2026-12-26T00:00:00Z
+```
+
+Maintenance keeps unpinned registered videos and provenance for 14 days. It expires their
+lossless sources after 48 hours, or oldest first after 24 hours when managed media exceeds the
+20 GiB soft budget. The reported sizes are logical video bytes. Activity through Interact protects
+an ID for another hour. Pins protect the entire record until unpinned and exclude it from the
+budget. Pin before expiry for longer comparisons. OS cleanup can still remove pinned files.
+After source expiry ordinary exports use the compressed video and pixel differences require
+a fresh lossless capture. The tool skips unknown files and unsafe or incomplete records. It
+never follows provenance paths into a worktree or publication directory.
 
 Formats are VP9 WebM (default) and H.264/AVC MP4 with fast-start and YUV420p. Presets are `compact`,
 `balanced` (default), and `quality`: WebM CRF 38/30/22, MP4 CRF 28/23/18. Output is silent 30 FPS;

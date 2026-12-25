@@ -103,7 +103,7 @@ export class MediaFinisher {
         differenceSource: difference ? "RGB lossless capture frames before any scaling, labeling or lossy encoding" : null };
       const manifest = path.join(work, "manifest.json");
       fs.writeFileSync(manifest, JSON.stringify({ kind: "interactFinishedMedia", processing, probe }), { mode: 0o600 });
-      const artifact = this.store.register(output, manifest);
+      const artifact = await this.store.register(output, manifest);
       return { ...this.store.describe(artifact), probe, processing,
         next: `node scripts/interact/cli.mjs media publish '${JSON.stringify({artifactId:artifact.artifactId})}'` };
     } finally { fs.rmSync(work, { recursive: true, force: true }); }

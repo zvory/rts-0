@@ -17,7 +17,7 @@ async function render(name, count) {
     "-loglevel", "error", "-nostdin", "-f", "lavfi", "-i", "color=black:s=64x48:r=30",
     "-vf", "drawbox=color=white:t=fill:enable='eq(n,3)'", "-frames:v", String(count), file,
   ], 15_000);
-  const { artifactId } = media.store.register(file, manifest);
+  const { artifactId } = await media.store.register(file, manifest);
   cleanup.push(path.join(media.store.root, artifactId));
   return artifactId;
 }
