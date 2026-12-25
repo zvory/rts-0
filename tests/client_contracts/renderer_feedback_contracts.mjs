@@ -347,16 +347,22 @@ function nearPoint(call, point, epsilon = 0.001) {
     { playerId: 1, selectedEntities: () => [selectedCommandCar] },
   );
 
-  const rings = auraGfx.calls.filter((call) => call[0] === "drawCircle");
-  assert(rings.length === 1, "only selected Command Cars draw their speed aura");
-  assert(
-    rings[0][1] === 256 && rings[0][2] === 192 && rings[0][3] === 288,
-    "the selected Command Car draws its nine-tile speed aura",
+  const boundary = (call) => call[0] === "drawCircle" && call[3] === 288;
+  const markers = auraGfx.calls.filter(([op]) => op === "arc");
+  assert(markers.length > 0 && markers.every(([, x, y, radius]) =>
+    x === 256 && y === 192 && radius === 288),
+    "selected Command Cars mark the nine-tile radius with short arcs");
+  assert(!auraGfx.calls.some(boundary), "inactive markers leave gaps in the perimeter");
+
+  const activation = new RecordingGraphics();
+  _drawBreakthroughAuras.call(
+    { _groundFeedbackGfx: activation },
+    { playerId: 2, selectedEntities: () => [] },
+    [{ ...selectedCommandCar, breakthroughAuraTicks: 174 }],
   );
-  assert(
-    auraGfx.calls.some((call) => call[0] === "lineStyle" && call[1] === 2.5 && call[3] === 0.32),
-    "a selected Command Car draws its faint speed aura",
-  );
+  assert(activation.calls.some(([op, , , r]) => op === "drawCircle" && r > 0 && r < 240),
+    "an enemy seeing activation sees a wave inside the halo");
+
   const activeAuraGfx = new RecordingGraphics();
   const activeAuraOverlay = new RecordingGraphics();
   _drawBreakthroughAuras.call(
@@ -374,13 +380,11 @@ function nearPoint(call, point, epsilon = 0.001) {
     },
   );
   assert(
-    activeAuraGfx.calls.some(
-      (call) => call[0] === "lineStyle" && call[1] === 2.5 && call[3] === 0.78,
-    ),
+    activeAuraGfx.calls.some(boundary) && !activeAuraGfx.calls.some(([op, , , r]) => op === "drawCircle" && r < 240),
     "an active selected Command Car draws its bright aura below fog",
   );
   assert(
-    !activeAuraOverlay.calls.some((call) => call[0] === "drawCircle"),
+    activeAuraOverlay.calls.length === 0,
     "an active selected Command Car does not duplicate its aura above fog",
   );
 
@@ -396,8 +400,8 @@ function nearPoint(call, point, epsilon = 0.001) {
     [selectedCommandCar],
   );
   assert(
-    !unselectedAuraGfx.calls.some((call) => call[0] === "drawCircle") &&
-      !unselectedAuraOverlay.calls.some((call) => call[0] === "drawCircle"),
+    unselectedAuraGfx.calls.length === 0 &&
+      unselectedAuraOverlay.calls.length === 0,
     "unselected inactive Command Cars do not draw their speed aura",
   );
 
@@ -417,13 +421,11 @@ function nearPoint(call, point, epsilon = 0.001) {
     }],
   );
   assert(
-    unselectedActiveAuraGfx.calls.some(
-      (call) => call[0] === "lineStyle" && call[1] === 2.5 && call[3] === 0.78,
-    ),
+    unselectedActiveAuraGfx.calls.some(boundary) && !unselectedActiveAuraGfx.calls.some(([op, , , r]) => op === "drawCircle" && r < 240),
     "a vision-only Command Car with active Breakthrough draws its bright aura below fog",
   );
   assert(
-    !unselectedActiveAuraOverlay.calls.some((call) => call[0] === "drawCircle"),
+    unselectedActiveAuraOverlay.calls.length === 0,
     "an unselected active aura does not bypass fog on the tactical-feedback layer",
   );
 
@@ -443,8 +445,8 @@ function nearPoint(call, point, epsilon = 0.001) {
     }],
   );
   assert(
-    !buffedNonCasterAuraGfx.calls.some((call) => call[0] === "drawCircle") &&
-      !buffedNonCasterAuraOverlay.calls.some((call) => call[0] === "drawCircle"),
+    buffedNonCasterAuraGfx.calls.length === 0 &&
+      buffedNonCasterAuraOverlay.calls.length === 0,
     "an unselected buffed Command Car that did not cast Breakthrough does not draw an aura",
   );
 
@@ -477,7 +479,7 @@ function nearPoint(call, point, epsilon = 0.001) {
     "the selected Command Car aura stays centered on its interpolated render position",
   );
   assert(
-    interpolatedAuraGfx.calls.filter((call) => call[0] === "drawCircle").length === 1,
+    interpolatedAuraGfx.calls.filter(boundary).length === 1,
     "an active selected Command Car draws only one aura",
   );
 }
@@ -918,6 +920,21 @@ function nearPoint(call, point, epsilon = 0.001) {
     },
   );
   assert(workerRangeGfx.calls.length === 0, "selected workers never draw unit range indicators");
+
+  const merged = new RecordingGraphics();
+  _drawSelectedUnitRanges.call(
+    { _groundFeedbackGfx: merged },
+    {
+      playerId: 1, showUnitRangesEnabled: true,
+      selectedEntities: () => [100, 200].map(x => ({
+        id: x, owner: 1, kind: KIND.RIFLEMAN, x, y: 200, weaponRangePx: 100,
+      })),
+    },
+  );
+  const dots = merged.calls.filter(([op]) => op === "moveTo");
+  assert(dots.some(([, x]) => x < 5) && dots.some(([, x]) => x > 295) &&
+    dots.every(([, x, y]) => Math.hypot(x - 100, y - 200) > 97 && Math.hypot(x - 200, y - 200) > 97),
+    "overlapping selected ranges retain outer dots and omit the interior arcs");
 
   const spectatorRangeGfx = new RecordingGraphics();
   _drawSelectedUnitRanges.call(

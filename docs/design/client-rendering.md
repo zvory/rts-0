@@ -755,6 +755,13 @@ attack-move orders show thin, solid connectors while a unit has more than one or
 in its plan. A single move still shows its destination marker. These overlays are
 independent of the selection proxies below.
 
+With Show Unit Ranges enabled, overlapping circular weapon ranges of selected
+units of the same owner share a dotted outer boundary. Minimum ranges, firing
+arcs and the show-all overlay stay separate. Selected Command Cars mark the
+Breakthrough radius with gold dashes. An active caster draws a gold halo below
+fog for every recipient who sees it. The opening wave and pulse follow the
+remaining aura ticks, independent of selection and the speed buff on nearby units.
+
 Selection is an app-side sibling of the presentation frame and is never sent to a backend:
 
 ```text
