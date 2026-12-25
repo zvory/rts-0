@@ -1,6 +1,5 @@
 import { DEFAULT_FACTION_ID, KIND } from "../protocol.js";
 import { STATS } from "../config.js";
-import { isConstructionScaffold } from "./entity_state.js";
 
 // Coordinates are fractions of the footprint's half-width and half-height.
 // Keep the beams pointed out into yards and approaches.
@@ -19,7 +18,7 @@ const layouts = {
 export function collectBuildingFloodlights(scene, entity, tileSize) {
   const layout = layouts[entity.kind];
   if (!layout || (entity.factionId ?? DEFAULT_FACTION_ID) !== DEFAULT_FACTION_ID
-    || entity.dead || isConstructionScaffold(entity)) return;
+    || entity.dead) return;
 
   const { footW, footH } = STATS[entity.kind];
   const halfWidth = footW * tileSize / 2;

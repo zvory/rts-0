@@ -1,3 +1,4 @@
+import { collectBuildingFloodlights } from "./building_floodlights.js";
 import { drawBuildingSoil } from './building_soil.js';
 import { drawTankTrapContactPatches, trapContactGroup } from "./tank_trap_contact_patches.js";
 import { drawResourceDepotGrounding } from "./resource_depot_grounding.js";
@@ -70,7 +71,7 @@ export function isModeledProductionBuilding(kind) {
     || kind === KIND.STEELWORKS || kind === KIND.ENGINEERING_COMPLEX;
 }
 
-export function _drawBuilding(e, colorByOwner, state, resourceBounds) {
+export function _drawBuilding(e, colorByOwner, state, resourceBounds, { live = false } = {}) {
   if (e.kind === KIND.HEALING_SEAL) {
     const g = this._slot("buildingShadows", e.id);
     g.position.set(e.x, e.y);
@@ -97,6 +98,7 @@ export function _drawBuilding(e, colorByOwner, state, resourceBounds) {
   const w = (stat.footW || 2) * ts;
   const h = (stat.footH || 2) * ts;
   const underConstruction = isConstructionScaffold(e);
+  if (live && this._night && !underConstruction) collectBuildingFloodlights(this._night, e, ts);
   const bodyAlpha = underConstruction ? 0.45 : 1;
   const y0 = e.y - h / 2;
   const cultivator = cultivatorBuilding(e);
