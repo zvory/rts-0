@@ -439,16 +439,6 @@ function buttonByLabel(card, label) {
     maxHp: 100,
     state: STATE.IDLE,
   }));
-  const budgetExtraTank = {
-    id: 455,
-    owner: 1,
-    kind: KIND.TANK,
-    x: 100,
-    y: 20,
-    hp: 100,
-    maxHp: 100,
-    state: STATE.IDLE,
-  };
   const budgetCommandCar = {
     id: 450,
     owner: 1,
@@ -459,19 +449,20 @@ function buttonByLabel(card, label) {
     maxHp: 80,
     state: STATE.IDLE,
   };
+  const budgetScoutCar = { ...budgetCommandCar, id: 452, kind: KIND.SCOUT_CAR };
   budgetSelectionState.applySnapshot({
     tick: 0,
     steel: 0,
     oil: 0,
     supplyUsed: 0,
     supplyCap: 80,
-    entities: budgetRiflemen.concat(budgetTanks, budgetExtraTank, budgetCommandCar),
+    entities: budgetRiflemen.concat(budgetTanks, budgetCommandCar, budgetScoutCar),
     events: [],
   });
   budgetSelectionState.setSelection(budgetRiflemen.map((entity) => entity.id));
   assert(
     budgetSelectionState.selection.size === BASE_COMMAND_SUPPLY_CAP,
-    "selection budget admits 25 one-supply units by command supply",
+    "selection budget admits 24 one-supply units by command supply",
   );
   assert(
     budgetSelectionState.selectionBudgetOverflow?.cap === BASE_COMMAND_SUPPLY_CAP,
@@ -479,29 +470,33 @@ function buttonByLabel(card, label) {
   );
   budgetSelectionState.setSelection(budgetTanks.map((entity) => entity.id));
   assert(
-    Array.from(budgetSelectionState.selection).join(",") === "400,401,402,403,404",
-    "selection budget admits five five-supply Tanks without a Command Car",
+    Array.from(budgetSelectionState.selection).join(",") === "400,401,402,403",
+    "selection budget keeps four Tanks when selecting five",
   );
-  budgetSelectionState.setSelection(budgetTanks.map((entity) => entity.id).concat([budgetExtraTank.id, budgetCommandCar.id]));
+  budgetSelectionState.setSelection(budgetTanks.map((entity) => entity.id).concat(budgetCommandCar.id));
   assert(
-    Array.from(budgetSelectionState.selection).join(",") === "400,401,402,403,404,450",
-    "selection budget admits five Tanks and a free Command Car",
+    Array.from(budgetSelectionState.selection).join(",") === "400,401,402,403,450",
+    "selection budget admits four Tanks and a free Command Car",
   );
-  budgetSelectionState.setSelection(budgetTanks.map((entity) => entity.id));
-  budgetSelectionState.addToSelection([budgetRiflemen[0].id]);
+  budgetSelectionState.setSelection(budgetTanks.map((entity) => entity.id).concat(budgetScoutCar.id));
   assert(
-    Array.from(budgetSelectionState.selection).join(",") === "400,401,402,403,404",
-    "shift-add ignores overflow without replacing the existing selection",
+    Array.from(budgetSelectionState.selection).join(",") === "400,401,402,403,452",
+    "selection budget admits four Tanks and a Scout Car",
   );
-  budgetSelectionState.addToSelection([budgetCommandCar.id, budgetExtraTank.id]);
+  budgetSelectionState.addToSelection([budgetRiflemen[0].id, budgetRiflemen[1].id]);
   assert(
-    Array.from(budgetSelectionState.selection).join(",") === "400,401,402,403,404,450",
+    Array.from(budgetSelectionState.selection).join(",") === "400,401,402,403,452,300",
+    "shift-add fills the last supply slot and ignores overflow without replacing the existing selection",
+  );
+  budgetSelectionState.addToSelection([budgetCommandCar.id, budgetTanks[4].id]);
+  assert(
+    Array.from(budgetSelectionState.selection).join(",") === "400,401,402,403,452,300,450",
     "shift-add admits a free Command Car without exceeding the base budget",
   );
   budgetSelectionState.setControlGroup(0, budgetRiflemen.map((entity) => entity.id));
   assert(
     budgetSelectionState.controlGroups[0].length === BASE_COMMAND_SUPPLY_CAP,
-    "control-group save admits 25 one-supply units",
+    "control-group save admits 24 one-supply units",
   );
   assert(
     budgetSelectionState.selectionBudgetOverflow?.cap === BASE_COMMAND_SUPPLY_CAP,
@@ -509,17 +504,22 @@ function buttonByLabel(card, label) {
   );
   budgetSelectionState.setControlGroup(1, budgetTanks.map((entity) => entity.id));
   assert(
-    budgetSelectionState.controlGroups[1].join(",") === "400,401,402,403,404",
+    budgetSelectionState.controlGroups[1].join(",") === "400,401,402,403",
     "control-group save ignores over-budget Tanks",
   );
-  budgetSelectionState.addToControlGroup(1, [budgetRiflemen[0].id]);
+  budgetSelectionState.addToControlGroup(1, budgetRiflemen.slice(0, 4).map((entity) => entity.id));
   assert(
-    budgetSelectionState.controlGroups[1].join(",") === "400,401,402,403,404",
+    budgetSelectionState.controlGroups[1].join(",") === "400,401,402,403,300,301,302,303",
+    "control-group add fills the remaining four supply slots",
+  );
+  budgetSelectionState.addToControlGroup(1, [budgetRiflemen[4].id]);
+  assert(
+    budgetSelectionState.controlGroups[1].join(",") === "400,401,402,403,300,301,302,303",
     "control-group add ignores overflow without trimming existing legal members",
   );
-  budgetSelectionState.addToControlGroup(1, [budgetCommandCar.id, budgetExtraTank.id]);
+  budgetSelectionState.addToControlGroup(1, [budgetCommandCar.id, budgetTanks[4].id]);
   assert(
-    budgetSelectionState.controlGroups[1].join(",") === "400,401,402,403,404,450",
+    budgetSelectionState.controlGroups[1].join(",") === "400,401,402,403,300,301,302,303,450",
     "control-group add admits a free Command Car without expanding the budget",
   );
   const secondBudgetCommandCar = {
@@ -538,28 +538,28 @@ function buttonByLabel(card, label) {
     oil: 0,
     supplyUsed: 0,
     supplyCap: 80,
-    entities: budgetRiflemen.concat(budgetTanks, budgetExtraTank, budgetCommandCar, secondBudgetCommandCar),
+    entities: budgetRiflemen.concat(budgetTanks, budgetCommandCar, secondBudgetCommandCar),
     events: [],
   });
   budgetSelectionState.setControlGroup(2, budgetTanks.map((entity) => entity.id).concat([budgetCommandCar.id, secondBudgetCommandCar.id]));
   assert(
-    budgetSelectionState.controlGroups[2].join(",") === "400,401,402,403,404,450,451",
+    budgetSelectionState.controlGroups[2].join(",") === "400,401,402,403,450,451",
     "control-group save includes free Command Cars without adding capacity",
   );
   budgetSelectionState.controlGroups[3] = budgetTanks.map((entity) => entity.id).concat(budgetCommandCar.id);
   const recalledLateCar = budgetSelectionState.selectControlGroup(3);
   assert(
-    recalledLateCar.join(",") === "400,401,402,403,404,450",
+    recalledLateCar.join(",") === "400,401,402,403,450",
     "control-group recall preserves legal order and includes a free Command Car",
   );
   assert(
-    budgetSelectionState.controlGroups[3].join(",") === "400,401,402,403,404,450",
+    budgetSelectionState.controlGroups[3].join(",") === "400,401,402,403,450",
     "control-group recall rewrites old over-budget runtime groups to legal admitted order",
   );
-  budgetSelectionState.controlGroups[4] = budgetTanks.map((entity) => entity.id).concat(budgetExtraTank.id);
+  budgetSelectionState.controlGroups[4] = budgetTanks.map((entity) => entity.id);
   const recalledOverBudgetTanks = budgetSelectionState.selectControlGroup(4);
   assert(
-    recalledOverBudgetTanks.join(",") === "400,401,402,403,404",
+    recalledOverBudgetTanks.join(",") === "400,401,402,403",
     "control-group recall filters old over-budget Tank groups before selection",
   );
   assert(
@@ -580,7 +580,7 @@ function buttonByLabel(card, label) {
     },
   };
   guardedControlGroupIssuer.issueCommand(cmd.move(Array.from(budgetSelectionState.selection), 10, 20));
-  guardedControlGroupIssuer.issueCommand(cmd.move(budgetTanks.map((entity) => entity.id).concat(budgetExtraTank.id), 10, 20));
+  guardedControlGroupIssuer.issueCommand(cmd.move(budgetTanks.map((entity) => entity.id), 10, 20));
   assert(controlGroupCommands.length === 1, "legal recalled control-group command is sent through the budget guard");
   assert(controlGroupToasts.length === 1, "over-budget command restored from stale group data is blocked before send");
 
@@ -787,8 +787,8 @@ function buttonByLabel(card, label) {
   );
   budgetSelectionInput._commitBoxSelection({ x0: 0, y0: 204, x1: 120, y1: 236 }, false);
   assert(
-    Array.from(budgetInputState.selection).join(",") === "5300,5301,5302,5303,5304,5400",
-    "drag selection includes a late free Command Car after five Tanks",
+    Array.from(budgetInputState.selection).join(",") === "5300,5301,5302,5303,5400",
+    "drag selection includes a late free Command Car after four Tanks",
   );
   const alliedRightClickCommands = [];
   const rightClickInput = Object.create(Input.prototype);

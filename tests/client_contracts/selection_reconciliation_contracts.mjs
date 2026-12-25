@@ -8,7 +8,7 @@ const state = new GameState({
   map: { width: 4, height: 4, tileSize: 32, terrain: new Array(16).fill(0), resources: [] },
   players: [{ id: 1, name: "A", color: "#ff0000", startTileX: 1, startTileY: 1 }],
 });
-const tanks = Array.from({ length: 5 }, (_, index) => ({
+const tanks = Array.from({ length: 4 }, (_, index) => ({
   id: index + 1,
   owner: 1,
   kind: KIND.TANK,
@@ -50,8 +50,8 @@ state.applySnapshot({
 });
 
 assert(
-  Array.from(state.selection).join(",") === "1,2,3,4,5",
-  "losing a selected Command Car keeps five Tanks within the base command budget",
+  Array.from(state.selection).join(",") === "1,2,3,4",
+  "losing a selected Command Car keeps four Tanks within the base command budget",
 );
 assert(
   commandWithinBudget(state, cmd.move(Array.from(state.selection), 10, 20)).ok,
