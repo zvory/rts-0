@@ -57,8 +57,8 @@ export function emitLights(r, scene, time, W, H, emit) {
 export function emitHeadlights(r, scene, W, H, emit, spot) {
   for (const lamp of scene.lamps) {
     const tank = lamp.kind === "tank",
-      scout = lamp.kind === "scout_car";
-    const dist = tank ? 202 : scout ? 340 : 325;
+      car = lamp.kind === "scout_car" || lamp.kind === "command_car";
+    const dist = tank ? 202 : car ? 340 : 325;
     const from = project(r, lamp);
     const to = project(r, {
       x: lamp.x + Math.cos(lamp.facing) * dist,
@@ -69,8 +69,8 @@ export function emitHeadlights(r, scene, W, H, emit, spot) {
       dx = to.x * 0.5 - x,
       dy = to.y * 0.5 - y;
     const length = Math.sqrt(dx * dx + dy * dy);
-    const power = tank ? 0.79 : scout ? 1.04 : 0.9,
-      spread = tank ? 0.32 : 0.31;
+    const power = tank ? 0.79 : car ? 1.04 : 0.9,
+      spread = tank ? 0.32 : 0.465;
     // Use projected reach so both the cone and bulb shrink with the hull.
     // The blocker search conservatively allows a 10px half-width at the source.
     const width = Math.min(10, Math.max(1, length * 0.05));

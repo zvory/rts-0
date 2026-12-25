@@ -34,6 +34,12 @@ assert.ok(hits[0].every(Number.isFinite));
 assert.ok(hits[0][4] < 0 && hits[0][5] > 0 && hits[0][6] > 0, "shadow has two edges and a penumbra");
 assert.deepEqual(shadows(-1), [], "a body behind a lamp casts no shadow into the beam");
 assert.deepEqual(shadows(1, 7), [], "a lamp does not occlude itself");
+scene.bodies.set(7, { ...soldier, kind: "command_car", y: 108 });
+const [carShadow] = shadows(1);
+assert.ok(carShadow[2] < 70 && carShadow[5] - carShadow[4] > hits[0][5] - hits[0][4],
+  "a Command Car casts a shadow across the length and width of its hull");
+scene.bodies.set(7, soldier);
+
 scene.lamps.push({ id: 1, x: 80, y: 100, facing: 0, kind: "tank" });
 const model = {};
 soldier.receiver = model;
@@ -84,13 +90,21 @@ scene.rockets.length = 0;
 scene.lamps.push({ id: 1, x: 80, y: 100, facing: Math.PI, kind: "tank" });
 const beam = lights().find(([type]) => type === 0);
 assert.ok(beam[5] < 0 && beam[9] === 1, "opposing tanks cast beams toward the left");
-for (const kind of ["tank", "scout_car", "rocket_launcher"]) {
+for (const [kind, reach, power, spread] of [
+  ["tank", 202, 0.79, 0.32],
+  ["scout_car", 340, 1.04, 0.465],
+  ["rocket_launcher", 325, 0.9, 0.465],
+  ["command_car", 340, 1.04, 0.465],
+]) {
   scene.lamps[0].kind = kind;
   let previous;
   for (const zoom of [1, 0.4]) {
     renderer.world.scale.x = zoom;
     const [cone, spill, bulb, ...extra] = lights();
     assert.deepEqual([cone[0], spill[0], bulb[0], ...extra], [0, 1, 3], "one beam, soft spill and bulb");
+    assert.ok(Math.abs(cone[3] - Math.hypot(reach, 9) * zoom / 2) < 1e-6, `${kind} beam reach`);
+    assert.equal(cone[4], power, `${kind} beam power`);
+    assert.equal(cone[7], spread, `${kind} beam spread`);
     assert.ok(spill[4] < cone[4] * 0.2 && spill[3] < cone[3] * 0.1, "spill stays local and dim");
     assert.ok(bulb[3] < spill[3] && bulb[4] > cone[4], "bright core stays inside the spill");
     const sizes = [cone[8], spill[3], bulb[3]];
