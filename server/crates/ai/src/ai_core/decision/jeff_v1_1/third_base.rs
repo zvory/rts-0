@@ -399,6 +399,13 @@ pub(in crate::ai_core::decision) fn tank_behind_rifles(
             );
             continue;
         }
+        // `escwalk` (testing): the Tanks only walk with the Riflemen; once half of them are at
+        // their posts the Tanks take their own posts in the line instead of standing behind it.
+        // Without esctank, 3 Player Map (player 2) and Crossroads (player 2) vs Pressure AI won 8 of
+        // the 9 games the default lost there, while Chokes lost 4.
+        if !super::off("escwalk") {
+            continue;
+        }
         let mut ahead = ESCORT_TANK_POST_TILES;
         let mut post = site;
         while ahead >= 0.0 {
