@@ -83,6 +83,8 @@ pub(super) fn finish(
             .reserved()
             .chain(memory.third_pressure.reserved())
             .chain(memory.jeff_v1_1.tank_raid.units())
+            // `nestclear` (testing): its Tanks attack-move into the nest.
+            .chain(memory.jeff_v1_1.nest_clear.units())
             .chain(memory.jeff_v1_1.front_line.units().filter(|_| line_exempt))
             .chain(memory.jeff_v1_1.home_guard.units())
             .chain(marching)

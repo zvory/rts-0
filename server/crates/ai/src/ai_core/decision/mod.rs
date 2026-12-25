@@ -997,6 +997,7 @@ where
     frontal_exclusions.extend(memory.jeff_v1_1.natclear.units());
     frontal_exclusions.extend(memory.jeff_v1_1.breakout.units());
     frontal_exclusions.extend(memory.jeff_v1_1.counter.units());
+    frontal_exclusions.extend(memory.jeff_v1_1.nest_clear.units());
     frontal_exclusions.extend(memory.jeff_v1_1.front_line.units());
     frontal_exclusions.extend(memory.jeff_v1_1.home_guard.units());
     frontal_exclusions.extend(memory.jeff_v1_1.rovers.units());

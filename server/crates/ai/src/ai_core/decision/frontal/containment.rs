@@ -135,6 +135,7 @@ pub(super) fn issue_expansion_containment_wave(
                 .chain(memory.third_pressure.reserved())
                 .chain(memory.jeff_v1_1.tank_raid.units())
                 .chain(memory.jeff_v1_1.counter.units())
+                .chain(memory.jeff_v1_1.nest_clear.units())
                 .collect();
             let mut tanks = actions::select_ready_combat_units_excluding(
                 &observation.owned,
@@ -196,6 +197,7 @@ pub(super) fn issue_expansion_containment_wave(
             exclusions.extend(memory.third_pressure.reserved());
             exclusions.extend(memory.jeff_v1_1.tank_raid.units());
             exclusions.extend(memory.jeff_v1_1.counter.units());
+            exclusions.extend(memory.jeff_v1_1.nest_clear.units());
             let mut newcomers = actions::select_ready_combat_units_excluding(
                 &observation.owned,
                 &[EntityKind::Tank],

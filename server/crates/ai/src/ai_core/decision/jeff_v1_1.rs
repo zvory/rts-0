@@ -23,6 +23,7 @@ pub(super) mod mass_push;
 pub(super) mod meth_strike;
 pub(super) mod nat_guns;
 pub(super) mod natclear;
+pub(super) mod nest_clear;
 pub(super) mod natsiege;
 pub(super) mod natural;
 pub(super) mod order_keep;
@@ -104,6 +105,7 @@ pub(super) struct V1_1Memory {
     pub(super) later_intel: later_intel::LaterIntelMemory,
     pub(super) pf_hold: pf_hold::PfHoldMemory,
     pub(super) counter: counter::CounterMemory,
+    pub(super) nest_clear: nest_clear::NestClearMemory,
     pub(super) order_keep: order_keep::OrderKeepMemory,
     pub(super) squad_keep: squad_keep::SquadKeepMemory,
     pub(super) at_guns: at_guns::AtGunsMemory,

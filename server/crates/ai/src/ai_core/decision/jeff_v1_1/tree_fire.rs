@@ -396,6 +396,7 @@ pub(in crate::ai_core::decision) fn finish(
         .units()
         .chain(memory.jeff_v1_1.meth_strike.units())
         .chain(memory.jeff_v1_1.counter.units())
+        .chain(memory.jeff_v1_1.nest_clear.units())
         .chain(memory.jeff_v1_1.deny.units())
         .chain(memory.jeff_v1_1.spotters.units())
         .chain(memory.jeff_v1_1.rifle_raid.units())
