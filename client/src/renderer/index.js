@@ -16,6 +16,7 @@ import { presentBattlefield } from "./map_tilt.js";
 import { destroyTeamPaintTextures } from "./rigs/team_paint.js";
 import { drawChargeStreaks } from "./charge_streaks.js";
 import { reconcileShorelineLayer } from "./shoreline.js";
+import { beginWeatherFrame } from "./weather_cycle.js";
 import { reconcileGrassLayer, updateTerrainMaterials } from "./grass.js";
 import { drawTankPointPreview } from "./tank_point_preview.js";
 import { ThrowSwordVisuals } from "./throw_sword_visuals.js";
@@ -34,7 +35,6 @@ import { gfxNoFill, gfxRect, gfxReset, gfxFill, gfxStroke } from "./native_graph
 //   → shot-reveal-shadows → shot-reveals → above-fog-hp-bars
 //   → feedback/miss-toasts → placement-ghost → drag-box
 //
-// Terrain is drawn once into a cached RenderTexture (it never changes mid-match).
 // Snapshot-backed ground decals and classic trenches stamp into persistent textures.
 // Each frame marks pooled graphics by entity ID, then hides unseen objects.
 //
@@ -628,7 +628,7 @@ export class Renderer {
     onGroundDecalsStaged = null,
   } = {}) {
     this._beginRenderFrame();
-    this._night?.beginFrame();
+    beginWeatherFrame(this, state.tick);
     reconcileGrassLayer(this, visualGrassTechnique);
     reconcileShorelineLayer(this, visualShorelineTechnique);
     this._profiler = profiler || null;
@@ -1360,8 +1360,8 @@ export class Renderer {
     this._trenchDecals = null;
     this._visualSamples?.destroy();
     this._visualSamples = null;
-    this._night?.destroy();
-    this._night = null;
+    (this._cycleNight ?? this._night)?.destroy();
+    this._night = this._cycleNight = null;
     this._projectedUnitShadows?.destroy();
     this._projectedUnitShadows = null;
     this._gpuShadowTimer?.destroy?.();

@@ -242,7 +242,9 @@ fn validate_materialized_binding(
     if authored.elevation != materialized.elevation || authored.sun != materialized.sun {
         return Err("Authored and materialized elevation lighting do not match.".to_string());
     }
-    if authored.weather != materialized.weather {
+    if authored.weather != materialized.weather
+        || authored.weather_cycle != materialized.weather_cycle
+    {
         return Err("Authored and materialized weather do not match.".to_string());
     }
     if authored.night != materialized.night
@@ -378,6 +380,7 @@ mod tests {
                 sun: None,
                 night: false,
                 weather: Default::default(),
+                weather_cycle: None,
                 moon_direction: rts_contract::default_moon_direction(),
                 starts,
                 base_sites,
@@ -597,6 +600,7 @@ mod tests {
             sun: None,
             night: false,
             weather: Default::default(),
+            weather_cycle: None,
             moon_direction: rts_contract::default_moon_direction(),
             starts: starts.to_vec(),
             base_sites: starts

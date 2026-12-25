@@ -11,7 +11,8 @@ function present(instance, texture, size, night) {
   }
   instance.strip.frameWidth = instance.strip.frameHeight = size;
   instance.sprite.texture = texture;
-  instance.sprite.tint = night ? 0x9cb7df : 0xffffff;
+  const d = night?.darkness ?? 0;
+  instance.sprite.tint = (Math.round(255 - 99*d) << 16) | (Math.round(255 - 72*d) << 8) | Math.round(255 - 32*d);
   instance.sprite.anchor.set(.5, instance.modelAnchor);
   instance.sprite.scale.set(instance.modelSize / size);
 }

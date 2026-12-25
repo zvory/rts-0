@@ -67,6 +67,7 @@ pub struct Map {
     pub sun: Option<MapSun>,
     pub night: bool,
     pub weather: rts_contract::MapWeather,
+    pub weather_cycle: Option<rts_contract::WeatherCycle>,
     pub moon_direction: u16,
     /// One start tile `(tile_x, tile_y)` per player, in player-index order.
     pub starts: Vec<(u32, u32)>,
@@ -206,6 +207,12 @@ impl Map {
         hash = hash_tiles(hash, b"damage-reduction", &self.damage_reduction_tiles);
         hash = hash_tiles(hash, b"slow-movement", &self.slow_movement_tiles);
         hash = hash_tiles(hash, b"unwalkable", &self.unwalkable_tiles);
+        if let Some(cycle) = self.weather_cycle {
+            hash = fnv_bytes(hash, b"weatherCycle");
+            hash = fnv_bytes(hash, &cycle.day_seconds.to_le_bytes());
+            hash = fnv_bytes(hash, &cycle.night_seconds.to_le_bytes());
+            hash = fnv_bytes(hash, &[cycle.rain_chance_percent]);
+        }
         // Preserve all existing clear-weather checkpoint identities.
         hash = match self.weather {
             rts_contract::MapWeather::Clear => hash,

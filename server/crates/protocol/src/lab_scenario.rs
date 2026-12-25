@@ -18,6 +18,8 @@ pub struct LabMapDraft {
     pub night: bool,
     #[serde(default, skip_serializing_if = "rts_contract::MapWeather::is_clear")]
     pub weather: rts_contract::MapWeather,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub weather_cycle: Option<rts_contract::WeatherCycle>,
     #[serde(
         default = "rts_contract::default_moon_direction",
         skip_serializing_if = "rts_contract::is_default_moon_direction"
@@ -117,6 +119,8 @@ pub struct LabCheckpointScenarioMapData {
     pub night: bool,
     #[serde(default, skip_serializing_if = "rts_contract::MapWeather::is_clear")]
     pub weather: rts_contract::MapWeather,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub weather_cycle: Option<rts_contract::WeatherCycle>,
     #[serde(
         default = "rts_contract::default_moon_direction",
         skip_serializing_if = "rts_contract::is_default_moon_direction"
@@ -213,6 +217,7 @@ mod tests {
             sun: None,
             night: false,
             weather: Default::default(),
+            weather_cycle: None,
             moon_direction: rts_contract::default_moon_direction(),
             starts: vec![LabScenarioTile { x: 4, y: 4 }],
             base_sites: vec![LabScenarioBaseSite {

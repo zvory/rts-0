@@ -79,6 +79,7 @@ void main(){
 const grade = `#version 300 es
 precision highp float;
 uniform highp sampler2D base;
+uniform float darkness;
 uniform highp sampler2D layers;
 uniform float scale;
 in vec2 tex;
@@ -87,7 +88,7 @@ ${composite}
 void main(){
  vec3 raw=texture(base,tex).rgb;
  vec3 light=texture(layers,tex).rgb*scale;
- color=vec4(grade(raw,light,tex),1.);
+ color=vec4(mix(raw,grade(raw,light,tex),darkness),1.);
 }`;
 
 // A vertex fetch samples the light field once per dust mote, with no CPU readback.
@@ -173,13 +174,14 @@ function build(g, clean, destroy) {
     return p;
   }
   const dust = program(dustVS, dustFS),
+    dustScale = g.getUniformLocation(dust, "scale"),
     clock = g.getUniformLocation(dust, "ms"),
     density = g.getUniformLocation(dust, "density");
   g.useProgram(dust);
-  g.uniform1f(g.getUniformLocation(dust, "scale"), scale);
   g.uniform1i(g.getUniformLocation(dust, "layers"), 1);
   const draw = program(vs, fs),
-    finish = program(quad, grade);
+    finish = program(quad, grade),
+    darkness = g.getUniformLocation(finish, "darkness");
   const T = g.TEXTURE_2D;
   function texture() {
     const t = own(g.createTexture(), g.deleteTexture);
@@ -322,9 +324,11 @@ function build(g, clean, destroy) {
       g.activeTexture(g.TEXTURE1);
       g.bindTexture(T, light);
       g.useProgram(finish);
+      g.uniform1f(darkness, state.darkness);
       g.drawArrays(g.TRIANGLES, 0, 3);
       g.enable(g.BLEND);
       g.useProgram(dust);
+      g.uniform1f(dustScale, scale * state.darkness);
       g.uniform1f(clock, time);
       g.uniform1f(density, w / width);
       g.drawArrays(g.POINTS, 0, 300);

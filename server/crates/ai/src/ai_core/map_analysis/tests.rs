@@ -92,6 +92,7 @@ fn start_payload_for_terrain(
             sun: None,
             night: false,
             weather: Default::default(),
+            weather_cycle: None,
             moon_direction: rts_contract::default_moon_direction(),
             terrain,
             resources: Vec::new(),
@@ -670,6 +671,7 @@ fn resource_mappings_prefer_reachable_components_over_cross_wall_distance() {
             sun: None,
             night: false,
             weather: Default::default(),
+            weather_cycle: None,
             moon_direction: rts_contract::default_moon_direction(),
             terrain,
             resources: vec![
@@ -765,6 +767,7 @@ fn analysis_key_tracks_static_map_start_and_resource_identity() {
             sun: None,
             night: false,
             weather: Default::default(),
+            weather_cycle: None,
             moon_direction: rts_contract::default_moon_direction(),
             resources: Vec::new(),
             doodads: Vec::new(),

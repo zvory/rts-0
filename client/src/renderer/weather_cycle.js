@@ -1,0 +1,37 @@
+import { TICK_HZ } from "../config.js";
+
+// Stable per block even when a replay jumps directly into a shower.
+function sample(seed, block) {
+  let x = (seed + Math.imul(block + 1, 0x9e3779b9)) >>> 0;
+  x = Math.imul(x ^ (x >>> 16), 0x7feb352d);
+  x = Math.imul(x ^ (x >>> 15), 0x846ca68b);
+  return ((x ^ (x >>> 16)) >>> 0) / 4294967296;
+}
+
+export function weatherAtTick(cycle, tick) {
+  const seconds = Math.max(0, tick || 0) / TICK_HZ;
+  const { daySeconds, nightSeconds, rainChancePercent, rainSeed = 0 } = cycle;
+  const phase = seconds % (daySeconds + nightSeconds || 1) - daySeconds;
+  const fade = Math.min(10, nightSeconds / 2);
+  const darkness = fade ? Math.max(0, Math.min(1, phase / fade, (nightSeconds - phase) / fade)) : 0;
+  const block = Math.floor(seconds / 600);
+  const roll = sample(rainSeed, block);
+  const chance = rainChancePercent / 100;
+  // Conditional on a successful roll, the remaining fraction is uniform.
+  const start = roll < chance ? Math.floor(541 * (roll / chance)) : Infinity;
+  const elapsed = seconds % 600 - start;
+  return { darkness, raining: elapsed >= 0 && elapsed < 60 };
+}
+
+export function beginWeatherFrame(renderer, tick) {
+  const map = renderer._map;
+  if (map?.weatherCycle) {
+    const { darkness, raining } = weatherAtTick(map.weatherCycle, tick);
+    map.darkness = darkness;
+    map.raining = raining;
+    renderer._night = darkness > 0 ? renderer._cycleNight : null;
+    renderer._cycleNight?.setDarkness(darkness);
+    renderer._rain?.setWeather(raining, darkness);
+  }
+  renderer._night?.beginFrame();
+}

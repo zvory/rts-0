@@ -75,7 +75,7 @@ const shader = { uniforms: {}, vertexShader: "#include <project_vertex>", fragme
 batch.material.onBeforeCompile(shader, direct.gpu);
 assert.match(shader.fragmentShader, /greaterThanEqual\(gl_FragCoord.xy, tileBounds.zw\)/);
 assert.match(shader.fragmentShader, /lessThan\(gl_FragCoord.xy, tileBounds.xy\)/);
-assert.match(shader.fragmentShader, /if \(!modelNight\) gl_FragColor/);
+assert.match(shader.fragmentShader, /mix\(1.26, 1\., modelDarkness\)/);
 for (const night of [false, true, false]) {
   owner._map = { night };
   direct.draw(group, views);

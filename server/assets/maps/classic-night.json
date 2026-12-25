@@ -5,6 +5,7 @@
   "name": "Classic (Night)",
   "description": "Classic under moonlight",
   "night": true,
+  "weatherCycle": { "daySeconds": 540, "nightSeconds": 60, "rainChancePercent": 100 },
   "_design": "Flat map locations: startLocations choose player starts; every baseSites entry defines its own steel and oil patch counts.",
   "startLocations": [
     {

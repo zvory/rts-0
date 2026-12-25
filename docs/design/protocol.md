@@ -630,6 +630,7 @@ Sent when a live match begins and when replay playback is rebuilt, including aft
     // (0=north/-Y, 90=east); elevation is degrees above the horizon; warmth is 0-100.
     sun?: { azimuthDegrees: u16, elevationDegrees: u8, warmth: u8 },
     weather?: "clear" | "rain" | "storm", // defaults to clear
+    weatherCycle?: { daySeconds: u16, nightSeconds: u16, rainChancePercent: u8, rainSeed: u32 },
     night?: bool,         // defaults to false
     moonDirection?: u16,  // compass degrees from north, clockwise, 0–359, default 315
     // All neutral resource nodes (static, never move). Sent so the client can
@@ -1710,6 +1711,7 @@ POST /api/map-handoffs
     elevation: u8[],
     sun?: { azimuthDegrees: u16, elevationDegrees: u8, warmth: u8 },
     weather?: "clear" | "rain" | "storm", // defaults to clear
+    weatherCycle?: { daySeconds: u16, nightSeconds: u16, rainChancePercent: u8 },
     night?: bool,         // defaults to false
     moonDirection?: u16,  // compass degrees from north, clockwise, 0–359, default 315
     starts: LabMapTile[],
@@ -1739,6 +1741,14 @@ atmosphere and directional unit shadows. The optional top-level fields `"night":
 The optional authored `weather` uses the same values as the map draft and start payload.
 It is independent of night and affects presentation only. Omitted and explicit `clear`
 share the legacy materialized hash. Rain and storm are distinct checkpoint identities.
+
+Authored maps, Lab drafts and checkpoint map data may include `weatherCycle`. Both
+durations are whole seconds. A zero night duration skips night. The rain chance
+is an integer from 0 to 100 per ten-minute block. The three settings contribute
+to the materialized map hash when present. Start payloads add a stable
+match-derived `rainSeed` for presentation. The editor strips that seed on import.
+Fixed night, rain and storm presets take precedence over the entire schedule.
+See [Weather](client-rendering.md#weather) for timing.
 Moon direction must be an integer from 0 to 359 degrees clockwise from map north and defaults to
 315 (northwest). The editor can preserve a moon direction while a map is set to daytime. These
 fields round-trip through Lab drafts and checkpoints, participate in map identity, and must match

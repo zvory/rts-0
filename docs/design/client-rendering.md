@@ -437,7 +437,18 @@ only and never move the simulation entity or the selection anchor.
 
 ### Weather
 
-The map editor offers Clear, Rain and Storm independently of Day and Night. Clear
+An optional `weatherCycle` runs from the authoritative match tick, including after
+a pause or replay seek. Classic sets 540 seconds of day and 60 seconds of night.
+The first and last ten seconds of night fade the landscape and model lighting,
+leaving forty seconds at full darkness. Shorter nights split the available time
+between fades. The terrain keeps its baked daytime relief. Each ten-minute block
+independently rolls the authored chance of one 60-second shower. Its start is
+uniform over whole seconds 0 through 540, using the shared rain seed and block
+index. Classic sets the chance to 100 percent. Rain may overlap night.
+
+The map editor preserves the schedule and offers Clear, Rain and Storm
+independently of Day and Night. Fixed night or wet presets override the schedule,
+so Classic (Night) remains dry and moonlit. Clear without a schedule
 skips the weather mesh and keeps the existing grass and water shaders. Rain falls
 vertically with still grass. Storm adds a second layer of drops and uses the same
 traveling gust for grass bending, blade highlights and drop direction. The worker

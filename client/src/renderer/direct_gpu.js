@@ -40,7 +40,7 @@ function install(batch, T, uniforms) {
     ` + shader.vertexShader.replace("#include <project_vertex>", project);
     // Clip protruding weapons and off-axis poses at the tile edge. Adjacent
     // frames share a depth buffer and must never receive another pose's pixels.
-    shader.fragmentShader = "uniform bool modelNight;\nflat in highp vec4 tileBounds;\n" + shader.fragmentShader.replace(
+    shader.fragmentShader = "uniform float modelDarkness;\nflat in highp vec4 tileBounds;\n" + shader.fragmentShader.replace(
       "#include <clipping_planes_fragment>", `
         #include <clipping_planes_fragment>
         if (any(lessThan(gl_FragCoord.xy, tileBounds.xy)) ||
@@ -49,7 +49,7 @@ function install(batch, T, uniforms) {
     // Apply contrast in display space, after material and trench shading.
     shader.fragmentShader = shader.fragmentShader.replace("#include <dithering_fragment>", `
       #include <dithering_fragment>
-      if (!modelNight) gl_FragColor.rgb = clamp((gl_FragColor.rgb - 0.38) * 1.26 + 0.38, 0.0, 1.0);
+      gl_FragColor.rgb = clamp((gl_FragColor.rgb - 0.38) * mix(1.26, 1., modelDarkness) + 0.38, 0.0, 1.0);
     `);
     if (material.isMeshStandardMaterial) {
       shader.vertexShader = `
@@ -72,7 +72,7 @@ function install(batch, T, uniforms) {
           if (modelHeadlight.w > 0.) {
             float facingBeam = smoothstep(.08, .95, dot(normal, modelHeadlight.xyz));
             gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(1., .89, .73),
-              .33 * facingBeam * min(1., modelHeadlight.w));
+              .33 * modelDarkness * facingBeam * min(1., modelHeadlight.w));
           }
         `);
     }
@@ -154,6 +154,7 @@ export class DirectGpu {
       set(material, gpu.getRenderTarget() === this.target ? !cw : cw);
     this.uniforms = {
       modelNight: { value: false },
+      modelDarkness: { value: 0 },
       scorchMap: { value: scorchTexture(T) },
       directSheet: { value: new T.Vector2() },
       headlightMap: { value: null },
@@ -196,7 +197,8 @@ export class DirectGpu {
       gl.bindVertexArray(null);
       if (!this.gpu) this.init(gl, group.T);
       const { gpu, target, uniforms } = this;
-      uniforms.modelNight.value = this.owner._map?.night === true;
+      uniforms.modelDarkness.value = this.owner._map?.darkness ?? Number(this.owner._map?.night === true);
+      uniforms.modelNight.value = uniforms.modelDarkness.value > 0;
       uniforms.directSheet.value.set(2 / width, 2 / height);
       this.prepareHeadlights(group, page);
       gpu.resetState();

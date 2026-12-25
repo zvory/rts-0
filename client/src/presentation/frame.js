@@ -191,7 +191,7 @@ export class PresentationFrameAssembler {
         feedbackOwnerIds: feedback.feedbackOwnerIds,
         issueAsOwnerId: feedback.issueAsOwnerId,
         showUnitRangesEnabled: feedback.showUnitRangesEnabled,
-        ...(this._staticMap.weather !== "clear" && Number.isFinite(weatherCursor?.x) && Number.isFinite(weatherCursor?.y)
+        ...((this._staticMap.weather !== "clear" || this._staticMap.weatherCycle?.rainChancePercent) && Number.isFinite(weatherCursor?.x) && Number.isFinite(weatherCursor?.y)
           ? { weatherCursor: { x: weatherCursor.x, y: weatherCursor.y } } : {}),
         hoverUnitId: feedback.hoverUnitId ?? null,
         showHealthBarsAlwaysEnabled: feedback.showHealthBarsAlwaysEnabled,
@@ -314,6 +314,7 @@ export class PresentationFrameAssembler {
       terrain,
       elevation,
       sun: normalizeMapSun(map?.sun),
+      weatherCycle: map?.weatherCycle ? Object.freeze({ ...map.weatherCycle }) : undefined,
       weather: map?.weather ?? "clear",
       night: map?.night === true,
       moonDirection: Number.isInteger(map?.moonDirection) && map.moonDirection >= 0 && map.moonDirection <= 359

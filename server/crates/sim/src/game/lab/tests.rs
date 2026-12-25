@@ -101,6 +101,7 @@ fn map_draft() -> LabMapDraft {
         sun: None,
         night: false,
         weather: Default::default(),
+        weather_cycle: None,
         moon_direction: rts_contract::default_moon_direction(),
         starts: vec![LabMapTile { x: 12, y: 12 }, LabMapTile { x: 51, y: 51 }],
         base_sites: vec![LabBaseSite {
@@ -394,6 +395,7 @@ fn terrain_only_lab_map_draft_restarts_a_fresh_test() {
         sun: None,
         night: false,
         weather: Default::default(),
+        weather_cycle: None,
         moon_direction: rts_contract::default_moon_direction(),
         starts: game
             .state

@@ -122,3 +122,34 @@ fn materialized_hash_preserves_flat_legacy_identity_and_tracks_relief() {
         "uniform nonzero elevation affects sight and must participate in map identity"
     );
 }
+
+#[test]
+fn classic_weather_cycle_reaches_match_start_and_changes_map_identity() {
+    let mut map = Map::load("Classic", 2, 42).unwrap();
+    let cycle = map.weather_cycle.take().unwrap();
+    let fixed = map.materialized_hash();
+    map.weather_cycle = Some(cycle);
+    assert_ne!(fixed, map.materialized_hash());
+    let players = [1, 2].map(|id| crate::game::PlayerInit {
+        id,
+        team_id: id,
+        faction_id: "kriegsia".to_string(),
+        name: format!("Player {id}"),
+        color: "#fff".to_string(),
+        is_ai: false,
+    });
+    let game = crate::game::Game::new_with_random_ai_profiles_and_map(&players, 42, map);
+    let start = game.start_payload();
+    let wire = serde_json::to_value(&start.map).unwrap();
+    assert_eq!(wire["weatherCycle"]["daySeconds"], 540);
+    assert_eq!(wire["weatherCycle"]["nightSeconds"], 60);
+    assert_eq!(wire["weatherCycle"]["rainChancePercent"], 100);
+    assert!(wire["weatherCycle"]["rainSeed"].is_u64());
+    assert_eq!(
+        serde_json::from_value::<rts_contract::MapInfo>(wire).unwrap(),
+        start.map
+    );
+    let mut invalid = serde_json::to_value(cycle).unwrap();
+    invalid["rainChancePercent"] = serde_json::json!(101);
+    assert!(serde_json::from_value::<rts_contract::WeatherCycle>(invalid).is_err());
+}

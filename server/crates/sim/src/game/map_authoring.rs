@@ -239,6 +239,7 @@ fn map_from_materialized(map: AuthoredMapData) -> Map {
         sun: map.sun,
         night: map.night,
         weather: map.weather,
+        weather_cycle: map.weather_cycle,
         moon_direction: map.moon_direction,
         starts: map.starts,
         base_sites: map.base_sites,

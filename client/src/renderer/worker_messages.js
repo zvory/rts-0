@@ -65,6 +65,7 @@ export function createMapGenerationMessage(staticMap) {
       sun: clonePlain(staticMap.sun),
       night: staticMap.night,
       weather: staticMap.weather,
+      weatherCycle: staticMap.weatherCycle ? { ...staticMap.weatherCycle } : undefined,
       moonDirection: staticMap.moonDirection,
       resourceSites: clonePlain(staticMap.resourceSites || []),
       doodads: clonePlain(staticMap.doodads || []),

@@ -10,6 +10,7 @@ const WIND_SIZE = 128;
 
 function fragment(terrainLighting, night, weather) {
   const storm = weather === "storm";
+  const cycle = weather === "cycle";
   const wet = storm || weather === "rain";
   return `#version 300 es
 precision highp float;
@@ -18,6 +19,7 @@ out vec4 finalColor;
 uniform float uTime;
 uniform vec4 uBlast;
 uniform vec3 uTint;
+${cycle ? "uniform float uRaining;" : ""}
 uniform sampler2D uGrassPoses;
 uniform sampler2D uTurf;
 uniform float uZoom;
@@ -35,7 +37,7 @@ void main(){
  float phase=(dot(p,vec2(.014,.008))-uTime*1.35+field.r*2.)*(8./6.28318530718);
  ${storm ? `float front=gustAt(p,uTime);
  float sway=2.-abs(mod(phase+2.,8.)-4.);
- phase=mix(.25+sway*.36,1.87+sway*.055,front);` : wet ? "phase=0.;" : ""}
+ phase=mix(.25+sway*.36,1.87+sway*.055,front);` : cycle ? "phase*=1.-uRaining;" : wet ? "phase=0.;" : ""}
  // Fold mirrored poses onto the same left-to-right range before blending.
  // Choosing the shortest arc can flip direction abruptly near the blast center.
  if(uBlast.w>0.){
@@ -60,7 +62,7 @@ void main(){
  ${night && !wet ? `float gust=dot(p,vec2(.015,.007))-uTime*1.32+field.r*2.;
  float shine=smoothstep(.67,1.,sin(gust+.7*noise(p/34.)));
  float tip=smoothstep(.37,.55,color.g);` : ""}
- color=mix(color,grassAtmosphere(p,color,${wet ? "0." : "1."}),1.-smoothing*.16);
+ color=mix(color,grassAtmosphere(p,color,${cycle ? "1.-uRaining" : wet ? "0." : "1."}),1.-smoothing*.16);
  ${storm ? "color*=1.+front*.145;" : ""}
  ${night && !wet ? "color+=vec3(.06,.19,.28)*shine*tip*(.32+.68*noise(p/65.));" : ""}
  ${terrainLighting ? "color*=texture(uTerrainLight,p/uMapWorldSize).rgb*(255./128.);" : ""}

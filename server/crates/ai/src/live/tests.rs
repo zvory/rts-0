@@ -25,6 +25,7 @@ pub(super) fn cache_test_start_payload() -> StartPayload {
             sun: None,
             night: false,
             weather: Default::default(),
+            weather_cycle: None,
             moon_direction: rts_contract::default_moon_direction(),
             resources: vec![ResourceNode {
                 golden: false,

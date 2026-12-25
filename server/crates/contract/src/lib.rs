@@ -290,6 +290,32 @@ pub struct RoomTimeState {
     pub seek: Option<RoomTimeSeekState>,
 }
 
+/// Cosmetic schedule. Zero night seconds allows rain-only maps.
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct WeatherCycle {
+    pub day_seconds: u16,
+    pub night_seconds: u16,
+    #[serde(deserialize_with = "rain_percent")]
+    pub rain_chance_percent: u8,
+}
+
+fn rain_percent<'de, D: serde::Deserializer<'de>>(d: D) -> Result<u8, D::Error> {
+    let value = u8::deserialize(d)?;
+    if value > 100 {
+        return Err(serde::de::Error::custom("rainChancePercent exceeds 100"));
+    }
+    Ok(value)
+}
+
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct MatchWeatherCycle {
+    #[serde(flatten)]
+    pub schedule: WeatherCycle,
+    pub rain_seed: u32,
+}
+
 /// Cosmetic map weather, independent of lighting and simulation.
 #[derive(Debug, Default, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
@@ -329,6 +355,8 @@ pub struct MapInfo {
     pub night: bool,
     #[serde(default, skip_serializing_if = "MapWeather::is_clear")]
     pub weather: MapWeather,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub weather_cycle: Option<MatchWeatherCycle>,
     #[serde(
         default = "default_moon_direction",
         skip_serializing_if = "is_default_moon_direction"
