@@ -165,6 +165,22 @@ fn manual_mortar_fire_lands_exactly_on_a_fogged_point() {
         points_nearly_equal(launch_targets[0], target_pos),
         "manual mortar fire should preserve the clicked point even in fog"
     );
+
+    for _ in 0..config::MORTAR_MANUAL_SHELL_DELAY_TICKS {
+        game.tick();
+    }
+    let owner = game.snapshot_for(1);
+    let target_index = 8 * game.state.map.width as usize + 20;
+    assert_eq!(owner.visible_tiles[target_index], 0);
+    assert_eq!(owner.explored_tiles[target_index], 0);
+    let delta = owner.ground_decal_delta.expect("crater on the impact tick");
+    assert_eq!(delta.decals.len(), 1);
+    let crater = &delta.decals[0];
+    assert_eq!(crater.decal_class, "mortarBlast");
+    assert!(points_nearly_equal((crater.x, crater.y), target_pos));
+    assert!(!game.state.fog.is_visible_world(1, crater.x, crater.y));
+    assert_eq!(game.snapshot_for(2).ground_decal_revision, 0);
+    assert_eq!(game.ground_decals_for_player(1, 0).1, delta.decals);
 }
 
 #[test]

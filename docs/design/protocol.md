@@ -842,10 +842,11 @@ expose all active player rows. Each row carries that owner's completed research 
 observer views do not depend on the single-recipient top-level `upgrades` field.
 
 Durable death, mortar-impact, and artillery-impact decals live in an authoritative append-only
-store with compact typed rows and a derived spatial discovery index. A mark becomes known to a
-player only when its point or blast footprint is physically visible in that player's current team
-fog; firing ownership and transient event delivery do not by themselves reveal an impact hidden
-in fog. `groundDecalRevision` is the latest discovery revision for the projected player union (or
+store with compact typed rows and a derived spatial discovery index. The firing player learns
+the anonymous crater immediately when their mortar shell, rocket, or artillery shell lands.
+Other players learn the mark when the point or blast footprint intersects their current team
+vision. Death marks always use physical discovery. Learning a crater leaves tile visibility and
+exploration as they were. `groundDecalRevision` is the latest discovery revision for the projected player union (or
 the global cursor for omniscient views). Ordinary snapshots also repeat a bounded
 `groundDecalDelta` covering every entitled row in `(afterRevision, groundDecalRevision]`, where the
 rolling cursor spans at most 64 global creation/discovery revisions. The server builds that tail

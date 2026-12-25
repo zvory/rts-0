@@ -37,7 +37,7 @@ fn store_keeps_marks_beyond_the_old_beta_cap() {
     let mut store = GroundDecalStore::new();
     let map = one_player_game().state.map;
     for _ in 0..4_097 {
-        assert!(store.create_mortar_impact(&map, 32.0, 32.0).is_some());
+        assert!(store.create_mortar_impact(&map, 0, 32.0, 32.0).is_some());
     }
     assert_eq!(store.decals.first().map(|decal| decal.id), Some(1));
     assert_eq!(store.decals.last().map(|decal| decal.id), Some(4_097));
@@ -49,10 +49,17 @@ fn stored_mark_has_no_heap_owned_vocabulary() {
 }
 
 #[test]
-fn hidden_mark_is_sent_only_after_first_physical_discovery() {
+fn hidden_impact_is_known_to_its_shooter_until_others_gain_vision() {
     let mut store = GroundDecalStore::new();
     let map = one_player_game().state.map;
-    store.create_mortar_impact(&map, 48.0, 48.0).unwrap();
+    store.create_mortar_impact(&map, 1, 48.0, 48.0).unwrap();
+    let (firing_revision, decals, trails) = store.views_for_players_after(&[1], 0);
+    assert_eq!(decals.len(), 1);
+    assert!(trails.is_empty());
+    assert_eq!(
+        store.recent_views_for_players(&[1], 64),
+        (firing_revision, 0, decals, Vec::new())
+    );
 
     store.begin_tick(1_000_000);
     store.refresh_memory_for_player(2, &fog_with_visible_tile(2, None), &map);
@@ -65,6 +72,8 @@ fn hidden_mark_is_sent_only_after_first_physical_discovery() {
         (0, 0, Vec::new(), Vec::new())
     );
 
+    store.refresh_memory_for_player(1, &fog_with_visible_tile(1, Some(5)), &map);
+    assert_eq!(store.revision_for_players(&[1]), firing_revision);
     store.refresh_memory_for_player(2, &fog_with_visible_tile(2, Some(5)), &map);
     let (revision, decals, trails) = store.views_for_players_after(&[2], 0);
     assert!(revision > 0);
@@ -103,12 +112,12 @@ fn current_tick_delta_cursor_skips_hidden_global_revision_gaps() {
     let discover = |store: &mut GroundDecalStore, player| {
         store.refresh_memory_for_player(player, &fog_with_visible_tile(player, Some(5)), &map);
     };
-    store.create_mortar_impact(&map, 48.0, 48.0).unwrap();
+    store.create_mortar_impact(&map, 0, 48.0, 48.0).unwrap();
     discover(&mut store, 1);
     let previous = store.revision;
     store.begin_tick(1);
     discover(&mut store, 2);
-    store.create_mortar_impact(&map, 48.0, 48.0).unwrap();
+    store.create_mortar_impact(&map, 0, 48.0, 48.0).unwrap();
     discover(&mut store, 2);
     assert_eq!(
         store.recent_views_for_players(&[1], 64),
@@ -217,7 +226,7 @@ fn diagonal_motion_does_not_settle_at_the_checkpoint_quantum() {
 fn player_delta_is_fog_safe_while_full_world_gets_created_marks() {
     let mut store = GroundDecalStore::new();
     let map = one_player_game().state.map;
-    store.create_artillery_impact(&map, 48.0, 48.0).unwrap();
+    store.create_artillery_impact(&map, 0, 48.0, 48.0).unwrap();
     store.refresh_memory_for_player(1, &fog_with_visible_tile(1, Some(5)), &map);
     store.refresh_memory_for_player(2, &fog_with_visible_tile(2, None), &map);
 
@@ -238,7 +247,7 @@ fn recent_player_delta_is_revision_bounded_and_complete_after_its_cursor() {
     let map = one_player_game().state.map;
     for offset in 0..70 {
         store
-            .create_mortar_impact(&map, 48.0 + offset as f32 * 0.01, 48.0)
+            .create_mortar_impact(&map, 0, 48.0 + offset as f32 * 0.01, 48.0)
             .unwrap();
     }
     store.refresh_memory_for_player(1, &fog_with_visible_tile(1, Some(5)), &map);
@@ -318,7 +327,7 @@ fn checkpoint_restore_rebuilds_spatial_discovery_index() {
     let mut game = one_player_game();
     game.state
         .ground_decals
-        .create_mortar_impact(&game.state.map, 48.0, 48.0)
+        .create_mortar_impact(&game.state.map, 0, 48.0, 48.0)
         .unwrap();
     let payload = game.checkpoint_payload_text_for_test().unwrap();
     let mut restored = Game::restore_checkpoint_payload_text_for_test(
@@ -461,7 +470,7 @@ fn checkpoint_rejects_noncanonical_blast_radius() {
     let mut game = one_player_game();
     game.state
         .ground_decals
-        .create_mortar_impact(&game.state.map, 48.0, 48.0)
+        .create_mortar_impact(&game.state.map, 0, 48.0, 48.0)
         .unwrap();
     let payload = game.checkpoint_payload_text_for_test().unwrap();
     let mut value: serde_json::Value = serde_json::from_str(&payload).unwrap();
@@ -483,7 +492,7 @@ fn checkpoint_rejects_noncanonical_revision_gaps() {
     let mut game = one_player_game();
     game.state
         .ground_decals
-        .create_mortar_impact(&game.state.map, 48.0, 48.0)
+        .create_mortar_impact(&game.state.map, 0, 48.0, 48.0)
         .unwrap();
     let payload = game.checkpoint_payload_text_for_test().unwrap();
     let mut value: serde_json::Value = serde_json::from_str(&payload).unwrap();
@@ -502,12 +511,12 @@ fn edge_blasts_keep_checkpoint_state_canonical() {
     let mut game = one_player_game();
     game.state
         .ground_decals
-        .create_mortar_impact(&game.state.map, -16.0, 48.0)
+        .create_mortar_impact(&game.state.map, 0, -16.0, 48.0)
         .unwrap();
     assert!(
         game.state
             .ground_decals
-            .create_mortar_impact(&game.state.map, -200.0, 48.0)
+            .create_mortar_impact(&game.state.map, 0, -200.0, 48.0)
             .is_none(),
         "a fully off-map blast has no visible mark to retain"
     );
@@ -534,8 +543,8 @@ fn incremental_discovery_matches_direct_visibility_in_id_order() {
         store.begin_tick(step);
         let x = ((step * 73) % 128) as f32;
         let y = ((step * 41) % 128) as f32;
-        store.create_mortar_impact(&map, x - 4.0, y).unwrap();
-        store.create_artillery_impact(&map, y, x).unwrap();
+        store.create_mortar_impact(&map, 0, x - 4.0, y).unwrap();
+        store.create_artillery_impact(&map, 0, y, x).unwrap();
         store
             .create_death(EntityKind::Tank, x, y, 1, None, None)
             .unwrap();

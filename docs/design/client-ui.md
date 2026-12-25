@@ -2503,7 +2503,8 @@ between terrain and trenches):
   collision or expiry timer.
 - Mortar impacts stamp a compact, air-burst-style starburst with a small dark center; artillery
   impacts stamp a larger starburst scaled to their authoritative impact radius. Both are neutral
-  earth/charcoal marks, with no source owner or hidden-source recovery.
+  earth/charcoal marks, with no source owner or hidden-source recovery. A crater learned by
+  firing into fog is drawn on the ground under the existing fog shading.
 - Moving or pivoting tanks leave paired tread marks. Every currently visible tank paints precise
   client-local marks from ordinary fog-filtered entity poses, while the server retains a coarsely
   quantized and hard-capped historical approximation for refreshes and later discovery. Historical
