@@ -720,6 +720,12 @@ overview fitting retain their orthographic policy, so map edges may be visible. 
 
 ## 3. Renderer-neutral selection
 
+The visible unit selection ring is a ground-layer overlay. Infantry use a dotted
+ring centered on their rendered ground anchor. The mortar's dashed ring follows
+the center and heading of its carriage footprint. Other vehicles retain their
+existing ring dimensions with a thin dashed outline. Active and queued move-order
+connectors use dashes. These overlays are independent of the selection proxies below.
+
 Selection is an app-side sibling of the presentation frame and is never sent to a backend:
 
 ```text

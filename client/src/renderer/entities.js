@@ -7,7 +7,8 @@ import { rigContainerScale } from "./rigs/animation.js";
 import { frameStripFrameIndex, frameStripSpriteOffset, frameStripWorldScale } from './rigs/frame_strip_runtime.js';
 import { infantryGroundAnchor, infantryTrenchFrameTuning, isDirectionalInfantryStrip } from './rigs/infantry_ground_alignment.js';
 import { createDaoCorona } from "./dao_corona.js";
-import { gfxNoFill, gfxEllipse, gfxPoly, gfxRect, gfxReset, gfxFill, gfxStroke } from "./native_graphics.js";
+import { MORTAR_VISUAL_SCALE } from "./mortar_geometry.js";
+import { gfxNoFill, gfxEllipse, gfxPoly, gfxRect, gfxReset, gfxFill, gfxStroke, gfxStrokePaths } from "./native_graphics.js";
 import {
   carriedItemMask,
   COLORS,
@@ -24,7 +25,7 @@ import {
   ANTI_TANK_GUN_FIELD_OF_FIRE_RAD,
   isProducerBuilding,
 } from "../config.js";
-import { isDiscipleKind, KIND, SETUP, STATE, isBuilding, isResource } from "../protocol.js";
+import { isDiscipleKind, KIND, SETUP, STATE, isBuilding, isResource, isUnit } from "../protocol.js";
 import { buildingProgressStatus } from "./entity_state.js";
 import {
   DEPLOYED_WEAPON_ANIM_MS,
@@ -182,28 +183,12 @@ export function _drawSelectionAndHp(e, selection, state, ownerColor = null) {
   const progressStatus = buildingProgressStatus(e);
 
   if (selected) {
-    const g = this._slot("selectionRings", e.id);
-    const ring = this._ringRadius(e);
-    // Keep the ground-projection offset screen-aligned while rotating the
-    // directional footprint itself around its center.
-    g.position.set(e.x, e.y + ring.cy);
-    // Directional footprints track the body beneath them. Infantry keeps its
-    // ground-projected oval screen-aligned so its facing does not make the
-    // marker wobble around a nearly circular silhouette.
-    g.rotation = usesVehicleSelectionBody(e.kind) && Number.isFinite(e.facing)
-      ? e.facing
-      : 0;
     let color;
     if (ownOwner(state, e.owner)) color = COLORS.selectOwn;
     else if (allyOwner(state, e.owner)) color = COLORS.selectAlly;
     else if (neutralOwner(state, e.owner)) color = COLORS.selectNeutral;
     else color = COLORS.selectEnemy;
-    // Subtle halo + crisp ring. The layer sits below units, so the selected
-    // silhouette stays readable while the colored outline remains distinct.
-    gfxStroke(g, 4, color, 0.16);
-    gfxEllipse(g, 0, 0, ring.rx, ring.ry);
-    gfxStroke(g, 1.5, color, 0.78);
-    gfxEllipse(g, 0, 0, ring.rx, ring.ry);
+    drawSelectionRing(this, e, color);
   }
 
   const showHp = !!progressStatus || (hasHealth && (damaged || selected || alwaysShow));
@@ -212,6 +197,62 @@ export function _drawSelectionAndHp(e, selection, state, ownerColor = null) {
     this._hpBar(g, e, progressStatus, ownerColor, showHp, e.factionId);
     drawCarriedItemRosette(this, e);
   }
+}
+
+function drawSelectionRing(renderer, entity, color) {
+  const { x, y, rx, ry, rotation, dotted } = selectionRing(renderer, entity);
+  const dashed = isUnit(entity.kind);
+  const key = `${rx}|${ry}|${color}|${dashed}|${dotted}`;
+  const g = renderer._staticSlot("selectionRings", entity.id, key);
+  g.position.set(x, y);
+  g.rotation = rotation;
+  if (!g.rtsStaticRedraw) return;
+
+  if (dashed) {
+    const count = dotted ? 12 : Math.max(12, Math.round(Math.PI * (rx + ry) / 8));
+    const step = Math.PI * 2 / count;
+    const fraction = dotted ? 0.24 : 0.55;
+    const paths = [];
+    for (let i = 0; i < count; i += 1) {
+      const points = [];
+      for (let j = 0; j <= 2; j += 1) {
+        const angle = step * (i + fraction * (j / 2 - 0.5));
+        points.push([rx * Math.cos(angle), ry * Math.sin(angle)]);
+      }
+      paths.push(points);
+    }
+    gfxStrokePaths(g, paths, 1.1, color, 0.85);
+  } else {
+    gfxStroke(g, 4, color, 0.16);
+    gfxEllipse(g, 0, 0, rx, ry);
+    gfxStroke(g, 1.5, color, 0.78);
+    gfxEllipse(g, 0, 0, rx, ry);
+  }
+  g.rtsStaticRenderKey = key;
+}
+
+function selectionRing(renderer, entity) {
+  const { kind, x, y } = entity;
+  const facing = Number.isFinite(entity.facing) ? entity.facing : 0;
+  const context = renderer._unitRenderContexts?.get(entity.id);
+  if (kind === KIND.MORTAR_TEAM) {
+    const rotation = context?.carriageVisualFacing ?? facing;
+    const scale = context?.visualScale ?? MORTAR_VISUAL_SCALE;
+    // The center of the wheel and trail footprint lies aft of the bore origin.
+    const offset = -7 * scale;
+    return { x: x + Math.cos(rotation) * offset, y: y + Math.sin(rotation) * offset,
+      rx: 14 * scale, ry: 10 * scale, rotation, dotted: false };
+  }
+  if (kind === KIND.WORKER || kind === KIND.RIFLEMAN || kind === KIND.BINOCULARS ||
+      kind === KIND.PANZERFAUST || kind === KIND.MACHINE_GUNNER || isDiscipleKind(kind)) {
+    const instance = renderedBoundedFrameStrip(renderer, entity);
+    const anchor = instance?.groundAnchor ?? infantryGroundAnchor(entity, context, instance?.strip);
+    const radius = Math.max(6, (entityBodyRadius(entity) || 9) * 0.68);
+    return { ...anchor, rx: radius, ry: radius * 0.8, rotation: 0, dotted: true };
+  }
+  const ring = renderer._ringRadius(entity);
+  return { x, y: y + ring.cy, rx: ring.rx, ry: ring.ry,
+    rotation: usesVehicleSelectionBody(kind) ? facing : 0, dotted: false };
 }
 
 export function _drawAboveFogHp(e, state, ownerColor = null) {

@@ -265,7 +265,7 @@ export function _drawOrderPlan(state) {
       const attackMove = marker.kind === ORDER_STAGE.ATTACK_MOVE;
       const color = artilleryFire ? 0xffd15c : hostile ? attackColor : moveColor;
       const alpha = i === 0 ? 0.68 : 0.48;
-      if (attackMove || artilleryFire) {
+      if (marker.kind === ORDER_STAGE.MOVE || attackMove || artilleryFire) {
         dashedLine(g, fromX, fromY, marker.x, marker.y, 12, 8, 2, color, alpha);
       } else {
         gfxStrokeLine(g, fromX, fromY, marker.x, marker.y, 2, color, alpha);
