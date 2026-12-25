@@ -60,6 +60,38 @@ export function dashedLine(g, x1, y1, x2, y2, dash, gap, width, color, alpha = 1
   gfxStrokePaths(g, paths, width, color, alpha);
 }
 
+export function ellipseDashes(rx, ry, dash, gap) {
+  // Measure the curve in world pixels. Equal angle steps would stretch dashes
+  // along the flatter sides of an ellipse and compress them near its ends.
+  const segments = Math.ceil(2 * Math.PI * Math.max(rx, ry));
+  const samples = [{ x: rx, y: 0, distance: 0 }];
+  for (let i = 1; i <= segments; i += 1) {
+    const angle = i * 2 * Math.PI / segments;
+    const x = rx * Math.cos(angle);
+    const y = ry * Math.sin(angle);
+    const prev = samples[i - 1];
+    samples.push({ x, y, distance: prev.distance + Math.hypot(x - prev.x, y - prev.y) });
+  }
+  const length = samples[segments].distance;
+  const count = Math.max(1, Math.round(length / (dash + gap)));
+  const period = length / count;
+  const paths = [];
+  let next = 1;
+  function pointAt(distance) {
+    while (samples[next].distance < distance) next += 1;
+    const a = samples[next - 1];
+    const b = samples[next];
+    const t = (distance - a.distance) / (b.distance - a.distance);
+    return [lerp(a.x, b.x, t), lerp(a.y, b.y, t)];
+  }
+  for (let i = 0; i < count; i += 1) {
+    // Adjust the gaps evenly so the last and first dashes meet cleanly.
+    const middle = (i + 0.5) * period;
+    paths.push([pointAt(middle - dash / 2), pointAt(middle), pointAt(middle + dash / 2)]);
+  }
+  return paths;
+}
+
 export function rectEdgePointTowardCenter(fromX, fromY, centerX, centerY, halfW, halfH) {
   const dx = centerX - fromX;
   const dy = centerY - fromY;

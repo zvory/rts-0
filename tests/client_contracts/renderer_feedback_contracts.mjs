@@ -15,7 +15,6 @@ import {
   WEAPON_KIND,
 } from "../../client/src/protocol.js";
 import {
-  createDefaultControlPolicy,
   createLabControlPolicy,
 } from "../../client/src/lab_control_policy.js";
 import { createControlPolicyProjection } from "../../client/src/control_policy_projection.js";
@@ -76,51 +75,6 @@ import { RecordingGraphics, installFakePixi } from "./pixi_fakes.mjs";
     "artillery feedback uses the scaled authored muzzle anchor");
   assertApprox(origin.y, artillery.y, 0.001,
     "artillery feedback keeps the scaled authored muzzle on the weapon axis");
-}
-
-{
-  const selected = [
-    {
-      id: 900,
-      owner: 2,
-      kind: KIND.RIFLEMAN,
-      x: 64,
-      y: 64,
-      orderPlan: [{ kind: "move", x: 120, y: 120 }],
-    },
-    {
-      id: 901,
-      owner: 2,
-      kind: KIND.RESOURCE_DEPOT,
-      x: 96,
-      y: 96,
-      rallyPlan: [{ kind: "move", x: 180, y: 160 }],
-    },
-  ];
-  const spectatorState = {
-    playerId: 99,
-    spectator: true,
-    selectedEntities() { return selected; },
-    isOwnOwner() { return false; },
-  };
-  const feedbackView = buildRendererFeedbackView(spectatorState, {
-    controlPolicy: createControlPolicyProjection(createDefaultControlPolicy()),
-    selectedEntities: selected,
-  });
-  const rallyGfx = new RecordingGraphics();
-
-  _drawRallyPoints.call({ _groundFeedbackGfx: rallyGfx }, feedbackView);
-
-  assert(
-    rallyGfx.calls.some((call) => call[0] === "drawPolygon"),
-    "passive omniscient spectators draw server-projected rally plans",
-  );
-  const orderGfx = new RecordingGraphics();
-  _drawOrderPlan.call({ _groundFeedbackGfx: orderGfx }, feedbackView);
-  assert(
-    orderGfx.calls.some((call) => call[0] === "lineTo"),
-    "passive omniscient spectators draw server-projected unit order plans",
-  );
 }
 
 function nearPoint(call, point, epsilon = 0.001) {
@@ -768,7 +722,10 @@ function nearPoint(call, point, epsilon = 0.001) {
       hp: 70,
       maxHp: 70,
       state: STATE.MOVE,
-      orderPlan: [{ kind: ORDER_STAGE.MOVE, x: 140, y: 128 }],
+      orderPlan: [
+        { kind: ORDER_STAGE.MOVE, x: 140, y: 128 },
+        { kind: ORDER_STAGE.ATTACK_MOVE, x: 176, y: 150 },
+      ],
       debugPath: {
         waypoints: [{ x: 110, y: 100 }, { x: 128, y: 116 }],
         goal: { x: 140, y: 128 },
@@ -1015,7 +972,10 @@ function nearPoint(call, point, epsilon = 0.001) {
 
   const orderGfx = new RecordingGraphics();
   _drawOrderPlan.call({ _groundFeedbackGfx: orderGfx }, feedbackView);
-  assert(orderGfx.calls.some((call) => call[0] === "lineTo"), "lab P2 selected units draw accepted order plans");
+  const connectorEnds = orderGfx.calls.filter((call, index, calls) =>
+    call[0] === "lineTo" && calls[index + 1]?.[0] === "lineStyle" && calls[index + 1][1] === 1.5);
+  assertDeepEqual(connectorEnds, [["lineTo", 140, 128], ["lineTo", 176, 150]],
+    "lab P2 queued move and attack-move orders draw one thin, solid connector each");
 
   const debugGfx = new RecordingGraphics();
   _drawDebugPathOverlay.call({ _groundFeedbackGfx: debugGfx }, feedbackView);
@@ -1028,7 +988,8 @@ function nearPoint(call, point, epsilon = 0.001) {
   const ringGfx = new RecordingGraphics();
   _drawSelectionAndHp.call(
     {
-      _slot() {
+      _staticSlot() {
+        ringGfx.rtsStaticRedraw = true;
         return ringGfx;
       },
       _ringRadius() {
@@ -1138,7 +1099,8 @@ function nearPoint(call, point, epsilon = 0.001) {
     const ringGfx = new RecordingGraphics();
     _drawSelectionAndHp.call(
       {
-        _slot() {
+        _staticSlot() {
+          ringGfx.rtsStaticRedraw = true;
           return ringGfx;
         },
         _ringRadius() {

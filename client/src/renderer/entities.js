@@ -7,7 +7,9 @@ import { rigContainerScale } from "./rigs/animation.js";
 import { frameStripFrameIndex, frameStripSpriteOffset, frameStripWorldScale } from './rigs/frame_strip_runtime.js';
 import { infantryGroundAnchor, infantryTrenchFrameTuning, isDirectionalInfantryStrip } from './rigs/infantry_ground_alignment.js';
 import { createDaoCorona } from "./dao_corona.js";
-import { gfxNoFill, gfxEllipse, gfxPoly, gfxRect, gfxReset, gfxFill, gfxStroke } from "./native_graphics.js";
+import { MORTAR_VISUAL_SCALE } from "./mortar_geometry.js";
+import { modelScale } from "./lab_model_render.js";
+import { gfxNoFill, gfxEllipse, gfxPoly, gfxRect, gfxReset, gfxFill, gfxStroke, gfxStrokePaths } from "./native_graphics.js";
 import {
   carriedItemMask,
   COLORS,
@@ -24,7 +26,7 @@ import {
   ANTI_TANK_GUN_FIELD_OF_FIRE_RAD,
   isProducerBuilding,
 } from "../config.js";
-import { isDiscipleKind, KIND, SETUP, STATE, isBuilding, isResource } from "../protocol.js";
+import { isDiscipleKind, KIND, SETUP, STATE, isBuilding, isResource, isUnit } from "../protocol.js";
 import { buildingProgressStatus } from "./entity_state.js";
 import {
   DEPLOYED_WEAPON_ANIM_MS,
@@ -36,6 +38,7 @@ import {
   angleDelta,
   clamp01,
   dashedLine,
+  ellipseDashes,
   drawAntiTankGun,
   drawFacingWedge,
   drawInfantryBase,
@@ -68,6 +71,20 @@ const HP_PER_SEGMENT = 15;
 const HP_SEGMENTS_PER_MAJOR_DIVIDER = 7;
 const HP_MINOR_DIVIDER_WIDTH = 0.75;
 const HP_MAJOR_DIVIDER_WIDTH = 1.5;
+
+// Ground-plane radii, with an optional offset along the carriage's forward axis.
+// The gun footprints enclose the wheels and trails under the raised barrels.
+const CARRIAGE_RINGS = {
+  [KIND.MORTAR_TEAM]: [14, 10, -7],
+  [KIND.ANTI_TANK_GUN]: [18, 15, -8],
+  [KIND.ARTILLERY]: [24, 21, -12],
+};
+const VEHICLE_RINGS = {
+  [KIND.COMMAND_CAR]: [22, 13],
+  [KIND.SCOUT_CAR]: [24, 14],
+  [KIND.ROCKET_LAUNCHER]: [30, 15],
+  [KIND.SCOUT_PLANE]: [24, 21],
+};
 
 export function _ownerColors(state) {
   const out = new Map();
@@ -182,28 +199,12 @@ export function _drawSelectionAndHp(e, selection, state, ownerColor = null) {
   const progressStatus = buildingProgressStatus(e);
 
   if (selected) {
-    const g = this._slot("selectionRings", e.id);
-    const ring = this._ringRadius(e);
-    // Keep the ground-projection offset screen-aligned while rotating the
-    // directional footprint itself around its center.
-    g.position.set(e.x, e.y + ring.cy);
-    // Directional footprints track the body beneath them. Infantry keeps its
-    // ground-projected oval screen-aligned so its facing does not make the
-    // marker wobble around a nearly circular silhouette.
-    g.rotation = usesVehicleSelectionBody(e.kind) && Number.isFinite(e.facing)
-      ? e.facing
-      : 0;
     let color;
     if (ownOwner(state, e.owner)) color = COLORS.selectOwn;
     else if (allyOwner(state, e.owner)) color = COLORS.selectAlly;
     else if (neutralOwner(state, e.owner)) color = COLORS.selectNeutral;
     else color = COLORS.selectEnemy;
-    // Subtle halo + crisp ring. The layer sits below units, so the selected
-    // silhouette stays readable while the colored outline remains distinct.
-    gfxStroke(g, 4, color, 0.16);
-    gfxEllipse(g, 0, 0, ring.rx, ring.ry);
-    gfxStroke(g, 1.5, color, 0.78);
-    gfxEllipse(g, 0, 0, ring.rx, ring.ry);
+    drawSelectionRing(this, e, color);
   }
 
   const showHp = !!progressStatus || (hasHealth && (damaged || selected || alwaysShow));
@@ -212,6 +213,56 @@ export function _drawSelectionAndHp(e, selection, state, ownerColor = null) {
     this._hpBar(g, e, progressStatus, ownerColor, showHp, e.factionId);
     drawCarriedItemRosette(this, e);
   }
+}
+
+function drawSelectionRing(renderer, entity, color) {
+  const { x, y, rx, ry, rotation } = selectionRing(renderer, entity);
+  const dashed = isUnit(entity.kind);
+  const key = `${rx}|${ry}|${color}|${dashed}`;
+  const g = renderer._staticSlot("selectionRings", entity.id, key);
+  g.position.set(x, y);
+  g.rotation = rotation;
+  if (!g.rtsStaticRedraw) return;
+
+  if (dashed) {
+    gfxStrokePaths(g, ellipseDashes(rx, ry, 2.5, 3.5), 1.65, color, 0.85);
+  } else {
+    gfxStroke(g, 4, color, 0.16);
+    gfxEllipse(g, 0, 0, rx, ry);
+    gfxStroke(g, 1.5, color, 0.78);
+    gfxEllipse(g, 0, 0, rx, ry);
+  }
+  g.rtsStaticRenderKey = key;
+}
+
+function selectionRing(renderer, entity) {
+  const { kind, x, y } = entity;
+  const facing = Number.isFinite(entity.facing) ? entity.facing : 0;
+  const context = renderer._unitRenderContexts?.get(entity.id);
+  const carriage = CARRIAGE_RINGS[kind];
+  if (carriage) {
+    const rotation = context?.carriageVisualFacing ?? facing;
+    const scale = modelScale[kind] * (context?.visualScale ?? (kind === KIND.MORTAR_TEAM ? MORTAR_VISUAL_SCALE : 1));
+    const [rx, ry, offset] = carriage;
+    return { x: x + Math.cos(rotation) * offset * scale, y: y + Math.sin(rotation) * offset * scale,
+      rx: rx * scale, ry: ry * scale, rotation };
+  }
+  const vehicle = VEHICLE_RINGS[kind];
+  if (vehicle) {
+    const [rx, ry] = vehicle;
+    return { x, y, rx, ry, rotation: facing };
+  }
+  if (isUnit(kind) && kind !== KIND.TANK) {
+    // The pool retains rigs between frames, including when a fallback marker
+    // replaces the body. Only follow an anchor from this frame's unit pass.
+    const anchor = renderer._seen?.liveUnitRigs?.has(entity.id)
+      ? renderer._liveRigPools.liveUnitRigs.get(entity.id)?.groundAnchor
+      : null;
+    const radius = Math.max(6, entityBodyRadius(entity) * 0.68);
+    return { x: anchor?.x ?? x, y: anchor?.y ?? y, rx: radius, ry: radius * 0.8, rotation: 0 };
+  }
+  const ring = renderer._ringRadius(entity);
+  return { x, y: y + ring.cy, rx: ring.rx, ry: ring.ry, rotation: kind === KIND.TANK ? facing : 0 };
 }
 
 export function _drawAboveFogHp(e, state, ownerColor = null) {

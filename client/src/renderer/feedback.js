@@ -254,6 +254,7 @@ export function _drawOrderPlan(state) {
       ? e.orderPlan.filter((m) => Number.isFinite(m?.x) && Number.isFinite(m?.y))
       : [];
     if (markers.length === 0) continue;
+    const hasQueue = markers.length > 1;
 
     let fromX = e.x;
     let fromY = e.y;
@@ -261,14 +262,15 @@ export function _drawOrderPlan(state) {
       const marker = markers[i];
       const artilleryFire =
         marker.kind === ORDER_STAGE.POINT_FIRE || marker.kind === ORDER_STAGE.BLANKET_FIRE;
-      const hostile = marker.kind === ORDER_STAGE.ATTACK || marker.kind === ORDER_STAGE.ATTACK_MOVE || artilleryFire;
       const attackMove = marker.kind === ORDER_STAGE.ATTACK_MOVE;
+      const movement = marker.kind === ORDER_STAGE.MOVE || attackMove;
+      const hostile = marker.kind === ORDER_STAGE.ATTACK || attackMove || artilleryFire;
       const color = artilleryFire ? 0xffd15c : hostile ? attackColor : moveColor;
       const alpha = i === 0 ? 0.68 : 0.48;
-      if (attackMove || artilleryFire) {
+      if (artilleryFire) {
         dashedLine(g, fromX, fromY, marker.x, marker.y, 12, 8, 2, color, alpha);
-      } else {
-        gfxStrokeLine(g, fromX, fromY, marker.x, marker.y, 2, color, alpha);
+      } else if (!movement || hasQueue) {
+        gfxStrokeLine(g, fromX, fromY, marker.x, marker.y, movement ? 1.5 : 2, color, alpha);
       }
 
       if (artilleryFire) {
