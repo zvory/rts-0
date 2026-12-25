@@ -1,10 +1,10 @@
 use super::*;
 
 #[test]
-fn command_budget_allows_twenty_five_one_supply_units() {
+fn command_budget_allows_twenty_four_one_supply_units() {
     let map = flat_map(64);
     let mut entities = EntityStore::new();
-    let units = spawn_units(&mut entities, 1, EntityKind::Rifleman, 25);
+    let units = spawn_units(&mut entities, 1, EntityKind::Rifleman, 24);
     mark_units_moving(&mut entities, &units);
 
     apply(
@@ -23,42 +23,43 @@ fn command_budget_allows_twenty_five_one_supply_units() {
             entities.get(*id).map(|entity| entity.order()),
             Some(Order::Idle)
         )),
-        "25 one-supply units should fit the base command budget"
+        "24 one-supply units should fit the base command budget"
     );
 }
 
 #[test]
-fn command_budget_allows_five_tanks() {
+fn command_budget_allows_four_tanks_and_scout_car() {
+    let map = flat_map(64);
+    let mut entities = EntityStore::new();
+    let mut units = spawn_units(&mut entities, 1, EntityKind::Tank, 4);
+    units.extend(spawn_units(&mut entities, 1, EntityKind::ScoutCar, 1));
+    mark_units_moving(&mut entities, &units);
+
+    apply(
+        &map,
+        &mut entities,
+        vec![(
+            1,
+            SimCommand::Stop {
+                units: units.clone(),
+            },
+        )],
+    );
+
+    assert!(
+        units.iter().all(|id| matches!(
+            entities.get(*id).map(|entity| entity.order()),
+            Some(Order::Idle)
+        )),
+        "four Tanks and a Scout Car should fit the base command budget"
+    );
+}
+
+#[test]
+fn command_budget_rejects_fifth_tank_without_command_car() {
     let map = flat_map(64);
     let mut entities = EntityStore::new();
     let units = spawn_units(&mut entities, 1, EntityKind::Tank, 5);
-    mark_units_moving(&mut entities, &units);
-
-    apply(
-        &map,
-        &mut entities,
-        vec![(
-            1,
-            SimCommand::Stop {
-                units: units.clone(),
-            },
-        )],
-    );
-
-    assert!(
-        units.iter().all(|id| matches!(
-            entities.get(*id).map(|entity| entity.order()),
-            Some(Order::Idle)
-        )),
-        "five five-supply tanks should fit the base command budget"
-    );
-}
-
-#[test]
-fn command_budget_rejects_sixth_tank_without_command_car() {
-    let map = flat_map(64);
-    let mut entities = EntityStore::new();
-    let units = spawn_units(&mut entities, 1, EntityKind::Tank, 6);
     mark_units_moving(&mut entities, &units);
     let events = apply_with_players(
         &map,
@@ -77,7 +78,7 @@ fn command_budget_rejects_sixth_tank_without_command_car() {
             entities.get(*id).map(|entity| entity.order()),
             Some(Order::Move(_))
         )),
-        "six tanks should exceed the base command budget and keep their orders"
+        "five tanks should exceed the base command budget and keep their orders"
     );
     assert_notice(&events, 1, "Command supply exceeded");
 }
@@ -87,7 +88,7 @@ fn command_car_has_zero_command_cost_without_raising_cap() {
     let map = flat_map(64);
 
     let mut one_car_entities = EntityStore::new();
-    let mut one_car_units = spawn_units(&mut one_car_entities, 1, EntityKind::Tank, 6);
+    let mut one_car_units = spawn_units(&mut one_car_entities, 1, EntityKind::Tank, 5);
     one_car_units.extend(spawn_units(
         &mut one_car_entities,
         1,
@@ -111,12 +112,12 @@ fn command_car_has_zero_command_cost_without_raising_cap() {
             one_car_entities.get(*id).map(|entity| entity.order()),
             Some(Order::Move(_))
         )),
-        "one Command Car must not make six tanks legal"
+        "one Command Car must not make five tanks legal"
     );
     assert_notice(&events, 1, "Command supply exceeded");
 
     let mut two_car_entities = EntityStore::new();
-    let mut two_car_units = spawn_units(&mut two_car_entities, 1, EntityKind::Tank, 5);
+    let mut two_car_units = spawn_units(&mut two_car_entities, 1, EntityKind::Tank, 4);
     two_car_units.extend(spawn_units(
         &mut two_car_entities,
         1,
@@ -139,7 +140,7 @@ fn command_car_has_zero_command_cost_without_raising_cap() {
             two_car_entities.get(*id).map(|entity| entity.order()),
             Some(Order::Idle)
         )),
-        "five tanks and two zero-cost Command Cars should fit the base 25 budget"
+        "four tanks and two zero-cost Command Cars should fit the base 24 budget"
     );
 }
 

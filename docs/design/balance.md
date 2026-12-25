@@ -583,10 +583,11 @@ profiles and explicit activation/autocast policy instead of being folded into de
   intended shot is legal (including terrain and smoke visibility). Blocked Tanks keep approaching
   even inside their current weapon range; targets beyond the maximum range are also pursued.
   Shots still require the current ramped range.
-- Human selection and command bandwidth is supply-based: `BASE_COMMAND_SUPPLY_CAP = 25` command
+- Human selection and command bandwidth is supply-based: `BASE_COMMAND_SUPPLY_CAP = 24` command
   supply. Units use their mirrored supply as command weight, except Command Cars have zero command
   weight and add no capacity (`COMMAND_CAR_SUPPLY_CAP_BONUS = 0`). Tanks consume 5 command supply,
-  so five Tanks fill the budget. A Command Car still uses 4 production supply.
+  so a selection can include up to four Tanks. Four Tanks and a Scout Car use 23 command supply. A
+  Command Car still uses 4 production supply.
 - **Methamphetamines** (Training Centre research): costs 100 steel / 150 oil and takes 900 ticks
   (30s). Once complete, all current and future Riflemen for that player gain permanent moving rifle fire,
   1.25x movement speed (matching tank speed at 2.0 px/tick, also applied to Binoculars), no extra movement miss chance, and a
