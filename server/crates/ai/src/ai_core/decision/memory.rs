@@ -72,6 +72,8 @@ pub(crate) struct ContainmentPush {
     pub(super) assembly_started_tick: Option<u32>,
     /// Trace only: why the assembling push last stayed home (`gate=` on the push trace).
     pub(super) gate_note: String,
+    /// Trace only: the launched push's march state (`mv=` on the push trace).
+    pub(super) march_note: String,
     pub(super) waypoint_started_tick: Option<u32>,
     pub(super) repush_count: usize,
     pub(super) recall_active: bool,

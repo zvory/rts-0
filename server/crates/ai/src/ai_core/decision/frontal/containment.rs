@@ -841,6 +841,31 @@ pub(super) fn issue_expansion_containment_wave(
         memory.approach.note_reform(observation.tick, reformed);
     }
     let should_stop = tanks_in_position || contact_active;
+    memory.containment.march_note = format!(
+        "c{}{}p{}l{}w{}",
+        u8::from(contact_active),
+        contact_target
+            .and_then(|id| observation.visible_enemies.iter().find(|enemy| enemy.id == id))
+            .map_or("-", |enemy| match enemy.kind {
+                EntityKind::Tank => "T",
+                EntityKind::Panzerfaust => "F",
+                EntityKind::AntiTankGun => "G",
+                EntityKind::MachineGunner => "M",
+                EntityKind::Rifleman => "R",
+                _ => "o",
+            }),
+        u8::from(tanks_in_position),
+        match legs.map(|orders| orders.phase) {
+            Some(super::approach::PushPhase::Travel) => "T",
+            Some(super::approach::PushPhase::Reform) => "R",
+            Some(super::approach::PushPhase::Final) => "F",
+            None => "-",
+        },
+        memory
+            .containment
+            .watchdog
+            .map_or(0, |(_, since)| observation.tick.saturating_sub(since) / config::TICK_HZ),
+    );
     // A Tank Trap across the way is cleared before marching on, while nothing hostile is near.
     if push_uses_available_armor && !contact_active && !tanks_in_position {
         if let Some(trap) = obstacles::trap_across_push(
