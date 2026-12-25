@@ -14,7 +14,7 @@ class Resource {
   destroy() { this.destroyed = true; }
 }
 const P = {
-  Geometry: Resource, Mesh: Resource, UniformGroup: Resource,
+  Geometry: Resource, Mesh: Resource, UniformGroup: class extends Resource { uniforms = {}; },
   Shader: { from: data => new Resource(data) },
   Graphics: class extends Resource {
     rect() { return this; }
@@ -45,10 +45,14 @@ for (const weather of ["rain", "storm"]) {
   rain.update(2000);
   assert(uTilt.value[1] > 0 && uClock.value[0] < 0);
   assert.equal(children.length, 2);
-  rain.setWeather(false, 0);
+  rain.setWeather(0, 0);
   assert(!mesh.visible && !film.visible);
   assert.equal(owner.layers.unitShadows.alpha, .8);
-  rain.setWeather(true, .5);
+  rain.setWeather(.5, 0);
+  assert.equal(film.alpha, .5);
+  assert.equal(mesh.shader.resources.weather.uniforms.uIntensity, .5);
+  assert.equal(owner.layers.buildingShadows.alpha, .775);
+  rain.setWeather(1, .5);
   assert(mesh.visible && film.visible);
   assert.equal(owner.layers.buildingShadows.alpha, .275);
   rain.destroy();
@@ -68,16 +72,20 @@ for (let block = 0; block < 12; block++) {
   const wet = Array.from({ length: 600 }, (_, i) => i).filter(i => at(block * 600 + i).raining);
   assert.equal(wet.length, 60);
   assert.equal(wet.at(-1) - wet[0], 59);
+  const start = block * 600 + wet[0];
+  for (const [offset, intensity] of [[0,0], [1,.15625], [2,.5], [4,1], [56,1], [58,.5], [59,.15625], [60,0]]) {
+    assert.equal(at(start + offset).rainIntensity, intensity);
+  }
   starts.add(wet[0]);
 }
 assert(starts.size > 1);
 const custom = { daySeconds: 20, nightSeconds: 40, rainChancePercent: 0 };
-assert.deepEqual(weatherAtTick(custom, 85 * TICK_HZ), { darkness: .5, raining: false });
+assert.deepEqual(weatherAtTick(custom, 85 * TICK_HZ), { darkness: .5, raining: false, rainIntensity: 0 });
 const night = { setDarkness(value) { this.value = value; }, beginFrame() {} };
 const renderer = { _map: { weatherCycle: schedule }, _cycleNight: night };
 for (const seconds of [555, 100, 555, 600]) {
   beginWeatherFrame(renderer, seconds * TICK_HZ);
   assert.equal(renderer._night, seconds === 555 ? night : null);
   assert.equal(night.value, at(seconds).darkness);
-  assert.equal(renderer._map.raining, at(seconds).raining);
+  assert.equal(renderer._map.rainIntensity, at(seconds).rainIntensity);
 }

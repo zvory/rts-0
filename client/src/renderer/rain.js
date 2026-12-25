@@ -32,6 +32,7 @@ in vec3 aCell;
 uniform mat3 uProjectionMatrix, uWorldTransformMatrix, uTransformMatrix;
 uniform vec4 uClock,uView;
 uniform vec2 uTilt;
+uniform float uIntensity;
 out vec4 shade;
 ${IMPACT_GLSL}
 ${storm ? GUST_GLSL : ""}
@@ -57,19 +58,23 @@ void main(){
   }
   vec2 screen=(p-uView.xy)*zoom;
   // Tilted cameras draw a double-sized sheet. Match the screen homography
-  // so both clear zones stay under the player’s focus.
+  // so the falloff stays aligned with the viewport and pointer.
   if(uTilt.y>0.){
     vec2 delta=screen-uView.zw;
     screen=.5*uView.zw+delta*vec2(1.,uTilt.x)/max(.01,1.-delta.y*uTilt.y);
   }
-  float fade=smoothstep(.39,.99,length(2.*screen/uView.zw-1.));
-  fade*=smoothstep(.14,.32,length(screen-uClock.xy)/uView.w);
-  shade=vec4(aPosition,strength*fade,hit);
+  float edge=smoothstep(.28,.97,length(2.*screen/uView.zw-1.));
+  float focus=smoothstep(.04,.20,length(screen-uClock.xy)/uView.w);
+  float weight=edge*focus;
+  float opacity=min(1.,strength*mix(.34,1.65,weight));
+  shade=vec4(aPosition,opacity*uIntensity,hit);
   if(hit>.5){
     p+=vec2(aPosition.x*3.6,(aPosition.y-.5)*4.5);
   } else {
     float len=${storm ? "10.+9.*seed.z+6.*gust" : "5.+6.*seed.z"};
-    p+=vec2(aPosition.x*(.93+.37*seed.z)/zoom,0.)-aPosition.y*len*axis;
+    float halfWidth=(.93+.37*seed.z)*(1.+.32*weight);
+    len*=1.+.85*weight;
+    p+=vec2(aPosition.x*halfWidth/zoom,0.)-aPosition.y*len*axis;
   }
   gl_Position=vec4((uProjectionMatrix*uWorldTransformMatrix*uTransformMatrix*vec3(p,1.)).xy,0.,1.);
 }`;
@@ -102,6 +107,7 @@ export function createRain(P, owner) {
   const clock = new Float32Array(4), view = new Float32Array(4);
   const tilt = new Float32Array(2);
   const uniforms = new P.UniformGroup({
+    uIntensity: { value: 1, type: "f32" },
     uTilt: { value: tilt, type: "vec2<f32>" },
     uClock: { value: clock, type: "vec4<f32>" },
     uView: { value: view, type: "vec4<f32>" },
@@ -116,9 +122,10 @@ export function createRain(P, owner) {
   else owner.layers.doodadUnderstory.addChild(mesh);
   return {
     cursor: null,
-    setWeather(raining, darkness) {
-      mesh.visible = film.visible = raining;
-      shadows.forEach((layer, i) => { layer.alpha = alphas[i] * (raining ? .55 : 1) * (1 - darkness); });
+    setWeather(intensity, darkness) {
+      mesh.visible = film.visible = intensity > 0;
+      film.alpha = uniforms.uniforms.uIntensity = intensity;
+      shadows.forEach((layer, i) => { layer.alpha = alphas[i] * (1 - .45 * intensity) * (1 - darkness); });
     },
     update(ms) {
       const { width, height } = owner.app.screen;

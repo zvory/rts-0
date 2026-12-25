@@ -123,7 +123,9 @@ export class WaterLayer {
       if (this.destroyed) return false;
       const rain = waterRain(map.weatherCycle ? "rain" : map.weather);
       if (rain) fragment = fragment.replace("// RAIN_FUNCTIONS", map.weatherCycle ? "uniform float uRaining;\n" + rain : rain)
-        .replace("// RAIN_LIGHT", (map.weatherCycle ? "if (uRaining > 0.) " : "") + "finalColor.rgb += rainLight(vWorld, shore);");
+        .replace("// RAIN_LIGHT", map.weatherCycle
+          ? "if (uRaining > 0.) finalColor.rgb += uRaining * rainLight(vWorld, shore);"
+          : "finalColor.rgb += rainLight(vWorld, shore);");
       this.shader = pixi.Shader.from({
         gl: { vertex: VERTEX, fragment, name: "jess-pixel-water-port" },
         resources: { waterUniforms: this.uniforms, uShore: this.texture.source, ...Object.fromEntries(entries) },
@@ -136,8 +138,8 @@ export class WaterLayer {
     });
   }
 
-  update(nowMs, raining) {
-    if (this.uniforms && raining !== undefined) this.uniforms.uniforms.uRaining = Number(raining);
+  update(nowMs, rainIntensity) {
+    if (this.uniforms && rainIntensity !== undefined) this.uniforms.uniforms.uRaining = rainIntensity;
     if (this.uniforms) this.uniforms.uniforms.uTime = nowMs / 1000;
   }
 

@@ -575,7 +575,7 @@ export function buildStaticMap(map, {
   reconcileGrassLayer(this);
   if (map.weather === "rain" || map.weather === "storm" || this._map.weatherCycle) {
     this._rain = createRain(PIXI, this);
-    if (this._map.weatherCycle) this._rain.setWeather(false, 0);
+    if (this._map.weatherCycle) this._rain.setWeather(0, 0);
   }
   this._sandLayer = new SandLayer(PIXI, layer, this._map.cliffGroundMap, this.world.tint, this._terrainLighting);
   this._roadLayer = new RoadLayer(PIXI, layer, this._map, this.world.tint, this._terrainLighting);
