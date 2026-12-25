@@ -489,6 +489,25 @@ where
     ) else {
         return status;
     };
+    // `escnest` (testing): an escort still walking with Riflemen swaps them for free Tanks once
+    // enemy infantry holds the site (see `third_base::nest_escort`); the Riflemen go back.
+    if memory.later_bases.v1_1 && memory.later_bases.site.is_some() {
+        let has_rifles = memory.later_bases.guards.iter().any(|id| {
+            observation
+                .owned
+                .iter()
+                .any(|unit| unit.id == *id && unit.kind == EntityKind::Rifleman && unit.hp > 0)
+        });
+        if has_rifles {
+            if let Some(tanks) = jeff_v1_1::third_base::nest_escort(observation, memory, site_center) {
+                let state = &mut memory.later_bases;
+                state.guards_start = tanks.len();
+                state.guards_dead = 0;
+                state.guard_tanks = tanks.iter().copied().collect();
+                state.guards = tanks;
+            }
+        }
+    }
     if drop_lost_guards(observation, memory, site_center) {
         if let Some(site) = memory.later_bases.site {
             // A guard died before the Depot went down, so the site is contested. Replacing it
@@ -1076,7 +1095,9 @@ fn drop_lost_guards(
 /// chosen once per site: losses are not replaced, because that would send Tanks in one at a time.
 fn select_guards(observation: &AiObservation, memory: &mut AiDecisionMemory, site: (f32, f32)) {
     if memory.later_bases.v1_1 {
-        let escort = jeff_v1_1::third_base::escort(observation, memory, site).unwrap_or_default();
+        let escort = jeff_v1_1::third_base::nest_escort(observation, memory, site)
+            .or_else(|| jeff_v1_1::third_base::escort(observation, memory, site))
+            .unwrap_or_default();
         let state = &mut memory.later_bases;
         state.guards_start = escort.len();
         state.guards_dead = 0;

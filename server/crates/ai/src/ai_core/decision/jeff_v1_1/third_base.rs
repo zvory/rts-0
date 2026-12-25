@@ -183,6 +183,72 @@ pub(in crate::ai_core::decision) fn note_natural_route(
     memory.jeff_v1_1.natural_on_route = Some(nearest.is_some_and(|d2| d2 <= reach * reach));
 }
 
+/// `escnest` (testing): enemy infantry seen within `ennt` tiles (default 14) of the site in the
+/// last 30 s, at least `enni` of them (default 6), makes base 3's escort the `ennk` (default 3)
+/// free Tanks nearest the site and no Riflemen. A parked Tank reaches 14 tiles, a Machine Gunner 6:
+/// on Schone Tage against Rush AI (player 2, opening B) 18 Machine Gunners stood 7 tiles off the
+/// north site, and the 12-Rifleman escort lost 10 there at 6:15 while 4 Tanks were free.
+pub(in crate::ai_core::decision) fn nest_escort(
+    observation: &AiObservation,
+    memory: &AiDecisionMemory,
+    site: (f32, f32),
+) -> Option<BTreeSet<u32>> {
+    if super::off("escnest") {
+        return None;
+    }
+    let ts = observation.map.tile_size as f32;
+    let reach = super::param("ennt", 14.0) * ts;
+    let infantry = |kind: EntityKind| {
+        matches!(kind, EntityKind::Rifleman | EntityKind::MachineGunner | EntityKind::Panzerfaust)
+    };
+    let near = |at: (f32, f32)| dist2(at.0, at.1, site.0, site.1) <= reach * reach;
+    let seen: BTreeSet<u32> = observation
+        .visible_enemies
+        .iter()
+        .filter(|enemy| enemy.hp > 0 && infantry(enemy.kind) && near((enemy.x, enemy.y)))
+        .map(|enemy| enemy.id)
+        .collect();
+    let tick = observation.tick;
+    let remembered = memory
+        .jeff_v1_1
+        .push
+        .remembered()
+        .filter(|(id, kind, _, at, when)| {
+            !seen.contains(id)
+                && infantry(*kind)
+                && tick.saturating_sub(*when) <= config::TICK_HZ * 30
+                && near(*at)
+        })
+        .count();
+    if seen.len() + remembered < super::param("enni", 6.0) as usize {
+        return None;
+    }
+    let reserved = memory.squad_reserved();
+    let mut tanks: Vec<&AiEntitySummary> = observation
+        .owned
+        .iter()
+        .filter(|unit| unit.kind == EntityKind::Tank && unit.is_complete && unit.hp > 0)
+        .filter(|unit| {
+            Some(unit.id) != memory.home_defensive_tank
+                && !memory.containment.active_tanks.contains(&unit.id)
+                && !memory.containment.opening_tanks.contains(&unit.id)
+                && !memory.rush_reserved(unit.id)
+                && !reserved.contains(&unit.id)
+                && !memory.jeff_v1_1.home_guard.holds(unit.id)
+        })
+        .collect();
+    let wanted = super::param("ennk", 3.0).max(1.0) as usize;
+    if tanks.len() < wanted {
+        return None;
+    }
+    tanks.sort_by(|a, b| {
+        dist2(a.x, a.y, site.0, site.1)
+            .total_cmp(&dist2(b.x, b.y, site.0, site.1))
+            .then(a.id.cmp(&b.id))
+    });
+    Some(tanks.into_iter().take(wanted).map(|unit| unit.id).collect())
+}
+
 /// Trace only: free Tanks and Riflemen for the escort, and what holds the rest of the Riflemen
 /// (n natural, c containment, e expansion security, r squads/rush, g home guard).
 pub(in crate::ai_core::decision) fn escort_debug(observation: &AiObservation, memory: &AiDecisionMemory) -> String {
