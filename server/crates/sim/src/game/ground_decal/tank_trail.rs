@@ -6,8 +6,9 @@ use serde::{Deserialize, Serialize};
 use super::PendingDiscovery;
 use crate::game::entity::EntityStore;
 use crate::game::map::Map;
-use crate::protocol::TankTrailView;
+use crate::protocol::{TankTrailView, TrailKind};
 use crate::rules::leaves_tank_treads;
+use rts_rules::EntityKind;
 
 mod checkpoint;
 mod geometry;
@@ -82,6 +83,7 @@ impl TankTrailPose {
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 struct FinalizedTankTrail {
+    kind: TrailKind,
     id: u32,
     owner: u32,
     poses: Vec<TankTrailPose>,
@@ -93,6 +95,7 @@ impl FinalizedTankTrail {
     fn to_view(&self) -> TankTrailView {
         TankTrailView {
             id: self.id,
+            source_kind: self.kind,
             poses: self
                 .poses
                 .iter()
@@ -106,6 +109,7 @@ impl FinalizedTankTrail {
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 struct ActiveTankTrail {
+    kind: TrailKind,
     owner: u32,
     poses: Vec<TankTrailPose>,
     last_observed: TankTrailPose,
@@ -114,6 +118,7 @@ struct ActiveTankTrail {
 
 #[derive(Debug, Clone)]
 pub(super) struct PendingTankTrail {
+    kind: TrailKind,
     owner: u32,
     poses: Vec<TankTrailPose>,
     bounds: TrailBounds,
@@ -155,27 +160,35 @@ impl TankTrailStore {
         }
         let observations = entities
             .iter()
-            .filter(|entity| leaves_tank_treads(entity.kind) && entity.hp > 0)
+            .filter(|entity| entity.hp > 0)
             .filter_map(|entity| {
+                let kind = match entity.kind {
+                    EntityKind::ScoutCar => TrailKind::ScoutCar,
+                    EntityKind::CommandCar => TrailKind::CommandCar,
+                    EntityKind::RocketLauncher => TrailKind::RocketLauncher,
+                    kind if leaves_tank_treads(kind) => TrailKind::Tank,
+                    _ => return None,
+                };
                 TankTrailPose::from_world(entity.pos_x(), entity.pos_y(), entity.facing(), map).map(
                     |pose| {
                         let (dx, dy) = entity.movement_delta();
                         let moved_this_tick = dx.det_hypot(dy) > 0.05;
-                        (entity.id, entity.owner, pose, moved_this_tick)
+                        (entity.id, entity.owner, kind, pose, moved_this_tick)
                     },
                 )
             })
             .collect::<Vec<_>>();
         let alive = observations
             .iter()
-            .map(|(id, _, _, _)| *id)
+            .map(|(id, _, _, _, _)| *id)
             .collect::<BTreeSet<_>>();
         let mut pending = Vec::new();
-        for (tank_id, owner, pose, moved_this_tick) in observations {
+        for (tank_id, owner, kind, pose, moved_this_tick) in observations {
             let Some(mut active) = self.active_by_tank.remove(&tank_id) else {
                 self.active_by_tank.insert(
                     tank_id,
                     ActiveTankTrail {
+                        kind,
                         owner,
                         poses: vec![pose],
                         last_observed: pose,
@@ -202,7 +215,7 @@ impl TankTrailStore {
                     || center_span_with(&active.poses, pose) > MAX_CENTER_SPAN_PX
                 {
                     let continuity = active.poses.last().copied();
-                    if let Some(chunk) = Self::pending(active.owner, active.poses) {
+                    if let Some(chunk) = Self::pending(active.kind, active.owner, active.poses) {
                         pending.push(chunk);
                     }
                     active.poses = continuity
@@ -241,7 +254,7 @@ impl TankTrailStore {
                 active.poses.push(active.last_observed);
             } else {
                 let continuity = active.poses.last().copied();
-                if let Some(chunk) = Self::pending(active.owner, active.poses) {
+                if let Some(chunk) = Self::pending(active.kind, active.owner, active.poses) {
                     pending.push(chunk);
                 }
                 active.poses = continuity
@@ -254,17 +267,23 @@ impl TankTrailStore {
                     );
             }
         }
-        if let Some(chunk) = Self::pending(active.owner, active.poses) {
+        if let Some(chunk) = Self::pending(active.kind, active.owner, active.poses) {
             pending.push(chunk);
         }
         pending
     }
 
-    fn pending(owner: u32, poses: Vec<TankTrailPose>) -> Option<PendingTankTrail> {
-        if poses.len() < 2 {
+    fn pending(kind: TrailKind, owner: u32, poses: Vec<TankTrailPose>) -> Option<PendingTankTrail> {
+        if poses.len() < 2
+            || (kind != TrailKind::Tank
+                && poses
+                    .windows(2)
+                    .all(|pair| pair[0].x() == pair[1].x() && pair[0].y() == pair[1].y()))
+        {
             return None;
         }
         Some(PendingTankTrail {
+            kind,
             owner,
             bounds: TrailBounds::from_poses(&poses)?,
             poses,
@@ -285,6 +304,7 @@ impl TankTrailStore {
         };
         let trail = FinalizedTankTrail {
             id,
+            kind: pending.kind,
             owner: pending.owner,
             poses: pending.poses,
             bounds: pending.bounds,

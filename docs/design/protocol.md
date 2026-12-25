@@ -434,7 +434,7 @@ All other counters/durations are u32 except quantiles (u16) and validity flags (
 | `start`    | `Game start payload` (see 2.3). |
 | `snapshot` | `Per-player snapshot` (see 2.4). |
 | `replayResourceHistory` | `replace: bool`, `samples: [{ tick: u32, steel: i64, oil: i64, aliveSteel: i64, aliveOil: i64, lostSteel: i64, lostOil: i64, unitSteel: i64, unitOil: i64, players: [{ id: u32, lifetimeSteel: i64, lifetimeOil: i64, steel: i64, oil: i64, aliveSteel: i64, aliveOil: i64, lostSteel: i64, lostOil: i64, unitSteel: i64, unitOil: i64 }] }]` — reliable replay-only collection, alive-resource, destroyed-value, and current-army-value comparison timeline for two to four players. The `players` series contains absolute individual values, including lifetime mined totals; collection is the trailing five-second income (the client divides by five for a per-second average) (zero until a window baseline exists). A full replacement is sent on join and after seek; one sample is appended per replay second (`steel`/`oil`: trailing 5-second collection advantage; `aliveSteel`/`aliveOil`: lifetime mined minus destroyed value, `lostSteel`/`lostOil`: cumulative destroyed unit and building value; `unitSteel`/`unitOil`: summed current unit value; top-level metric fields are first player minus second in ascending player-id order) during ordinary playback. Samples span from replay start through the current tick and are not subject to the latest-only observer-analysis lane. |
-| `groundDecals` | `requestId: u32`, `revision: u32`, `decals: GroundDecalView[]`, `tankTrails: TankTrailView[]` — reliable fog/observer-scoped delta response. `requestId` echoes the request so stale pre-seek or pre-view-change responses cannot enter the current cache. A trail row carries an immutable chunk `id` and sparse `[xQuarterPx, yQuarterPx, headingI16]` poses; these wire units remain stable even though historical poses are deliberately coarsened before projection. The server discloses a historical chunk when its indexed swept bounds first intersect current team vision. As an explicit best-effort-cosmetic exception to positional fog secrecy, the client may therefore hold nearby hidden tread geometry from that bounded chunk; no live entity or command state is included. It reconstructs and permanently rasterizes the approximate swept left/right tread footprint only inside individual currently visible map tiles. Ordinary decal rows carry `id`, `decalClass`, `sourceKind`, `x`, `y`, `owner`, `seed`, and optional `facing`, `weaponFacing`, or `radiusTiles`. |
+| `groundDecals` | `requestId: u32`, `revision: u32`, `decals: GroundDecalView[]`, `tankTrails: TankTrailView[]` — reliable fog/observer-scoped delta response. `requestId` echoes the request so stale pre-seek or pre-view-change responses cannot enter the current cache. A trail row carries an immutable chunk `id`, a `sourceKind` (`tank`, `scout_car`, `command_car`, or `rocket_launcher`) and sparse `[xQuarterPx, yQuarterPx, headingI16]` poses; these wire units remain stable even though historical poses are deliberately coarsened before projection. The server discloses a historical chunk when its indexed swept bounds first intersect current team vision. As an explicit best-effort-cosmetic exception to positional fog secrecy, the client may therefore hold nearby hidden tread geometry from that bounded chunk; no live entity or command state is included. It reconstructs and permanently rasterizes the approximate left/right tread or tire footprint only inside individual currently visible map tiles. Ordinary decal rows carry `id`, `decalClass`, `sourceKind`, `x`, `y`, `owner`, `seed`, and optional `facing`, `weaponFacing`, or `radiusTiles`. |
 | `roomTimeState` | `Room-controlled time state` (see 2.6). |
 | `roomTimeSeekStarted` | `controllerId: u32`, `fromTick: u32`, `targetTick: u32` — reliable broadcast to every replay viewer immediately before an accepted shared replay seek resets timeline-derived presentation and begins incremental fast-forward. Rejected and rate-limited seeks do not emit it. |
 | `livePauseState` | `Live match pause state` (see 2.6). |
@@ -801,7 +801,8 @@ transport decode:
   groundDecalRevision: u32,      // recipient-scoped durable-ground-mark discovery cursor
   groundDecalDelta?: {           // repeated complete tail (afterRevision, revision]
     afterRevision: u32,
-    decals: GroundDecalView[]    // at most 64 fog/observer-entitled rows
+    decals: GroundDecalView[],
+    tankTrails: TankTrailView[]  // up to 64 entitled rows across both lists
   },
   worldCombatPosition?: [f32, f32], // coarse global combat area; omitted when inactive
   steel: u32, oil: u32,       // your resources
@@ -851,7 +852,10 @@ vision. Death marks always use physical discovery. Learning a crater leaves tile
 exploration as they were. `groundDecalRevision` is the latest discovery revision for the projected player union (or
 the global cursor for omniscient views). Ordinary snapshots also repeat a bounded
 `groundDecalDelta` covering every entitled row in `(afterRevision, groundDecalRevision]`, where the
-rolling cursor spans at most 64 global creation/discovery revisions. The server builds that tail
+cursor covers at most 64 entitled revisions from this tick before deduplication.
+The compact trail row is `[id, poses]` for tanks and `[id, poses, sourceKind]` for wheeled
+vehicles. Older compact rows and reliable records without a kind denote tanks. Both forms share
+one trail ID space and use the existing `tankTrails` field. The server builds that tail
 from its revision log in bounded time and applies the same active-player, selected-player-union, or
 omniscient projection used by the snapshot; the fast path never sends a mark that perspective has
 not discovered. Stable decal ids make repeated/overlapping tails idempotent. A client advances its

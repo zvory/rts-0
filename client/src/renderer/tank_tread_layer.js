@@ -14,9 +14,9 @@ const ORIGINAL_TRACK_STRENGTH = 0.42;
 const TREAD_OPACITY_SCALE = ORIGINAL_TRACK_STRENGTH * 1.2;
 // Rear axle contact in world pixels, using the midpoint of the truck's tandem axles.
 const TIRES = new Map([
-  [KIND.COMMAND_CAR, { rear: -9.5, offset: 7.2, width: 3, strength: ORIGINAL_TRACK_STRENGTH / 3 }],
-  [KIND.SCOUT_CAR, { rear: -11.2, offset: 8.45, width: 3.5, strength: ORIGINAL_TRACK_STRENGTH / 3 }],
-  [KIND.ROCKET_LAUNCHER, { rear: -13.3, offset: 7.75, width: 3.8, strength: ORIGINAL_TRACK_STRENGTH / 2 }],
+  [KIND.COMMAND_CAR, { channel: 1, rear: -9.5, offset: 7.2, width: 3, strength: ORIGINAL_TRACK_STRENGTH / 3 }],
+  [KIND.SCOUT_CAR, { channel: 2, rear: -11.2, offset: 8.45, width: 3.5, strength: ORIGINAL_TRACK_STRENGTH / 3 }],
+  [KIND.ROCKET_LAUNCHER, { channel: 3, rear: -13.3, offset: 7.75, width: 3.8, strength: ORIGINAL_TRACK_STRENGTH / 2 }],
 ]);
 const BELT_OFFSET = 11.8;
 const SHOE_HALF_LENGTH = 1.15;
@@ -26,7 +26,7 @@ const SHEAR_WIDTH = 2.1;
 
 /**
  * Renders approximate checkpointed tread history plus precise live marks for tracked and wheeled vehicles
- * present in this client's fog-filtered entity view. Server chunks restore approximate tank history
+ * present in this client's fog-filtered entity view. Server chunks restore approximate vehicle history
  * after reconnects, replay seeks, and later fog discovery.
  */
 export class TankTreadLayer {
@@ -123,7 +123,7 @@ export class TankTreadLayer {
       if (tires) segment.tires = tires;
       if (this._stampSegment(segment, dirty)) {
         stamped += 1;
-        if (!tires) this._rememberLiveCoverage(segment);
+        this._rememberLiveCoverage(segment);
       }
       this.poses.set(entity.id, current);
     }
@@ -149,12 +149,18 @@ export class TankTreadLayer {
       }
       const poses = unpackAuthoritativePoses(trail.poses);
       if (poses.length < 2) continue;
+      const tires = TIRES.get(trail.sourceKind);
       const segments = [];
       let previous = treadPose(poses[0].x, poses[0].y, poses[0].facing);
       for (let index = 1; index < poses.length; index += 1) {
         const pose = poses[index];
         const current = treadPose(pose.x, pose.y, pose.facing, previous);
+        if (tires && previous.x === current.x && previous.y === current.y) {
+          previous = current;
+          continue;
+        }
         const segment = treadSegment(previous, current, trail.id ^ index);
+        if (tires) segment.tires = tires;
         if (!this._consumeLiveCoverage(segment)) segments.push(segment);
         previous = current;
       }
@@ -355,7 +361,7 @@ export class TankTreadLayer {
 
   _rememberLiveCoverage(segment) {
     for (const pose of coveragePoses(segment)) {
-      this.liveCoverage.add(coverageKey(pose.x, pose.y, pose.facing, this.worldWidth));
+      this.liveCoverage.add(coverageKey(pose.x, pose.y, pose.facing, this.worldWidth, segment.tires));
     }
     while (this.liveCoverage.size > MAX_LIVE_COVERAGE_CELLS) {
       const oldest = this.liveCoverage.values().next().value;
@@ -366,7 +372,7 @@ export class TankTreadLayer {
   _consumeLiveCoverage(segment) {
     const matched = [];
     for (const pose of coveragePoses(segment)) {
-      const key = nearbyCoverageKey(pose, this.liveCoverage, this.worldWidth);
+      const key = nearbyCoverageKey(pose, this.liveCoverage, this.worldWidth, segment.tires);
       if (key === null) return false;
       matched.push(key);
     }
@@ -490,15 +496,17 @@ function coveragePoses(segment) {
   return poses;
 }
 
-function coverageKey(x, y, facing, worldWidth) {
+function coverageKey(x, y, facing, worldWidth, tires) {
   const width = Math.ceil(worldWidth / COVERAGE_CELL_WORLD_SIZE);
   const cellX = Math.floor(x / COVERAGE_CELL_WORLD_SIZE);
   const cellY = Math.floor(y / COVERAGE_CELL_WORLD_SIZE);
   const heading = normalizedHeadingBin(facing);
-  return ((cellY * width + cellX) * COVERAGE_HEADING_BINS) + heading;
+  // Keep the global eviction limit, but never match a different vehicle's wheel spacing.
+  const cell = (cellY * width + cellX) * COVERAGE_HEADING_BINS + heading;
+  return cell * 4 + (tires?.channel ?? 0);
 }
 
-function nearbyCoverageKey(pose, coverage, worldWidth) {
+function nearbyCoverageKey(pose, coverage, worldWidth, tires) {
   const heading = normalizedHeadingBin(pose.facing);
   for (let dy = -1; dy <= 1; dy += 1) {
     for (let dx = -1; dx <= 1; dx += 1) {
@@ -509,6 +517,7 @@ function nearbyCoverageKey(pose, coverage, worldWidth) {
           pose.y + dy * COVERAGE_CELL_WORLD_SIZE,
           candidateHeading * Math.PI * 2 / COVERAGE_HEADING_BINS,
           worldWidth,
+          tires,
         );
         if (coverage.has(key)) return key;
       }

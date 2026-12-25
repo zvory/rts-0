@@ -369,10 +369,41 @@ assert(
         tireFills.length === 2 && tireFills.every(({ h, color }) =>
           h < 2 && color === `rgba(84,72,40,${strength})`),
       `${kind} paints two narrow tire strips at its assigned strength`);
-      assert(wheels.tankTreads.liveCoverage.size === 0, "tires never suppress historical tank tracks");
+      const row = { id: 1, sourceKind: kind, poses: [[160, 320, 0], [208, 320, 0]] };
+      const visible = { isVisible: (x, y) => x === 1 && y === 2 };
+      const history = new GroundDecalBuffer();
+      history.applySnapshotDelta({ afterRevision: 0, revision: 1, tankTrails: [row] });
+      wheels.stampBatch(history.consumePending(), { fog: visible });
+      assert(tireFills.length === 2, "inline history does not double-paint live tires");
+      wheels.stampBatch([{ ...row, id: 2, decalClass: "tankTreads", sourceKind: KIND.TANK }],
+        { fog: visible });
+      assert(tireFills.length > 4, "tire coverage never suppresses tank treads");
       wheels.stampLiveTankTreads([]);
       wheels.tankTreads.nextUploadAt = 0;
       assert(wheels.stampLiveTankTreads([vehicle]) === 0, "tires never bridge a fog gap");
+      const sync = new GroundDecalSync({
+        net: { requestGroundDecals: () => true },
+        state: {
+          groundDecals: history,
+          resetAuthoritativeGroundDecals: () => history.clear(),
+          applyAuthoritativeGroundDecals: message => history.applyAuthoritativeBatch(message),
+        },
+        resetPresentation: () => wheels.resetForMap(map),
+      });
+      sync.reset();
+      tireFills.length = 0;
+      sync.observeSnapshot(1);
+      assert(sync.applyResponse({ requestId: 1, revision: 1, tankTrails: [row] }),
+        "a correlated seek response restores the trail");
+      const restored = history.consumePending();
+      wheels.stampBatch(restored, { fog: { isVisible: () => false } });
+      assert(tireFills.length === 0, "hidden tire history stays unpainted");
+      wheels.stampLiveTankTreads([], visible);
+      wheels.stampBatch(restored, { fog: visible });
+      assert(tireFills.length === 2 && tireFills.every(({ h, color }) =>
+        h < 2 && color === `rgba(84,72,40,${strength})`),
+      "revealed history restores the correct tires exactly once");
+      sync.destroy();
       wheels.destroy();
     }
 

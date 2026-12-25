@@ -47,6 +47,7 @@ fn settling_keeps_short_moves_and_the_unsampled_tail() {
     let sampled = TankTrailPose((116, 100, 0));
     let tail = TankTrailPose((121, 100, 0));
     let chunks = TankTrailStore::finish(ActiveTankTrail {
+        kind: TrailKind::Tank,
         owner: 1,
         poses: vec![origin, sampled],
         last_observed: tail,
@@ -56,6 +57,7 @@ fn settling_keeps_short_moves_and_the_unsampled_tail() {
     assert_eq!(chunks[0].poses, vec![origin, sampled, tail]);
 
     let short = TankTrailStore::finish(ActiveTankTrail {
+        kind: TrailKind::Tank,
         owner: 1,
         poses: vec![origin],
         last_observed: TankTrailPose((105, 100, 0)),
@@ -89,6 +91,7 @@ fn checkpoint_accepts_an_active_chunk_at_the_runtime_pose_limit() {
     store.active_by_tank.insert(
         7,
         ActiveTankTrail {
+            kind: TrailKind::Tank,
             owner: 1,
             poses: vec![pose; MAX_ACTIVE_POSES],
             last_observed: pose,
@@ -101,7 +104,7 @@ fn checkpoint_accepts_an_active_chunk_at_the_runtime_pose_limit() {
 #[test]
 fn checkpoint_encoding_packs_poses_and_rebuilds_derived_bounds() {
     let poses = vec![TankTrailPose((25, 25, 0)), TankTrailPose((41, 25, 0))];
-    let pending = TankTrailStore::pending(1, poses).unwrap();
+    let pending = TankTrailStore::pending(TrailKind::Tank, 1, poses).unwrap();
     let mut store = TankTrailStore::new();
     assert!(store.commit(pending, 1, 7));
 
@@ -118,7 +121,7 @@ fn checkpoint_encoding_packs_poses_and_rebuilds_derived_bounds() {
 #[test]
 fn finalized_history_has_a_hard_memory_ceiling() {
     let poses = vec![TankTrailPose((25, 25, 0)), TankTrailPose((41, 25, 0))];
-    let pending = TankTrailStore::pending(1, poses).unwrap();
+    let pending = TankTrailStore::pending(TrailKind::Tank, 1, poses).unwrap();
     let mut store = TankTrailStore::new();
     assert!(store.commit(pending.clone(), 1, 1));
     let prototype = store.finalized[0].clone();
@@ -153,7 +156,11 @@ fn pending_trails_match_visible_tile_intersections_across_restore() {
                 TankTrailPose((x, y, 0)),
                 TankTrailPose((x + 12, y + 15, 36)),
             ];
-            assert!(store.commit(TankTrailStore::pending(1 + id % 2, poses).unwrap(), id, id));
+            assert!(store.commit(
+                TankTrailStore::pending(TrailKind::Tank, 1 + id % 2, poses).unwrap(),
+                id,
+                id
+            ));
         }
         if step == 32 {
             store = serde_json::from_str(&serde_json::to_string(&store).unwrap()).unwrap();
@@ -177,4 +184,14 @@ fn pending_trails_match_visible_tile_intersections_across_restore() {
         assert_eq!(actual, expected);
         known.extend(actual.into_iter().map(|id| (id, step + 1)));
     }
+}
+
+#[test]
+fn pre_vehicle_checkpoint_rows_default_to_tank() {
+    let pose = TankTrailPose((25, 25, 0));
+    let encoded = encode_poses(&[pose, TankTrailPose((41, 25, 0))]);
+    let legacy = serde_json::json!([[[1, 1, encoded]], [[7, 1, encoded, pose, 3]]]);
+    let store: TankTrailStore = serde_json::from_value(legacy).unwrap();
+    assert_eq!(store.view(1).unwrap().source_kind, TrailKind::Tank);
+    assert_eq!(store.active_by_tank[&7].kind, TrailKind::Tank);
 }

@@ -4,7 +4,7 @@ use base64::{engine::general_purpose::STANDARD_NO_PAD, Engine as _};
 use serde::{de::Error as _, Deserialize, Deserializer, Serialize, Serializer};
 
 use super::{
-    ActiveTankTrail, FinalizedTankTrail, TankTrailPose, TankTrailStore, TrailBounds,
+    ActiveTankTrail, FinalizedTankTrail, TankTrailPose, TankTrailStore, TrailBounds, TrailKind,
     MAX_ACTIVE_POSES,
 };
 
@@ -21,6 +21,7 @@ impl Serialize for TankTrailStore {
                     trail.created_revision,
                     trail.owner,
                     encode_poses(&trail.poses),
+                    trail.kind,
                 )
             })
             .collect::<Vec<_>>();
@@ -34,6 +35,7 @@ impl Serialize for TankTrailStore {
                     encode_poses(&trail.poses),
                     trail.last_observed,
                     trail.last_motion_tick,
+                    trail.kind,
                 )
             })
             .collect::<Vec<_>>();
@@ -46,12 +48,24 @@ impl<'de> Deserialize<'de> for TankTrailStore {
     where
         D: Deserializer<'de>,
     {
-        type FinalizedRow = (u32, u32, String);
-        type ActiveRow = (u32, u32, String, TankTrailPose, u32);
+        // Earlier checkpoints have no final kind field and contain only tanks.
+        #[derive(Deserialize)]
+        struct FinalizedRow(u32, u32, String, #[serde(default)] TrailKind);
+        #[derive(Deserialize)]
+        struct ActiveRow(
+            u32,
+            u32,
+            String,
+            TankTrailPose,
+            u32,
+            #[serde(default)] TrailKind,
+        );
         let (finalized_rows, active_rows): (Vec<FinalizedRow>, Vec<ActiveRow>) =
             Deserialize::deserialize(deserializer)?;
         let mut finalized = Vec::with_capacity(finalized_rows.len());
-        for (index, (created_revision, owner, encoded)) in finalized_rows.into_iter().enumerate() {
+        for (index, FinalizedRow(created_revision, owner, encoded, kind)) in
+            finalized_rows.into_iter().enumerate()
+        {
             let poses = decode_poses::<D::Error>(&encoded)?;
             if poses.len() < 2 || poses.len() > MAX_ACTIVE_POSES {
                 return Err(D::Error::custom("invalid finalized tank trail pose count"));
@@ -63,6 +77,7 @@ impl<'de> Deserialize<'de> for TankTrailStore {
             let bounds = TrailBounds::from_poses(&poses)
                 .ok_or_else(|| D::Error::custom("invalid finalized tank trail bounds"))?;
             finalized.push(FinalizedTankTrail {
+                kind,
                 id,
                 owner,
                 poses,
@@ -75,7 +90,8 @@ impl<'de> Deserialize<'de> for TankTrailStore {
             .and_then(|value| value.checked_add(1))
             .ok_or_else(|| D::Error::custom("too many finalized tank trails"))?;
         let mut active_by_tank = BTreeMap::new();
-        for (tank_id, owner, encoded, last_observed, last_motion_tick) in active_rows {
+        for ActiveRow(tank_id, owner, encoded, last_observed, last_motion_tick, kind) in active_rows
+        {
             let poses = decode_poses::<D::Error>(&encoded)?;
             if poses.is_empty() || poses.len() > MAX_ACTIVE_POSES {
                 return Err(D::Error::custom("invalid active tank trail pose count"));
@@ -83,6 +99,7 @@ impl<'de> Deserialize<'de> for TankTrailStore {
             let previous = active_by_tank.insert(
                 tank_id,
                 ActiveTankTrail {
+                    kind,
                     owner,
                     poses,
                     last_observed,

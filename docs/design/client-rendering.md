@@ -1257,8 +1257,15 @@ two seconds is notable server-side even when no worker error event arrives; hidd
 does not classify as a worker stall. After a replay seek, Match can attempt one recovery from
 Pixi's null `alphaMode` failure by preparing a fresh canvas and worker. Presentation pauses while
 assets initialize. The same replay room, camera and controls stay active, and the replacement
-worker receives the currently authorized durable marks and tank trails from the client cache.
+worker receives the currently authorized durable marks and vehicle trails from the client cache.
 An initialization failure or a second fatal frame stops presentation.
+
+The ground track layer shares its tile canvases, upload interval, road masking and fog-clipped
+history across tanks and wheeled vehicles. Tank belts use contact beds, shoes and shear. Cars
+and rocket trucks sweep two smooth strips at their rear axle spacing and skip stationary pivots.
+Each vehicle kind has a distinct key in the bounded live coverage cache. A matching historical
+chunk can then skip already painted travel without erasing a different kind's tracks. Reconnects
+and replay seeks restore sparse finalized chunks through the same correlated repair path.
 
 The production `PixiWorkerPresentationAdapter` transfers the sole visible canvas during
 construction. Before a match owns that adapter, App's exclusive renderer-preparation slot owns its
