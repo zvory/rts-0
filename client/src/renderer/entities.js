@@ -412,20 +412,20 @@ export function _hpBar(g, e, status = null, ownerColor = null, showHp = true, ow
     color = COLORS.hpGood;
   }
   if (e.kind === KIND.HEALING_SEAL) color = 0x46eb81;
-  const fillFraction = this._healthIcons?.draw(g, e.kind, halfW, segmentCount, frac, color,
-    showHp && !e.shotReveal && !e.visionOnly && !e.aboveFogReveal, ownerFactionId) ?? frac;
+  this._healthIcons?.draw(g, e, halfW, segmentCount, frac, color,
+    showHp && !e.shotReveal && !e.visionOnly && !e.aboveFogReveal, ownerFactionId);
   if (g.rtsBatch) {
     if (g.rtsBackground) g.rtsBackground.visible = g.rtsFill.visible = g.rtsTicks.visible = false;
     g.rtsBatchVisible = showHp;
     g.rtsHalfWidth = halfW;
     g.rtsBarHeight = barH;
-    g.rtsFraction = fillFraction;
+    g.rtsFraction = frac;
     g.rtsColor = color;
     return;
   }
   g.rtsBackground.visible = g.rtsFill.visible = g.rtsTicks.visible = showHp;
   g.rtsFill.tint = color;
-  g.rtsFill.scale.set(fillFraction, 1);
+  g.rtsFill.scale.set(frac, 1);
   // Most health bars never need Dao overlays. Allocate them only for Disciples,
   // retaining the same child order so their radiance stays behind the HP bar.
   if (!isDiscipleKind(e.kind)) {
