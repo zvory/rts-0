@@ -253,11 +253,13 @@ function selectionRing(renderer, entity) {
     return { x, y, rx, ry, rotation: facing };
   }
   if (isUnit(kind) && kind !== KIND.TANK) {
-    const instance = renderer._liveRigPools?.liveUnitRigs?.get(entity.id);
-    const anchor = instance?.groundAnchor
-      ?? (instance?.kjKind ? { x, y } : infantryGroundAnchor(entity, context, instance?.strip));
+    // The pool retains rigs between frames, including when a fallback marker
+    // replaces the body. Only follow an anchor from this frame's unit pass.
+    const anchor = renderer._seen?.liveUnitRigs?.has(entity.id)
+      ? renderer._liveRigPools.liveUnitRigs.get(entity.id)?.groundAnchor
+      : null;
     const radius = Math.max(6, entityBodyRadius(entity) * 0.68);
-    return { ...anchor, rx: radius, ry: radius * 0.8, rotation: 0 };
+    return { x: anchor?.x ?? x, y: anchor?.y ?? y, rx: radius, ry: radius * 0.8, rotation: 0 };
   }
   const ring = renderer._ringRadius(entity);
   return { x, y: y + ring.cy, rx: ring.rx, ry: ring.ry, rotation: kind === KIND.TANK ? facing : 0 };
