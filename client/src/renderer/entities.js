@@ -1,7 +1,7 @@
 import { cultivatorBuilding } from "./cultivator_buildings.js";
 import { isModeledProductionBuilding } from "./buildings.js";
 import { OBSERVATION_POST_VISUAL_TOP } from "./rigs/observation_post_shadow_geometry.js";
-import { uprightWorldPoint } from "./upright_unit_sprite.js";
+import { projectRendererWorldPoint, uprightWorldPoint } from "./upright_unit_sprite.js";
 import { drawCarriedItemRosette } from "./carried_items.js";
 import { rigContainerScale } from "./rigs/animation.js";
 import { frameStripFrameIndex, frameStripSpriteOffset, frameStripWorldScale } from './rigs/frame_strip_runtime.js';
@@ -337,6 +337,7 @@ export function _hpBar(g, e, status = null, ownerColor = null, showHp = true, ow
   const directional = renderedBoundedFrameStrip(this, e)
     || this._vehicleFrameStrip?.(e) || this._infantryFrameStrip?.(e);
   let bodyAnchor = e;
+  let closeToHelmet = false;
   if (directional) {
     const context = this._unitRenderContexts?.get?.(e.id) || {};
     const scale = rigContainerScale(context);
@@ -346,8 +347,10 @@ export function _hpBar(g, e, status = null, ownerColor = null, showHp = true, ow
     const strip = directional.strip;
     const directionalInfantry = isDirectionalInfantryStrip(strip);
     const renderedTop = Number.isFinite(instance?.visualTopY);
-    if (directionalInfantry) bodyAnchor = instance?.groundAnchor || infantryGroundAnchor(e, context, strip);
-    if (renderedTop) topY = instance.visualTopY - 8;
+    closeToHelmet = instance?.rawRifleman3d === true && renderedTop;
+    if (closeToHelmet) bodyAnchor = instance.groundAnchor;
+    else if (directionalInfantry) bodyAnchor = instance?.groundAnchor || infantryGroundAnchor(e, context, strip);
+    if (renderedTop) topY = instance.visualTopY - (closeToHelmet ? 0 : 8);
     if (directionalInfantry && strip.poseGeometry?.frameBounds) {
       const frame = renderedTop ? instance._frameIndex : frameStripFrameIndex(strip, e, context);
       barX += infantryTrenchFrameTuning(strip, frame, context)?.x ?? 0;
@@ -401,7 +404,13 @@ export function _hpBar(g, e, status = null, ownerColor = null, showHp = true, ow
   const scale = this._healthBarScale ?? 1;
   // Grow away from the sprite so the bar's lower edge keeps its clearance.
   const barOffset = (1 - scale) * (barH + 1);
-  g.position.set(barOrigin.x, barOrigin.y + barOffset);
+  if (closeToHelmet) {
+    const screen = projectRendererWorldPoint(this, barOrigin);
+    const bottom = projectRendererWorldPoint(this, { x: screen.x, y: screen.y - 3 }, true);
+    g.position.set(bottom.x, bottom.y - (barH + 1) * scale);
+  } else {
+    g.position.set(barOrigin.x, barOrigin.y + barOffset);
+  }
   g.scale.set(scale);
   let color = Number.isFinite(ownerColor)
     ? ownerColor

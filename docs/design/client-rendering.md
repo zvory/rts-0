@@ -863,7 +863,11 @@ They retain 80% of that size on screen, with the remaining 20% following camera 
 up to 2×. The bar's lower edge keeps its sprite-relative anchor. The role mark covers the full left
 border. Its silhouette is positioned as far right as that coverage allows, and any overhang
 drains with the last health cell in both the batch and Graphics paths. A Panzerfaust unit switches
-to the Rifleman mark when the server reports the launcher spent.
+to the Rifleman mark when the server reports the launcher spent. Live 3D infantry
+anchor the bottom of the bar three screen pixels above a stable helmet height.
+Standing and running share the same height. Trench occupants use the exposed
+helmet height. The machine gunner transitions to a deployed height that accounts
+for the forward lean at its current heading.
 
 The detached feedback context also carries the observer-only all-unit-range preference. When it is
 enabled, Pixi draws the existing range profile for every currently visible, non-reveal unit record,
