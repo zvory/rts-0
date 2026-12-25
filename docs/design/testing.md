@@ -544,6 +544,11 @@ changed-file mapping selects the skipped behavior.
 
 ## 12. PR CI contract
 
+Browser smoke, tri-state and client performance runs use `scripts/isolated-chrome.mjs`
+to own one temporary Chrome profile per launch. Failed launches remove the profile and
+teardown closes Chrome before removing its files. A performance run must also stop its
+own server if Chrome fails to start.
+
 Browser smoke and tri-state setup allow 60 seconds for Chrome launch and 30 seconds for match
 readiness on shared runners. These are setup budgets, not retries or relaxed gameplay deadlines.
 Browser command-sequence scenarios join the ordinary lobby and wait for the generic renderer
