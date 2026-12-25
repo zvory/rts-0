@@ -115,7 +115,7 @@ export function buildBlockers(r, scene) {
             continue;
         }
         const d = Math.sqrt(rx * rx + ry * ry);
-        if (d > range + b.radius) continue;
+        if (!beam && d > range + b.radius) continue;
         // A negative start distance identifies a projected smoke volume.
         if (b.smoke) {
           if (write(rx, ry, -b.rx, b.ry, 0, 0, 0, 0) === false) return false;
@@ -141,7 +141,11 @@ export function buildBlockers(r, scene) {
         }
         if (!beam && d - depth < 1) continue;
         const start = Math.max(2, d + depth * (beam ? (b.hull ? -0.36 : 0.12) : -0.3));
-        const end = !beam && height > b.height ? Math.min(range, (d * height) / (height - b.height)) : range;
+        // The beam ends at a plane perpendicular to its axis. Shadow depth
+        // is measured along the ray to the blocker.
+        let end = range;
+        if (beam) end /= dx * ux + dy * uy;
+        else if (height > b.height) end = Math.min(range, (d * height) / (height - b.height));
         if (end <= start) continue;
         if (
           write(

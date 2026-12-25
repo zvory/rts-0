@@ -764,7 +764,7 @@ export class Renderer {
           this._drawEntitySafely("resource", e, "resources", () => this._drawResource(e, fog, resourceBounds));
         } else if (isBuilding(e.kind)) {
           if (e.kind === KIND.OBSERVATION_POST) posts.push(e);
-          this._drawEntitySafely("building", e, "buildings", () => this._drawBuilding(e, colorByOwner, state, resourceBounds));
+          this._drawEntitySafely("building", e, "buildings", () => this._drawBuilding(e, colorByOwner, state, resourceBounds, { live: true }));
         }
       }
       for (const e of state.rememberedBuildings || []) {

@@ -1,3 +1,4 @@
+import { collectBuildingFloodlights } from "./building_floodlights.js";
 import { drawBuildingSoil } from './building_soil.js';
 import { drawTankTrapContactPatches, trapContactGroup } from "./tank_trap_contact_patches.js";
 import { drawResourceDepotGrounding } from "./resource_depot_grounding.js";
@@ -70,7 +71,7 @@ export function isModeledProductionBuilding(kind) {
     || kind === KIND.STEELWORKS || kind === KIND.ENGINEERING_COMPLEX;
 }
 
-export function _drawBuilding(e, colorByOwner, state, resourceBounds) {
+export function _drawBuilding(e, colorByOwner, state, resourceBounds, { live = false } = {}) {
   if (e.kind === KIND.HEALING_SEAL) {
     const g = this._slot("buildingShadows", e.id);
     g.position.set(e.x, e.y);
@@ -169,6 +170,7 @@ export function _drawBuilding(e, colorByOwner, state, resourceBounds) {
   // paid front item occupies the active production slot and is not queued.
   const queueDepth = e.kind === KIND.TOURNAMENT_GROUNDS ? 0 : Math.max(0, (e.prodQueue ?? 0) - (e.prodWaiting ? 0 : 1));
   this._queueLabel(e, e.x, y0 + 14, queueDepth, bodyAlpha);
+  if (live && this._night && !underConstruction) collectBuildingFloodlights(this._night, e, w, h);
 }
 
 function drawBuildingBody(e, colorByOwner, state, ts, w, h, underConstruction, bodyAlpha) {
