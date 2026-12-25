@@ -39,32 +39,39 @@ export function createBuildingInterior(T, root) {
     patch.position.set(x, y, z);
     group.add(patch);
   }
-  let shaftMaterial;
-  function shaft(x, y, z, openingWidth, reach, drift = 0) {
-    shaftMaterial ??= new T.MeshBasicMaterial({
-      color: 0xffac4b,
-      map: lightMask(T, (u, v) => (1 - u * u) ** 1.55 * Math.min(v * 18, 1) * (1 - v) ** 1.27),
-      transparent: true,
-      opacity: 0.83,
-      side: T.DoubleSide,
-      depthWrite: false,
-      blending: T.AdditiveBlending,
-    });
-    // Start at the opening and feather outward as the light descends.
-    const near = openingWidth / 2;
-    const far = near + reach * 0.12;
-    const geometry = new T.BufferGeometry();
-    geometry.setAttribute("position", new T.Float32BufferAttribute([
-      x - near, y, z,
-      x + near, y, z,
-      x + drift - far, 0.30, z + reach,
-      x + drift + far, 0.30, z + reach,
-    ], 3));
-    geometry.setAttribute("uv", new T.Float32BufferAttribute([0, 0, 1, 0, 0, 1, 1, 1], 2));
-    geometry.setIndex([0, 2, 1, 1, 2, 3]);
-    group.add(new T.Mesh(geometry, shaftMaterial));
+  const fanMaterials = new Map();
+  function fan(x, top, z, width, reach, drift = 0, divided = false) {
+    let material = fanMaterials.get(divided);
+    if (!material) {
+      material = new T.MeshBasicMaterial({
+        color: 0xffa33e,
+        map: lightMask(T, (u, v) => {
+          // A broad core at the glass, with softer edges as the light spreads.
+          const edge = Math.max(0, 1 - Math.abs(u) ** (7 - 5 * v));
+          const mullion = divided ? 0.68 * Math.exp(-58 * u * u - 1.65 * v) : 0;
+          return edge ** 2.2 * (1 - mullion) * (1 - v) ** 1.45;
+        }),
+        transparent: true,
+        opacity: divided ? 0.56 : 0.42,
+        side: T.DoubleSide,
+        depthWrite: false,
+        blending: T.AdditiveBlending,
+      });
+      fanMaterials.set(divided, material);
+    }
+    // Subdivide along the throw so UVs follow the expanding aperture symmetrically.
+    const geometry = new T.PlaneGeometry(1, 1, 1, 3);
+    const { position, uv } = geometry.attributes;
+    for (let i = 0; i < position.count; i++) {
+      const t = uv.getY(i) ** 1.6;
+      uv.setY(i, t);
+      const halfWidth = width / 2 + reach * t * 0.46;
+      position.setXYZ(i, x + drift * t + (2 * uv.getX(i) - 1) * halfWidth,
+        top + (0.25 - top) * t, z + reach * t);
+    }
+    group.add(new T.Mesh(geometry, material));
   }
-  return { group, spills, warmGlass, softGlass, pool, shaft };
+  return { group, spills, warmGlass, softGlass, pool, fan };
 }
 
 export function poseBuildingInterior(scene, instance, entity, lit) {

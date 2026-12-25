@@ -401,7 +401,7 @@ export function build(T, stage, surfaces) {
   if (interior) {
     for (const x of [-4.3, -2.7, 2.7, 4.3]) {
       box(x, 2.8, 5.289, 1.09, 1.96, 0.028, interior.softGlass, interior.group);
-      interior.shaft(x, 2.8, 5.311, 1.06, 6.3, x * 0.12);
+      interior.fan(x, 3.78, 5.289, 1.09, 5.7, x * 0.62, true);
     }
     interior.pool(0, 0.35, 0, 11.1, 9.3, 0.67);
     interior.spills.push([-3.85, 5.97, 4.6, 0.48], [3.85, 5.97, 4.6, 0.48], [0, 6.9, 4.75, 0.52]);
