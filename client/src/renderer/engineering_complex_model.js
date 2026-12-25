@@ -1,3 +1,4 @@
+import { createBuildingInterior } from "./building_interior.js";
 import { productionActive } from "./production_activity.js";
 import { createIndustrialModel } from "./industrial_model.js";
 
@@ -196,6 +197,7 @@ export function build(T, stage, surfaces) {
   const { root, mats, texture, primitives, mesh, box, rod, post, combine, group, rotors, fan, litBay, update } =
     createIndustrialModel(T, 0x81827b, { surfaces });
 
+  const interior = stage ? null : createBuildingInterior(T, root);
   const panes = [],
     ball = new T.Group(),
     lights = group();
@@ -322,12 +324,15 @@ export function build(T, stage, surfaces) {
     }
     const direction = new V(),
       axis = new V(0, 1, 0);
-    return (time, e) => {
+    return (time, e, interiorLit) => {
       // Research is the only production action at this building.
       const active = productionActive(e);
       lights.visible = active;
       ball.rotation.y = active ? time * 2.1 : 0;
-      for (const { material, idle } of panes) material.color.copy(idle);
+      for (const { material, idle } of panes) {
+        material.color.copy(idle);
+        if (interiorLit) material.color.lerp(interior.warmGlass.color, 0.84).multiplyScalar(1.44);
+      }
       if (!active) return;
       for (const [i, b] of beams.entries()) {
         const a = time * (i % 2 ? -1 : 1) * (1.68 + 0.21 * i) + i * 1.77;
@@ -374,7 +379,7 @@ export function build(T, stage, surfaces) {
     }
   }
   for (const s of [-1, 1]) {
-    fan(s * 5, 6.744, 2.5, 0.511);
+    fan(s * 5, 6.744, 2.5, 0.511, interior);
     box(s * 6.19, 5.415, 0, 0.163, 0.16, 10.55, "steel");
     box(0, 5.415, s * 5.2, 12.5, 0.16, 0.16, "steel");
     box(s * 5.97, 2.59, 5.1, 0.29, 4.96, 0.33, "wall");
@@ -393,15 +398,22 @@ export function build(T, stage, surfaces) {
   box(0, 3.39, 6.13, 3.07, 0.28, 0.125, "blue");
   litBay(0, 3.1, 5.54);
   box(-5.7, 5.43, -3.8, 0.65, 0.27, 0.65, "dark");
+  if (interior) {
+    for (const x of [-4.3, -2.7, 2.7, 4.3])
+      box(x, 2.8, 5.289, 1.09, 1.96, 0.028, interior.softGlass, interior.group);
+    interior.pool(0, 0.35, 0, 11.1, 9.3, 0.67);
+    interior.spills.push([-3.85, 5.97, 4.6, 0.48], [3.85, 5.97, 4.6, 0.48], [0, 6.9, 4.75, 0.52]);
+  }
   if (!stage) combine(root);
   for (const g of rotors) combine(g);
   const assemble = stage?.(root, combine);
   root.scale.setScalar(7.8);
   return {
     root,
+    interior,
     assemble,
-    update(time, color, entity) {
-      animateLab(time, entity);
+    update(time, color, entity, interiorLit = false) {
+      animateLab(time, entity, interiorLit);
       update(time, color);
     },
   };

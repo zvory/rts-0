@@ -14,6 +14,7 @@ export function installNight(renderer) {
   const node = new PIXI.RenderContainer({ render: () => draw(renderer, scene) });
   const scene = {
     lamps: [],
+    interiorSpills: [],
     flashes: [],
     rockets: [],
     smokes: [],
@@ -25,6 +26,7 @@ export function installNight(renderer) {
     disabled: false,
     beginFrame() {
       this.lamps.length = this.flashes.length = this.rockets.length = this.smokes.length = 0;
+      this.interiorSpills.length = 0;
       this.bodies.clear();
       this.modelHeadlights.clear();
       this.blockers = null;

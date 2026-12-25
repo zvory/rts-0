@@ -1,3 +1,4 @@
+import { createBuildingInterior } from "./building_interior.js";
 import { productionActive } from "./production_activity.js";
 import { createIndustrialModel } from "./industrial_model.js";
 import { build as tank } from "./kj_tank.js";
@@ -59,6 +60,7 @@ export const factory = (T, stage, surfaces) => build(T, vehicle, 6.55, stage, su
 function build(T, parts, scale, stage, surfaces) {
   const { root, texture, mesh, box, rod, post, combine, group, rotors, fan, litBay, update } =
     createIndustrialModel(T, parts === vehicle ? 0x798382 : 0x92644c, { works: true, surfaces });
+  const interior = stage ? null : createBuildingInterior(T, root);
 
   function finishFor(id) {
     if (/team|lifting-frame-post/.test(id)) return "blue";
@@ -118,7 +120,7 @@ function build(T, parts, scale, stage, surfaces) {
     for (const x of [-4.8, 0, 4.8]) {
       roofSheet(x - 0.25, 6.129, -0.625, 4.395, 10.24, 0.2063);
       box(x + 2.14, 6.07, -0.625, 0.88, 0.11, 10.24, "steel").rotation.z = -1.08;
-      const strip = (u, h, z, w, t, d, m) => {
+      const strip = (u, h, z, w, t, d, m, parent) => {
         const a = 0.2063;
         box(
           x - 0.25 + u * Math.cos(a) - h * Math.sin(a),
@@ -128,12 +130,19 @@ function build(T, parts, scale, stage, surfaces) {
           t,
           d,
           m,
+          parent,
         ).rotation.z = a;
       };
       strip(0, 0.19, 0.89, 2.66, 0.35, 5.94, "dark");
       for (let j = 0; j < 5; j++) {
         const z = -1.45 + j * 1.17;
-        for (let k of [-1, 1]) strip(k * 0.61, 0.395, z, 1.14, 0.08, 1.05, j === 1 && k < 0 ? "reflection" : "pane");
+        for (const k of [-1, 1]) {
+          strip(k * 0.61, 0.395, z, 1.14, 0.08, 1.05, j === 1 && k < 0 ? "reflection" : "pane");
+          if (interior) {
+            const glass = (j + (k > 0 ? 1 : 0)) % 3 === 0 ? interior.softGlass : interior.warmGlass;
+            strip(k * 0.61, 0.439, z, 1.13, 0.016, 1.04, glass, interior.group);
+          }
+        }
         strip(0, 0.46, z - 0.56, 2.52, 0.09, 0.08, "steel");
       }
       for (const side of [-1, 1]) {
@@ -145,6 +154,10 @@ function build(T, parts, scale, stage, surfaces) {
       box(x, 5.57, 4.42, 4.78, 0.19, 0.27, "blue");
       for (let k = 0; k < 8; k++) box(x - 2.13 + k * 0.535, 5.65 + 0.05 * k, 4.47, 0.545, 0.1 + 0.1 * k, 0.15, "wall");
       litBay(x, 5.4, 4.41);
+      if (interior) {
+        interior.pool(x, 0.28, 4.1, 4.9, 7.7, 0.67);
+        interior.spills.push([x, 7.55, 5.1, 0.61]);
+      }
       for (const i of [-1, 1]) {
         box(x + i * 1.9, 0.22, 2.07, 0.115, 0.035, 7.16, "gold");
         box(x + i * 1.17, 0.235, 2.07, 0.49, 0.05, 7.16, "door");
@@ -160,7 +173,7 @@ function build(T, parts, scale, stage, surfaces) {
     for (const x of [-0.4, 4.4]) {
       box(x, 6.62, -4.15, 1.29, 0.24, 1.36, "dark").rotation.z = 0.206;
       box(x, 6.76, -4.15, 1.28, 0.18, 1.33, "steel");
-      fan(x, 6.96, -4.15, 0.57);
+      fan(x, 6.96, -4.15, 0.57, interior);
       box(x, 6.33, -4.15, 0.97, 0.62, 0.97, "door");
     }
   }
@@ -199,6 +212,10 @@ function build(T, parts, scale, stage, surfaces) {
       box(x, 2.17, -3.89, 2.42, 3.94, 0.1, "wall");
       box(x, 3.49, -1.49, 2.4, 0.33, 0.41, "steel");
       box(x, 3.24, -1.38, 1.46, 0.14, 0.3, "lamp");
+      if (interior) {
+        box(x, 3.22, -1.22, 1.43, 0.14, 0.08, interior.warmGlass, interior.group);
+        interior.pool(x, 0.20, -0.33, 3.8, 6.2, 0.68);
+      }
       box(x, 0.92, -1.37, 2.22, 0.17, 1.36, "wood");
       for (const s of [-1, 1]) box(x + s * 0.9, 0.52, -1.14, 0.16, 0.83, 0.62, "steel");
       for (let j = 0; j < 3; j++)
@@ -210,6 +227,15 @@ function build(T, parts, scale, stage, surfaces) {
     box(-4.17, 2, 3.54, 2.63, 3.6, 0.15, "wall");
     box(-4.17, 3.64, 3.68, 2.81, 0.27, 0.34, "hazard");
     for (let j = 0; j < 4; j++) box(-4.17, 2.55 + j * 0.3, 3.65, 2.51, 0.235, 0.12, "steel");
+    if (interior) {
+      for (const x of [-5.04, -3.3]) {
+        box(x, 3.86, 3.56, 1.29, 0.68, 0.10, "dark", interior.group);
+        for (const dx of [-0.28, 0.28])
+          box(x + dx, 3.86, 3.62, 0.51, 0.52, 0.04, interior.softGlass, interior.group);
+      }
+      interior.pool(0.48, 0.17, 3.2, 6.7, 6.7, 0.58);
+      interior.spills.push([-4.15, 4.82, 4.7, 0.58], [0.6, 5.6, 5.8, 0.81], [4.8, 3.3, 4.8, 0.37]);
+    }
     // Loose wheels, hubs, spare recoil cylinders, and a breech on timber blocks.
     function wheel(x, z, r) {
       const tire = mesh(new T.TorusGeometry(r * 0.83, r * 0.17, 5, 12), "door", x, 0.2 + r * 0.17, z);
@@ -272,6 +298,7 @@ function build(T, parts, scale, stage, surfaces) {
   let lastPaint;
   return {
     root,
+    interior,
     assemble,
     update(time, color, entity) {
       update(time, color);

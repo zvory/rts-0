@@ -3,7 +3,6 @@ import { projectRendererWorldPoint as project } from "./upright_unit_sprite.js";
 const tankHeadlight = { reach: 202, power: 0.79, spread: 0.32 };
 const carHeadlight = { reach: 340, power: 1.04, spread: 0.465 };
 const truckHeadlight = { reach: 325, power: 0.9, spread: 0.465 };
-const buildingFloodlight = { reach: 146, power: 1.35, spread: 0.58 };
 
 function headlightProfile(kind) {
   if (kind === "tank") return tankHeadlight;
@@ -20,6 +19,13 @@ export function emitLights(r, scene, time, W, H, emit) {
   }
 
   emitHeadlights(r, scene, W, H, emit, spot);
+
+  for (const spill of scene.interiorSpills || []) {
+    const pos = project(r, spill);
+    if (!(pos.depth > 0)) continue;
+    const scale = (r.world?.scale?.x || 1) * 0.5 / pos.depth;
+    spot(1, pos.x * 0.5, pos.y * 0.5, spill.radius * scale, spill.power, 0.7);
+  }
 
   for (const rocket of scene.rockets || []) {
     const a = project(r, rocket);
@@ -67,12 +73,12 @@ export function emitLights(r, scene, time, W, H, emit) {
 
 export function emitHeadlights(r, scene, W, H, emit, spot) {
   for (const lamp of scene.lamps) {
-    const { reach, power, spread } = lamp.floodlight ? buildingFloodlight : headlightProfile(lamp.kind);
+    const { reach, power, spread } = headlightProfile(lamp.kind);
     const from = project(r, lamp);
     if (!(from.depth > 0)) continue;
     const to = project(r, {
-      x: (lamp.groundX ?? lamp.x) + Math.cos(lamp.facing) * reach,
-      y: (lamp.groundY ?? lamp.y) + Math.sin(lamp.facing) * reach + (lamp.floodlight ? 0 : 9),
+      x: lamp.x + Math.cos(lamp.facing) * reach,
+      y: lamp.y + Math.sin(lamp.facing) * reach + 9,
     });
     const x = from.x * 0.5,
       y = from.y * 0.5,
@@ -94,16 +100,10 @@ export function emitHeadlights(r, scene, W, H, emit, spot) {
       y + Math.max(startY, dy + endY) + 0.5 >= 0 &&
       y + Math.min(-startY, dy - endY) + 0.5 < H
     ) {
-      emit(0, x, y, length, power, ux, uy, spread, width, lamp.id, lamp.sourceHeight ?? 9, lamp);
+      emit(0, x, y, length, power, ux, uy, spread, width, lamp.id, 9, lamp);
     }
-    if (lamp.floodlight) {
-      const zoom = (r.world?.scale?.x || 1) * 0.5 / from.depth;
-      if (!(zoom > 0)) continue;
-      spot?.(3, x, y, 15 * zoom, 0.32);
-    } else {
-      spot?.(1, x, y, width * 1.6, power * 0.16, 1);
-      spot?.(3, x, y, Math.max(1, width * 0.48), 1.6, 1);
-    }
+    spot?.(1, x, y, width * 1.6, power * 0.16, 1);
+    spot?.(3, x, y, Math.max(1, width * 0.48), 1.6, 1);
   }
 }
 

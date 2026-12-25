@@ -420,23 +420,23 @@ try {
   renderer._drawBuilding({ ...nexus, buildProgress: 0.3 }, colorByOwner, state);
   strictAssert.deepEqual(models, [false, true, false, false, false], "both factions route completed and unfinished depots to models");
 
-  const depot = { ...nexus, factionId: "kriegsia" };
+  const lab = { ...nexus, kind: KIND.ENGINEERING_COMPLEX, factionId: "kriegsia" };
   const live = { live: true };
-  const floodlights = [];
-  renderer._kjExperiment.renderBuilding = (_, _building, _tint, _time, enabled) => floodlights.push(enabled);
-  renderer._night = { lamps: [] };
-  renderer._drawBuilding(depot, colorByOwner, state);
-  renderer._drawBuilding({ ...depot, visionOnly: true }, colorByOwner, state, undefined, live);
-  renderer._drawBuilding({ ...depot, buildProgress: 0.5 }, colorByOwner, state, undefined, live);
-  renderer._drawBuilding({ ...depot, hp: 0 }, colorByOwner, state, undefined, live);
+  const interiorLighting = [];
+  renderer._kjExperiment.renderBuilding = (_, _building, _tint, _time, enabled) => interiorLighting.push(enabled);
+  renderer._night = { interiorSpills: [] };
+  renderer._drawBuilding(lab, colorByOwner, state);
+  renderer._drawBuilding({ ...lab, visionOnly: true }, colorByOwner, state, undefined, live);
+  renderer._drawBuilding({ ...lab, buildProgress: 0.5 }, colorByOwner, state, undefined, live);
+  renderer._drawBuilding({ ...lab, hp: 0 }, colorByOwner, state, undefined, live);
   renderer._drawBuilding(nexus, colorByOwner, state, undefined, live);
-  strictAssert.deepEqual(floodlights, [false, false, false, false, false],
-    "remembered, intel-only, unfinished, destroyed and Cultivator depots stay dark");
-  renderer._drawBuilding(depot, colorByOwner, state, undefined, live);
-  strictAssert.equal(floodlights.at(-1), true, "a completed live Kriegsia depot activates its fixtures at night");
+  strictAssert.deepEqual(interiorLighting, [false, false, false, false, false],
+    "remembered, intel-only, unfinished, destroyed and Cultivator buildings stay dark");
+  renderer._drawBuilding(lab, colorByOwner, state, undefined, live);
+  strictAssert.equal(interiorLighting.at(-1), true, "a completed live Kriegsia lab lights its interior at night");
   renderer._night = null;
-  renderer._drawBuilding(depot, colorByOwner, state, undefined, live);
-  strictAssert.equal(floodlights.at(-1), false, "daylight keeps the fixtures unlit");
+  renderer._drawBuilding(lab, colorByOwner, state, undefined, live);
+  strictAssert.equal(interiorLighting.at(-1), false, "daylight keeps the interior unlit");
 
   const modelKinds = [KIND.PORTAL, KIND.SHOP, KIND.TECHNIQUE_LIBRARY, KIND.BARRACKS, KIND.TRAINING_CENTRE, KIND.FACTORY, KIND.STEELWORKS, KIND.ENGINEERING_COMPLEX];
   const directModels = [];

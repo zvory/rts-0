@@ -1,3 +1,4 @@
+import { createBuildingInterior } from "./building_interior.js";
 import { barracksPaint } from "./building_palettes.js";
 import { fieldBuilding } from "./field_building.js";
 export function build(T, stage, surfaces) {
@@ -5,6 +6,7 @@ export function build(T, stage, surfaces) {
     root = new T.Group();
   const { mats, mesh, box, post, combine, rand, texture, finish } =
     fieldBuilding(T, root, barracksPaint.seed, surfaces);
+  const interior = stage ? null : createBuildingInterior(T, root);
   for (const args of barracksPaint.finishes) finish(...args);
   mats.lamp = new T.MeshBasicMaterial({ color: 0xd8ceac });
   // Three Nissen huts, following military-buildings-v1/references/barracks-model.json.
@@ -92,6 +94,10 @@ export function build(T, stage, surfaces) {
       const c = x + 0.923 * s;
       box(c, 1.35, 3.43, 0.61, 0.88, 0.12, "dark");
       box(c, 1.35, 3.51, 0.46, 0.69, 0.053, "glass");
+      if (interior) {
+        box(c, 1.35, 3.539, 0.458, 0.686, 0.012,
+          s === i ? interior.warmGlass : interior.softGlass, interior.group);
+      }
       box(c, 1.35, 3.55, 0.036, 0.67, 0.046, "trim");
       box(c, 1.35, 3.55, 0.46, 0.045, 0.045, "trim");
       for (const q of [-1, 1])
@@ -125,11 +131,13 @@ export function build(T, stage, surfaces) {
     }
     box(s * 2.32, 0.24, 4.6, 1.18, 0.12, 0.11, "dark");
   }
+  interior?.spills.push([-3.4, 4.85, 4.7, 0.73], [3.4, 4.85, 4.7, 0.64]);
   if (!stage) combine(root);
   const assemble = stage?.(root, combine);
   root.scale.setScalar(7.45);
   return {
     root,
+    interior,
     assemble,
     update(time, color) {
       mats.blue.color.setHex(color);
