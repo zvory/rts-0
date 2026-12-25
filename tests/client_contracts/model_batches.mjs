@@ -9,6 +9,7 @@ import { DEFAULT_MAP_SUN } from "../../client/src/config.js";
 
 import assert from "node:assert/strict";
 import * as T from "../../client/assets/experiments/rifleman-live-3d/three/three.module.js";
+import { build as buildCommandCar } from "../../client/src/renderer/kj_command_car.js";
 import { build as buildRocketTruck } from "../../client/src/renderer/kj_rocket_launcher.js";
 import { build as buildWorker } from "../../client/src/renderer/kj_worker.js";
 import { build as buildPlane } from "../../client/src/renderer/kj_scout_plane.js";
@@ -126,6 +127,27 @@ import { ModelBatches, MODEL_BATCH_CAPACITY } from "../../client/src/renderer/mo
   mixed.destroy();
   models.destroy();
   assert.equal(scene.children.length, 0);
+}
+{
+  const camera = new T.OrthographicCamera(-80, 80, 80, -80, 0.01, 500);
+  const models = new VehicleBatches(T, new T.Scene(), camera, 320, mergeGeometries);
+  const model = buildCommandCar(T, "command_car");
+  const stage = new T.Group().add(model.root);
+  stage.rotation.y = 0.9;
+  model.update({ ridePitch: 0.08, rideRoll: -0.12 });
+  models.push(stage, "command_car", { model });
+  const [hull, x, y, z] = model.lights;
+  const matrix = posedGroupMatrix(hull).clone();
+  hull.updateWorldMatrix(true, true);
+  assert.deepEqual(matrix, hull.matrixWorld, "Command Car lights use the submitted hull pose");
+  for (const side of [-1, 1]) {
+    const anchor = new T.Vector3(side * x, y, z).applyMatrix4(matrix);
+    const origin = new T.Vector3(side * x, y, z + 0.25).applyMatrix4(matrix);
+    const ray = new T.Raycaster(origin, anchor.clone().sub(origin).normalize());
+    const [lens] = ray.intersectObjects(hull.children, false);
+    assert.ok(lens && lens.point.distanceTo(anchor) < 1e-5, "light originates on the lens face");
+  }
+  models.destroy();
 }
 {
   const camera = new T.OrthographicCamera(-80, 80, 80, -80, 0.01, 500);

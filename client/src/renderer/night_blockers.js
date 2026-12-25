@@ -14,6 +14,7 @@ const shapes = new Map([
   ["tank", footprint(29, 18, 10, true)],
   ["rocket_launcher", footprint(25, 10, 8, true)],
   ["scout_car", footprint(20, 10, 8, true)],
+  ["command_car", footprint(18, 9, 8, true)],
   ["anti_tank_gun", footprint(12, 9, 6)],
 ]);
 const infantry = footprint(5.6, 4.2, 4.8);
