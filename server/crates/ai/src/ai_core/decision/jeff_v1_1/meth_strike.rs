@@ -214,6 +214,8 @@ pub(in crate::ai_core::decision) struct MethStrikeMemory {
     hp: u32,
     /// `raidmem`: each enemy fighter seen: where, its hp and kind, and when.
     foes: BTreeMap<u32, Foe>,
+    /// `raidhyst` (testing): the raid keeps running from its chasers until this tick.
+    run_until: u32,
     /// `resneak`: when the way round was last planned again, and how often it changed.
     replanned: u32,
     replans: u32,
@@ -894,7 +896,22 @@ fn raid(
         let fresh = !fight_on(observation, "raidhp")
             || squad_hp as f32 >= fight_param("raidhpf", RAID_HP_FLOOR) * state.full_hp as f32;
         let (ours_left, theirs_left) = fight_outcome(volley_side(&mut squad.iter()), theirs);
-        if fresh && !armor && theirs_left == 0 && ours_left as f32 >= fight_param("raidwin", 2.0) {
+        let wins =
+            fresh && !armor && theirs_left == 0 && ours_left as f32 >= fight_param("raidwin", 2.0);
+        // `raidhyst` (testing): a raid that judged its chasers too many keeps running from them for
+        // `rhyt` seconds (default 4) before it judges again. The squad sees only the chasers in its
+        // own sight: on Wald des Todes as player 2 against Pressure AI (s80) the four starters, six
+        // tiles from six of Pressure's Riflemen, saw five on stepping in and three on stepping back,
+        // and so fought and ran in turn every decision for 40 s, standing still without one shot,
+        // until all four died at 1:30 (as player 1 the same raid ran to the Pump Jacks and killed 10
+        // extractors).
+        let hyst = !super::off("raidhyst");
+        if hyst && !wins {
+            let hold = (fight_param("rhyt", 4.0).max(0.0) * config::TICK_HZ as f32) as u32;
+            state.run_until = tick.saturating_add(hold);
+        }
+        let running = hyst && tick < state.run_until;
+        if wins && !running {
             fight(
                 actions,
                 intents,
