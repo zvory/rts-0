@@ -3,12 +3,13 @@ import fs from 'node:fs';
 import { once } from 'node:events';
 import WebSocket from 'ws';
 import { ReplaySampler } from './sampler.mjs';
-import { msg, S, parseServerFrame, decodeServerMessage } from '../../client/src/protocol.js';
+import { msg, S, parseServerFrame, SnapshotDelivery, decodeServerMessage } from '../../client/src/protocol.js';
 const [base, id, output] = process.argv.slice(2);
 if (!base || !/^\d+$/.test(id||'') || !output) throw Error('usage: node capture.mjs <server-url> <match-id> <output.jsonl>');
 const response = await fetch(`${base}/api/matches/${id}/replay`,{method:'POST',signal:AbortSignal.timeout(30000)});
 if (!response.ok) throw Error(`replay launch: ${response.status} ${await response.text()}`);
 const {room} = await response.json();
+const delivery = new SnapshotDelivery();
 const ws = new WebSocket(`${base.replace(/^http/,'ws')}/ws`);
 const out = fs.createWriteStream(output,{flags:'wx'});
 let soloLobby=false, seekStarted=false, header, sampler, snapshots=0, lastTick=-1, maxSnapshotGap=0, finished=false, startAt=performance.now();
@@ -28,7 +29,7 @@ ws.on('open',()=>send(msg.join('Minimap export',room,true,true)));
 ws.on('message',(data,binary)=>{
  if(finished)return;
  try{
-  const m=decodeServerMessage(parseServerFrame(binary?new Uint8Array(data):data.toString()));
+  const m=decodeServerMessage(parseServerFrame(binary?new Uint8Array(data):data.toString()), delivery);
   if(m.t===S.LOBBY){
    if(m.players.length!==1)throw Error('replay room has other viewers; refusing to control it');
    soloLobby=true;if(m.canStart)send(msg.start());

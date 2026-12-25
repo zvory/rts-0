@@ -7,7 +7,7 @@
   - §2.1 `ClientMessage`
   - §2.2 `ServerMessage`
   - §2.3 `start` payload
-  - §2.4 `snapshot` payload (fog-filtered)
+  - §2.4 `snapshot` (fog, trenches, delivery timing)
   - §2.4.1 Boundary inventory
   - §2.5 `Event` (transient, one snapshot only)
   - §2.5.1 Projection contract summary

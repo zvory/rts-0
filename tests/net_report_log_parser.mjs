@@ -105,7 +105,7 @@ try {
   writeFileSync(
     packetLog,
     [
-      '2026-06-19T02:00:00Z INFO event="client_net_report" match_run_id="packet-1" player_id=2 primary_issue="packet_budget_pressure" rtt_max_ms=40 snapshot_gap_max_ms=33 snapshot_jitter_ms=0 snapshot_bytes_max=4096 snapshot_byte_source="messagepack-application-payload" snapshot_codec="messagepack-compact" snapshot_codec_version=1 snapshot_frame_kind="binary" snapshot_bytes_p95=2048 snapshot_bytes_avg=1800 snapshot_segment_budget_bytes=1280 snapshot_over_segment_budget_count=180 snapshot_over_segment_budget_pct_x100=6000 websocket_extensions="" websocket_compression="none" frame_gap_max_ms=16 fps_estimate=60 server_tick_ms=4 server_lag_ms=0 "client network report"',
+      '2026-06-19T02:00:00Z INFO event="client_net_report" match_run_id="packet-1" player_id=2 primary_issue="packet_budget_pressure" delivery_excess_max_ms=177 delivery_tick=888 rtt_max_ms=40 snapshot_gap_max_ms=33 snapshot_jitter_ms=0 snapshot_bytes_max=4096 snapshot_byte_source="messagepack-application-payload" snapshot_codec="messagepack-compact" snapshot_codec_version=1 snapshot_frame_kind="binary" snapshot_bytes_p95=2048 snapshot_bytes_avg=1800 snapshot_segment_budget_bytes=1280 snapshot_over_segment_budget_count=180 snapshot_over_segment_budget_pct_x100=6000 websocket_extensions="" websocket_compression="none" frame_gap_max_ms=16 fps_estimate=60 server_tick_ms=4 server_lag_ms=0 "client network report"',
     ].join("\n") + "\n"
   );
   const packetParsed = JSON.parse(run(["--format", "json", packetLog]));
@@ -113,6 +113,8 @@ try {
   assert.ok(packetMatch, "expected synthetic packet-budget match summary");
   const packetPlayer = packetMatch.players.find((player) => player.playerId === "2");
   assert.ok(packetPlayer, "expected synthetic packet-budget player summary");
+  assert.equal(packetPlayer.metrics.delivery_excess_max_ms.max, 177);
+  assert.equal(packetPlayer.metrics.delivery_tick.max, 888);
   assert.equal(packetPlayer.metrics.snapshot_bytes_p95.max, 2048);
   assert.equal(packetPlayer.metrics.snapshot_segment_budget_bytes.max, 1280);
   assert.equal(packetPlayer.metrics.snapshot_over_segment_budget_pct_x100.max, 6000);
