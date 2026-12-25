@@ -42,6 +42,8 @@ pub(in crate::ai_core::decision) struct FieldGateMemory {
     pub(in crate::ai_core::decision) wait: String,
     /// Diagnostic: later-base attempts given up, as `reason@x,y@tick`.
     pub(in crate::ai_core::decision) abandons: Vec<String>,
+    /// `guardnear`: each later-base guard's last seen spot (world pixels, rounded).
+    pub(in crate::ai_core::decision) guard_seen: std::collections::BTreeMap<u32, (i32, i32)>,
 }
 
 impl FieldGateMemory {

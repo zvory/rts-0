@@ -1040,6 +1040,18 @@ fn drop_lost_guards(
         .map(|unit| unit.id)
         .collect();
     let home_tank = memory.home_defensive_tank;
+    // `guardnear` (testing): remember where each guard was last seen, so a guard that died away
+    // from the site (63% of the 720-game baseline's guard give-ups: 78 at Jeff's own main, 121 in
+    // his half) does not give the site up.
+    let near_rule = memory.later_bases.v1_1 && !jeff_v1_1::off("guardnear");
+    if near_rule {
+        let seen = &mut memory.jeff_v1_1.field_gate.guard_seen;
+        for unit in observation.owned.iter().filter(|unit| unit.hp > 0) {
+            if memory.later_bases.guards.contains(&unit.id) {
+                seen.insert(unit.id, (unit.x.round() as i32, unit.y.round() as i32));
+            }
+        }
+    }
     let state = &mut memory.later_bases;
     let dead: Vec<u32> = state
         .guards
@@ -1052,6 +1064,24 @@ fn drop_lost_guards(
     if dead.is_empty() {
         return false;
     }
+    if near_rule {
+        let ts = observation.map.tile_size as f32;
+        let radius = jeff_v1_1::param("gnr", 20.0) * ts;
+        let seen = &mut memory.jeff_v1_1.field_gate.guard_seen;
+        // A guard never seen alive counts as near.
+        let near = dead.iter().any(|id| {
+            seen.get(id).is_none_or(|at| {
+                dist2(at.0 as f32, at.1 as f32, site_center.0, site_center.1) <= radius * radius
+            })
+        });
+        for id in &dead {
+            seen.remove(id);
+        }
+        if !near {
+            return false;
+        }
+    }
+    let state = &mut memory.later_bases;
     // `guardodds` (testing): a dead guard gives the site up only while the enemy fighters in sight
     // near it outweigh the escort left (`push::unit_value`), or once half the escort is dead. On
     // Wald des Todes as player 2 against Pressure AI the third's escort killed three of Pressure's
