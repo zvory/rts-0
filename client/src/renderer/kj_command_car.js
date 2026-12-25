@@ -100,6 +100,7 @@ export function build(T, kind) {
       0,
     );
   }
+  const lampX = 0.725, lampY = 1.148, lampZ = 2.124;
   function lamp(x, y, z, r) {
     cyl(hull, black, x, y, z, r, 0.145, "z");
     cyl(hull, edge, x, y, z + 0.077, r * 0.84, 0.04, "z");
@@ -140,7 +141,7 @@ export function build(T, kind) {
         box(hull, team, s * 0.997, 0.51 + 0.643 * Math.cos(a), z + 0.643 * Math.sin(a), 0.521, 0.103, 0.239, a);
       }
     }
-    lamp(s * 0.725, 1.148, 2.124, 0.178);
+    lamp(s * lampX, lampY, lampZ, 0.178);
     box(hull, 0xee4432, s * 0.742, 0.981, -2.126, 0.193, 0.143, 0.092);
   }
   box(hull, team, 0, 1.063, -2.034, 1.768, 0.568, 0.143);
@@ -259,5 +260,5 @@ export function build(T, kind) {
       tip.rotation.set(-0.8 * flex * whipPitch, 0, -0.8 * flex * whipRoll);
     });
   }
-  return { root, update };
+  return { root, lights: [hull, lampX, lampY, lampZ + 0.12], update };
 }
