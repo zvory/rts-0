@@ -199,6 +199,9 @@ where
     )
 }
 
+/// `recallwarn`: how far past a building enemy Tanks bring the push home.
+const RECALL_WARN_TILES: f32 = 26.0;
+
 fn decide_profile_inner<F>(
     observation: &AiObservation,
     profile: &'static AiProfile,
@@ -1169,7 +1172,21 @@ where
             if uses_current_jeffs_ai_policy(profile.id) {
                 memory.home_outgunned = defense::tank_siege(observation, &local_defenders)
                     .is_some_and(|siege| !siege.matched());
-                if memory.home_outgunned {
+                // `recallwarn` (Jeff's AI V1.1, testing): the push comes home once enemy Tanks that
+                // outnumber the home Tanks are within `rwreach` tiles of a building, before they
+                // can shell it. On Classic against Pressure AI (s80 p2) five Tanks walked past the
+                // push to the natural; it was recalled once they shelled it, 30 s before it fell. A
+                // Depot fell with a push out in 26 of 49 games not won and 28 of 671 won.
+                let warned = is_jeff_v1_1(profile.id)
+                    && !memory.home_outgunned
+                    && !jeff_v1_1::off("recallwarn")
+                    && defense::tank_siege_warning(
+                        observation,
+                        &local_defenders,
+                        jeff_v1_1::param("rwreach", RECALL_WARN_TILES),
+                    )
+                    .is_some_and(|siege| !siege.matched());
+                if memory.home_outgunned || warned {
                     let big = is_jeff_v1_1(profile.id)
                         && !jeff_v1_1::off("bigrecall")
                         && jeff_v1_1::push::big_recall_due(

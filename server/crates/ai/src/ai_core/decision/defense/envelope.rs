@@ -195,8 +195,16 @@ const TANK_SIEGE_REACH_TILES: f32 = 14.5;
 pub(in crate::ai_core::decision) fn tank_siege_contact(
     observation: &AiObservation,
 ) -> Option<LocalDefenseContact> {
+    tank_siege_contact_within(observation, TANK_SIEGE_REACH_TILES)
+}
+
+/// `tank_siege_contact` with another reach past the buildings (`recallwarn`).
+pub(in crate::ai_core::decision) fn tank_siege_contact_within(
+    observation: &AiObservation,
+    reach_tiles: f32,
+) -> Option<LocalDefenseContact> {
     let sites = defended_building_sites(observation, false);
-    let reach2 = squared(TANK_SIEGE_REACH_TILES * observation.map.tile_size as f32);
+    let reach2 = squared(reach_tiles * observation.map.tile_size as f32);
     let tanks: Vec<&AiEntitySummary> = observation
         .visible_enemies
         .iter()
