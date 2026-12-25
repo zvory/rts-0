@@ -63,6 +63,26 @@ for (const kind of ["tank", "scout_car", "rocket_launcher"]) {
 }
 renderer.world.scale.x = 2;
 scene.lamps.length = 0;
+const yardLamp = { id: 9, x: 200, y: 150, facing: Math.PI / 2, floodlight: true };
+scene.lamps.push(yardLamp);
+const [yardBeam, ...yardGlow] = lights();
+assert.equal(yardBeam[0], 0);
+assert.equal(yardBeam[9], yardLamp.id);
+assert.ok(Math.abs(yardBeam[3] - 146) < 1e-9 && Math.abs(yardBeam[6] - 1) < 1e-9,
+  "a floodlight projects along its authored ground bearing");
+assert.deepEqual(yardGlow.map(([type]) => type), [1, 3, 3]);
+scene.lamps[0] = { ...yardLamp, x: -40, facing: 0 };
+assert.deepEqual(lights().map(([type]) => type), [0], "an offscreen fixture can still light a visible approach");
+
+renderer._mapTiltDegrees = 45;
+scene.lamps[0] = { ...yardLamp, y: 1426 };
+assert.deepEqual(lights(), [], "a long offscreen beam near the horizon skips emission and blocker search");
+scene.lamps[0] = { ...yardLamp, y: 1500 };
+assert.deepEqual(lights(), [], "a beam crossing the perspective horizon does not light the viewport");
+scene.lamps[0] = { ...yardLamp, y: 1640, facing: -Math.PI / 2 };
+assert.deepEqual(lights(), [], "a source beyond the perspective horizon cannot shine back into view");
+delete renderer._mapTiltDegrees;
+scene.lamps.length = 0;
 scene.flashes.push([140, 100, 154, 2.87, 0, 164]);
 assert.ok(lights().length);
 scene.flashes[0][4] = 164;

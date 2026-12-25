@@ -22,6 +22,7 @@ export function emitLights(r, scene, time, W, H, emit) {
   for (const lamp of scene.lamps) {
     const { reach, power, spread } = lamp.floodlight ? buildingFloodlight : headlightProfile(lamp.kind);
     const from = project(r, lamp);
+    if (!(from.depth > 0)) continue;
     const to = project(r, {
       x: lamp.x + Math.cos(lamp.facing) * reach,
       y: lamp.y + Math.sin(lamp.facing) * reach + (lamp.floodlight ? 0 : 9),
@@ -32,17 +33,21 @@ export function emitLights(r, scene, time, W, H, emit) {
       dy = to.y * 0.5 - y;
     const length = Math.sqrt(dx * dx + dy * dy);
     // Project the reach so the beam width scales with the scene.
-    // The blocker search conservatively allows a 10px half-width at the source.
     const width = Math.min(10, Math.max(1, length * 0.05));
-    const padding = length * spread + width;
+    const ux = dx / length, uy = dy / length;
+    const endWidth = width + length * spread;
+    const startX = width * Math.abs(uy), startY = width * Math.abs(ux);
+    const endX = endWidth * Math.abs(uy), endY = endWidth * Math.abs(ux);
+    // Bound the same trapezoid the shader draws, especially near the horizon.
     if (
-      length > 0 &&
-      x + Math.max(0, dx) + padding >= 0 &&
-      x + Math.min(0, dx) - padding < W &&
-      y + Math.max(0, dy) + padding >= 0 &&
-      y + Math.min(0, dy) - padding < H
+      // An endpoint past the horizon projects back across the viewport.
+      to.depth > 0 && length > 0 &&
+      x + Math.max(startX, dx + endX) + 0.5 >= 0 &&
+      x + Math.min(-startX, dx - endX) + 0.5 < W &&
+      y + Math.max(startY, dy + endY) + 0.5 >= 0 &&
+      y + Math.min(-startY, dy - endY) + 0.5 < H
     ) {
-      emit(0, x, y, length, power, dx / length, dy / length, spread, width, lamp.id, lamp.floodlight ? 20 : 9);
+      emit(0, x, y, length, power, ux, uy, spread, width, lamp.id, 9);
     }
     if (lamp.floodlight) {
       const zoom = (r.world?.scale?.x || 1) * 0.5 / from.depth;

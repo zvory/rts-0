@@ -98,7 +98,6 @@ export function _drawBuilding(e, colorByOwner, state, resourceBounds, { live = f
   const w = (stat.footW || 2) * ts;
   const h = (stat.footH || 2) * ts;
   const underConstruction = isConstructionScaffold(e);
-  if (live && this._night && !underConstruction) collectBuildingFloodlights(this._night, e, ts);
   const bodyAlpha = underConstruction ? 0.45 : 1;
   const y0 = e.y - h / 2;
   const cultivator = cultivatorBuilding(e);
@@ -171,6 +170,7 @@ export function _drawBuilding(e, colorByOwner, state, resourceBounds, { live = f
   // paid front item occupies the active production slot and is not queued.
   const queueDepth = e.kind === KIND.TOURNAMENT_GROUNDS ? 0 : Math.max(0, (e.prodQueue ?? 0) - (e.prodWaiting ? 0 : 1));
   this._queueLabel(e, e.x, y0 + 14, queueDepth, bodyAlpha);
+  if (live && this._night && !underConstruction) collectBuildingFloodlights(this._night, e, w, h);
 }
 
 function drawBuildingBody(e, colorByOwner, state, ts, w, h, underConstruction, bodyAlpha) {

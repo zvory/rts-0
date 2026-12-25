@@ -419,6 +419,20 @@ try {
   renderer._drawBuilding(nexus, colorByOwner, state);
   renderer._drawBuilding({ ...nexus, buildProgress: 0.3 }, colorByOwner, state);
   strictAssert.deepEqual(models, [false, true, false, false, false], "both factions route completed and unfinished depots to models");
+
+  const depot = { ...nexus, factionId: "kriegsia" };
+  const live = { live: true };
+  renderer._night = { lamps: [] };
+  renderer._drawBuilding(depot, colorByOwner, state);
+  renderer._drawBuilding({ ...depot, visionOnly: true }, colorByOwner, state, undefined, live);
+  renderer._drawBuilding({ ...depot, buildProgress: 0.5 }, colorByOwner, state, undefined, live);
+  renderer._drawBuilding({ ...depot, hp: 0 }, colorByOwner, state, undefined, live);
+  renderer._drawBuilding(nexus, colorByOwner, state, undefined, live);
+  strictAssert.deepEqual(renderer._night.lamps, [], "remembered, intel-only, unfinished, destroyed and Cultivator depots stay dark");
+  renderer._drawBuilding(depot, colorByOwner, state, undefined, live);
+  strictAssert.equal(renderer._night.lamps.length, 4, "a completed live Kriegsia depot collects its four floodlights");
+  renderer._night = null;
+
   const modelKinds = [KIND.PORTAL, KIND.SHOP, KIND.TECHNIQUE_LIBRARY, KIND.BARRACKS, KIND.TRAINING_CENTRE, KIND.FACTORY, KIND.STEELWORKS, KIND.ENGINEERING_COMPLEX];
   const directModels = [];
   renderer._kjExperiment.renderBuilding = (_, e, tint) => directModels.push([e.kind, tint, e.buildProgress]);

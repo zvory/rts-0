@@ -460,9 +460,9 @@ targeting, movement or damage.
 Only visible bodies and permitted combat effects contribute to the light field.
 Headlights follow vehicle hulls. Completed, visible Kriegsia Resource Depots,
 Barracks, Training Centres, Engineering Complexes, Vehicle Works and Gun Works
-cast fixed floodlight patterns around their footprints. Buildings remembered
-under fog do not emit light. The worker groups projected silhouettes in a
-spatial grid and tests nearby blockers for each light. These approximate
+cast fixed floodlight patterns around their footprints. Remembered buildings
+and vision-only intel do not emit light. The worker groups projected silhouettes
+in a spatial grid and tests nearby blockers for each light. These approximate
 footprints soften and widen shadows with distance. Airborne rocket exhaust
 glows locally without projecting shadows. Muzzle flashes, moving cannon
 rounds, impacts and fading embers use the visual clock. Replacing the map clears

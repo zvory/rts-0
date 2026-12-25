@@ -1,5 +1,4 @@
 import { DEFAULT_FACTION_ID, KIND } from "../protocol.js";
-import { STATS } from "../config.js";
 
 // Coordinates are fractions of the footprint's half-width and half-height.
 // Keep the beams pointed out into yards and approaches.
@@ -15,14 +14,13 @@ const layouts = {
   [KIND.STEELWORKS]: [[-0.97, -0.46, 194], [-0.97, 0.5, 156], [0.7, 0.95, 65]],
 };
 
-export function collectBuildingFloodlights(scene, entity, tileSize) {
+export function collectBuildingFloodlights(scene, entity, width, height) {
   const layout = layouts[entity.kind];
   if (!layout || (entity.factionId ?? DEFAULT_FACTION_ID) !== DEFAULT_FACTION_ID
-    || entity.dead) return;
+    || entity.visionOnly || entity.dead || entity.hp === 0) return;
 
-  const { footW, footH } = STATS[entity.kind];
-  const halfWidth = footW * tileSize / 2;
-  const halfHeight = footH * tileSize / 2;
+  const halfWidth = width / 2;
+  const halfHeight = height / 2;
   for (const [offsetX, offsetY, bearing] of layout) {
     scene.lamps.push({
       x: entity.x + offsetX * halfWidth,
