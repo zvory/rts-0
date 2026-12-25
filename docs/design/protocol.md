@@ -629,6 +629,7 @@ Sent when a live match begins and when replay playback is rebuilt, including aft
     // Required for daytime relief. Optional on flat maps and at night. Azimuth is compass degrees in map space
     // (0=north/-Y, 90=east); elevation is degrees above the horizon; warmth is 0-100.
     sun?: { azimuthDegrees: u16, elevationDegrees: u8, warmth: u8 },
+    weather?: "clear" | "rain" | "storm", // defaults to clear
     night?: bool,         // defaults to false
     moonDirection?: u16,  // compass degrees from north, clockwise, 0–359, default 315
     // All neutral resource nodes (static, never move). Sent so the client can
@@ -1708,6 +1709,7 @@ POST /api/map-handoffs
     terrain: u8[],
     elevation: u8[],
     sun?: { azimuthDegrees: u16, elevationDegrees: u8, warmth: u8 },
+    weather?: "clear" | "rain" | "storm", // defaults to clear
     night?: bool,         // defaults to false
     moonDirection?: u16,  // compass degrees from north, clockwise, 0–359, default 315
     starts: LabMapTile[],
@@ -1734,6 +1736,9 @@ shape. Daytime maps with varying elevation require a `sun` record (`azimuthDegre
 `elevationDegrees` 1–89, `warmth` 0–100). Night maps can omit `sun` even with varying elevation. Flat maps may include `sun` to opt into authored
 atmosphere and directional unit shadows. The optional top-level fields `"night": true` and
 `"moonDirection": 90` select a night scene with the moon to the east. Night defaults to false.
+The optional authored `weather` uses the same values as the map draft and start payload.
+It is independent of night and affects presentation only. Omitted and explicit `clear`
+share the legacy materialized hash. Rain and storm are distinct checkpoint identities.
 Moon direction must be an integer from 0 to 359 degrees clockwise from map north and defaults to
 315 (northwest). The editor can preserve a moon direction while a map is set to daytime. These
 fields round-trip through Lab drafts and checkpoints, participate in map identity, and must match

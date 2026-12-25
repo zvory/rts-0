@@ -50,6 +50,8 @@ pub struct LabCheckpointScenarioMapData {
     pub sun: Option<MapSun>,
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub night: bool,
+    #[serde(default, skip_serializing_if = "rts_contract::MapWeather::is_clear")]
+    pub weather: rts_contract::MapWeather,
     #[serde(
         default = "rts_contract::default_moon_direction",
         skip_serializing_if = "rts_contract::is_default_moon_direction"
@@ -128,6 +130,7 @@ impl LabCheckpointScenarioMap {
                 elevation: map.elevation.clone(),
                 sun: map.sun,
                 night: map.night,
+                weather: map.weather,
                 moon_direction: map.moon_direction,
                 starts: map
                     .starts
@@ -191,6 +194,7 @@ impl LabCheckpointScenarioMap {
             elevation,
             sun: data.sun,
             night: data.night,
+            weather: data.weather,
             moon_direction: data.moon_direction,
             starts: data
                 .starts

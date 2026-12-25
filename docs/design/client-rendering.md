@@ -435,6 +435,18 @@ Each unit uses the existing rig's facing, setup, movement and shot clocks. The A
 returning after the recoil event expires. Hull rock, rollback and weapon offsets are visual
 only and never move the simulation entity or the selection anchor.
 
+### Weather
+
+The map editor offers Clear, Rain and Storm independently of Day and Night. Clear
+skips the weather mesh and keeps the existing grass and water shaders. Rain falls
+vertically with still grass. Storm adds a second layer of drops and uses the same
+traveling gust for grass bending, blade highlights and drop direction. The worker
+anchors impacts and ripples to world cells using visual time. A fixed grid limits
+work at overview zoom. Airborne rain fades near screen center and the local cursor
+(viewport CSS pixels in feedback context, omitted during fixed capture). Weather
+never changes movement, vision, combat or fog. The night composite precedes
+rain streaks, while units and health bars draw over them.
+
 ### Night maps
 
 A map opts in with `night: true`. The optional `moonDirection` is the direction

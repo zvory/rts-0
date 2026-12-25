@@ -188,6 +188,22 @@ withFakeDocument((elements) => {
   assert(!materializedMapsEqual(day, nightSession.materialized()));
   elements.length = 0;
   createMapEditorSunSettings(nightSession, view);
+  const weather = elements.filter((el) => el.tagName === "SELECT")[1];
+  assert.equal(weather.value, "clear");
+  for (const preset of ["rain", "storm"]) {
+    weather.value = preset;
+    weather.listeners.change();
+    assert.equal(nightSession.exportMap().weather, preset);
+    assert.equal(nightSession.materialized().weather, preset);
+    assert.equal(nightSession.exportMap().night, true);
+    const imported = new MapEditorSession();
+    imported.loadAuthoredMap(nightSession.exportMap());
+    assert(materializedMapsEqual(imported.materialized(), nightSession.materialized()));
+    assert(!materializedMapsEqual({ ...day, night: true }, imported.materialized()));
+    nightSession.undo();
+    assert.equal(nightSession.exportMap().weather, undefined);
+  }
+  assert.throws(() => new MapEditorSession().loadAuthoredMap({ ...authored, weather: "snow" }), /weather/);
   const slider = elements.find((el) => el["aria-label"] === "Moon direction");
   assert.equal(slider.value, "315");
   assert(!elements.some((el) => el["aria-label"] === "Stalingrad daylight time"));

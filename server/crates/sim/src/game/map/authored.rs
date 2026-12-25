@@ -88,6 +88,7 @@ pub(super) fn load_for_players(
         elevation: materialized.elevation,
         sun: materialized.sun,
         night: materialized.night,
+        weather: materialized.weather,
         moon_direction: materialized.moon_direction,
         starts,
         base_sites: materialized.base_sites,
@@ -226,6 +227,7 @@ pub(super) fn materialize(player_count: usize, json: &str) -> Result<AuthoredMap
         elevation,
         sun,
         night,
+        weather: authored.weather,
         moon_direction,
         starts: start_locations,
         start_team_groups,
@@ -261,6 +263,8 @@ struct AuthoredMap {
     sun: Option<MapSun>,
     #[serde(default)]
     night: bool,
+    #[serde(default)]
+    weather: rts_contract::MapWeather,
     #[serde(default = "rts_contract::default_moon_direction")]
     moon_direction: u16,
     start_locations: Vec<AuthoredStartLocation>,

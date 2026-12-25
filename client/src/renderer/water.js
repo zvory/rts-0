@@ -1,3 +1,4 @@
+import { waterRain } from "./weather.js";
 import { TERRAIN } from "../protocol.js";
 import { loadWorkerSafeTexture, createWorkerSafeCanvas } from "./raster_primitives.js";
 
@@ -119,6 +120,9 @@ export class WaterLayer {
       })),
     ]).then(([fragment, entries]) => {
       if (this.destroyed) return false;
+      const rain = waterRain(map.weather);
+      if (rain) fragment = fragment.replace("// RAIN_FUNCTIONS", rain)
+        .replace("// RAIN_LIGHT", "finalColor.rgb += rainLight(vWorld, shore);");
       this.shader = pixi.Shader.from({
         gl: { vertex: VERTEX, fragment, name: "jess-pixel-water-port" },
         resources: { waterUniforms: this.uniforms, uShore: this.texture.source, ...Object.fromEntries(entries) },

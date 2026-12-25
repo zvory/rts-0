@@ -242,6 +242,9 @@ fn validate_materialized_binding(
     if authored.elevation != materialized.elevation || authored.sun != materialized.sun {
         return Err("Authored and materialized elevation lighting do not match.".to_string());
     }
+    if authored.weather != materialized.weather {
+        return Err("Authored and materialized weather do not match.".to_string());
+    }
     if authored.night != materialized.night
         || authored.moon_direction != materialized.moon_direction
     {
@@ -374,6 +377,7 @@ mod tests {
                 elevation: vec![0; 126 * 126],
                 sun: None,
                 night: false,
+                weather: Default::default(),
                 moon_direction: rts_contract::default_moon_direction(),
                 starts,
                 base_sites,
@@ -428,6 +432,10 @@ mod tests {
             .contains("night lighting"));
         materialized(&mut request).moon_direction = 0;
         validate_request(&request).expect("matching night conditions");
+        request.authored_map["weather"] = serde_json::json!("storm");
+        assert!(validate_request(&request).unwrap_err().contains("weather"));
+        materialized(&mut request).weather = rts_contract::MapWeather::Storm;
+        validate_request(&request).expect("matching night storm");
     }
 
     #[test]
@@ -588,6 +596,7 @@ mod tests {
             elevation: vec![0; (width * height) as usize],
             sun: None,
             night: false,
+            weather: Default::default(),
             moon_direction: rts_contract::default_moon_direction(),
             starts: starts.to_vec(),
             base_sites: starts

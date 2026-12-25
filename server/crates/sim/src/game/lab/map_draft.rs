@@ -30,6 +30,7 @@ pub(super) fn export(map: &Map, name: &str) -> LabMapDraft {
         elevation: map.elevation.clone(),
         sun: map.sun,
         night: map.night,
+        weather: map.weather,
         moon_direction: map.moon_direction,
         starts: map
             .starts

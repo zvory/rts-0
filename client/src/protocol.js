@@ -1,4 +1,4 @@
-// Static map DTOs may include night (boolean) and moonDirection (0–359 compass degrees).
+// Static map DTOs may include weather ("clear", "rain", "storm"), night (boolean) and moonDirection (0–359 compass degrees).
 // MapInfo resource nodes may carry golden: true for double-yield patches.
 // MapDoodad tree.birch is mirrored in config/doodads.js and rts-contract.
 // observation_post uses the shared mirrored kind vocabulary (compact code 42).

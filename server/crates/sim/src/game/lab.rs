@@ -1,9 +1,8 @@
 //! Authoritative validated Lab mutation and repair API at the `Game` seam.
 
 use rts_rules::math::GameplayMath as _;
-use std::collections::HashSet;
-
 use serde::{Deserialize, Serialize};
+use std::collections::HashSet;
 
 use super::{systems, Game, MapMetadata, PlayerInit};
 use crate::config;
@@ -550,6 +549,7 @@ impl Game {
             elevation,
             sun: draft.sun,
             night: draft.night,
+            weather: draft.weather,
             moon_direction: draft.moon_direction,
             starts,
             base_sites,

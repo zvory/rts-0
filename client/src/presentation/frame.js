@@ -82,6 +82,7 @@ export class PresentationFrameAssembler {
     projection,
     fog,
     feedback = null,
+    weatherCursor = null,
     rememberedBuildings = [],
     trenches = [],
     groundDecals = [],
@@ -190,6 +191,8 @@ export class PresentationFrameAssembler {
         feedbackOwnerIds: feedback.feedbackOwnerIds,
         issueAsOwnerId: feedback.issueAsOwnerId,
         showUnitRangesEnabled: feedback.showUnitRangesEnabled,
+        ...(this._staticMap.weather !== "clear" && Number.isFinite(weatherCursor?.x) && Number.isFinite(weatherCursor?.y)
+          ? { weatherCursor: { x: weatherCursor.x, y: weatherCursor.y } } : {}),
         hoverUnitId: feedback.hoverUnitId ?? null,
         showHealthBarsAlwaysEnabled: feedback.showHealthBarsAlwaysEnabled,
         showAllUnitRangesEnabled: feedback.showAllUnitRangesEnabled,
@@ -311,6 +314,7 @@ export class PresentationFrameAssembler {
       terrain,
       elevation,
       sun: normalizeMapSun(map?.sun),
+      weather: map?.weather ?? "clear",
       night: map?.night === true,
       moonDirection: Number.isInteger(map?.moonDirection) && map.moonDirection >= 0 && map.moonDirection <= 359
         ? map.moonDirection : DEFAULT_MOON_DIRECTION,

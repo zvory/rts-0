@@ -24,6 +24,7 @@ pub(super) fn cache_test_start_payload() -> StartPayload {
             elevation: vec![0; 8 * 8],
             sun: None,
             night: false,
+            weather: Default::default(),
             moon_direction: rts_contract::default_moon_direction(),
             resources: vec![ResourceNode {
                 golden: false,

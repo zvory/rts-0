@@ -31,6 +31,7 @@ fn pending_tracker_start_payload() -> StartPayload {
             elevation: vec![0; 96 * 96],
             sun: None,
             night: false,
+            weather: Default::default(),
             moon_direction: rts_contract::default_moon_direction(),
             resources: Vec::new(),
             doodads: Vec::new(),

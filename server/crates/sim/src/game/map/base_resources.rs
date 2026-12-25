@@ -32,6 +32,7 @@ impl Default for Map {
             elevation: Vec::new(),
             sun: None,
             night: false,
+            weather: Default::default(),
             moon_direction: rts_contract::default_moon_direction(),
             starts: Vec::new(),
             base_sites: Vec::new(),

@@ -154,6 +154,7 @@ function runMatchFrame(match, now, { capture = false } = {}) {
       projection,
       fog: match.fog,
       feedback: feedbackView,
+      weatherCursor: capture ? null : match.input?.mouse,
       rememberedBuildings: match.state.rememberedBuildings,
       trenches: match.state.trenches,
       groundDecals,

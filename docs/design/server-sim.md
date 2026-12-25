@@ -74,7 +74,7 @@ impl Game {
     /// Create a match for the given players (ids + colors + names already assigned by lobby).
     /// Loads the hardcoded handcrafted map and assigns ordered players to fixed authored start
     /// locations. A map owns flat `startLocations`, `baseSites`, movement- and sight-affecting
-    /// `elevation`, presentation-only `sun`, `night` and `moonDirection`, and static
+    /// `elevation`, presentation-only `sun`, `weather`, `night` and `moonDirection`, and static
     /// `doodads`. Start locations determine its
     /// capacity, while every base site receives its authored 0–36 Steel and 0–9 Oil patches.
     /// Maps with `teamGroup` constrain each team to its own authored group and reject rosters that do

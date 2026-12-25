@@ -66,6 +66,7 @@ pub struct Map {
     /// Optional authored presentation conditions for elevated-terrain lighting.
     pub sun: Option<MapSun>,
     pub night: bool,
+    pub weather: rts_contract::MapWeather,
     pub moon_direction: u16,
     /// One start tile `(tile_x, tile_y)` per player, in player-index order.
     pub starts: Vec<(u32, u32)>,
@@ -205,6 +206,12 @@ impl Map {
         hash = hash_tiles(hash, b"damage-reduction", &self.damage_reduction_tiles);
         hash = hash_tiles(hash, b"slow-movement", &self.slow_movement_tiles);
         hash = hash_tiles(hash, b"unwalkable", &self.unwalkable_tiles);
+        // Preserve all existing clear-weather checkpoint identities.
+        hash = match self.weather {
+            rts_contract::MapWeather::Clear => hash,
+            rts_contract::MapWeather::Rain => fnv_bytes(hash, b"weather:rain"),
+            rts_contract::MapWeather::Storm => fnv_bytes(hash, b"weather:storm"),
+        };
         format!("{hash:016x}")
     }
 
