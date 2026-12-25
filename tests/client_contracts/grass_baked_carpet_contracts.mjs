@@ -39,10 +39,14 @@ try {
   }
 
   const first = make(true), repeat = make(false);
-  const [atlas, wind] = first.textures.map(({ canvas }) => canvas);
+  const [atlas, wind, turf] = first.textures.map(({ canvas }) => canvas);
   assert.deepEqual([atlas.width, atlas.height], [512, 4096]);
   assert.deepEqual([wind.width, wind.height], [128, 128]);
-  assert.equal(first.material.textureBytes, (atlas.width * atlas.height + wind.width * wind.height) * 4);
+  assert.deepEqual([turf.width, turf.height], [512, 512]);
+  assert.deepEqual(turf.images[0], atlas.images[0], "contrast uses the original full-resolution ground");
+  assert.equal(first.material.resources.uTurf, first.textures[2].texture.source);
+  assert.equal(first.material.resources.uTurf.scaleMode, "linear");
+  assert.equal(first.material.textureBytes, (atlas.width * atlas.height + wind.width * wind.height + turf.width * turf.height) * 4);
   assert.equal(first.material.resources.uGrassPoses, first.textures[0].texture.source);
   assert.equal(first.material.resources.uWind, first.textures[1].texture.source);
   assert.equal(first.textures[0].texture.source.scaleMode, "nearest");
@@ -62,7 +66,7 @@ try {
   }, { addChild() {} }, { width: 1, height: 1, tileSize: 32, terrain: [0] }, 5, 0xfff3e2);
   assert(proceduralFragment.includes(GRASS_LIGHTING_GLSL));
   assert(first.material.fragment.includes(GRASS_LIGHTING_GLSL));
-  assert(first.material.fragment.includes("color=grassAtmosphere(p,color,1.);"));
+  assert(first.material.fragment.includes("grassAtmosphere(p,color,1.)"));
   assert(!first.material.fragment.includes("field.g"), "repeating wind must not shade clouds");
   reference.destroy();
 
@@ -119,7 +123,7 @@ try {
   first.material.destroy();
   repeat.material.destroy();
   assert.deepEqual(first.freed, first.textures.map(({ canvas }) => ({ canvas, deep: true })));
-  assert.equal(repeat.freed.length, 2, "both owned textures are released");
+  assert.equal(repeat.freed.length, 3, "all owned textures are released");
 } finally {
   globalThis.OffscreenCanvas = previousCanvas;
 }
