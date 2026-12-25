@@ -1,5 +1,6 @@
 import {
   BINOCULARS_TRANSITION_TICKS,
+  canFocusBinoculars,
   ANTI_TANK_GUN_SETUP_TICKS,
   ANTI_TANK_GUN_TEARDOWN_TICKS,
   TICK_HZ,
@@ -24,7 +25,7 @@ export function supportWeaponSetupVisual(e, records, now) {
   }
   const rec = records.get(e.id);
   const elapsed = now - rec.changedAt;
-  const durationMs = e.kind === KIND.BINOCULARS ? 1000 * BINOCULARS_TRANSITION_TICKS / TICK_HZ : e.kind === KIND.ANTI_TANK_GUN
+  const durationMs = canFocusBinoculars(e) ? 1000 * BINOCULARS_TRANSITION_TICKS / TICK_HZ : e.kind === KIND.ANTI_TANK_GUN
     ? ((setupState === SETUP.TEARING_DOWN ? ANTI_TANK_GUN_TEARDOWN_TICKS : ANTI_TANK_GUN_SETUP_TICKS) / TICK_HZ) * 1000
     : e.kind === KIND.ARTILLERY
     ? ARTILLERY_DEPLOYED_WEAPON_ANIM_MS

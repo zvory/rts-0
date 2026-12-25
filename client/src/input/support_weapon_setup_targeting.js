@@ -1,3 +1,4 @@
+import { canFocusBinoculars } from "../config.js";
 import { KIND } from "../protocol.js";
 
 export const SETUP_CONVERGENCE_END_TILES = 14;
@@ -9,7 +10,7 @@ const SETUP_RAY_LENGTH_TILES = 1000;
 export function supportWeaponSetupTargets(weapons, rawTarget, tileSize = 32) {
   const list = Array.isArray(weapons) ? weapons : [];
   if (!finitePoint(rawTarget) || !(tileSize > 0)) return literalTargets(list, rawTarget);
-  const observers = list.filter((e) => e?.kind === KIND.BINOCULARS && finitePoint(e));
+  const observers = list.filter((e) => finitePoint(e) && canFocusBinoculars(e));
   if (observers.length && !list.some(e => e?.kind === KIND.ANTI_TANK_GUN)) {
     const cx = observers.reduce((sum,e) => sum + e.x, 0) / observers.length;
     const cy = observers.reduce((sum,e) => sum + e.y, 0) / observers.length;

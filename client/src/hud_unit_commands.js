@@ -1,3 +1,4 @@
+import { canFocusBinoculars } from "./config.js";
 import { KIND } from "./protocol.js";
 
 export function moveDescriptor(ctx, unitIds) {
@@ -69,7 +70,7 @@ export function pointTanksDescriptor(ctx) {
 }
 
 export function setupSupportWeaponDescriptor(ctx, setupWeapons) {
-  const observers = setupWeapons.some((e) => e.kind === KIND.BINOCULARS);
+  const observers = setupWeapons.some(canFocusBinoculars);
   const paired = observers && setupWeapons.some((e) => e.kind === KIND.ANTI_TANK_GUN);
   const focus = observers && !paired;
   return {

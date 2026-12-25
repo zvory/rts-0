@@ -1,9 +1,20 @@
 # Binoculars
 
-## Phase 0 — Unit brief
+## Rifleman research
 
-Binoculars is a single unarmed infantry observer for the Barracks faction. Include him in
-normal production and the Lab. He scouts for a mixed army and can watch a distant approach
+The Training Centre researches Binoculars for 75 steel and 75 oil over 600 ticks
+(20 seconds). Existing and future Riflemen of the researching player gain 14 tiles
+of ordinary vision, up from 11. They can press Z to focus. In this stance the
+left hand lifts the binoculars to the face while the right hand keeps the rifle.
+Riflemen resume firing after lowering the binoculars. A direct Attack order
+lowers them before the Rifleman engages.
+
+The standalone observer remains available through Lab spawning and stored setups.
+The Barracks and Auto-Build no longer offer it.
+
+## Standalone Lab observer
+
+Binoculars is a single unarmed infantry observer retained in the Lab. He scouts for a mixed army and can watch a distant approach
 from a trench. Flank the narrow field of view or rush the unarmed observer during pack-up.
 
 **Tooltip** — Scouts 14 tiles in all directions. Press Z to watch a 30° arc out to 28 tiles.
@@ -21,7 +32,7 @@ inside a trench. Use the standard infantry death treatment. No weapon effects or
 
 | Property | Rule |
 | --- | --- |
-| Production | Standard Barracks queue, completed Training Centre required as for Machine Gunner. Fourth training slot A, 1 supply and 300 ticks (10 s). No new research. |
+| Availability | Lab spawning and stored setups. |
 | Body | Rifleman selection and render dimensions, 9.9 px collision radius, 45 HP, Small armor class, unarmored infantry. Same terrain, damage and status rules. |
 | Movement | Normal ground pathing and collisions at 1.6 px/tick, 2.0 with Methamphetamines for existing and future units. |
 | Combat | No weapon, damage, attack range, windup, cooldown, target lock, pursuit, retaliation or projectile. Ignore direct attack orders. No work, repair or harvesting actions. |
@@ -29,6 +40,9 @@ inside a trench. Use the standard infantry death treatment. No weapon effects or
 | AI | Opponents can see and target him under ordinary infantry rules. Defer AI production and deliberate cone placement to a later balance pass. |
 
 ### Orders and visibility
+
+Both the Lab observer and researched Riflemen use these focus rules. The observer
+alone uses six-tile standoff on attack-move and cosmetic idle scanning.
 
 - Normal sight is a 14-tile disk. Focused sight is the union of a 3-tile disk and a
   28-tile sector within 15° either side of the ordered heading. Include boundaries.
@@ -64,6 +78,6 @@ Generated sprite work and bespoke sounds remain deferred. The local Lab capture 
 in team vision for the solo and fan demonstrations. The formation travels first, then promotes
 the queued focus order. Attack-move and the close-up comparison use full vision.
 
-The global Auto-Build menu appends Binoculars after existing producers to preserve grid bindings.
-Run the Binoculars client contracts for production and Z targeting, and the simulation tests
-filtered to binoculars for transition timing, fog boundaries, entrenchment and standoff.
+Run the Binoculars client contracts for research, Z targeting, vision and the one-handed rig pose.
+Run the simulation tests filtered to binoculars for the research gate, transition timing,
+fog boundaries, entrenchment and observer standoff.

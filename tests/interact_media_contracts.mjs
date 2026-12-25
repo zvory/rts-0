@@ -72,6 +72,11 @@ try {
   assert.equal(accelerated.probe.frames,1,"even accelerated single-frame captures retain one output frame");
   const shortConcat=await finisher.execute("media-compare",{artifacts:Array(4).fill(short.artifact.artifactId),layout:"concat",speed:8});
   assert.equal(shortConcat.probe.frames,4,"concatenation retains each accelerated single-frame clip");
+  const hdPath = path.join(tmp, "hd.mp4");
+  tool("ffmpeg", ["-v", "error", "-f", "lavfi", "-i", "color=s=1920x1080", "-frames:v", "1", "-c:v", "libx264", hdPath]);
+  const hd = store.register(hdPath, a.manifestPath);
+  const hdConcat = await finisher.execute("media-compare", { artifacts: [hd.artifactId, hd.artifactId], layout: "concat" });
+  assert.deepEqual([hdConcat.probe.width, hdConcat.probe.height], [1920, 1128], "concat preserves HD source detail plus the heading");
   const mixedConcat=await finisher.execute("media-compare",{artifacts:[short.artifact.artifactId,b.artifact.artifactId,short.artifact.artifactId,b.artifact.artifactId],layout:"concat",speed:8});
   assert.equal(mixedConcat.probe.frames,10,"concat rounds each accelerated clip independently");
   const mixedPixels=tool("ffmpeg",["-v","error","-i",store.file(store.read(mixedConcat.artifactId)),"-f","rawvideo","-pix_fmt","rgb24","-"],{encoding:null});

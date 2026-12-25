@@ -15,6 +15,8 @@ uniform float uTime;
 uniform vec4 uBlast;
 uniform vec3 uTint;
 uniform sampler2D uGrassPoses;
+uniform sampler2D uTurf;
+uniform float uZoom;
 uniform sampler2D uWind;
 ${terrainLighting ? "uniform sampler2D uTerrainLight; uniform vec2 uMapWorldSize;" : ""}
 ${GRASS_LIGHTING_GLSL}
@@ -37,11 +39,20 @@ void main(){
  }
  float index=floor(phase);
  vec3 color=mix(pose(p/${SIZE}.,index),pose(p/${SIZE}.,index+1.),fract(phase));
+ float distanceBlend=1.-smoothstep(log2(.42),log2(1.65),log2(uZoom));
+ vec3 ground=texture(uTurf,vWorld/${SIZE}.).rgb;
+ // Preserve local hues and fine grain while compressing bright blade tips and deep shadows.
+ vec3 base=mix(vec3(.336,.38,.18),ground,.72)+vec3(.009,.022,.004);
+ vec3 detail=color-ground;
+ float bladeContrast=mix(.34,.47,distanceBlend*distanceBlend);
+ vec3 turf=base+bladeContrast*detail/(1.+4.*abs(detail.g));
+ float smoothing=.65*distanceBlend;
+ color=mix(color,turf,smoothing);
  // Atmospheric scale/motion must not inherit the repeating blade-wind texture.
  ${night ? `float gust=dot(p,vec2(.015,.007))-uTime*1.32+field.r*2.;
  float shine=smoothstep(.67,1.,sin(gust+.7*noise(p/34.)));
  float tip=smoothstep(.37,.55,color.g);` : ""}
- color=grassAtmosphere(p,color,1.);
+ color=mix(color,grassAtmosphere(p,color,1.),1.-smoothing*.16);
  ${night ? "color+=vec3(.06,.19,.28)*shine*tip*(.32+.68*noise(p/65.));" : ""}
  ${terrainLighting ? "color*=texture(uTerrainLight,p/uMapWorldSize).rgb*(255./128.);" : ""}
  const float opacity=.90;
@@ -257,10 +268,20 @@ export function createGrassBakedCarpetMaterial(pixi, terrainLighting = false, ni
   const wind = pixi.Texture.from(windCanvas());
   wind.source.scaleMode = "linear";
   wind.source.addressMode = "repeat";
+  // Keep the bare ground from the pose bake as a full-resolution contrast reference.
+  const turfCanvas = createWorkerSafeCanvas(SIZE, SIZE);
+  turfCanvas.getContext("2d").putImageData(image, 0, 0);
+  const turf = pixi.Texture.from(turfCanvas);
+  turf.source.scaleMode = "linear";
+  turf.source.addressMode = "repeat";
   return {
     fragment: fragment(terrainLighting, night),
-    resources: { uGrassPoses: grass.source, uWind: wind.source },
-    textureBytes: SIZE * SIZE * FRAMES * 4 + WIND_SIZE * WIND_SIZE * 4,
-    destroy() { grass.destroy(true); wind.destroy(true); },
+    resources: { uGrassPoses: grass.source, uTurf: turf.source, uWind: wind.source },
+    textureBytes: SIZE * SIZE * (FRAMES + 1) * 4 + WIND_SIZE * WIND_SIZE * 4,
+    destroy() {
+      grass.destroy(true);
+      wind.destroy(true);
+      turf.destroy(true);
+    },
   };
 }

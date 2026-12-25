@@ -100,7 +100,9 @@ try {
   const active=renderer._grassLayer;
   reconcileGrassLayer(renderer,9);
   assert.equal(renderer._grassLayer,active,"Lab 9 and the normal default share the selected material");
+  renderer.world.scale = { x: 0.4, y: 0.4 };
   updateTerrainMaterials(renderer,2500);
+  assert.equal(active.uniforms.uniforms.uZoom, 0.4, "grass follows the current camera scale");
   assert.equal(active.uniforms.uniforms.uTime,2.5,"the presentation clock animates editor and match grass alike");
   const terrainLayer = renderer.layers.terrain;
   const cliffArt = terrainLayer.addChild(new PIXI.Container());

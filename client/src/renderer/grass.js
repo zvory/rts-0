@@ -132,6 +132,7 @@ export class GrassLayer {
         this.matting.field.height * this.matting.field.scale]), type: "vec2<f32>" };
     }
     if (technique === DEFAULT_GRASS_TECHNIQUE) {
+      uniforms.uZoom = { value: 1, type: "f32" };
       this.blast = new Float32Array(4);
       uniforms.uBlast = { value: this.blast, type: "vec4<f32>" };
     }
@@ -144,8 +145,11 @@ export class GrassLayer {
     if (childIndex < 0) layer.addChild(this.mesh);
     else layer.addChildAt(this.mesh, childIndex);
   }
-  update(nowMs) {
-    if (this.uniforms) this.uniforms.uniforms.uTime = nowMs / 1000;
+  update(nowMs, zoom = 1) {
+    if (!this.uniforms) return;
+    const { uniforms } = this.uniforms;
+    uniforms.uTime = nowMs / 1000;
+    if (uniforms.uZoom !== undefined) uniforms.uZoom = zoom;
   }
   // Presentation updates the clock after feedback has selected this frame's flash.
   resetBlast() {
@@ -194,5 +198,5 @@ export function reconcileGrassLayer(renderer, requestedTechnique = 0) {
 export function updateTerrainMaterials(renderer, nowMs) {
   renderer._shorelineLayer?.update(nowMs);
   renderer._waterLayer?.update(nowMs);
-  renderer._grassLayer?.update(nowMs);
+  renderer._grassLayer?.update(nowMs, renderer.world?.scale?.x);
 }

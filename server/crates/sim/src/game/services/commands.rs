@@ -12,8 +12,7 @@ use crate::game::command::SimCommand;
 use crate::game::commands::CommandAdmission;
 use crate::game::commands::PendingCommand;
 use crate::game::entity::{
-    supports_manual_emplacement, EntityKind, EntityStore, Order, OrderIntent, ProdItem,
-    RallyIntent, ResearchItem, WeaponSetup,
+    EntityKind, EntityStore, Order, OrderIntent, ProdItem, RallyIntent, ResearchItem, WeaponSetup,
 };
 use crate::game::firing_reveal::FiringRevealSource;
 use crate::game::fog::Fog;
@@ -547,12 +546,12 @@ pub(in crate::game) fn apply_commands(
                     let Some(e) = entities.get_mut(id) else {
                         continue;
                     };
-                    if e.kind == EntityKind::Binoculars {
+                    if e.can_focus_binoculars() {
                         e.clear_orders();
                         e.lower_binoculars();
                         continue;
                     }
-                    if !supports_manual_emplacement(e.kind) {
+                    if !e.can_set_up_manually() {
                         continue;
                     }
                     if matches!(
@@ -821,7 +820,7 @@ pub(in crate::game) fn apply_commands(
                         entities.release_miner(id);
                         if let Some(e) = entities.get_mut(id) {
                             e.clear_orders();
-                            if e.kind == EntityKind::Binoculars {
+                            if e.can_focus_binoculars() {
                                 e.lower_binoculars();
                             }
                             e.clear_worker_carry();
@@ -972,7 +971,7 @@ mod planned_actions {
                             entities.release_miner(unit);
                             if let Some(e) = entities.get_mut(unit) {
                                 e.hold_position();
-                                if e.kind == EntityKind::Binoculars {
+                                if e.can_focus_binoculars() {
                                     e.lower_binoculars();
                                 }
                                 e.clear_worker_carry();

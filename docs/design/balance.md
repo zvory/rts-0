@@ -596,6 +596,9 @@ profiles and explicit activation/autocast policy instead of being folded into de
 - **Panzerfausts** (Training Centre research, protocol id `panzerfausts`): costs 100 steel / 100 oil
   and takes 600 ticks (~20s). Completion unlocks Panzerfaust training at the Barracks. Riflemen are
   never automatically armed or rearmed.
+- **[Binoculars](binoculars.md)** (Training Centre research, protocol id `binoculars`):
+  costs 75 steel / 75 oil and takes 600 ticks (20s). Existing and future Riflemen
+  gain 14-tile passive sight (from 11) and can focus a 28-tile, 30° sight cone with Z.
 - **Entrenchment** (Training Centre research, protocol id `entrenchment`): costs 100 steel / 0 oil
   and takes 600 ticks (~20s). The rules surface defines Riflemen, Panzerfausts, Machine Gunners
   and Binoculars as eligible entrenchment infantry; Engineers/Workers, Mortar Teams, Ekat, Golems,
@@ -784,7 +787,7 @@ Unit stats (hp, dmg, range[tiles], cooldown[ticks], speed[px/tick], sight[tiles]
 | golem           | 160 | 16  | 1     | 48 | 2.0   | 10    | 0   | 0   | 4   | 396 (~13.2s); provisional free Ekat worker-like economy body trained at Zamok; mines at 4x worker load; can be consumed by Ekat for full heal |
 | warrior         | 58  | 23  | 0.75   | 91 | 2.0   | 11    | 50  | 0   | 2   | 300 (~10s); Cultivator Portal-trained melee bruiser; 50% armor penetration; no projectile or tracer |
 | bow_novice      | 48  | 5   | 5     | 32 | 2.0   | 11    | 50  | 0   | 2   | 300 (10s); Portal-trained immediately; no research; earns insight and evolves to any Dao at 60; zero penetration; stops to shoot with a five-tick post-shot movement pause; no Charge |
-| binoculars      | 45  | 0   | 0     | 0  | 1.6   | 14    | 50  | 50  | 1   | 300 (~10s) |
+| binoculars      | 45  | 0   | 0     | 0  | 1.6   | 14    | —   | —   | 1   | Lab only |
 | rifleman        | 45  | 5   | 5     | 32 | 1.6   | 11    | 35  | 0   | 1   | 300 (~10s) |
 | panzerfaust     | 45  | 5 rifle / 100 launcher | 5 | 32 rifle / one lifetime launcher | 1.6 | 11 | 55 | 10 | 1 | 300 (~10s); requires completed Panzerfausts research |
 | machine_gunner  | 55  | 4   | 6.1   | 10  | 1.28  | 11    | 75  | 10  | 2   | 400 (~13s) |
@@ -812,8 +815,8 @@ centered on the post and ignore building blockers. Sight 0 buildings do not reve
 | resource_depot                | Resource Depot        | 180 | 1     | 600 steel + 135 oil | 4x4  | 150       | trains workers and permanently auto-builds free Steel Mines and Pump Jacks concurrently; no supply; players start with one free |
 | zamok                      | Zamok              | 360 | 1     | 0   | 3x3  | 0         | Ekat start building; no supply; trains Golem; no research in first playable slice |
 | depot                      | Supply Depot       | 65 | 1     | 100 | 2x2  | 300       | disabled in the current experiment (not buildable and no command-card button); retained for replay and fixture compatibility; no supply |
-| barracks                   | Barracks           | 98 | 1     | 150 | 3x2  | 200       | trains rifleman, machine_gunner, [binoculars](binoculars.md) (Training Centre required), and panzerfaust; Machine Gunner requires a completed Training Centre and Panzerfaust requires completed Panzerfausts research; requires a Resource Depot |
-| training_centre            | Training Centre    | 120 | 1     | 100 steel + 25 oil | 3x2  | 560       | shared prerequisite before either advanced path; unlocks machine_gunner training at barracks and researches Methamphetamines, Panzerfausts, and Entrenchment; requires a Resource Depot and Barracks |
+| barracks                   | Barracks           | 98 | 1     | 150 | 3x2  | 200       | trains rifleman, machine_gunner, and panzerfaust; Machine Gunner requires a completed Training Centre and Panzerfaust requires completed Panzerfausts research; requires a Resource Depot |
+| training_centre            | Training Centre    | 120 | 1     | 100 steel + 25 oil | 3x2  | 560       | shared prerequisite before either advanced path; unlocks machine_gunner training at barracks and researches Methamphetamines, Panzerfausts, Entrenchment, Fortifications, and Binoculars; requires a Resource Depot and Barracks |
 | observation_post           | Observation Post   | 100 | 30    | 150 steel | 2x2 | 450 | legacy standalone fixture; live depots install the rooftop upgrade after Field Fortifications research |
 | engineering_complex           | Engineering Complex        | 98 | 1     | 100 steel + 100 oil | 3x3  | 450       | research-only building for Artillery, Rockets, Tank Production, Tank Plus, Smoke Plus, and Scout Plane; its first command-card slot remains empty to preserve existing research hotkeys; requires a Resource Depot and Training Centre |
 | factory                    | Vehicle Works      | 120 | 1     | 125 steel + 125 oil | 3x3  | 749       | Mobile Warfare path building; trains scout_car immediately, command_car after a completed Engineering Complex, and tank after Tank Production research; requires a Resource Depot and Training Centre |

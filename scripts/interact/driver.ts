@@ -25,7 +25,7 @@ import { evaluateInteractBridgeCall } from "./bridge_call.ts";
 import { performMouseDrag, type MouseDragInput } from "./mouse_drag.ts";
 import { InteractDriverError } from "./driver_error.ts";
 import {
-  DEFAULT_VIEWPORT, INTERACT_MEDIA_DPR, MAX_CAPTURE_VIEWPORT, mediaCaptureViewport, normalizeViewport,
+  DEFAULT_VIEWPORT, MAX_CAPTURE_VIEWPORT, mediaCaptureViewport, normalizeViewport,
 } from "./viewport.ts";
 export { validateWorkspaceRoot } from "./workspace_inspection.ts";
 export { InteractDriverError } from "./driver_error.ts";
@@ -522,7 +522,7 @@ export class InteractDriver {
       const tools = await checkMediaCapabilities();
       const normalizedSessionId = safeCaptureSessionId(sessionId);
       const originalViewport = this.page!.viewport?.() || null;
-      const normalizedViewport = mediaCaptureViewport(viewport, originalViewport, INTERACT_MEDIA_DPR.video);
+      const normalizedViewport = mediaCaptureViewport(viewport, originalViewport, "video");
       let recordingDir = "";
       let recorder = null;
       try {
@@ -602,7 +602,7 @@ export class InteractDriver {
       const normalizedSessionId = safeCaptureSessionId(sessionId);
       const artifactName = safeArtifactName(name, "fixed");
       const originalViewport = this.page!.viewport?.() || null;
-      const normalizedViewport = mediaCaptureViewport(viewport, originalViewport, INTERACT_MEDIA_DPR.video);
+      const normalizedViewport = mediaCaptureViewport(viewport, originalViewport, "video");
       let captureDir = "";
       let captureEntered = false;
       let encoder = null;
@@ -738,7 +738,7 @@ export class InteractDriver {
   }
 
   captureTimelapse(input: NonNullable<Parameters<typeof captureGameTimelapse>[1]> = {}) {
-    return captureGameTimelapse(this, { ...input, viewport: mediaCaptureViewport(input.viewport, this.page?.viewport?.() || null, INTERACT_MEDIA_DPR.video) });
+    return captureGameTimelapse(this, { ...input, viewport: mediaCaptureViewport(input.viewport, this.page?.viewport?.() || null, "video") });
   }
   fixedCaptureStatus() {
     if (!this.fixedCapture) return { active: false, last: this.lastFixedCapture };
@@ -951,7 +951,7 @@ export class InteractDriver {
     const normalizedSessionId = safeCaptureSessionId(sessionId);
     const artifactName = safeArtifactName(name);
     const originalViewport = this.page!.viewport?.() || null;
-    const normalizedViewport = mediaCaptureViewport(viewport, originalViewport, INTERACT_MEDIA_DPR.screenshot);
+    const normalizedViewport = mediaCaptureViewport(viewport, originalViewport, "screenshot");
     const requestedSubjectIds = boundedEntityIds(subjectIds);
     try {
       await this.page!.setViewport(normalizedViewport);

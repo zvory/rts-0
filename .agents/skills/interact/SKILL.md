@@ -21,8 +21,7 @@ await withLab(async lab => {
   await lab.spawn([{ owner: 1, kind: "rifleman", x: 1088, y: 960, alias: "subject" }]);
   await lab.focus("subject", 160);
   await lab.move("subject", 1220, 960);
-  const viewport = { width: 1000, height: 700, deviceScaleFactor: 1 };
-  console.log(await lab.video("motion", { viewport }));
+  console.log(await lab.video("motion"));
 });
 JS
 ```
@@ -36,9 +35,10 @@ JS
 - Video defaults to three seconds at 30 FPS, exported and published as WebM.
   For two playback speeds from one capture use
   `console.log(await lab.video("motion", { speeds: [1, 0.25], frames: [0, 15, 30, 60] }))`.
-  Frame indices select review thumbnails only. Screenshots default to DPR 4, videos DPR 2.
-  For smaller captures pass `viewport: { width: 1000, height: 700, deviceScaleFactor: 1 }`
-  on the capture itself.
+  Frame indices select review thumbnails only. Screenshots default to DPR 4. Video starts
+  at DPR 2 and increases up to DPR 4 to reach 1440 pixels on the long edge of small viewports.
+  Use camera focus or zoom for close-ups. Set `viewport.deviceScaleFactor` when you
+  specifically need a different pixel density. Check the final video's dimensions before delivery.
 
 ## Inspect, deliver and compare
 

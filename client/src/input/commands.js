@@ -13,6 +13,7 @@ import {
 } from "../protocol.js";
 import {
   ABILITIES,
+  canSetUpManually,
   abilityCarriedByEntity,
   entityAbilityRangeTiles,
   MINING_ANCHOR_RANGE_TILES,
@@ -583,9 +584,7 @@ export function _selectedOwnAntiTankGunIds() {
 
 function selectedOwnSupportWeaponEntities(input) {
   return selectedEntities(input.state)
-    .filter((e) => ownOwner(input.state, e.owner, input.controlPolicy) && (
-      e.kind === KIND.BINOCULARS || e.kind === KIND.ANTI_TANK_GUN ||
-      e.kind === KIND.ARTILLERY));
+    .filter((e) => ownOwner(input.state, e.owner, input.controlPolicy) && canSetUpManually(e));
 }
 
 function selectedEntities(state) {
@@ -794,11 +793,7 @@ export function _refreshAntiTankGunSetupPreview() {
     intent?.updateAntiTankGunSetupPreview?.(null);
     return;
   }
-  const guns = this.state
-    .selectedEntities()
-    .filter((e) => ownOwner(this.state, e.owner, this.controlPolicy) && (
-      e.kind === KIND.BINOCULARS || e.kind === KIND.ANTI_TANK_GUN ||
-      e.kind === KIND.ARTILLERY))
+  const guns = selectedOwnSupportWeaponEntities(this)
     .map((e) => supportWeaponSetupPreviewEntity(plannedEntityForIntent(intent, e), setupPreviewQueued(this, intent)));
   if (guns.length === 0) {
     intent?.updateAntiTankGunSetupPreview?.(null);

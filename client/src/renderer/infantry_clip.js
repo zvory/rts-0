@@ -21,7 +21,7 @@ function sampleClip(root, clip) {
 
 // Bake the existing rigid clips in model coordinates, without entity yaw.
 // Subdivide authored intervals to limit error when interpolating rotations.
-export function bakeClips(T, human, clips, shoes, muzzle, kit, gunner, gestures, glasses) {
+export function bakeClips(T, human, clips, shoes, muzzle, kit, gunner, gestures, glasses, riflemanOptics) {
   // Keep interpolants to reconstruct the final pose when a visible soldier dies.
   const actions = new Map(clips.map(clip => [clip.name, {
     duration: clip.duration,
@@ -42,13 +42,21 @@ export function bakeClips(T, human, clips, shoes, muzzle, kit, gunner, gestures,
       glasses(lift);
     } });
   }
+  if (riflemanOptics) {
+    const idle = actions.get("idle").sample;
+    actions.set("riflemanFocus", { duration: 1, once: true, steps: 60, binoculars: true, sample(lift) {
+      idle(.1);
+      riflemanOptics.pose(lift);
+    } });
+  }
   const { tube, head } = kit ?? {};
-  const BODY = 1, TUBE = 2, HEAD = 4, FLASH = 8, TRIPOD = 16, LEGS = 32, SMOKE = 64;
+  const BODY = 1, TUBE = 2, HEAD = 4, FLASH = 8, TRIPOD = 16, LEGS = 32, SMOKE = 64, OPTICS = 128;
   function group(node) {
     if (node.userData.gesture) return SMOKE;
     for (let p = node; p; p = p.parent) {
       if (gunner && /^(Cradle|(?:Pad|Strut|Brace)[0-2])$/.test(p.name)) return TRIPOD;
       if (gunner && /^(leg|boot|shoe)_[lr]$/.test(p.name)) return LEGS;
+      if (p === riflemanOptics?.gear) return OPTICS;
       if (p === head) return HEAD;
       if (p === tube) return TUBE;
       if (p === muzzle) return FLASH;
@@ -136,7 +144,7 @@ export function bakeClips(T, human, clips, shoes, muzzle, kit, gunner, gestures,
   return {
     texture, actions,
     pose(action, t, loaded, spent, flash = true, turn = null) {
-      visible = BODY | (action.smoking ? SMOKE : 0) | (gunner ? TRIPOD | LEGS : 0) | (flash ? FLASH : 0) | (loaded ? TUBE | (spent ? 0 : HEAD) : 0);
+      visible = BODY | (action.binoculars ? OPTICS : 0) | (action.smoking ? SMOKE : 0) | (gunner ? TRIPOD | LEGS : 0) | (flash ? FLASH : 0) | (loaded ? TUBE | (spent ? 0 : HEAD) : 0);
       human.updateMatrix();
       const u = t / action.duration;
       const frame = action.steps * (action.once ? Math.min(1, Math.max(0, u)) : u - Math.floor(u));

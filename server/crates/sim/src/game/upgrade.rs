@@ -100,6 +100,14 @@ pub fn definition(kind: UpgradeKind) -> UpgradeDefinition {
             cost_oil: crate::config::METHAMPHETAMINES_COST_OIL,
             research_ticks: crate::config::METHAMPHETAMINES_RESEARCH_TICKS,
         },
+        UpgradeKind::Binoculars => UpgradeDefinition {
+            kind,
+            researched_at: catalog.researched_at,
+            requires_upgrade: None,
+            cost_steel: crate::config::BINOCULARS_COST_STEEL,
+            cost_oil: crate::config::BINOCULARS_COST_OIL,
+            research_ticks: crate::config::BINOCULARS_RESEARCH_TICKS,
+        },
         UpgradeKind::Panzerfausts => UpgradeDefinition {
             kind,
             researched_at: catalog.researched_at,
@@ -233,6 +241,7 @@ mod tests {
                 UpgradeKind::Panzerfausts,
                 UpgradeKind::Entrenchment,
                 UpgradeKind::Fortifications,
+                UpgradeKind::Binoculars,
             ]
         );
         assert_eq!(

@@ -385,7 +385,13 @@ pub fn project_entity(
             }
         }
     }
-    if entity.kind == EntityKind::MachineGunner || supports_manual_emplacement(entity.kind) {
+    let rifleman_optics = entity.kind == EntityKind::Rifleman
+        && entity.can_focus_binoculars()
+        && (owner_or_ally || entity.binocular_bearing().is_some());
+    if entity.kind == EntityKind::MachineGunner
+        || supports_manual_emplacement(entity.kind)
+        || rifleman_optics
+    {
         view.setup_state = Some(entity.weapon_setup().to_protocol_str().to_string());
     }
     // A deployed enemy AT gun's setup direction is already exposed by its visible warning cone.
@@ -395,11 +401,11 @@ pub fn project_entity(
     let public_deployed_anti_tank_facing = entity.kind == EntityKind::AntiTankGun
         && entity.weapon_setup() == crate::game::entity::WeaponSetup::Deployed
         && !vision_only;
-    if supports_manual_emplacement(entity.kind)
+    if (supports_manual_emplacement(entity.kind) || rifleman_optics)
         && (owner_or_ally || public_deployed_anti_tank_facing)
     {
         view.setup_facing = entity.emplacement_facing();
-        if entity.kind == EntityKind::Binoculars
+        if entity.can_focus_binoculars()
             && matches!(
                 entity.weapon_setup(),
                 crate::game::entity::WeaponSetup::SettingUp { .. }

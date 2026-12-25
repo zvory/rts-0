@@ -73,7 +73,6 @@ const BARRACKS_UNITS: &[EntityKind] = &[
     EntityKind::Rifleman,
     EntityKind::MachineGunner,
     EntityKind::Panzerfaust,
-    EntityKind::Binoculars,
 ];
 const STEELWORKS_UNITS: &[EntityKind] = &[
     EntityKind::MortarTeam,
@@ -261,8 +260,8 @@ pub const UNITS: &[UnitDef] = &[
         },
         armor_class: ArmorClass::Small,
         weapon: WeaponClass::None,
-        trained_at: Some(EntityKind::Barracks),
-        train_requirement: TechRequirement::All(TRAINING_CENTRE_REQUIRED),
+        trained_at: None,
+        train_requirement: TechRequirement::All(&[]),
     },
     UnitDef {
         kind: EntityKind::Rifleman,

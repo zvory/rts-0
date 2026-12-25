@@ -970,6 +970,12 @@ impl Game {
     fn repair_lab_state(&mut self) {
         self.state.entities.clear_stale_miner_slots();
         self.sync_lab_god_mode_flags();
+        systems::sync_unit_research(&mut self.state.entities, |owner, upgrade| {
+            self.state
+                .players
+                .iter()
+                .any(|p| p.id == owner && p.has_upgrade(upgrade))
+        });
         systems::recompute_supply(&mut self.state.players, &self.state.entities);
         self.repair_derived_after_lab_entity_mutation();
         let ids = self.state.player_ids();

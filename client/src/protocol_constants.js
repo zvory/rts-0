@@ -472,6 +472,7 @@ export const SETUP_CODE = Object.freeze({
 export const UPGRADE = Object.freeze({
   METHAMPHETAMINES: "methamphetamines",
   PANZERFAUSTS: "panzerfausts",
+  BINOCULARS: "binoculars",
   ENTRENCHMENT: "entrenchment",
   FORTIFICATIONS: "fortifications",
   ANTI_TANK_GUN_UNLOCK: "anti_tank_gun_unlock",
@@ -495,6 +496,7 @@ export const UPGRADE = Object.freeze({
 export const UPGRADE_CODE = Object.freeze({
   [UPGRADE.METHAMPHETAMINES]: 1,
   [UPGRADE.PANZERFAUSTS]: 10,
+  [UPGRADE.BINOCULARS]: 23,
   [UPGRADE.ANTI_TANK_GUN_UNLOCK]: 2,
   [UPGRADE.TANK_UNLOCK]: 3,
   [UPGRADE.ARTILLERY_UNLOCK]: 4,

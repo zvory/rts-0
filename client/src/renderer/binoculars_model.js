@@ -31,6 +31,18 @@ export function binocularsPose(instance, entity, context, moving, now, bearing) 
   return { facing, lift };
 }
 
+function mesh(T, parent, geometry, color, x=0, y=0, z=0) {
+  const m = new T.Mesh(geometry, new T.MeshStandardMaterial({color, roughness: .76}));
+  m.position.set(x,y,z);
+  parent.add(m);
+  return m;
+}
+
+function team(m) {
+  m.material.userData.teamPaint = 1.55;
+  return m;
+}
+
 // Rifleman GLB uses sibling rigid joints. Work in their shared coordinate
 // system so the boots, gait, body sway and proportions stay on the source clip.
 export function equipBinoculars(T, human) {
@@ -43,14 +55,8 @@ export function equipBinoculars(T, human) {
     (Math.abs(m.position.x) > .1 && m.material.color.getHex() === 0x58302a)));
   const hair = head.children.find(m => m.material.color.getHex() === 0x612f29);
   hair.material = new T.MeshStandardMaterial({color: 0xa37636});
-  function mesh(parent, geometry, color, x=0, y=0, z=0) {
-    const m = new T.Mesh(geometry, new T.MeshStandardMaterial({color, roughness: .76}));
-    m.position.set(x,y,z);
-    parent.add(m);
-    return m;
-  }
   function lock(x,y,z,w,h,d,angle,color) {
-    const m = mesh(head,new T.SphereGeometry(1,10,7),color,x,y,z);
+    const m = mesh(T, head,new T.SphereGeometry(1,10,7),color,x,y,z);
     m.scale.set(w,h,d);
     m.rotation.z = angle;
   }
@@ -71,11 +77,11 @@ export function equipBinoculars(T, human) {
   shirt(coat);
   const waist = joint("Skirt");
   waist.clear();
-  mesh(waist,new T.SphereGeometry(1,14,8),0xb49862,0,-.075,0).scale.set(.246,.14,.19);
+  mesh(T, waist,new T.SphereGeometry(1,14,8),0xb49862,0,-.075,0).scale.set(.246,.14,.19);
   for (const side of ["_l","_r"]) {
     const arm = joint("arm"+side);
     shirt(arm);
-    mesh(arm,new T.CylinderGeometry(.114,.115,.17,12),0xb89b64,0,.88,0);
+    mesh(T, arm,new T.CylinderGeometry(.114,.115,.17,12),0xb89b64,0,.88,0);
     const forearm = joint("sleeve"+side);
     const [lower,cuff] = forearm.children;
     forearm.remove(cuff);
@@ -96,14 +102,10 @@ export function equipBinoculars(T, human) {
     calf.scale.set(.84,1,.84);
     turnover.material = fabric(0x766b44);
     turnover.position.y = .1;
-    mesh(shin,new T.CylinderGeometry(.084,.097,.57,12),0x98875a,0,.535,0);
-    mesh(shin,new T.CylinderGeometry(.096,.092,.34,12),0x573326,0,.868,0);
+    mesh(T, shin,new T.CylinderGeometry(.084,.097,.57,12),0x98875a,0,.535,0);
+    mesh(T, shin,new T.CylinderGeometry(.096,.092,.34,12),0x573326,0,.868,0);
   }
 
-  function team(m) {
-    m.material.userData.teamPaint = 1.55;
-    return m;
-  }
   // A single webbing sling crosses the front and back over one shoulder.
   // Follow the taper of the shirt so the strap stays visible as he turns.
   const sling = [[-.18,.015,.07],[-.11,.106,.148],[0,.24,.19],
@@ -114,7 +116,7 @@ export function equipBinoculars(T, human) {
       const next = new T.Vector3(x,y,z*side);
       if (last) {
         const delta = next.clone().sub(last);
-        const strip = team(mesh(coat,new T.BoxGeometry(.083,delta.length()+.019,.024),0xffffff));
+        const strip = team(mesh(T, coat,new T.BoxGeometry(.083,delta.length()+.019,.024),0xffffff));
         strip.position.lerpVectors(last,next,.5);
         strip.rotation.set(Math.atan2(delta.z,delta.y),0,-Math.asin(delta.x/delta.length()));
       }
@@ -122,14 +124,24 @@ export function equipBinoculars(T, human) {
     }
   }
 
+  return attachOptics(T, human, false).pose;
+}
+
+export function equipRiflemanBinoculars(T, human) {
+  return attachOptics(T, human, true);
+}
+
+function attachOptics(T, human, oneHanded) {
+  const joint = name => human.getObjectByName(name);
+  const head = joint("Helmet"), coat = joint("Coat");
   const optics = new T.Group();
   const gear = new T.Group();
   coat.add(gear);
   gear.add(optics);
-  mesh(optics,new T.BoxGeometry(.31,.095,.14),0x303134,0,0,.14);
+  mesh(T, optics,new T.BoxGeometry(.31,.095,.14),0x303134,0,0,.14);
   const sides = [-1,1].map(sign => {
     function ring(x,z,r1,r2,length,color) {
-      const m = mesh(optics,new T.CylinderGeometry(r1,r2,length,14),color,sign*x,0,z);
+      const m = mesh(T, optics,new T.CylinderGeometry(r1,r2,length,14),color,sign*x,0,z);
       m.rotation.x = Math.PI/2;
       return m;
     }
@@ -143,7 +155,7 @@ export function equipBinoculars(T, human) {
     const straps = [0,1].map(() => {
       const pivot = new T.Group();
       gear.add(pivot);
-      mesh(pivot,new T.BoxGeometry(.031,1,.02),0x43291d);
+      mesh(T, pivot,new T.BoxGeometry(.031,1,.02),0x43291d);
       return pivot;
     });
     return { sign, straps, arm: joint("arm"+suffix), sleeve: joint("sleeve"+suffix), hand: joint("hand"+suffix) };
@@ -158,16 +170,21 @@ export function equipBinoculars(T, human) {
   }
   const offset = (node,x,y,z) => new T.Vector3(x,y,z).multiply(node.scale)
     .applyQuaternion(node.quaternion).add(node.position);
-  return function pose(lift, swing=0) {
+  function pose(lift, swing=0) {
     // Cancel the sampled coat transform while posing in joint space. The
     // subsequent fall animation then carries the entire kit with the torso.
     gear.quaternion.copy(coat.quaternion).invert();
     gear.position.copy(coat.position).negate().applyQuaternion(gear.quaternion);
     head.quaternion.slerp(new T.Quaternion(),lift);
-    optics.position.copy(offset(coat,0,.22,.31)).lerp(offset(head,0,.077,.145),lift);
-    optics.position.z += .13*Math.sin(Math.PI*lift);
     optics.quaternion.copy(coat.quaternion).slerp(head.quaternion,lift);
     optics.rotateX((1-lift)*(1.15+swing*.15));
+    const atRest = offset(coat,0,.22,.31);
+    if (oneHanded) {
+      const grip = new T.Vector3(.223,-.042,.14).applyQuaternion(optics.quaternion);
+      atRest.copy(joint("hand_l").position).sub(grip);
+    }
+    optics.position.copy(atRest).lerp(offset(head,0,.077,.145),lift);
+    optics.position.z += .13*Math.sin(Math.PI*lift);
     for (const {sign:s,arm,sleeve,hand,straps} of sides) {
       const shoulder = arm.position.clone();
       const wrist = offset(optics,s*.223,-.042,.14);
@@ -175,10 +192,16 @@ export function equipBinoculars(T, human) {
       elbow.x += s*(.114+.065*lift);
       elbow.y -= .194;
       elbow.z += .1*lift;
-      span(arm,shoulder,elbow);
-      span(sleeve,elbow,wrist);
-      hand.position.copy(wrist);
-      hand.quaternion.copy(optics.quaternion);
+      if (!oneHanded || s > 0) {
+        if (oneHanded) {
+          const restingElbow = sleeve.position;
+          elbow.lerp(restingElbow, 1 - lift);
+        }
+        span(arm,shoulder,elbow);
+        span(sleeve,elbow,wrist);
+        hand.position.copy(wrist);
+        hand.quaternion.copy(optics.quaternion);
+      }
       const neck = offset(coat,s*.117,.465,.06);
       const end = offset(optics,s*.15,-.049,.088);
       const bend = neck.clone().lerp(end,.55);
@@ -187,5 +210,6 @@ export function equipBinoculars(T, human) {
       span(straps[0],neck,bend,true);
       span(straps[1],bend,end,true);
     }
-  };
+  }
+  return { gear, pose };
 }

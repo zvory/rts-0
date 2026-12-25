@@ -68,7 +68,7 @@ const COMMAND_RECORDS = Object.freeze({
   }),
   "media-compare": descriptor("Make a labeled grid, concatenation, before/after, or synchronized lossless-source difference video.", "{artifacts:string[],labels?:string[],layout?:grid|concat|before-after|difference,format?:webm|mp4,preset?:compact|balanced|quality,speed?:number,name?:token}", {
     scope: "local", recordable: false, defaults: ["layout=grid", "format=webm", "preset=balanced", "speed=1", "labels=Case 1,Case 2,...; before-after=Before,After"],
-    bounds: ["2-4 artifacts; before-after/difference require two", "labels 1-64 ASCII characters", "cells at most 960x720 plus a 48px heading", "grid ends with shortest source", "difference rejects compressed-only or unsynchronized captures"],
+    bounds: ["2-4 artifacts; before-after/difference require two", "labels 1-64 ASCII characters", "grid cells fit within 960x720, concat within 2560x1440, plus a 48px heading", "grid ends with shortest source", "difference rejects compressed-only or unsynchronized captures"],
     example: {artifacts:["media_<before>","media_<after>"],layout:"before-after"},
   }),
   "media-inspect": descriptor("Inspect one machine-local media artifact and verify its source is still readable.", "{artifactId:string}", {
@@ -184,7 +184,7 @@ const COMMAND_RECORDS = Object.freeze({
   "record-start": descriptor("Start one real-time H.264 recording; normal presentation retains placement UI.", "{sessionId:string,name?:token,maxDurationMs?:int,viewport?:viewport,crop?:{x,y,width,height},scale?:number,resumeSpeed?:number,presentation?:\"clean\"|\"normal\"}", {
     recordable: false,
     variants: ["resumeSpeed atomically resumes authoritative time after the recorder has its initial frame"],
-    defaults: ["name=recording", "maxDurationMs=10000", "viewport=current dimensions at DPR 2", "crop=game viewport", "scale=1", "resumeSpeed=omitted"], bounds: ["duration 1000-60000 ms", "viewport/crop <=2048", "DPR >0 and <=4", "scale 0.25-1", "resumeSpeed 0.01-16", "one active recorder", "64 MiB output"],
+    defaults: ["name=recording", "maxDurationMs=10000", "viewport=current dimensions at DPR 2–4, targeting a long edge of at least 1440 px", "crop=game viewport", "scale=1", "resumeSpeed=omitted"], bounds: ["duration 1000-60000 ms", "viewport/crop <=2048", "DPR >0 and <=4", "scale 0.25-1", "resumeSpeed 0.01-16", "one active recorder", "64 MiB output"],
     example: { sessionId: "<lab-session-id>", name: "motion", maxDurationMs: 10000, resumeSpeed: 1 },
   }),
   "record-stop": descriptor("Finalize the active real-time recording and return shareable Tailnet video/contact-sheet previews.", "{sessionId:string}", {
@@ -199,7 +199,7 @@ const COMMAND_RECORDS = Object.freeze({
   }),
   "capture-fixed": descriptor("Capture a deterministic-environment fixed-step H.264 sequence and return a Tailnet video preview.", "{sessionId:string,name?:token,fps?:int,frameCount?:int,viewport?:viewport,visualStartMs?:number}", {
     timeoutClass: "lifecycle-media",
-    defaults: ["name=fixed", "fps=30", "frameCount=30", "viewport=current dimensions at DPR 2"], bounds: ["paused room required", "fps 10-60", "1-1800 frames", "DPR >0 and <=4", "six retained representative PNGs", "512 MiB lossless source for comparisons", "visualStartMs must not precede current render time", "Tailnet video/contact-sheet preview", "per-frame details in the manifest", "40 detailed aliases in the manifest"],
+    defaults: ["name=fixed", "fps=30", "frameCount=30", "viewport=current dimensions at DPR 2–4, targeting a long edge of at least 1440 px"], bounds: ["paused room required", "fps 10-60", "1-1800 frames", "DPR >0 and <=4", "six retained representative PNGs", "512 MiB lossless source for comparisons", "visualStartMs must not precede current render time", "Tailnet video/contact-sheet preview", "per-frame details in the manifest", "40 detailed aliases in the manifest"],
     example: { sessionId: "<lab-session-id>", name: "motion-fixed", fps: 30, frameCount: 60 },
   }),
   "capture-cancel": descriptor("Request cancellation of the active fixed-step or time-lapse capture.", "{sessionId:string}", {
@@ -257,14 +257,14 @@ const COMMAND_RECORDS = Object.freeze({
   "game-record-start": descriptor("Start one real-time H.264 recording with match UI visible by default.", "{sessionId:string,name?:token,maxDurationMs?:int,viewport?:viewport,crop?:crop,region?:\"viewport\"|\"minimap\"|crop,scale?:number,presentation?:\"normal\"|\"clean\"}", {
     recordable: false,
     variants: ["presentation=normal retains the HUD and overlays", "presentation=clean records only the battlefield"],
-    defaults: ["name=game", "maxDurationMs=10000", "viewport=current dimensions at DPR 2", "region=viewport", "scale=1", "presentation=normal"],
+    defaults: ["name=game", "maxDurationMs=10000", "viewport=current dimensions at DPR 2–4, targeting a long edge of at least 1440 px", "region=viewport", "scale=1", "presentation=normal"],
     bounds: ["duration 1000-60000 ms", "viewport/crop <=2048", "DPR >0 and <=4", "scale 0.25-1", "one active recorder", "64 MiB output"],
     example: { sessionId: "<game-session-id>", name: "opening-move", maxDurationMs: 10000, presentation: "normal" },
   }),
   "game-capture-timelapse": descriptor("Capture sampled AI-vs-AI spectator frames as a compact H.264 time-lapse.", "{sessionId:string,name?:token,maxDurationMs?:int,sampleEveryMs?:int,fps?:int,speed?:number,viewport?:viewport,region?:\"viewport\"|\"minimap\"|crop,presentation?:\"normal\"|\"clean\"}", {
     timeoutClass: "lifecycle-media", recordable: false,
     variants: ["stops when the match concludes or maxDurationMs expires", "region=viewport|minimap|custom crop", "use game camera overview first for a whole-map battlefield time-lapse"],
-    defaults: ["name=timelapse", "maxDurationMs=60000", "sampleEveryMs=1000", "fps=30", "speed=8", "viewport=current dimensions at DPR 2", "region=viewport", "presentation=normal"],
+    defaults: ["name=timelapse", "maxDurationMs=60000", "sampleEveryMs=1000", "fps=30", "speed=8", "viewport=current dimensions at DPR 2–4, targeting a long edge of at least 1440 px", "region=viewport", "presentation=normal"],
     bounds: ["AI-vs-AI spectator session only", "duration 1-300 seconds", "sample interval 250-60000 ms", "10-60 output FPS", "0.125-8x simulation speed", "DPR >0 and <=4", "at most 1800 frames", "64 MiB output"],
     example: { sessionId: "<game-session-id>", name: "whole-map", maxDurationMs: 120000, sampleEveryMs: 1000, speed: 8, region: "viewport" },
   }),
@@ -301,14 +301,14 @@ const COMMAND_RECORDS = Object.freeze({
   "scenario-record-start": descriptor("Start one real-time H.264 dev-scenario recording with a clean battlefield by default.", "{sessionId:string,name?:token,maxDurationMs?:int,viewport?:viewport,crop?:crop,region?:\"viewport\"|\"minimap\"|crop,scale?:number,presentation?:\"clean\"|\"normal\"}", {
     recordable: false,
     variants: ["presentation=clean records only the battlefield", "presentation=normal retains the HUD and overlays"],
-    defaults: ["name=scenario", "maxDurationMs=10000", "viewport=current dimensions at DPR 2", "region=viewport", "scale=1", "presentation=clean"],
+    defaults: ["name=scenario", "maxDurationMs=10000", "viewport=current dimensions at DPR 2–4, targeting a long edge of at least 1440 px", "region=viewport", "scale=1", "presentation=clean"],
     bounds: ["duration 1000-60000 ms", "viewport/crop <=2048", "DPR >0 and <=4", "scale 0.25-1", "one active recorder", "64 MiB output"],
     example: { sessionId: "<scenario-session-id>", name: "full-run", maxDurationMs: 10000 },
   }),
   "scenario-capture-timelapse": descriptor("Capture sampled dev-scenario frames as a compact H.264 time-lapse and contact sheet.", "{sessionId:string,name?:token,maxDurationMs?:int,sampleEveryMs?:int,fps?:int,speed?:number,viewport?:viewport,region?:\"viewport\"|\"minimap\"|crop,presentation?:\"clean\"|\"normal\"}", {
     timeoutClass: "lifecycle-media", recordable: false,
     variants: ["stops when the scenario concludes or maxDurationMs expires", "region=viewport|minimap|custom crop", "use dev-scenario camera overview first for a whole-map time-lapse"],
-    defaults: ["name=timelapse", "maxDurationMs=60000", "sampleEveryMs=1000", "fps=30", "speed=8", "viewport=current dimensions at DPR 2", "region=viewport", "presentation=clean"],
+    defaults: ["name=timelapse", "maxDurationMs=60000", "sampleEveryMs=1000", "fps=30", "speed=8", "viewport=current dimensions at DPR 2–4, targeting a long edge of at least 1440 px", "region=viewport", "presentation=clean"],
     bounds: ["duration 1-300 seconds", "sample interval 250-60000 ms", "10-60 output FPS", "0.125-8x simulation speed", "DPR >0 and <=4", "at most 1800 frames", "64 MiB output"],
     example: { sessionId: "<scenario-session-id>", name: "pathing", maxDurationMs: 30000, sampleEveryMs: 500, speed: 4 },
   }),

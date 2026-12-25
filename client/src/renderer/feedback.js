@@ -10,6 +10,7 @@ import {
   DISCIPLE_SHIELD_RADIUS_TILES,
   STATS,
   RESOURCE_AMOUNTS,
+  canFocusBinoculars,
   BINOCULARS_RANGE_TILES, BINOCULARS_ARC_RAD, BINOCULARS_NEAR_TILES,
   ANTI_TANK_GUN_DEPLOYED_RANGE_TILES,
   ANTI_TANK_GUN_FIELD_OF_FIRE_RAD,
@@ -369,7 +370,7 @@ export function _drawAntiTankGunSetupPreview(view) {
     const aimY = finiteNumber(e.setupAimY) ? e.setupAimY : preview.mouseY;
     const facing = Math.atan2(aimY - e.y, aimX - e.x);
     if (!Number.isFinite(facing)) continue;
-    if (e.kind === KIND.BINOCULARS) {
+    if (canFocusBinoculars(e)) {
       gfxCircle(g, e.x, e.y, BINOCULARS_NEAR_TILES * tileSize);
       gfxStroke(g, 1.5, FIELD_OF_FIRE_COLOR, 0.7);
       drawFacingWedge(g, e.x, e.y, BINOCULARS_RANGE_TILES * tileSize, facing, BINOCULARS_ARC_RAD, FIELD_OF_FIRE_COLOR, 0.16, 0.7, 0);

@@ -34,8 +34,7 @@ pub(super) fn target_groups(
         .iter()
         .filter_map(|id| {
             let e = entities.get(*id)?;
-            (e.owner == player && e.kind == crate::game::entity::EntityKind::Binoculars)
-                .then(|| (*id, setup_origin(e, queued)))
+            (e.owner == player && e.can_focus_binoculars()).then(|| (*id, setup_origin(e, queued)))
         })
         .collect();
     let mut guns: Vec<(u32, f32, f32)> = units

@@ -17,7 +17,7 @@ impl Entity {
 
     /// The cone grows during setup and stays at full reach through teardown.
     pub fn binocular_bearing(&self) -> Option<f32> {
-        if self.kind == EntityKind::Binoculars
+        if self.can_focus_binoculars()
             && matches!(
                 self.weapon_setup(),
                 WeaponSetup::SettingUp { .. }
@@ -54,16 +54,21 @@ impl Entity {
 
     pub fn sight_tiles(&self) -> u32 {
         if let Some(s) = config::unit_stats(self.kind) {
+            let passive_sight = if self.can_focus_binoculars() {
+                config::BINOCULARS_PASSIVE_SIGHT_TILES
+            } else {
+                s.sight_tiles
+            };
             if self.binocular_bearing().is_some() {
                 let full = config::BINOCULARS_RANGE_TILES;
                 if let WeaponSetup::SettingUp { ticks } = self.weapon_setup() {
                     let duration = config::BINOCULARS_TRANSITION_TICKS;
                     let elapsed = u32::from(duration.saturating_sub(ticks));
-                    return s.sight_tiles + (full - s.sight_tiles) * elapsed / u32::from(duration);
+                    return passive_sight + (full - passive_sight) * elapsed / u32::from(duration);
                 }
                 return full;
             }
-            s.sight_tiles
+            passive_sight
                 + if self.tank_plus() {
                     config::TANK_PLUS_SIGHT_BONUS
                 } else {

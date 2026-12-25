@@ -1124,15 +1124,15 @@ impl Entity {
     /// Returns whether the entity is already packed and may move immediately.
     pub(in crate::game) fn begin_weapon_teardown_for_movement(&mut self) -> bool {
         self.leave_trench_for_movement();
+        if self.can_focus_binoculars() {
+            self.lower_binoculars();
+            return matches!(self.weapon_setup(), WeaponSetup::Packed);
+        }
         let Some(teardown_ticks) = config::support_weapon_teardown_ticks(self.kind) else {
             return true;
         };
         if self.kind == EntityKind::Artillery {
             self.reset_artillery_blanket_sequence();
-        }
-        if self.kind == EntityKind::Binoculars {
-            self.lower_binoculars();
-            return matches!(self.weapon_setup(), WeaponSetup::Packed);
         }
         if supports_manual_emplacement(self.kind) {
             self.set_emplacement_facing(None);
@@ -1319,6 +1319,19 @@ impl Entity {
         } else {
             false
         }
+    }
+
+    pub fn can_focus_binoculars(&self) -> bool {
+        self.kind == EntityKind::Binoculars
+            || (self.kind == EntityKind::Rifleman
+                && self
+                    .combat
+                    .as_ref()
+                    .is_some_and(|c| c.binoculars_researched))
+    }
+
+    pub(in crate::game) fn can_set_up_manually(&self) -> bool {
+        self.can_focus_binoculars() || supports_manual_emplacement(self.kind)
     }
 
     pub(in crate::game) fn tank_plus(&self) -> bool {
