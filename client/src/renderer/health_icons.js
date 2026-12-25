@@ -5,8 +5,9 @@ import { createWorkerSafeCanvas } from "./raster_primitives.js";
 // All marks share a single atlas.
 const SIZE = 24;
 const ICON_SCALE = 0.8;
-// Keep even the widest silhouettes within the bar's left border.
-const MIN_CENTER_INSET = 7;
+const ICON_Y_SCALE = ICON_SCALE * 1.16;
+const BAR_CENTER_Y = 2;
+const BAR_OUTLINE_HALF_HEIGHT = 3;
 const DENSITY = 8;
 const CELL = SIZE * DENSITY;
 const COLUMNS = 8;
@@ -29,6 +30,28 @@ const roles = new Map([
   [KIND.WORKER, "M-4.56 2.79L-0.25 -1.52C-1.52 -4.42 1.34 -7.99 4.84 -7.18L2.37 -4.7L2.93 -2.93L4.7 -2.37L7.18 -4.84C7.99 -1.34 4.42 1.52 1.52 0.25L-2.79 4.56C-2.55 6.93 -5.09 7.64 -6.36 6.36C-7.64 5.09 -6.93 2.55 -4.56 2.79Z M-5.48 4.35Q-4.91 3.78 -4.35 4.35Q-3.78 4.91 -4.35 5.48Q-4.91 6.05 -5.48 5.48Q-6.05 4.91 -5.48 4.35Z"],
 ]);
 
+// Find the leftmost opaque column that covers the bar border from top to bottom.
+function roleEdge(pixels, stride, x, y) {
+  const halfHeight = BAR_OUTLINE_HALF_HEIGHT * DENSITY / ICON_Y_SCALE;
+  const top = Math.floor(CELL / 2 - halfHeight);
+  const bottom = Math.ceil(CELL / 2 + halfHeight);
+  const alpha = (column, row) => pixels[((y + row) * stride + x + column) * 4 + 3];
+  let silhouetteLeft = CELL;
+  let edge = null;
+  for (let column = 0; column < CELL - 1 && edge === null; column++) {
+    for (let row = 0; row < CELL && column < silhouetteLeft; row++) {
+      if (alpha(column, row) !== 0) silhouetteLeft = column;
+    }
+    let coversBorder = true;
+    for (let row = top; row < bottom && coversBorder; row++) {
+      coversBorder = alpha(column, row) >= 250 && alpha(column + 1, row) >= 250;
+    }
+    if (coversBorder) edge = column + 1;
+  }
+  return { edge: (edge ?? CELL / 2) * ICON_SCALE / DENSITY,
+    silhouetteLeft: silhouetteLeft * ICON_SCALE / DENSITY };
+}
+
 export class HealthIcons {
   constructor(P) {
     this.pixi = P;
@@ -44,7 +67,8 @@ export class HealthIcons {
       const path = new Path2D(outline);
       // The dark edge keeps the tinted silhouette readable against its own bar fill.
       ctx.strokeStyle = "black";
-      ctx.lineWidth = 2.2;
+      // The diagonal sword needs a wider outline where it meets the bar.
+      ctx.lineWidth = kind === KIND.WARRIOR ? 4.5 : 2.2;
       ctx.stroke(path);
       ctx.fillStyle = ctx.strokeStyle = "white";
       ctx.lineWidth = 1.2;
@@ -60,7 +84,9 @@ export class HealthIcons {
       this.views.set(kind, { x, y });
     }
     this.atlas = P.Texture.from(canvas);
+    const { data } = ctx.getImageData(0, 0, canvas.width, canvas.height);
     for (const view of this.views.values()) {
+      Object.assign(view, roleEdge(data, canvas.width, view.x, view.y));
       view.texture = new P.Texture({
         source: this.atlas.source, frame: new P.Rectangle(view.x, view.y, CELL, CELL),
       });
@@ -90,13 +116,14 @@ export class HealthIcons {
       slot.addChild(icon);
     }
     const icon = slot.roleIcon;
-    // Center on the last-to-deplete cell, moving inward on narrower cells so
-    // the glyph stays legible without needing extra width beside the bar.
-    const center = Math.min(halfWidth, Math.max(halfWidth / cells, MIN_CENTER_INSET));
-    const left = center - SIZE / 2 * ICON_SCALE;
+    // The outer border is one pixel left of the health fill.
+    const left = -1 - view.edge;
     const fillEdge = 2 * halfWidth * fraction;
-    const width = Math.min(CELL, (fillEdge - left) * DENSITY / ICON_SCALE);
-    icon.fill.visible = width > 0;
+    const overhang = Math.min(0, left + view.silhouetteLeft);
+    // Drain the overhang along with the last cell. Earlier dividers keep their fill edge.
+    const iconFillEdge = fillEdge + overhang * Math.max(0, 1 - fraction * cells);
+    const width = Math.min(CELL, (iconFillEdge - left) * DENSITY / ICON_SCALE);
+    icon.fill.visible = fraction > 0 && width > 0;
     const clip = icon.fill.texture;
     if (icon.fill.visible && (clip.frame.x !== view.x || clip.frame.y !== view.y || clip.frame.width !== width)) {
       clip.frame.x = view.x;
@@ -108,8 +135,8 @@ export class HealthIcons {
     icon.empty.visible = width < CELL;
     icon.fill.tint = color;
     icon.visible = slot.renderable = true;
-    icon.scale.set(ICON_SCALE / DENSITY, ICON_SCALE * 1.16 / DENSITY);
-    icon.position.set(-halfWidth + left, 2 - SIZE / 2 * ICON_SCALE * 1.16);
+    icon.scale.set(ICON_SCALE / DENSITY, ICON_Y_SCALE / DENSITY);
+    icon.position.set(-halfWidth + left, BAR_CENTER_Y - SIZE / 2 * ICON_Y_SCALE);
   }
 
   destroy() {
