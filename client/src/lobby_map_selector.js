@@ -1,6 +1,11 @@
 // Custom lobby map selector with bundled minimap previews.
 // Lobby owns authoritative selection state; guests can browse previews but only hosts may select.
 
+const classicPresentation = Object.freeze({
+  author: "Alex",
+  preview: "/assets/map-previews/classic.jpg",
+});
+
 export const LOBBY_MAP_PRESENTATION = Object.freeze({
   "Afrika (2v2)": Object.freeze({
     author: "Alex",
@@ -24,10 +29,8 @@ export const LOBBY_MAP_PRESENTATION = Object.freeze({
     author: "Alex",
     preview: "/assets/map-previews/4-player-map.jpg",
   }),
-  Classic: Object.freeze({
-    author: "Alex",
-    preview: "/assets/map-previews/classic.jpg",
-  }),
+  Classic: classicPresentation,
+  "Classic (Night)": classicPresentation,
   Chokes: Object.freeze({
     author: "Alex",
     preview: "/assets/map-previews/chokes.jpg",
