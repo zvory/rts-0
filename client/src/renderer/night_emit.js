@@ -1,13 +1,13 @@
 import { projectRendererWorldPoint as project } from "./upright_unit_sprite.js";
 
 const tankHeadlight = { reach: 202, power: 0.79, spread: 0.32 };
-const scoutHeadlight = { reach: 340, power: 1.04, spread: 0.31 };
-const truckHeadlight = { reach: 325, power: 0.9, spread: 0.31 };
+const carHeadlight = { reach: 340, power: 1.04, spread: 0.465 };
+const truckHeadlight = { reach: 325, power: 0.9, spread: 0.465 };
 const buildingFloodlight = { reach: 146, power: 1.35, spread: 0.58 };
 
 function headlightProfile(kind) {
   if (kind === "tank") return tankHeadlight;
-  if (kind === "scout_car") return scoutHeadlight;
+  if (kind === "scout_car" || kind === "command_car") return carHeadlight;
   return truckHeadlight;
 }
 

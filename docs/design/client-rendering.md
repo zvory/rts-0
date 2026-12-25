@@ -458,7 +458,10 @@ pass is disabled at night. Lighting has no effect on sight, fog authority,
 targeting, movement or damage.
 
 Only visible bodies and permitted combat effects contribute to the light field.
-Headlights follow vehicle hulls. Completed, visible Kriegsia Resource Depots,
+Headlights follow vehicle hulls. The Scout Car and Command Car share a beam
+profile. The Rocket Truck uses the same spread with a shorter, dimmer beam.
+
+Completed, visible Kriegsia Resource Depots,
 Barracks, Training Centres, Engineering Complexes, Vehicle Works and Gun Works
 cast fixed floodlight patterns around their footprints. Remembered buildings
 and vision-only intel do not emit light. The worker groups projected silhouettes
