@@ -180,5 +180,31 @@ pub(in crate::ai_core::decision) fn base_due(
         dark,
         u8::from(matched)
     );
+    // `roll` (testing) diagnostic: patches left at the main and the natural, and whether each rolled.
+    if !super::off("roll") || !super::off("rollwt") {
+        let main = crate::ai_core::decision::geometry::tile_center(
+            observation.own_start_tile,
+            observation.map.tile_size,
+        );
+        let natural = memory.expansion_security.site.and_then(|site| {
+            crate::ai_core::decision::geometry::building_center(
+                site,
+                EntityKind::ResourceDepot,
+                observation.map.tile_size,
+            )
+        });
+        let left = |at: (f32, f32)| super::roll::patches_left(observation, at);
+        let note = format!(
+            "R{:.1}{}/{}",
+            left(main),
+            u8::from(super::roll::rolled(observation, memory, main)),
+            natural.map_or("-".to_string(), |at| format!(
+                "{:.1}{}",
+                left(at),
+                u8::from(super::roll::rolled(observation, memory, at))
+            )),
+        );
+        memory.jeff_v1_1.field_gate.note.push_str(&note);
+    }
     due
 }
