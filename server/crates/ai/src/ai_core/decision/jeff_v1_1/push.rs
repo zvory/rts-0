@@ -762,12 +762,40 @@ fn note_strike(observation: &AiObservation, memory: &mut AiDecisionMemory, ours:
             (value, at)
         })
         .max_by(|a, b| a.0.cmp(&b.0).then(a.1 .0.total_cmp(&b.1 .0)));
-    let push = &mut memory.jeff_v1_1.push;
+    let units = push_units(memory);
     // `strikebig`: only a group worth `STRIKE_SHARE` of the push calls it back; smaller ones are
     // home defense's.
     let big = |value: u32| super::off("strikebig") || value as f32 >= ours * STRIKE_SHARE;
+    // `strikejoin` (testing): a group too big for the push alone is struck all the same while the
+    // push and Jeff's other fighters within `sjt` tiles of it (default 25) outweigh it `sjr` times
+    // (default 1.2). On Classic against Pressure AI (player 2) Jeff led 9,500 to 3,900 at 8:00, and
+    // the push's six Tanks turned for the enemy main while five Pressure Tanks stood at the third
+    // with 51 of Jeff's Riflemen 20 tiles off: the third fell at 8:40 and the game was lost.
+    let join = |value: u32, at: (f32, f32)| {
+        if super::off("strikejoin") {
+            return false;
+        }
+        let reach = super::param("sjt", 25.0) * ts;
+        let home: f32 = observation
+            .owned
+            .iter()
+            .filter(|unit| {
+                is_fighter(unit.kind)
+                    && unit.is_complete
+                    && unit.hp > 0
+                    && !units.contains(&unit.id)
+                    && dist2(unit.x, unit.y, at.0, at.1) <= squared(reach)
+            })
+            .map(|unit| unit_value(unit.kind) as f32)
+            .sum();
+        ours + home >= value as f32 * super::param("sjr", 1.2)
+    };
+    let push = &mut memory.jeff_v1_1.push;
     match group {
         Some((value, at)) if ours >= value as f32 * STRIKE_RATIO && big(value) => {
+            push.strike = Some((stored(at), tick));
+        }
+        Some((value, at)) if big(value) && join(value, at) => {
             push.strike = Some((stored(at), tick));
         }
         Some(_) => push.strike = None,
