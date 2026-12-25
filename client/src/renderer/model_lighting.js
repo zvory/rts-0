@@ -30,7 +30,7 @@ export function createModelLighting(THREE, scene) {
     sky.groundColor.setHex(night ? 0xb5a58d : 0x403b38);
     sky.intensity = night ? 3.7 : 1.35;
     fill.color.setHex(night ? 0xe5efff : 0xb7d4f3);
-    fill.intensity = night ? 2.6 : 0.6;
+    fill.intensity = night ? 3.6 : 2.6;
     const { directionX, directionY, slope } = shadowSunModel(conditions);
     // The model camera compresses ground Z into screen Y. Undo that
     // compression so a projected metre matches the map on both axes.
