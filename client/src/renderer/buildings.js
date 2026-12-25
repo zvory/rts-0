@@ -1,4 +1,3 @@
-import { collectBuildingFloodlights } from "./building_floodlights.js";
 import { drawBuildingSoil } from './building_soil.js';
 import { drawTankTrapContactPatches, trapContactGroup } from "./tank_trap_contact_patches.js";
 import { drawResourceDepotGrounding } from "./resource_depot_grounding.js";
@@ -25,7 +24,7 @@ import {
 import { isConstructionScaffold, isExtractorKind } from "./entity_state.js";
 import { renderPngUnitRig } from "./rigs/png_runtime.js";
 import { renderLiveUnitRig } from "./rigs/runtime.js";
-import { KIND, SETUP, STATE, isBuilding, isResource } from "../protocol.js";
+import { DEFAULT_FACTION_ID, KIND, SETUP, STATE, isBuilding, isResource } from "../protocol.js";
 import {
   DEPLOYED_WEAPON_ANIM_MS,
   SWEEP_EVICT_FRAMES,
@@ -107,7 +106,9 @@ export function _drawBuilding(e, colorByOwner, state, resourceBounds, { live = f
     if (!cultivator && e.kind === KIND.RESOURCE_DEPOT && !underConstruction) {
       drawResourceDepotGrounding(this, e, bodyAlpha);
     }
-    this._kjExperiment.renderBuilding(this, e, this._tintFor(e.owner, colorByOwner), rendererVisualNow(this) / 1000);
+    const interiorLit = live && !!this._night && !underConstruction &&
+      (e.factionId ?? DEFAULT_FACTION_ID) === DEFAULT_FACTION_ID && !e.visionOnly && !e.dead && e.hp !== 0;
+    this._kjExperiment.renderBuilding(this, e, this._tintFor(e.owner, colorByOwner), rendererVisualNow(this) / 1000, interiorLit);
   } else if (e.kind === KIND.PUMP_JACK && this._resourceModels?.sheet) {
     this._resourceModels.extractor(this, e, this._tintFor(e.owner, colorByOwner), rendererVisualNow(this), underConstruction);
   } else if (e.kind === KIND.PUMP_JACK && !underConstruction && this._kjExperiment) {
@@ -170,7 +171,6 @@ export function _drawBuilding(e, colorByOwner, state, resourceBounds, { live = f
   // paid front item occupies the active production slot and is not queued.
   const queueDepth = e.kind === KIND.TOURNAMENT_GROUNDS ? 0 : Math.max(0, (e.prodQueue ?? 0) - (e.prodWaiting ? 0 : 1));
   this._queueLabel(e, e.x, y0 + 14, queueDepth, bodyAlpha);
-  if (live && this._night && !underConstruction) collectBuildingFloodlights(this._night, e, w, h);
 }
 
 function drawBuildingBody(e, colorByOwner, state, ts, w, h, underConstruction, bodyAlpha) {

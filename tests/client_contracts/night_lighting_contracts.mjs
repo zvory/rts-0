@@ -65,8 +65,6 @@ assert.equal(sampleModelLight(), clearLight, "smoke behind the receiver leaves i
 scene.smokes.length = 0;
 scene.lamps[0].facing = Math.PI;
 assert.equal(sampleModelLight(), 0, "the model is unlit outside the beam");
-scene.lamps[0] = { id: 1, x: 80, y: 100, facing: 0, floodlight: true };
-assert.ok(sampleModelLight() > 0, "nearby models receive building floodlights");
 scene.lamps.length = 0;
 renderer._mapTiltDegrees = 45;
 const { height } = renderer.app.renderer.screen;
@@ -116,44 +114,17 @@ for (const [kind, reach, power, spread] of [
 }
 renderer.world.scale.x = 2;
 scene.lamps.length = 0;
-const yardLamp = { id: 9, x: 200, y: 150, facing: Math.PI / 2, floodlight: true };
-scene.lamps.push(yardLamp);
-const [yardBeam, ...yardGlow] = lights();
-assert.equal(yardBeam[0], 0);
-assert.equal(yardBeam[9], yardLamp.id);
-assert.ok(Math.abs(yardBeam[3] - 146) < 1e-9 && Math.abs(yardBeam[6] - 1) < 1e-9,
-  "a floodlight projects along its authored ground bearing");
-assert.deepEqual(yardGlow.map(([type]) => type), [1, 3, 3]);
-
-// Both blockers are inside the wide end of the beam but outside its reach
-// measured as a circle around the lamp.
-const [, lampX, lampY, range, , beamX, beamY, spread] = yardBeam;
-scene.bodies.set(7, { ...soldier, x: lampX + 75, y: lampY + 139 + 4.8 });
-scene.smokes.push({ x: lampX - 75, y: lampY + 139, radius: 4 });
-const queryYard = buildBlockers(renderer, scene);
-const yardBlockers = [];
-queryYard(lampX, lampY, range, yardLamp.id, beamX, beamY, spread, 9, (...blocker) => yardBlockers.push(blocker));
-assert.equal(yardBlockers.filter(blocker => blocker[2] < 0).length, 1, "smoke absorbs light near a beam corner");
-const [cornerShadow] = yardBlockers.filter(blocker => blocker[2] > 0);
-assert.ok(cornerShadow && cornerShadow[2] > range, "a unit near a beam corner casts a shadow");
-assert.ok(Math.abs(cornerShadow[3] * (cornerShadow[0] * beamX + cornerShadow[1] * beamY) - range) < 1e-9,
-  "the shadow reaches the beam's end plane");
-const roundBlockers = [];
-queryYard(lampX, lampY, range, yardLamp.id, 0, 0, 0, 9, (...blocker) => roundBlockers.push(blocker));
-assert.deepEqual(roundBlockers, [], "radial lights still reject blockers beyond their radius");
-scene.bodies.clear();
-scene.smokes.length = 0;
-
-scene.lamps[0] = { ...yardLamp, x: -40, facing: 0 };
-assert.deepEqual(lights().map(([type]) => type), [0], "an offscreen fixture can still light a visible approach");
-
+scene.interiorSpills = [{ x: 200, y: 150, radius: 30, power: 0.64 }];
+assert.deepEqual(lights(), [[1, 200, 150, 30, 0.64, 0, 0, 0, 0.7, -1, 9]],
+  "interior light spreads softly across the ground without a directional beam");
+scene.interiorSpills[0].x = -100;
+assert.deepEqual(lights(), [], "offscreen interior spill is culled");
+scene.interiorSpills.length = 0;
 renderer._mapTiltDegrees = 45;
-scene.lamps[0] = { ...yardLamp, y: 1426 };
-assert.deepEqual(lights(), [], "a long offscreen beam near the horizon skips emission and blocker search");
-scene.lamps[0] = { ...yardLamp, y: 1500 };
-assert.deepEqual(lights(), [], "a beam crossing the perspective horizon does not light the viewport");
-scene.lamps[0] = { ...yardLamp, y: 1640, facing: -Math.PI / 2 };
-assert.deepEqual(lights(), [], "a source beyond the perspective horizon cannot shine back into view");
+scene.lamps.push({ id: 9, x: 200, y: 1426, facing: Math.PI / 2, kind: "scout_car" });
+assert.deepEqual(lights(), [], "an offscreen headlight crossing the horizon cannot light the viewport");
+scene.lamps[0] = { ...scene.lamps[0], y: 1640, facing: -Math.PI / 2 };
+assert.deepEqual(lights(), [], "a source beyond the horizon cannot shine back into view");
 delete renderer._mapTiltDegrees;
 scene.lamps.length = 0;
 scene.flashes.push([140, 100, 154, 2.87, 0, 164]);
@@ -187,14 +158,14 @@ try {
   const active = owner._night;
   active.gpu = { destroy() { freed++; } };
   active.bodies.set(7, soldier);
-  active.lamps.push(yardLamp);
+  active.interiorSpills.push({ x: 100, y: 100, radius: 30, power: 0.6 });
   active.flashes.push([1, 1]);
   active.smokes.push({ x: 80, y: 100, radius: 20 });
   active.modelHeadlights.set(model, [1, 0, 0, 0.5]);
   active.blockers = () => {};
   active.beginFrame();
   assert.equal(active.bodies.size, 0);
-  assert.equal(active.lamps.length, 0);
+  assert.equal(active.interiorSpills.length, 0);
   assert.equal(active.flashes.length, 0);
   assert.equal(active.smokes.length, 0);
   assert.equal(active.modelHeadlights.size, 0, "pooled models cannot retain their previous beam");

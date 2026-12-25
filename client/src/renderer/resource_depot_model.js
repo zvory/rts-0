@@ -1,3 +1,4 @@
+import { createBuildingInterior } from "./building_interior.js";
 import { depotPaint } from "./building_palettes.js";
 import { buildingFinishes } from "./building_finishes.js";
 import { combineBuildingParts, rodSides } from "./building_geometry.js";
@@ -7,6 +8,7 @@ export function build(T, lookout = false, stage, surfaces) {
   const pi = Math.PI,
     V = T.Vector3,
     depot = new T.Group();
+  const interior = stage ? null : createBuildingInterior(T, depot);
   const { mats, finish, rand, texture } = buildingFinishes(T, surfaces, depotPaint.seed);
   for (const args of depotPaint.finishes) finish(...args);
   mats.lamp = new T.MeshBasicMaterial({ color: 0xd8ceac });
@@ -76,6 +78,8 @@ export function build(T, lookout = false, stage, surfaces) {
         [w, d, h] = a.size;
       if (id === "supply-crate") crate(x, y, z, w, h, d);
       else box(x, y, z, w, h, d, m);
+      if (interior && id === "skylight-pane")
+        box(x, y + h / 2, z, w, 0.012, d, interior.warmGlass, interior.group);
     } else {
       const [x, y, z] = pt(a.start);
       rod(pt(a.start), pt(a.end), a.radius, m);
@@ -266,6 +270,11 @@ export function build(T, lookout = false, stage, surfaces) {
         const [x, y, z] = pt(a.center),
           [w, d, h] = a.size;
         const part = box(x, y, z, w, id.includes("team") ? 0.2 : h, d, m);
+        if (interior && m === "glass") {
+          box(x, y, z, w + 0.01, h, d + 0.01, interior.softGlass, interior.group);
+          if (id.includes("front-window"))
+            interior.fan(x, y + h / 2, z + d / 2, w, 3.2, x - 2.65);
+        }
         if (id.includes("roof-panel")) {
           part.rotation.z = x > 2.65 ? -0.17 : 0.17;
           for (const i of [-1, 0, 1])
@@ -284,6 +293,15 @@ export function build(T, lookout = false, stage, surfaces) {
     post(3.33, -1.93, 7.42, 0.22, 0.075, "dark");
     rod([3.33, 7.58, -1.93], [3.33, 8.73, -1.93], 0.024, "dark", depot, 0.012);
   }
+  if (interior) {
+    // Glazing under the loading canopy and light behind the exhaust blades.
+    for (const dx of [-0.34, 0.34])
+      box(1.6 + dx, 1.28, 0.745, 0.61, 0.54, 0.018, interior.warmGlass, interior.group);
+    interior.fan(1.6, 1.55, 0.745, 1.29, 4.6, -0.32, true);
+    interior.pool(1.58, 3.295, -2.94, 1, 1, 0.94);
+    interior.pool(0.5, 3.15, -1.5, 2.7, 4, 0.36);
+    interior.spills.push([1.6, 1.9, 3.1, 0.75]);
+  }
   if (!stage) combine(depot);
   combine(fan);
   combine(load);
@@ -292,6 +310,7 @@ export function build(T, lookout = false, stage, surfaces) {
   return {
     root: depot,
     assemble,
+    interior,
     update(time, color, entity) {
       moveCrane(productionActive(entity) ? time : 0);
       fan.rotation.y = time * 3.8;
