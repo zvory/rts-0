@@ -124,6 +124,26 @@ assert.equal(yardBeam[9], yardLamp.id);
 assert.ok(Math.abs(yardBeam[3] - 146) < 1e-9 && Math.abs(yardBeam[6] - 1) < 1e-9,
   "a floodlight projects along its authored ground bearing");
 assert.deepEqual(yardGlow.map(([type]) => type), [1, 3, 3]);
+
+// Both blockers are inside the wide end of the beam but outside its reach
+// measured as a circle around the lamp.
+const [, lampX, lampY, range, , beamX, beamY, spread] = yardBeam;
+scene.bodies.set(7, { ...soldier, x: lampX + 75, y: lampY + 139 + 4.8 });
+scene.smokes.push({ x: lampX - 75, y: lampY + 139, radius: 4 });
+const queryYard = buildBlockers(renderer, scene);
+const yardBlockers = [];
+queryYard(lampX, lampY, range, yardLamp.id, beamX, beamY, spread, 9, (...blocker) => yardBlockers.push(blocker));
+assert.equal(yardBlockers.filter(blocker => blocker[2] < 0).length, 1, "smoke absorbs light near a beam corner");
+const [cornerShadow] = yardBlockers.filter(blocker => blocker[2] > 0);
+assert.ok(cornerShadow && cornerShadow[2] > range, "a unit near a beam corner casts a shadow");
+assert.ok(Math.abs(cornerShadow[3] * (cornerShadow[0] * beamX + cornerShadow[1] * beamY) - range) < 1e-9,
+  "the shadow reaches the beam's end plane");
+const roundBlockers = [];
+queryYard(lampX, lampY, range, yardLamp.id, 0, 0, 0, 9, (...blocker) => roundBlockers.push(blocker));
+assert.deepEqual(roundBlockers, [], "radial lights still reject blockers beyond their radius");
+scene.bodies.clear();
+scene.smokes.length = 0;
+
 scene.lamps[0] = { ...yardLamp, x: -40, facing: 0 };
 assert.deepEqual(lights().map(([type]) => type), [0], "an offscreen fixture can still light a visible approach");
 
