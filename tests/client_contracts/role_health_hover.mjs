@@ -38,7 +38,14 @@ assert.equal(buildRendererFeedbackView({}, { clientIntent: intent, previewSurfac
 assert.deepEqual(intent.commandFeedback, []);
 
 const hover = new UnitHover();
-hover.filter = { destroy() { this.destroyed = true; } };
+const previousPixi = globalThis.PIXI;
+globalThis.PIXI = {
+  Filter: class {
+    constructor(options) { this.clipToViewport = options.clipToViewport ?? true; }
+    destroy() { this.destroyed = true; }
+  },
+  GlProgram: { from: options => options },
+};
 const old = {};
 const units = [
   unit, { ...unit, id: 2 }, { ...unit, id: 3, owner: 1 }, { ...unit, id: 4, kind: "tank" },
@@ -47,6 +54,8 @@ const units = [
 const rigs = new Map(units.map(e => [e.id, { container: { visible: true, filters: [old] } }]));
 const filters = id => rigs.get(id).container.filters;
 hover.update(units, rigs, 1);
+globalThis.PIXI = previousPixi;
+assert.equal(hover.filter.clipToViewport, false);
 assert.deepEqual(filters(1), [old, hover.filter]);
 assert.deepEqual(filters(2), [old, hover.filter]);
 for (const { id } of units.slice(2)) assert.deepEqual(filters(id), [old]);
