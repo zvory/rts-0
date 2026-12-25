@@ -290,6 +290,22 @@ pub struct RoomTimeState {
     pub seek: Option<RoomTimeSeekState>,
 }
 
+/// Cosmetic map weather, independent of lighting and simulation.
+#[derive(Debug, Default, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub enum MapWeather {
+    #[default]
+    Clear,
+    Rain,
+    Storm,
+}
+
+impl MapWeather {
+    pub fn is_clear(&self) -> bool {
+        *self == Self::Clear
+    }
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(rename_all = "camelCase")]
 pub struct MapInfo {
@@ -311,6 +327,8 @@ pub struct MapInfo {
     pub sun: Option<MapSun>,
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub night: bool,
+    #[serde(default, skip_serializing_if = "MapWeather::is_clear")]
+    pub weather: MapWeather,
     #[serde(
         default = "default_moon_direction",
         skip_serializing_if = "is_default_moon_direction"

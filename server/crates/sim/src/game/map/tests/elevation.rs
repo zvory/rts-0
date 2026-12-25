@@ -32,6 +32,20 @@ fn authored_relief_requires_valid_sun_and_round_trips_it() {
         75
     );
 
+    assert_eq!(map.weather, rts_contract::MapWeather::Clear);
+    authored["weather"] = serde_json::json!("rain");
+    let rainy = Map::from_authored_json(1, &authored.to_string(), 0).unwrap();
+    assert_eq!(rainy.weather, rts_contract::MapWeather::Rain);
+    assert_ne!(rainy.materialized_hash(), map.materialized_hash());
+    authored["weather"] = serde_json::json!("snow");
+    assert!(Map::from_authored_json(1, &authored.to_string(), 0).is_err());
+    authored["weather"] = serde_json::json!("clear");
+    assert_eq!(
+        Map::from_authored_json(1, &authored.to_string(), 0)
+            .unwrap()
+            .materialized_hash(),
+        map.materialized_hash()
+    );
     assert!(!map.night);
     assert_eq!(map.moon_direction, 315);
     authored["night"] = serde_json::json!(true);

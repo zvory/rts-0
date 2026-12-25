@@ -255,6 +255,7 @@ fn lab_checkpoint_scenario_rejects_player_starts_that_disagree_with_its_map() {
         elevation: checkpoint.map.data.elevation.clone(),
         sun: checkpoint.map.data.sun,
         night: checkpoint.map.data.night,
+        weather: checkpoint.map.data.weather,
         moon_direction: checkpoint.map.data.moon_direction,
         starts: checkpoint
             .map

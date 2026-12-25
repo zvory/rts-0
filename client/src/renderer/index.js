@@ -433,6 +433,7 @@ export class Renderer {
     if (this._night) this._night.now = nowMs;
     updateTerrainMaterials(this, nowMs);
     this._sandLayer?.update(nowMs);
+    this._rain?.update(nowMs);
     const present = () => presentBattlefield(this);
     if (this._gpuShadowTimer) {
       this._gpuShadowTimer.measure("renderer.present.total", present);
@@ -682,6 +683,7 @@ export class Renderer {
         now: this.visualNow(),
       }),
     );
+    if (this._rain) this._rain.cursor = feedbackView.weatherCursor;
     collectPintleShots(this._pintleShots ??= new Map(), feedbackView, this.visualNow());
     time("renderer.groundDecals", () => {
       let stagedGroundDecals = false;
@@ -902,7 +904,6 @@ export class Renderer {
       }));
     });
   }
-
   _beginRenderFrame() {
     resetUnitModels(this);
     // Capture readiness is a property of the current rendered frame. A texture can
@@ -911,7 +912,6 @@ export class Renderer {
     this._renderAttemptHadError = false;
     this._missingTextureEntityIds.clear();
   }
-
   _drawSafely(label, draw) {
     const safeLabel = this._profiler && diagnosticSegment(label);
     if (safeLabel) this._recordRenderDiagnostic(`renderer.redraw.attempt.${safeLabel}`);

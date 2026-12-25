@@ -8,6 +8,7 @@ import { reconcileShorelineLayer, destroyShorelineLayer } from "./shoreline.js";
 import { reconcileGrassLayer, destroyGrassLayer } from "./grass.js";
 import { TerrainLighting, terrainLightingPixels } from "./terrain_lighting.js";
 import { WaterLayer } from "./water.js";
+import { createRain } from "./rain.js";
 import { installNight } from "./night_layer.js";
 import { COLORS, DEFAULT_MOON_DIRECTION } from "../config.js";
 import { TERRAIN, isRoadTerrain } from "../protocol.js";
@@ -479,6 +480,8 @@ function drawRoadMarking(ctx, code, x, y, size) {
 }
 
 export function destroyTerrainMaterials(renderer) {
+  renderer._rain?.destroy();
+  renderer._rain = null;
   destroyShorelineLayer(renderer);
   renderer._roadLayer?.destroy();
   renderer._roadLayer = null;
@@ -524,6 +527,7 @@ export function buildStaticMap(map, {
     concealmentTiles,
     _concealmentRows: rows,
     elevation: Array.from(map.elevation || new Uint8Array(map.width * map.height)),
+    weather: map.weather,
     ...rendererMapLighting(map),
   };
   installNight(this);
@@ -567,6 +571,7 @@ export function buildStaticMap(map, {
   }
   rebuildWaterLayer(this, this._map);
   reconcileGrassLayer(this);
+  if (map.weather === "rain" || map.weather === "storm") this._rain = createRain(PIXI, this);
   this._sandLayer = new SandLayer(PIXI, layer, this._map.cliffGroundMap, this.world.tint, this._terrainLighting);
   this._roadLayer = new RoadLayer(PIXI, layer, this._map, this.world.tint, this._terrainLighting);
   reconcileShorelineLayer(this);

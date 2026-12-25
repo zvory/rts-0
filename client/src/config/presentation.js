@@ -202,7 +202,10 @@ export const DEFAULT_MAP_SUN = Object.freeze({
 // Compass degrees clockwise from map north. Keep in sync with rts_contract.
 export const DEFAULT_MOON_DIRECTION = 315;
 
-export function validateMapNight({ night, moonDirection }) {
+export function validateMapNight({ night, moonDirection, weather }) {
+  if (weather !== undefined && !["clear", "rain", "storm"].includes(weather)) {
+    throw new RangeError("weather must be clear, rain or storm");
+  }
   if (night !== undefined && typeof night !== "boolean") throw new TypeError("night must be boolean");
   if (moonDirection !== undefined &&
       (!Number.isInteger(moonDirection) || moonDirection < 0 || moonDirection > 359)) {

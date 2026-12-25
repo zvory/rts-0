@@ -416,6 +416,7 @@ impl Game {
             },
             sun: self.state.map.sun,
             night: self.state.map.night,
+            weather: self.state.map.weather,
             moon_direction: self.state.map.moon_direction,
             resources,
             // Entity-backed authored objects must not bypass fog through the shared start payload.
