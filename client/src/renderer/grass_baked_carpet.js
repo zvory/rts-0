@@ -46,7 +46,7 @@ void main(){
  vec3 detail=color-ground;
  float bladeContrast=mix(.34,.47,distanceBlend*distanceBlend);
  vec3 turf=base+bladeContrast*detail/(1.+4.*abs(detail.g));
- float smoothing=.65*distanceBlend;
+ float smoothing=.77*distanceBlend;
  color=mix(color,turf,smoothing);
  // Atmospheric scale/motion must not inherit the repeating blade-wind texture.
  ${night ? `float gust=dot(p,vec2(.015,.007))-uTime*1.32+field.r*2.;
