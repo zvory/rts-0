@@ -692,11 +692,20 @@ pub(in crate::ai_core::decision) fn launch_ready(
         memory.jeff_v1_1.natfirst_waits += 1;
         return Some(false);
     }
+    // `launchall` (testing, off): the push also outweighs every enemy fighter remembered `lar`
+    // (default 1.25) times. Launches below that came 2.0 a game in Eco AI losses and 0.49 in wins,
+    // 0.63 against 0.06 against Pressure AI, 0.83 against 0 against Rush AI (720 games, 2026-12-25):
+    // on Doppelganger against Eco (s81 p1) the push left at 1.21 times with the route clear, met the
+    // whole army, fell back level and lost 3 Tanks for none.
+    let whole = super::off("launchall")
+        || ours >= enemy_army(observation, memory) * super::param("lar", 1.25);
     Some(
         memory.jeff_v1_1.push.strike.is_some()
-            || ours
-                >= route_army(observation, map_analysis, memory)
-                    * crate::ai_core::profiles::jeff_v1_1_param("adv").unwrap_or(ADVANCE_RATIO),
+            || (whole
+                && ours
+                    >= route_army(observation, map_analysis, memory)
+                        * crate::ai_core::profiles::jeff_v1_1_param("adv")
+                            .unwrap_or(ADVANCE_RATIO)),
     )
 }
 
