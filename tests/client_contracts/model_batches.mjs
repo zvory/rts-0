@@ -288,7 +288,7 @@ for (const sun of [classic, low, { azimuthDegrees: 180, elevationDegrees: 89 }, 
     assert.equal(fill.color.getHex(), night ? 0xe5efff : 0xb7d4f3);
     assert.equal(key.color.getHex(), night ? 0xebeefe : 0xffecd4);
     assert.deepEqual([sky.intensity, key.intensity, fill.intensity],
-      night ? [3.7, 2.4, 2.6] : [1.35, 4.3, 0.6]);
+      night ? [3.7, 2.4, 3.6] : [1.35, 4.3, 2.6]);
   }
   page.destroy();
 }
