@@ -329,10 +329,12 @@ subject rows. `presentation: "clean"` hides UI chrome; `presentation: "normal"` 
 panels and game UI. Game screenshots and recordings default to `normal`; Lab screenshots and
 recordings default to `clean`. Inspect the Tailnet preview once before delivery.
 
-Media capture temporarily retains the current CSS viewport dimensions at a higher default pixel
-density: screenshots use DPR 4, while real-time recordings, fixed-step videos, and sampled time
-lapses use DPR 2. Supplying `viewport.deviceScaleFactor` explicitly overrides the relevant media
-default. Capture completion restores the session viewport.
+Media capture uses the current CSS viewport dimensions unless a capture viewport is supplied.
+Screenshots default to DPR 4. Real-time recordings, fixed-step videos, and sampled time lapses
+default to DPR 2, increasing up to DPR 4 to reach 1440 pixels on the viewport's long edge.
+This keeps camera framing independent of capture density. Crops and named UI regions record
+only their selected area at that density. An explicit `viewport.deviceScaleFactor` overrides
+the default. Capture completion restores the session viewport.
 
 Successful visual responses include this delivery-shaped field (the URL is opaque and host-specific):
 
@@ -552,8 +554,8 @@ frame count (within one rounding frame), and codec. Size-cap truncation is a fai
 
 Comparisons accept 2–4 IDs. `grid` uses two columns; `before-after` is a two-column comparison with
 Before/After headings; both end with the shortest clip. `concat` plays each complete clip in order.
-Cells fit within 960×720 with letterboxing, plus a 48px heading; these layouts intentionally resize
-for comparison. Labels accept up to 64 ASCII letters, digits, spaces, and `._()+:/-`, rendered with a
+Grid and before/after cells fit within 960×720. Concat cells fit within 2560×1440. Each layout
+uses letterboxing as needed and adds a 48px heading. Labels accept up to 64 ASCII letters, digits, spaces, and `._()+:/-`, rendered with a
 portable uppercase bitmap font; FFmpeg does not need drawtext or installed fonts. Layouts default to Case 1,
 Case 2, etc.; user labels override them. Comparison provenance records source IDs and timing policy.
 

@@ -140,7 +140,7 @@ try {
     sessionId,
     name: "cli-smoke-motion",
     maxDurationMs: recordingDurationMs,
-    viewport: { width: 1200, height: 800, deviceScaleFactor: 1 },
+    viewport: { width: 640, height: 480 },
   });
   assert.equal(recordingStarted.recorder.active, true, "live CLI starts one persistent-page recorder");
   call("order", { sessionId, playerId: 1, command: { c: "move", units: ["shooter"], x: 1152, y: 1152 } });
@@ -151,7 +151,7 @@ try {
   assert.equal(recordingWaitResult.status, 0, `record-wait succeeds while camera remains interactive: ${recordingWaitResult.stderr}`);
   const recording = JSON.parse(recordingWaitResult.stdout).result;
   assert.equal(recording.probe.codec, "h264", "live recording probes as H.264");
-  assert.deepEqual({ width: recording.probe.width, height: recording.probe.height }, { width: 1200, height: 800 }, "recording retains its clean viewport");
+  assert.deepEqual({ width: recording.probe.width, height: recording.probe.height }, { width: 1440, height: 1080 }, "recording renders its small viewport at the higher default pixel density");
   assert.equal(recording.preview.available, true, "live recording returns a Tailnet MP4 preview");
   assert.equal(recording.preview.poster.available, true, "live recording returns a contact-sheet preview");
   const recordingPreview = await fetch(recording.preview.url, { headers: { Range: "bytes=0-1023" } });
