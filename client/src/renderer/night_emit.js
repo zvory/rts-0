@@ -8,38 +8,7 @@ export function emitLights(r, scene, time, W, H, emit) {
     emit(type, x, y, radius, power, 0, 0, 0, aspect, -1, 9);
   }
 
-  for (const lamp of scene.lamps) {
-    const tank = lamp.kind === "tank",
-      scout = lamp.kind === "scout_car";
-    const dist = tank ? 202 : scout ? 340 : 325;
-    const from = project(r, lamp);
-    const to = project(r, {
-      x: lamp.x + Math.cos(lamp.facing) * dist,
-      y: lamp.y + Math.sin(lamp.facing) * dist + 9,
-    });
-    const x = from.x * 0.5,
-      y = from.y * 0.5,
-      dx = to.x * 0.5 - x,
-      dy = to.y * 0.5 - y;
-    const length = Math.sqrt(dx * dx + dy * dy);
-    const power = tank ? 0.79 : scout ? 1.04 : 0.9,
-      spread = tank ? 0.32 : 0.31;
-    // Use projected reach so both the cone and bulb shrink with the hull.
-    // The blocker search conservatively allows a 10px half-width at the source.
-    const width = Math.min(10, Math.max(1, length * 0.05));
-    const padding = length * spread + width;
-    if (
-      length > 0 &&
-      x + Math.max(0, dx) + padding >= 0 &&
-      x + Math.min(0, dx) - padding < W &&
-      y + Math.max(0, dy) + padding >= 0 &&
-      y + Math.min(0, dy) - padding < H
-    ) {
-      emit(0, x, y, length, power, dx / length, dy / length, spread, width, lamp.id, 9);
-    }
-    spot(1, x, y, width * 1.6, power * 0.16, 1);
-    spot(3, x, y, Math.max(1, width * 0.48), 1.6, 1);
-  }
+  emitHeadlights(r, scene, W, H, emit, spot);
 
   for (const rocket of scene.rockets || []) {
     const a = project(r, rocket);
@@ -82,6 +51,41 @@ export function emitLights(r, scene, time, W, H, emit) {
     spot(2, x, y, scale * 55, coal * 0.49);
     spot(3, x, y, scale * 48, shock * 1.8 + coal * 0.09);
     spot(3, x, y - 10, scale * 95, shock * 0.75, 0.15);
+  }
+}
+
+export function emitHeadlights(r, scene, W, H, emit, spot) {
+  for (const lamp of scene.lamps) {
+    const tank = lamp.kind === "tank",
+      scout = lamp.kind === "scout_car";
+    const dist = tank ? 202 : scout ? 340 : 325;
+    const from = project(r, lamp);
+    const to = project(r, {
+      x: lamp.x + Math.cos(lamp.facing) * dist,
+      y: lamp.y + Math.sin(lamp.facing) * dist + 9,
+    });
+    const x = from.x * 0.5,
+      y = from.y * 0.5,
+      dx = to.x * 0.5 - x,
+      dy = to.y * 0.5 - y;
+    const length = Math.sqrt(dx * dx + dy * dy);
+    const power = tank ? 0.79 : scout ? 1.04 : 0.9,
+      spread = tank ? 0.32 : 0.31;
+    // Use projected reach so both the cone and bulb shrink with the hull.
+    // The blocker search conservatively allows a 10px half-width at the source.
+    const width = Math.min(10, Math.max(1, length * 0.05));
+    const padding = length * spread + width;
+    if (
+      length > 0 &&
+      x + Math.max(0, dx) + padding >= 0 &&
+      x + Math.min(0, dx) - padding < W &&
+      y + Math.max(0, dy) + padding >= 0 &&
+      y + Math.min(0, dy) - padding < H
+    ) {
+      emit(0, x, y, length, power, dx / length, dy / length, spread, width, lamp.id, 9, lamp);
+    }
+    spot?.(1, x, y, width * 1.6, power * 0.16, 1);
+    spot?.(3, x, y, Math.max(1, width * 0.48), 1.6, 1);
   }
 }
 

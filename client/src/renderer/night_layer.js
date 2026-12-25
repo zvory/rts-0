@@ -1,4 +1,6 @@
 import { makeNight } from "./night_gpu.js";
+import { buildBlockers } from "./night_blockers.js";
+import { lightModels } from "./night_receivers.js";
 
 // Grade the landscape before drawing the depth-sorted models. Their own cool
 // fill stays readable between flashes and outside headlight beams.
@@ -14,13 +16,19 @@ export function installNight(renderer) {
     lamps: [],
     flashes: [],
     rockets: [],
+    smokes: [],
     bodies: new Map(),
     gpu: null,
     now: 0,
     disabled: false,
     beginFrame() {
-      this.lamps.length = this.flashes.length = this.rockets.length = 0;
+      this.lamps.length = this.flashes.length = this.rockets.length = this.smokes.length = 0;
       this.bodies.clear();
+    },
+    prepare() {
+      if (this.disabled) return;
+      this.blockers = buildBlockers(renderer, this);
+      if (this.lamps.length) lightModels(renderer, this);
     },
     destroy() {
       node.parent?.removeChild(node);

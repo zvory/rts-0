@@ -1,5 +1,4 @@
 import { composite, emitLights } from "./night_emit.js";
-import { buildBlockers } from "./night_blockers.js";
 
 const vs = `#version 300 es
 layout(location=0) in vec4 source;
@@ -46,6 +45,21 @@ void main(){
  for(int i=int(parameters.y);i<end;i++){
    ivec2 p=ivec2((i&511)*2,i>>9);
    vec4 a=texelFetch(blockers,p,0);
+   if(a.z<0.){
+     // Intersect the source-to-fragment segment with the projected smoke.
+     vec2 radius=vec2(-a.z,a.w);
+     vec2 center=a.xy/radius, ray=q/radius;
+     float lengthSquared=dot(ray,ray);
+     if(lengthSquared<.00001)continue;
+     float mid=dot(center,ray)/lengthSquared;
+     float side=ray.x*center.y-ray.y*center.x;
+     float chord=lengthSquared-side*side;
+     if(chord<=0.)continue;
+     float halfWidth=sqrt(chord)/lengthSquared;
+     float through=max(0.,min(1.,mid+halfWidth)-max(0.,mid-halfWidth));
+     power*=exp(-1.9*through*sqrt(lengthSquared));
+     continue;
+   }
    float t=dot(q,a.xy);
    if(t<=a.z||t>=a.w)continue;
    vec4 b=texelFetch(blockers,p+ivec2(1,0),0);
@@ -252,7 +266,7 @@ function build(g, clean, destroy) {
       const W = Math.ceil(width / 2),
         H = Math.ceil(height / 2);
       n = count = 0;
-      query = buildBlockers(r, state);
+      query = state.blockers;
       emitLights(r, state, time, W, H, emit);
       query = null;
       g.bindFramebuffer(g.FRAMEBUFFER, null);

@@ -144,8 +144,10 @@ export async function createRifleman3dExperiment(panzerfaust = false) {
       instance.modelAnchor = base;
       const scale = INFANTRY_MODEL_WORLD_PX_PER_METER * instance.container.scale.x;
       // Keep the light blocker at the animated feet or the soil line.
-      const body = renderer._night?.bodies.get(entity.id);
-      if (body && options.poolName === "liveUnitRigs") {
+      const body = options.poolName === "liveUnitRigs" ? renderer._night?.bodies.get(entity.id) : null;
+      instance.nightBody = body;
+      if (body) {
+        body.receiver = true;
         body.x = anchor.x;
         body.y = anchor.y + (entrenched ? 0 : (groundBase - base) * span * scale);
         body.angle = facing;

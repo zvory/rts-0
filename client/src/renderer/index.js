@@ -841,7 +841,6 @@ export class Renderer {
         });
       }
     });
-    // Hide pooled objects whose id was not touched this frame.
     time("renderer.sweeps", () => {
       this._sweep();
       this._sweepSetupVisuals(liveIds);
@@ -849,7 +848,6 @@ export class Renderer {
       this._sweepFrameStripMotion(liveIds);
     });
 
-    time("renderer.directModels", () => this._directModels?.prepare());
     time("renderer.effectsOverlays", () => {
       this._recordRenderDiagnostic("renderer.graphics.clear.abilityObjects");
       gfxReset(this._abilityObjectGfx.clear());
@@ -859,6 +857,8 @@ export class Renderer {
       this._drawSafely("smokes", () => this._drawSmokes(feedbackView));
       this._smokeGfx.finish?.();
     });
+    this._night?.prepare();
+    time("renderer.directModels", () => this._directModels?.prepare());
     time("renderer.fogDraw", () => this._drawSafely("fog", () => this._drawFog(fog)));
     time("renderer.feedbackOverlays", () => {
       this._recordRenderDiagnostic("renderer.graphics.clear.groundFeedback");
