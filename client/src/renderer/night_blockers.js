@@ -19,6 +19,7 @@ const shapes = new Map([
 ]);
 const infantry = footprint(5.6, 4.2, 4.8);
 const CELL = 96;
+const ROW = 65536;
 
 // The frame owns the grid. Link each blocker into a single bucket and
 // expand light bounds by the largest projected radius to avoid duplicates.
@@ -33,6 +34,13 @@ export function buildBlockers(r, scene) {
   const tilt = h ? ((r._mapTiltDegrees || 0) * Math.PI) / 180 : 0;
   const shear = tilt ? Math.sin(tilt) / (3 * h) : 0;
   const cosine = Math.cos(tilt);
+  function insert(blocker) {
+    if (!Number.isFinite(blocker.radius)) return;
+    const key = Math.floor(blocker.y / CELL) * ROW + Math.floor(blocker.x / CELL);
+    padding = Math.max(padding, blocker.radius);
+    blocker.next = grid.get(key);
+    grid.set(key, blocker);
+  }
   for (const b of scene.bodies.values()) {
     const { xy, lift, hull } = shapes.get(b.kind) ?? infantry;
     const q = project(r, { x: b.x, y: b.y - lift });
@@ -55,36 +63,20 @@ export function buildBlockers(r, scene) {
       points[offset + i + 1] = py;
       radius2 = Math.max(radius2, px * px + py * py);
     }
-    const row = Math.floor(y / CELL), col = Math.floor(x / CELL);
-    const key = `${row},${col}`;
-    const radius = Math.sqrt(radius2);
-    padding = Math.max(padding, radius);
-    grid.set(key, { row, col, x, y, radius, offset, hull, id: b.id, height: b.height ?? (hull ? 23 : 16), next: grid.get(key) });
+    insert({ x, y, radius: Math.sqrt(radius2), offset, hull, id: b.id, height: b.height ?? (hull ? 23 : 16), body: b });
     offset += 12;
   }
 
-  let occupiedCells;
-  function* cellsInBounds(left, right, top, bottom) {
-    // A silhouette near the perspective horizon can make padding enormous.
-    // Keep scans proportional to occupied cells and preserve row-major order
-    // when the shadow buffer fills partway through a query.
-    const columns = right - left + 1, rows = bottom - top + 1;
-    if (!(columns * rows <= grid.size)) {
-      occupiedCells ??= [...grid.values()].sort((a, b) => a.row - b.row || a.col - b.col);
-      for (const cell of occupiedCells) {
-        if (cell.row >= top && cell.row <= bottom && cell.col >= left && cell.col <= right) yield cell;
-      }
-      return;
-    }
-    for (let row = 0; row < rows; row++) {
-      for (let col = 0; col < columns; col++) {
-        const cell = grid.get(`${top + row},${left + col}`);
-        if (cell) yield cell;
-      }
-    }
+  for (const smoke of scene.smokes) {
+    const q = project(r, smoke);
+    // At the camera horizon the local ellipse is unbounded and outside the near crop.
+    if (q.depth < 0.5 || !(smoke.radius > 0)) continue;
+    const rx = smoke.radius * zoom / q.depth;
+    const ry = rx * cosine / q.depth;
+    insert({ x: q.x * 0.5, y: q.y * 0.5, radius: Math.max(rx, ry), rx, ry, smoke: true });
   }
 
-  return function shadows(x, y, range, ownerId, ux, uy, spread, height, write) {
+  return function shadows(x, y, range, ownerId, ux, uy, spread, height, write, receive) {
     const beam = ux !== 0 || uy !== 0;
     const farX = x + ux * range,
       farY = y + uy * range;
@@ -95,22 +87,42 @@ export function buildBlockers(r, scene) {
     const right = Math.floor((Math.max(x, farX) + mx) / CELL);
     const top = Math.floor((Math.min(y, farY) - my) / CELL);
     const bottom = Math.floor((Math.max(y, farY) + my) / CELL);
-    for (const cell of cellsInBounds(left, right, top, bottom)) {
-      for (let b = cell; b; b = b.next) {
+    const rows = bottom - top + 1, columns = right - left + 1;
+    // Near the horizon a projected radius can span more empty cells than
+    // there are blockers. In that case scan only occupied buckets.
+    if (!(rows * columns <= grid.size)) {
+      for (const bucket of grid.values()) if (visit(bucket) === false) return;
+    } else {
+      for (let row = 0; row < rows; row++) {
+        for (let col = 0; col < columns; col++) {
+          if (visit(grid.get((top + row) * ROW + left + col)) === false) return;
+        }
+      }
+    }
+
+    function visit(first) {
+      for (let b = first; b; b = b.next) {
         if (b.id === ownerId) continue;
         const rx = b.x - x,
           ry = b.y - y;
         if (beam) {
           const ahead = rx * ux + ry * uy;
           if (
-            ahead <= 0 ||
+            (b.smoke ? ahead < -b.radius : ahead <= 0) ||
             ahead > range + b.radius ||
             Math.abs(rx * uy - ry * ux) > 10 + ahead * (spread + 0.12) + 1.15 * b.radius
           )
             continue;
         }
         const d = Math.sqrt(rx * rx + ry * ry);
-        if (d < 1 || d > range + b.radius) continue;
+        if (d > range + b.radius) continue;
+        // A negative start distance identifies a projected smoke volume.
+        if (b.smoke) {
+          if (write(rx, ry, -b.rx, b.ry, 0, 0, 0, 0) === false) return false;
+          continue;
+        }
+        if (d < 1) continue;
+        if (b.body.receiver) receive?.(b);
         const dx = rx / d,
           dy = ry / d;
         let low = 0,
@@ -141,9 +153,10 @@ export function buildBlockers(r, scene) {
             high,
             beam ? 0.058 + Math.min(0.12, 5 / start) : 0.12,
             beam ? (b.hull ? 0.95 : 0.87) : 0.89,
+            b.id,
           ) === false
         )
-          return;
+          return false;
       }
     }
   };

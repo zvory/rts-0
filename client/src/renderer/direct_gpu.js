@@ -1,3 +1,4 @@
+import { MODEL_BATCH_CAPACITY } from "./model_batches.js";
 import { addScorches, scorchTexture } from "./vehicle_damage.js";
 import { sync } from "./resident_stream.js";
 
@@ -50,6 +51,31 @@ function install(batch, T, uniforms) {
       #include <dithering_fragment>
       if (!modelNight) gl_FragColor.rgb = clamp((gl_FragColor.rgb - 0.38) * 1.26 + 0.38, 0.0, 1.0);
     `);
+    if (material.isMeshStandardMaterial) {
+      shader.vertexShader = `
+        uniform bool modelNight;
+        uniform highp sampler2D headlightMap;
+        uniform ivec2 headlightPage;
+        flat out vec4 modelHeadlight;
+      ` + shader.vertexShader.replace("tileBounds = screenBox;", `
+        tileBounds = screenBox;
+        modelHeadlight = vec4(0.);
+        if (modelNight && headlightPage.x > 0) {
+          ivec2 tile = ivec2(screenBox.xy) / headlightPage.x;
+          vec4 light = texelFetch(headlightMap, ivec2(tile.x + tile.y * headlightPage.y, 0), 0);
+          modelHeadlight = vec4(mat3(viewMatrix) * light.xyz, light.w);
+        }
+      `);
+      shader.fragmentShader = "flat in vec4 modelHeadlight;\n" + shader.fragmentShader.replace(
+        "#include <dithering_fragment>", `
+          #include <dithering_fragment>
+          if (modelHeadlight.w > 0.) {
+            float facingBeam = smoothstep(.08, .95, dot(normal, modelHeadlight.xyz));
+            gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(1., .89, .73),
+              .33 * facingBeam * min(1., modelHeadlight.w));
+          }
+        `);
+    }
     if (hull) addScorches(shader);
   };
   if (batch.streamOwner) {
@@ -126,10 +152,40 @@ export class DirectGpu {
     const set = gpu.state.setMaterial;
     gpu.state.setMaterial = (material, cw) =>
       set(material, gpu.getRenderTarget() === this.target ? !cw : cw);
-    this.uniforms = { modelNight: { value: false }, scorchMap: { value: scorchTexture(T) }, directSheet: { value: new T.Vector2() } };
+    this.uniforms = {
+      modelNight: { value: false },
+      scorchMap: { value: scorchTexture(T) },
+      directSheet: { value: new T.Vector2() },
+      headlightMap: { value: null },
+      headlightPage: { value: new Int32Array(2) },
+    };
   }
 
-  draw(group, views) {
+  prepareHeadlights(group, page) {
+    const { headlightMap, headlightPage, modelNight } = this.uniforms;
+    headlightPage.value[0] = 0;
+    const night = this.owner._night;
+    if (!modelNight.value || !page || !night?.blockers || !night.modelHeadlights.size) return;
+    let texture = headlightMap.value;
+    for (let i = 0; i < group.targets.length; i++) {
+      const light = night.modelHeadlights.get(group.targets[i]);
+      if (!light) continue;
+      if (!texture) {
+        const T = group.T;
+        texture = headlightMap.value = new T.DataTexture(
+          new Float32Array(MODEL_BATCH_CAPACITY * 4), MODEL_BATCH_CAPACITY, 1, T.RGBAFormat, T.FloatType,
+        );
+      }
+      if (!headlightPage.value[0]) {
+        texture.image.data.fill(0, 0, group.targets.length * 4);
+        headlightPage.value.set([page.stride, page.columns]);
+        texture.needsUpdate = true;
+      }
+      texture.image.data.set(light, i * 4);
+    }
+  }
+
+  draw(group, views, page) {
     const pixi = this.owner.app.renderer;
     const { gl, renderTarget: system } = pixi;
     const { renderTarget, renderSurface, viewport } = system;
@@ -142,6 +198,7 @@ export class DirectGpu {
       const { gpu, target, uniforms } = this;
       uniforms.modelNight.value = this.owner._map?.night === true;
       uniforms.directSheet.value.set(2 / width, 2 / height);
+      this.prepareHeadlights(group, page);
       gpu.resetState();
       target.viewport.set(x, y, width, height);
       gpu.setRenderTargetFramebuffer(target, fb);
@@ -172,6 +229,7 @@ export class DirectGpu {
 
   destroy() {
     this.uniforms?.scorchMap.value.dispose();
+    this.uniforms?.headlightMap.value?.dispose();
     this.target?.dispose();
     this.gpu?.dispose();
   }

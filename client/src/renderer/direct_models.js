@@ -25,7 +25,7 @@ export class DirectModels {
     this.effects = [];
     this.pools = new Map();
     this.root = new PIXI.Container();
-    this.root.addChild(new PIXI.RenderContainer({ render: () => this.gpu.draw(this.group, this.views) }));
+    this.root.addChild(new PIXI.RenderContainer({ render: () => this.gpu.draw(this.group, this.views, this.page) }));
   }
 
   reset() {
@@ -46,13 +46,14 @@ export class DirectModels {
     this.groups.length = this.effects.length = 0;
   }
 
-  render(group, target, views) {
+  render(group, target, views, page = null) {
     this.group = group;
     this.views = views;
+    this.page = page;
     try {
       this.owner.app.renderer.render({ container: this.root, target, clear: true });
     } finally {
-      this.group = this.views = null;
+      this.group = this.views = this.page = null;
     }
   }
 
@@ -81,7 +82,7 @@ export class DirectModels {
       if (!page) this.pages.set(group, page = new ModelPage());
       page.idle = 0;
       page.layout(group.targets, !this.owner._lowGraphics);
-      this.render(group, page.target, page.views);
+      this.render(group, page.target, page.views, page);
       for (let i = 0; i < group.targets.length; i++) {
         const body = group.targets[i], view = page.views[i];
         present(body, view, view.frame.width, this.owner._night);

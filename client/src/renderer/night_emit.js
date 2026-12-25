@@ -19,47 +19,7 @@ export function emitLights(r, scene, time, W, H, emit) {
     emit(type, x, y, radius, power, 0, 0, 0, aspect, -1, 9);
   }
 
-  for (const lamp of scene.lamps) {
-    const { reach, power, spread } = lamp.floodlight ? buildingFloodlight : headlightProfile(lamp.kind);
-    const from = project(r, lamp);
-    if (!(from.depth > 0)) continue;
-    const to = project(r, {
-      x: lamp.x + Math.cos(lamp.facing) * reach,
-      y: lamp.y + Math.sin(lamp.facing) * reach + (lamp.floodlight ? 0 : 9),
-    });
-    const x = from.x * 0.5,
-      y = from.y * 0.5,
-      dx = to.x * 0.5 - x,
-      dy = to.y * 0.5 - y;
-    const length = Math.sqrt(dx * dx + dy * dy);
-    // Project the reach so the beam width scales with the scene.
-    const width = Math.min(10, Math.max(1, length * 0.05));
-    const ux = dx / length, uy = dy / length;
-    const endWidth = width + length * spread;
-    const startX = width * Math.abs(uy), startY = width * Math.abs(ux);
-    const endX = endWidth * Math.abs(uy), endY = endWidth * Math.abs(ux);
-    // Bound the same trapezoid the shader draws, especially near the horizon.
-    if (
-      // An endpoint past the horizon projects back across the viewport.
-      to.depth > 0 && length > 0 &&
-      x + Math.max(startX, dx + endX) + 0.5 >= 0 &&
-      x + Math.min(-startX, dx - endX) + 0.5 < W &&
-      y + Math.max(startY, dy + endY) + 0.5 >= 0 &&
-      y + Math.min(-startY, dy - endY) + 0.5 < H
-    ) {
-      emit(0, x, y, length, power, ux, uy, spread, width, lamp.id, 9);
-    }
-    if (lamp.floodlight) {
-      const zoom = (r.world?.scale?.x || 1) * 0.5 / from.depth;
-      if (!(zoom > 0)) continue;
-      spot(1, x, y, 23 * zoom, 0.86);
-      spot(3, x, y, 8 * zoom, 0.28);
-      spot(3, x, y, 3 * zoom, 1.55);
-    } else {
-      spot(1, x, y, width * 1.6, power * 0.16, 1);
-      spot(3, x, y, Math.max(1, width * 0.48), 1.6, 1);
-    }
-  }
+  emitHeadlights(r, scene, W, H, emit, spot);
 
   for (const rocket of scene.rockets || []) {
     const a = project(r, rocket);
@@ -102,6 +62,50 @@ export function emitLights(r, scene, time, W, H, emit) {
     spot(2, x, y, scale * 55, coal * 0.49);
     spot(3, x, y, scale * 48, shock * 1.8 + coal * 0.09);
     spot(3, x, y - 10, scale * 95, shock * 0.75, 0.15);
+  }
+}
+
+export function emitHeadlights(r, scene, W, H, emit, spot) {
+  for (const lamp of scene.lamps) {
+    const { reach, power, spread } = lamp.floodlight ? buildingFloodlight : headlightProfile(lamp.kind);
+    const from = project(r, lamp);
+    if (!(from.depth > 0)) continue;
+    const to = project(r, {
+      x: lamp.x + Math.cos(lamp.facing) * reach,
+      y: lamp.y + Math.sin(lamp.facing) * reach + (lamp.floodlight ? 0 : 9),
+    });
+    const x = from.x * 0.5,
+      y = from.y * 0.5,
+      dx = to.x * 0.5 - x,
+      dy = to.y * 0.5 - y;
+    const length = Math.sqrt(dx * dx + dy * dy);
+    // Project the reach so the beam width scales with the scene.
+    const width = Math.min(10, Math.max(1, length * 0.05));
+    const ux = dx / length, uy = dy / length;
+    const endWidth = width + length * spread;
+    const startX = width * Math.abs(uy), startY = width * Math.abs(ux);
+    const endX = endWidth * Math.abs(uy), endY = endWidth * Math.abs(ux);
+    // Bound the same trapezoid the shader draws, especially near the horizon.
+    if (
+      // An endpoint past the horizon projects back across the viewport.
+      to.depth > 0 && length > 0 &&
+      x + Math.max(startX, dx + endX) + 0.5 >= 0 &&
+      x + Math.min(-startX, dx - endX) + 0.5 < W &&
+      y + Math.max(startY, dy + endY) + 0.5 >= 0 &&
+      y + Math.min(-startY, dy - endY) + 0.5 < H
+    ) {
+      emit(0, x, y, length, power, ux, uy, spread, width, lamp.id, 9, lamp);
+    }
+    if (lamp.floodlight) {
+      const zoom = (r.world?.scale?.x || 1) * 0.5 / from.depth;
+      if (!(zoom > 0)) continue;
+      spot?.(1, x, y, 23 * zoom, 0.86);
+      spot?.(3, x, y, 8 * zoom, 0.28);
+      spot?.(3, x, y, 3 * zoom, 1.55);
+    } else {
+      spot?.(1, x, y, width * 1.6, power * 0.16, 1);
+      spot?.(3, x, y, Math.max(1, width * 0.48), 1.6, 1);
+    }
   }
 }
 

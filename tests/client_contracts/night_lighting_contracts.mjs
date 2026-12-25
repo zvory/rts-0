@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { buildBlockers } from "../../client/src/renderer/night_blockers.js";
+import { lightModels } from "../../client/src/renderer/night_receivers.js";
 import { emitLights } from "../../client/src/renderer/night_emit.js";
 import { rendererMapLighting } from "../../client/src/renderer/terrain.js";
 import { supportsUnifiedGpuShadowPass } from "../../client/src/renderer/unified_gpu_shadows.js";
@@ -19,7 +20,9 @@ const renderer = {
   app: { renderer: { screen: { width: 800, height: 600 } } },
 };
 const soldier = { id: 7, x: 152, y: 105, kind: "panzerfaust", angle: 0 };
-const scene = { lamps: [], flashes: [], rockets: [], bodies: new Map([[7, soldier]]) };
+const scene = {
+  lamps: [], flashes: [], rockets: [], smokes: [], modelHeadlights: new Map(), bodies: new Map([[7, soldier]]),
+};
 function shadows(ux, owner = 1) {
   const hits = [];
   buildBlockers(renderer, scene)(80, 100, 200, owner, ux, 0, .32, 9, (...hit) => hits.push(hit));
@@ -35,6 +38,44 @@ scene.bodies.set(7, { ...soldier, kind: "command_car", y: 108 });
 const [carShadow] = shadows(1);
 assert.ok(carShadow[2] < 70 && carShadow[5] - carShadow[4] > hits[0][5] - hits[0][4],
   "a Command Car casts a shadow across the length and width of its hull");
+scene.bodies.set(7, soldier);
+
+scene.lamps.push({ id: 1, x: 80, y: 100, facing: 0, kind: "tank" });
+const model = {};
+soldier.receiver = model;
+function sampleModelLight() {
+  scene.modelHeadlights.clear();
+  lightModels(renderer, scene, buildBlockers(renderer, scene));
+  return scene.modelHeadlights.get(model)?.[3] ?? 0;
+}
+const clearLight = sampleModelLight();
+assert.ok(clearLight > 0 && scene.modelHeadlights.get(model)[0] < 0,
+  "the model receives light from the side facing the source");
+scene.bodies.set(8, { id: 8, x: 114, y: 108, kind: "tank", angle: 0 });
+assert.ok(sampleModelLight() < clearLight * 0.2, "another hull occludes the receiver");
+scene.bodies.delete(8);
+scene.smokes.push({ x: 109, y: 100, radius: 20 });
+assert.equal(shadows(1).filter(blocker => blocker[2] < 0).length, 1, "smoke enters the terrain light pass");
+assert.ok(sampleModelLight() < clearLight * 0.1, "smoke dims the beam before it reaches the model");
+scene.smokes[0].x = 80;
+assert.equal(shadows(1).filter(blocker => blocker[2] < 0).length, 1, "a beam that starts inside smoke is attenuated");
+assert.ok(sampleModelLight() < clearLight, "smoke attenuates the segment starting at the lamp");
+scene.smokes[0].x = 185;
+assert.equal(sampleModelLight(), clearLight, "smoke behind the receiver leaves its lighting unchanged");
+scene.smokes.length = 0;
+scene.lamps[0].facing = Math.PI;
+assert.equal(sampleModelLight(), 0, "the model is unlit outside the beam");
+scene.lamps[0] = { id: 1, x: 80, y: 100, facing: 0, floodlight: true };
+assert.ok(sampleModelLight() > 0, "nearby models receive building floodlights");
+scene.lamps.length = 0;
+renderer._mapTiltDegrees = 45;
+const { height } = renderer.app.renderer.screen;
+const horizon = height + (3 * height) / Math.sin(Math.PI / 4);
+scene.bodies.set(8, { id: 8, kind: "tank", x: 400, y: (horizon - 0.001) / 2 + 10 });
+let writes = 0;
+buildBlockers(renderer, scene)(0, 0, 200, 1, 0, 0, 0, 9, () => { writes++; return false; });
+assert.equal(writes, 1, "a near-horizon silhouette keeps the search bounded and honors the write limit");
+delete renderer._mapTiltDegrees;
 scene.bodies.clear();
 assert.deepEqual(shadows(1), [], "removed or unseen units leave no shadow");
 
@@ -87,20 +128,6 @@ scene.lamps[0] = { ...yardLamp, x: -40, facing: 0 };
 assert.deepEqual(lights().map(([type]) => type), [0], "an offscreen fixture can still light a visible approach");
 
 renderer._mapTiltDegrees = 45;
-scene.lamps[0] = { ...yardLamp, x: 245, y: 100, facing: 0 };
-const [, x, y, range, , ux, uy, spread, , owner, height] = lights()[0];
-function floodlightShadows() {
-  const hits = [];
-  buildBlockers(renderer, scene)(x, y, range, owner, ux, uy, spread, height, (...hit) => hits.push(hit));
-  return hits;
-}
-scene.bodies.set(soldier.id, { ...soldier, x: 290 });
-const tiltedShadows = floodlightShadows();
-assert.equal(tiltedShadows.length, 1);
-const horizon = (600 + 1800 / Math.sin(Math.PI / 4) * (1 - 1e-6)) / 2;
-scene.bodies.set(8, { ...soldier, id: 8, x: 400, y: horizon + 4.8 });
-assert.deepEqual(floodlightShadows(), tiltedShadows, "a near-horizon blocker cannot stall a visible beam's shadow search");
-scene.bodies.clear();
 scene.lamps[0] = { ...yardLamp, y: 1426 };
 assert.deepEqual(lights(), [], "a long offscreen beam near the horizon skips emission and blocker search");
 scene.lamps[0] = { ...yardLamp, y: 1500 };
@@ -142,10 +169,16 @@ try {
   active.bodies.set(7, soldier);
   active.lamps.push(yardLamp);
   active.flashes.push([1, 1]);
+  active.smokes.push({ x: 80, y: 100, radius: 20 });
+  active.modelHeadlights.set(model, [1, 0, 0, 0.5]);
+  active.blockers = () => {};
   active.beginFrame();
   assert.equal(active.bodies.size, 0);
   assert.equal(active.lamps.length, 0);
   assert.equal(active.flashes.length, 0);
+  assert.equal(active.smokes.length, 0);
+  assert.equal(active.modelHeadlights.size, 0, "pooled models cannot retain their previous beam");
+  assert.equal(active.blockers, null);
   owner._map = map;
   installNight(owner);
   assert.equal(freed, 1);
