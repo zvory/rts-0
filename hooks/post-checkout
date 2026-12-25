@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Only the initial checkout of a linked worktree. Never fail a checkout for a space optimization.
+if [[ "${OSTYPE:-}" == darwin* && "${1:-}" =~ ^0+$ && "${3:-}" == 1 && -f .git ]]; then
+  python3 -B scripts/share-worktree-assets.py --new --apply ||
+    echo "post-checkout: skipped APFS asset sharing" >&2
+fi
+exit 0
