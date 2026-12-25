@@ -15,14 +15,14 @@
       "method": "POST",
       "endpoint": "https://api.elevenlabs.io/v1/text-to-speech/aQROLel5sQbj1vuIVi6B?output_format=mp3_44100_128",
       "parameters": {
-        "text": "[brisk and impatient] Distance ?\n\nAzimut ?\n\nÉlévation ?",
+        "text": "[brisk and impatient] Distance ?\n\nAzimut ?\n\n\u00c9l\u00e9vation ?",
         "model_id": "eleven_v4",
         "language_code": "fr"
       },
       "spoken_lines": [
         "Distance ?",
         "Azimut ?",
-        "Élévation ?"
+        "\u00c9l\u00e9vation ?"
       ],
       "voice": {
         "name": "Nicolas - Narrator",
@@ -80,14 +80,14 @@
       "method": "POST",
       "endpoint": "https://api.elevenlabs.io/v1/text-to-speech/aQROLel5sQbj1vuIVi6B?output_format=mp3_44100_128",
       "parameters": {
-        "text": "[brisk and impatient] Distance ?\n\nAzimut ?\n\nÉlévation ?",
+        "text": "[brisk and impatient] Distance ?\n\nAzimut ?\n\n\u00c9l\u00e9vation ?",
         "model_id": "eleven_v4",
         "language_code": "fr"
       },
       "spoken_lines": [
         "Distance ?",
         "Azimut ?",
-        "Élévation ?"
+        "\u00c9l\u00e9vation ?"
       ],
       "voice": {
         "name": "Nicolas - Narrator",
@@ -139,20 +139,20 @@
     "script_sha256": "465ea3d95b3c6de77641266dc211a9d2567b65a31ac78ccf5003f341ea34b6d5",
     "start_sample": 63063,
     "end_sample": 89082,
-    "spoken": "Élévation ?",
+    "spoken": "\u00c9l\u00e9vation ?",
     "generation": {
       "provider": "ElevenLabs",
       "method": "POST",
       "endpoint": "https://api.elevenlabs.io/v1/text-to-speech/aQROLel5sQbj1vuIVi6B?output_format=mp3_44100_128",
       "parameters": {
-        "text": "[brisk and impatient] Distance ?\n\nAzimut ?\n\nÉlévation ?",
+        "text": "[brisk and impatient] Distance ?\n\nAzimut ?\n\n\u00c9l\u00e9vation ?",
         "model_id": "eleven_v4",
         "language_code": "fr"
       },
       "spoken_lines": [
         "Distance ?",
         "Azimut ?",
-        "Élévation ?"
+        "\u00c9l\u00e9vation ?"
       ],
       "voice": {
         "name": "Nicolas - Narrator",
@@ -909,18 +909,18 @@
     "script_sha256": "465ea3d95b3c6de77641266dc211a9d2567b65a31ac78ccf5003f341ea34b6d5",
     "start_sample": 1323,
     "end_sample": 16758,
-    "spoken": "Sì?",
+    "spoken": "S\u00ec?",
     "generation": {
       "provider": "ElevenLabs",
       "method": "POST",
       "endpoint": "https://api.elevenlabs.io/v1/text-to-speech/W71zT1VwIFFx3mMGH2uZ?output_format=mp3_44100_128",
       "parameters": {
-        "text": "[confident, brisk] Sì?\n\nPerforanti!\n\nCannoniere pronto!",
+        "text": "[confident, brisk] S\u00ec?\n\nPerforanti!\n\nCannoniere pronto!",
         "model_id": "eleven_v4",
         "language_code": "it"
       },
       "spoken_lines": [
-        "Sì?",
+        "S\u00ec?",
         "Perforanti!",
         "Cannoniere pronto!"
       ],
@@ -980,12 +980,12 @@
       "method": "POST",
       "endpoint": "https://api.elevenlabs.io/v1/text-to-speech/W71zT1VwIFFx3mMGH2uZ?output_format=mp3_44100_128",
       "parameters": {
-        "text": "[confident, brisk] Sì?\n\nPerforanti!\n\nCannoniere pronto!",
+        "text": "[confident, brisk] S\u00ec?\n\nPerforanti!\n\nCannoniere pronto!",
         "model_id": "eleven_v4",
         "language_code": "it"
       },
       "spoken_lines": [
-        "Sì?",
+        "S\u00ec?",
         "Perforanti!",
         "Cannoniere pronto!"
       ],
@@ -1045,12 +1045,12 @@
       "method": "POST",
       "endpoint": "https://api.elevenlabs.io/v1/text-to-speech/W71zT1VwIFFx3mMGH2uZ?output_format=mp3_44100_128",
       "parameters": {
-        "text": "[confident, brisk] Sì?\n\nPerforanti!\n\nCannoniere pronto!",
+        "text": "[confident, brisk] S\u00ec?\n\nPerforanti!\n\nCannoniere pronto!",
         "model_id": "eleven_v4",
         "language_code": "it"
       },
       "spoken_lines": [
-        "Sì?",
+        "S\u00ec?",
         "Perforanti!",
         "Cannoniere pronto!"
       ],
@@ -1096,38 +1096,38 @@
   },
   "docs/sound/sources/unit-selection/masters/worker-1.wav": {
     "sources": [
-      "docs/sound/sources/unit-selection/raw/library/worker.mp3"
+      "docs/sound/sources/unit-selection/raw/library/worker-indian-english.mp3"
     ],
-    "sha256": "8e364a839934746f6849ff1a70fce98aebff2721ed7e0090018c48cf3d530a28",
+    "sha256": "b2a9e39d88584a0e8b61b86de79f378c8a0629076eebbe1de2e4c2e9963eb52d",
     "invocation": "python3 -B docs/sound/sources/unit-selection/rebuild.py",
     "processing": "slice_library.py",
     "script_sha256": "465ea3d95b3c6de77641266dc211a9d2567b65a31ac78ccf5003f341ea34b6d5",
-    "start_sample": 9261,
-    "end_sample": 43218,
-    "spoken": "¡Sí, señor!",
+    "start_sample": 10143,
+    "end_sample": 36603,
+    "spoken": "Yes, sir!",
     "generation": {
       "provider": "ElevenLabs",
       "method": "POST",
-      "endpoint": "https://api.elevenlabs.io/v1/text-to-speech/dlGxemPxFMTY7iXagmOj?output_format=mp3_44100_128",
+      "endpoint": "https://api.elevenlabs.io/v1/text-to-speech/siw1N9V8LmYeEWKyWBxv?output_format=mp3_44100_128",
       "parameters": {
-        "text": "[nervous and eager to please] ¡Sí, señor!\n\n¡Perdón, señor!\n\n¡Sigo trabajando!",
+        "text": "[nervous, hurried and eager to please] Yes, sir!\n\nSorry, sir!\n\nStill working!",
         "model_id": "eleven_v4",
-        "language_code": "es"
+        "language_code": "en"
       },
       "spoken_lines": [
-        "¡Sí, señor!",
-        "¡Perdón, señor!",
-        "¡Sigo trabajando!"
+        "Yes, sir!",
+        "Sorry, sir!",
+        "Still working!"
       ],
       "voice": {
-        "name": "Fernando Martínez - Rapid, Persuasive",
-        "language": "es",
-        "accent": "latin american",
+        "name": "Ruhaan - Clear, Loud and Cheerful",
+        "language": "en",
+        "accent": "indian",
         "category": "high_quality",
-        "voice_id": "dlGxemPxFMTY7iXagmOj",
-        "public_owner_id": "615d2b8bda021af8e423fe2ac2467be802ba8efda45b0afe6d49c32e299ee9c3",
-        "usage_character_count_1y": 9437643820,
-        "cloned_by_count": 626050,
+        "voice_id": "siw1N9V8LmYeEWKyWBxv",
+        "public_owner_id": "f87f057c2250691953ac2e6227859706764bd08c88a055a18c74261957885a51",
+        "usage_character_count_1y": 1908739159,
+        "cloned_by_count": 79999,
         "add_blocked_reason": null,
         "is_added_by_user": false,
         "rank_in_filtered_results": 1,
@@ -1140,7 +1140,7 @@
         "text-to-speech",
         "convert",
         "--voice-id",
-        "dlGxemPxFMTY7iXagmOj",
+        "siw1N9V8LmYeEWKyWBxv",
         "--output-format",
         "mp3_44100_128",
         "--json",
@@ -1149,50 +1149,50 @@
         "http",
         "--no-retry"
       ],
-      "generator_sha256": "96ee45a2781550b9edd1466ae16a5d14683a6cef9143d8d4af6894cba40f3edc",
-      "utc": "2026-12-25T14:56:31.957685+00:00",
+      "generator_sha256": "f3a8084ff780a83715d8f1741580a542c1358cfa51de68860e4d508a2a4f6cd2",
+      "utc": "2026-12-25T15:14:59.137839+00:00",
       "defaults": "Seed and voice settings omitted; provider defaults. Duration set by provider.",
-      "raw": "worker.mp3",
-      "sha256": "dc7a6c5c2a62e84d5477cd5b792d2cc6593b4fa77f9a75638496cb03f7fd5c40",
-      "request_id": "Qrrk3Zbjil5OaMX4872P",
-      "history_id": "473MDS6Tl5CXMF9alTdu",
+      "raw": "worker-indian-english.mp3",
+      "sha256": "c1b41c372f704db4397fdf363083cf20c2d706ad1e84e9ef7e74298458eb7112",
+      "request_id": "szA6IlYsJ0UDsu34tqKv",
+      "history_id": "vx4fn1DBp4FMz0MWAkKE",
       "processing": null
     }
   },
   "docs/sound/sources/unit-selection/masters/worker-2.wav": {
     "sources": [
-      "docs/sound/sources/unit-selection/raw/library/worker.mp3"
+      "docs/sound/sources/unit-selection/raw/library/worker-indian-english.mp3"
     ],
-    "sha256": "e2df8492c74f82383de92a43d441f20166291081b7e7233a39fe835ca4b98098",
+    "sha256": "2107243932a1d63e28f0c0aed9429df6716dc1d9b14f95e56e6edd28e98571bb",
     "invocation": "python3 -B docs/sound/sources/unit-selection/rebuild.py",
     "processing": "slice_library.py",
     "script_sha256": "465ea3d95b3c6de77641266dc211a9d2567b65a31ac78ccf5003f341ea34b6d5",
-    "start_sample": 56889,
-    "end_sample": 89964,
-    "spoken": "¡Perdón, señor!",
+    "start_sample": 48951,
+    "end_sample": 78498,
+    "spoken": "Sorry, sir!",
     "generation": {
       "provider": "ElevenLabs",
       "method": "POST",
-      "endpoint": "https://api.elevenlabs.io/v1/text-to-speech/dlGxemPxFMTY7iXagmOj?output_format=mp3_44100_128",
+      "endpoint": "https://api.elevenlabs.io/v1/text-to-speech/siw1N9V8LmYeEWKyWBxv?output_format=mp3_44100_128",
       "parameters": {
-        "text": "[nervous and eager to please] ¡Sí, señor!\n\n¡Perdón, señor!\n\n¡Sigo trabajando!",
+        "text": "[nervous, hurried and eager to please] Yes, sir!\n\nSorry, sir!\n\nStill working!",
         "model_id": "eleven_v4",
-        "language_code": "es"
+        "language_code": "en"
       },
       "spoken_lines": [
-        "¡Sí, señor!",
-        "¡Perdón, señor!",
-        "¡Sigo trabajando!"
+        "Yes, sir!",
+        "Sorry, sir!",
+        "Still working!"
       ],
       "voice": {
-        "name": "Fernando Martínez - Rapid, Persuasive",
-        "language": "es",
-        "accent": "latin american",
+        "name": "Ruhaan - Clear, Loud and Cheerful",
+        "language": "en",
+        "accent": "indian",
         "category": "high_quality",
-        "voice_id": "dlGxemPxFMTY7iXagmOj",
-        "public_owner_id": "615d2b8bda021af8e423fe2ac2467be802ba8efda45b0afe6d49c32e299ee9c3",
-        "usage_character_count_1y": 9437643820,
-        "cloned_by_count": 626050,
+        "voice_id": "siw1N9V8LmYeEWKyWBxv",
+        "public_owner_id": "f87f057c2250691953ac2e6227859706764bd08c88a055a18c74261957885a51",
+        "usage_character_count_1y": 1908739159,
+        "cloned_by_count": 79999,
         "add_blocked_reason": null,
         "is_added_by_user": false,
         "rank_in_filtered_results": 1,
@@ -1205,7 +1205,7 @@
         "text-to-speech",
         "convert",
         "--voice-id",
-        "dlGxemPxFMTY7iXagmOj",
+        "siw1N9V8LmYeEWKyWBxv",
         "--output-format",
         "mp3_44100_128",
         "--json",
@@ -1214,50 +1214,50 @@
         "http",
         "--no-retry"
       ],
-      "generator_sha256": "96ee45a2781550b9edd1466ae16a5d14683a6cef9143d8d4af6894cba40f3edc",
-      "utc": "2026-12-25T14:56:31.957685+00:00",
+      "generator_sha256": "f3a8084ff780a83715d8f1741580a542c1358cfa51de68860e4d508a2a4f6cd2",
+      "utc": "2026-12-25T15:14:59.137839+00:00",
       "defaults": "Seed and voice settings omitted; provider defaults. Duration set by provider.",
-      "raw": "worker.mp3",
-      "sha256": "dc7a6c5c2a62e84d5477cd5b792d2cc6593b4fa77f9a75638496cb03f7fd5c40",
-      "request_id": "Qrrk3Zbjil5OaMX4872P",
-      "history_id": "473MDS6Tl5CXMF9alTdu",
+      "raw": "worker-indian-english.mp3",
+      "sha256": "c1b41c372f704db4397fdf363083cf20c2d706ad1e84e9ef7e74298458eb7112",
+      "request_id": "szA6IlYsJ0UDsu34tqKv",
+      "history_id": "vx4fn1DBp4FMz0MWAkKE",
       "processing": null
     }
   },
   "docs/sound/sources/unit-selection/masters/worker-3.wav": {
     "sources": [
-      "docs/sound/sources/unit-selection/raw/library/worker.mp3"
+      "docs/sound/sources/unit-selection/raw/library/worker-indian-english.mp3"
     ],
-    "sha256": "7ecdf613de0ef5e3759ff81c5b5c919395a8ac8e3c20823e8194624650c4216b",
+    "sha256": "5a6d2ac6549b650e07aff8466e910a8b52d2f8474e8aa16470a0c395456834e7",
     "invocation": "python3 -B docs/sound/sources/unit-selection/rebuild.py",
     "processing": "slice_library.py",
     "script_sha256": "465ea3d95b3c6de77641266dc211a9d2567b65a31ac78ccf5003f341ea34b6d5",
-    "start_sample": 105399,
-    "end_sample": 144648,
-    "spoken": "¡Sigo trabajando!",
+    "start_sample": 91287,
+    "end_sample": 127890,
+    "spoken": "Still working!",
     "generation": {
       "provider": "ElevenLabs",
       "method": "POST",
-      "endpoint": "https://api.elevenlabs.io/v1/text-to-speech/dlGxemPxFMTY7iXagmOj?output_format=mp3_44100_128",
+      "endpoint": "https://api.elevenlabs.io/v1/text-to-speech/siw1N9V8LmYeEWKyWBxv?output_format=mp3_44100_128",
       "parameters": {
-        "text": "[nervous and eager to please] ¡Sí, señor!\n\n¡Perdón, señor!\n\n¡Sigo trabajando!",
+        "text": "[nervous, hurried and eager to please] Yes, sir!\n\nSorry, sir!\n\nStill working!",
         "model_id": "eleven_v4",
-        "language_code": "es"
+        "language_code": "en"
       },
       "spoken_lines": [
-        "¡Sí, señor!",
-        "¡Perdón, señor!",
-        "¡Sigo trabajando!"
+        "Yes, sir!",
+        "Sorry, sir!",
+        "Still working!"
       ],
       "voice": {
-        "name": "Fernando Martínez - Rapid, Persuasive",
-        "language": "es",
-        "accent": "latin american",
+        "name": "Ruhaan - Clear, Loud and Cheerful",
+        "language": "en",
+        "accent": "indian",
         "category": "high_quality",
-        "voice_id": "dlGxemPxFMTY7iXagmOj",
-        "public_owner_id": "615d2b8bda021af8e423fe2ac2467be802ba8efda45b0afe6d49c32e299ee9c3",
-        "usage_character_count_1y": 9437643820,
-        "cloned_by_count": 626050,
+        "voice_id": "siw1N9V8LmYeEWKyWBxv",
+        "public_owner_id": "f87f057c2250691953ac2e6227859706764bd08c88a055a18c74261957885a51",
+        "usage_character_count_1y": 1908739159,
+        "cloned_by_count": 79999,
         "add_blocked_reason": null,
         "is_added_by_user": false,
         "rank_in_filtered_results": 1,
@@ -1270,7 +1270,7 @@
         "text-to-speech",
         "convert",
         "--voice-id",
-        "dlGxemPxFMTY7iXagmOj",
+        "siw1N9V8LmYeEWKyWBxv",
         "--output-format",
         "mp3_44100_128",
         "--json",
@@ -1279,13 +1279,13 @@
         "http",
         "--no-retry"
       ],
-      "generator_sha256": "96ee45a2781550b9edd1466ae16a5d14683a6cef9143d8d4af6894cba40f3edc",
-      "utc": "2026-12-25T14:56:31.957685+00:00",
+      "generator_sha256": "f3a8084ff780a83715d8f1741580a542c1358cfa51de68860e4d508a2a4f6cd2",
+      "utc": "2026-12-25T15:14:59.137839+00:00",
       "defaults": "Seed and voice settings omitted; provider defaults. Duration set by provider.",
-      "raw": "worker.mp3",
-      "sha256": "dc7a6c5c2a62e84d5477cd5b792d2cc6593b4fa77f9a75638496cb03f7fd5c40",
-      "request_id": "Qrrk3Zbjil5OaMX4872P",
-      "history_id": "473MDS6Tl5CXMF9alTdu",
+      "raw": "worker-indian-english.mp3",
+      "sha256": "c1b41c372f704db4397fdf363083cf20c2d706ad1e84e9ef7e74298458eb7112",
+      "request_id": "szA6IlYsJ0UDsu34tqKv",
+      "history_id": "vx4fn1DBp4FMz0MWAkKE",
       "processing": null
     }
   },
@@ -1299,20 +1299,20 @@
     "script_sha256": "465ea3d95b3c6de77641266dc211a9d2567b65a31ac78ccf5003f341ea34b6d5",
     "start_sample": 6615,
     "end_sample": 56448,
-    "spoken": "Ракеты готовы!",
+    "spoken": "\u0420\u0430\u043a\u0435\u0442\u044b \u0433\u043e\u0442\u043e\u0432\u044b!",
     "generation": {
       "provider": "ElevenLabs",
       "method": "POST",
       "endpoint": "https://api.elevenlabs.io/v1/text-to-speech/gJEfHTTiifXEDmO687lC?output_format=mp3_44100_128",
       "parameters": {
-        "text": "[booming and forceful] Ракеты готовы!\n\nОгневая задача?\n\nПолный залп!",
+        "text": "[booming and forceful] \u0420\u0430\u043a\u0435\u0442\u044b \u0433\u043e\u0442\u043e\u0432\u044b!\n\n\u041e\u0433\u043d\u0435\u0432\u0430\u044f \u0437\u0430\u0434\u0430\u0447\u0430?\n\n\u041f\u043e\u043b\u043d\u044b\u0439 \u0437\u0430\u043b\u043f!",
         "model_id": "eleven_v4",
         "language_code": "ru"
       },
       "spoken_lines": [
-        "Ракеты готовы!",
-        "Огневая задача?",
-        "Полный залп!"
+        "\u0420\u0430\u043a\u0435\u0442\u044b \u0433\u043e\u0442\u043e\u0432\u044b!",
+        "\u041e\u0433\u043d\u0435\u0432\u0430\u044f \u0437\u0430\u0434\u0430\u0447\u0430?",
+        "\u041f\u043e\u043b\u043d\u044b\u0439 \u0437\u0430\u043b\u043f!"
       ],
       "voice": {
         "name": "Prince Nur - Deep, Rich and Balanced",
@@ -1364,20 +1364,20 @@
     "script_sha256": "465ea3d95b3c6de77641266dc211a9d2567b65a31ac78ccf5003f341ea34b6d5",
     "start_sample": 65709,
     "end_sample": 112014,
-    "spoken": "Огневая задача?",
+    "spoken": "\u041e\u0433\u043d\u0435\u0432\u0430\u044f \u0437\u0430\u0434\u0430\u0447\u0430?",
     "generation": {
       "provider": "ElevenLabs",
       "method": "POST",
       "endpoint": "https://api.elevenlabs.io/v1/text-to-speech/gJEfHTTiifXEDmO687lC?output_format=mp3_44100_128",
       "parameters": {
-        "text": "[booming and forceful] Ракеты готовы!\n\nОгневая задача?\n\nПолный залп!",
+        "text": "[booming and forceful] \u0420\u0430\u043a\u0435\u0442\u044b \u0433\u043e\u0442\u043e\u0432\u044b!\n\n\u041e\u0433\u043d\u0435\u0432\u0430\u044f \u0437\u0430\u0434\u0430\u0447\u0430?\n\n\u041f\u043e\u043b\u043d\u044b\u0439 \u0437\u0430\u043b\u043f!",
         "model_id": "eleven_v4",
         "language_code": "ru"
       },
       "spoken_lines": [
-        "Ракеты готовы!",
-        "Огневая задача?",
-        "Полный залп!"
+        "\u0420\u0430\u043a\u0435\u0442\u044b \u0433\u043e\u0442\u043e\u0432\u044b!",
+        "\u041e\u0433\u043d\u0435\u0432\u0430\u044f \u0437\u0430\u0434\u0430\u0447\u0430?",
+        "\u041f\u043e\u043b\u043d\u044b\u0439 \u0437\u0430\u043b\u043f!"
       ],
       "voice": {
         "name": "Prince Nur - Deep, Rich and Balanced",
@@ -1429,20 +1429,20 @@
     "script_sha256": "465ea3d95b3c6de77641266dc211a9d2567b65a31ac78ccf5003f341ea34b6d5",
     "start_sample": 124803,
     "end_sample": 166698,
-    "spoken": "Полный залп!",
+    "spoken": "\u041f\u043e\u043b\u043d\u044b\u0439 \u0437\u0430\u043b\u043f!",
     "generation": {
       "provider": "ElevenLabs",
       "method": "POST",
       "endpoint": "https://api.elevenlabs.io/v1/text-to-speech/gJEfHTTiifXEDmO687lC?output_format=mp3_44100_128",
       "parameters": {
-        "text": "[booming and forceful] Ракеты готовы!\n\nОгневая задача?\n\nПолный залп!",
+        "text": "[booming and forceful] \u0420\u0430\u043a\u0435\u0442\u044b \u0433\u043e\u0442\u043e\u0432\u044b!\n\n\u041e\u0433\u043d\u0435\u0432\u0430\u044f \u0437\u0430\u0434\u0430\u0447\u0430?\n\n\u041f\u043e\u043b\u043d\u044b\u0439 \u0437\u0430\u043b\u043f!",
         "model_id": "eleven_v4",
         "language_code": "ru"
       },
       "spoken_lines": [
-        "Ракеты готовы!",
-        "Огневая задача?",
-        "Полный залп!"
+        "\u0420\u0430\u043a\u0435\u0442\u044b \u0433\u043e\u0442\u043e\u0432\u044b!",
+        "\u041e\u0433\u043d\u0435\u0432\u0430\u044f \u0437\u0430\u0434\u0430\u0447\u0430?",
+        "\u041f\u043e\u043b\u043d\u044b\u0439 \u0437\u0430\u043b\u043f!"
       ],
       "voice": {
         "name": "Prince Nur - Deep, Rich and Balanced",

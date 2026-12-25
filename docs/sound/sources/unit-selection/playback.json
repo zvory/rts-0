@@ -241,33 +241,33 @@
   },
   "client/assets/sound/units/select-worker-1.mp3": {
     "source": "docs/sound/sources/unit-selection/masters/worker-1.wav",
-    "source_sha256": "8e364a839934746f6849ff1a70fce98aebff2721ed7e0090018c48cf3d530a28",
+    "source_sha256": "b2a9e39d88584a0e8b61b86de79f378c8a0629076eebbe1de2e4c2e9963eb52d",
     "invocation": "python3 docs/sound/sources/unit-selection/encode.py",
     "target_lufs": -17.55,
-    "filters": "volume=-1.80dB,alimiter=limit=0.8600:level=false:latency=true",
+    "filters": "volume=2.70dB,alimiter=limit=0.8600:level=false:latency=true",
     "lufs": -17.5,
-    "dbtp": -7.4,
-    "sha256": "312e2dc39062c94bf649cfd8a109e936f360cd932a64acb37c2880f59e7d89bb"
+    "dbtp": -3.9,
+    "sha256": "ce43f27f48abf0aa91ae204ada4ff7ef4bf3c1e0f4193a30e592afbea6a29399"
   },
   "client/assets/sound/units/select-worker-2.mp3": {
     "source": "docs/sound/sources/unit-selection/masters/worker-2.wav",
-    "source_sha256": "e2df8492c74f82383de92a43d441f20166291081b7e7233a39fe835ca4b98098",
+    "source_sha256": "2107243932a1d63e28f0c0aed9429df6716dc1d9b14f95e56e6edd28e98571bb",
     "invocation": "python3 docs/sound/sources/unit-selection/encode.py",
     "target_lufs": -17.55,
-    "filters": "volume=-1.80dB,alimiter=limit=0.8600:level=false:latency=true",
+    "filters": "volume=2.00dB,alimiter=limit=0.8600:level=false:latency=true",
     "lufs": -17.5,
-    "dbtp": -6.9,
-    "sha256": "00ec51f30b7b771260e910fc7e213cfe64d43f2d586559e8d3eddbac3323a628"
+    "dbtp": -5.2,
+    "sha256": "02345107f533800f152aabe34453b8440ed50a589d95cb26e3370bdd6f8e086f"
   },
   "client/assets/sound/units/select-worker-3.mp3": {
     "source": "docs/sound/sources/unit-selection/masters/worker-3.wav",
-    "source_sha256": "7ecdf613de0ef5e3759ff81c5b5c919395a8ac8e3c20823e8194624650c4216b",
+    "source_sha256": "5a6d2ac6549b650e07aff8466e910a8b52d2f8474e8aa16470a0c395456834e7",
     "invocation": "python3 docs/sound/sources/unit-selection/encode.py",
     "target_lufs": -17.55,
-    "filters": "volume=-0.30dB,alimiter=limit=0.8600:level=false:latency=true",
-    "lufs": -17.6,
-    "dbtp": -5.3,
-    "sha256": "d0db3c63d2df2ff64453624626c998ff985e502ae717d8db06c74d66fca04a5f"
+    "filters": "volume=3.00dB,alimiter=limit=0.8600:level=false:latency=true",
+    "lufs": -17.5,
+    "dbtp": -4.9,
+    "sha256": "aa8192c4037b9160bf591d280d78b721e52c8230359b794c0f6e4ee0a0923681"
   },
   "client/assets/sound/units/select-rocket-truck-1.mp3": {
     "source": "docs/sound/sources/unit-selection/masters/rocket-truck-1.wav",
