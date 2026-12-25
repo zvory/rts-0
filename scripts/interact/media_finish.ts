@@ -58,8 +58,12 @@ export class MediaFinisher {
         filters.push("[0:v]setpts=PTS-STARTPTS,format=gbrp[b]", "[1:v]setpts=PTS-STARTPTS,format=gbrp[a]",
           `[b][a]blend=all_mode=difference:shortest=1,setpts=PTS/${speed},fps=30:eof_action=pass,pad=ceil(iw/2)*2:ceil(ih/2)*2[v0]`);
       } else {
-        const width = Math.max(320, Math.min(960, ...probes.map(p => p.width))) & ~1;
-        const height = Math.max(240, Math.min(720, ...probes.map(p => p.height))) & ~1;
+        const concat = input.layout === "concat";
+        const sourceWidth = Math.min(...probes.map(p => p.width));
+        const sourceHeight = Math.min(...probes.map(p => p.height));
+        const fit = concat ? Math.min(1, 2560 / sourceWidth, 1440 / sourceHeight) : 1;
+        const width = Math.max(320, Math.min(concat ? 2560 : 960, sourceWidth * fit)) & ~1;
+        const height = Math.max(240, Math.min(concat ? 1440 : 720, sourceHeight * fit)) & ~1;
         const labels = input.labels || artifacts.map((a, i) => input.layout === "before-after" ? ["Before", "After"][i] : `Case ${i+1}`);
         probes.forEach((_, i) => {
           const label = path.join(work, `label-${i}.png`); writeMediaLabel(label, labels[i], width);

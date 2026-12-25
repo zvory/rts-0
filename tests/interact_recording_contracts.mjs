@@ -217,7 +217,7 @@ try {
   const closeDriver = fixtureRecordingDriver(root, tools);
   const closeSessionId = fixtureSessionId();
   await closeDriver.recordStart({ sessionId: closeSessionId, name: "close", maxDurationMs: 5_000 });
-  assert.equal(closeDriver.fixtureViewport.deviceScaleFactor, 2, "real-time recordings default to DPR 2");
+  assert.equal(closeDriver.fixtureViewport.deviceScaleFactor, 2.25, "small real-time recordings target 1440 pixels without resizing the CSS viewport");
   assert.deepEqual(closeDriver.fixtureScreencastOptions, { format: "png", everyNthFrame: 1 },
     "real-time recordings retain Chrome screencast events as their composition cadence");
   assert.deepEqual(closeDriver.fixtureScreenshotOptions, {
@@ -235,8 +235,8 @@ try {
   assert.equal(closeDriver.recordingStatus().last.stoppedBy, "sessionClose", "driver close boundedly finalizes its recorder");
   assert.deepEqual(
     { width: closeDriver.recordingStatus().last.probe.width, height: closeDriver.recordingStatus().last.probe.height },
-    { width: 1280, height: 960 },
-    "the DPR 2 physical region reaches the final video without a second full-viewport crop",
+    { width: 1440, height: 1080 },
+    "the higher-density physical region reaches the final video without a second full-viewport crop",
   );
   fs.rmSync(path.dirname(closeDriver.recordingStatus().last.videoPath), { recursive: true, force: true });
 
@@ -377,7 +377,7 @@ function fixtureRecordingDriver(workspaceRoot, mediaTools, { failScreencast = fa
   let screenshotOptions = null;
   let viewport = { width: 640, height: 480, deviceScaleFactor: 1 };
   const png = spawnSync(mediaTools.ffmpeg, [
-    "-hide_banner", "-loglevel", "error", "-f", "lavfi", "-i", "color=c=black:s=1280x960",
+    "-hide_banner", "-loglevel", "error", "-f", "lavfi", "-i", "color=c=black:s=1440x1080",
     "-frames:v", "1", "-f", "image2pipe", "-c:v", "png", "pipe:1",
   ], { encoding: null, timeout: 15_000 });
   assert.equal(png.status, 0, `fixture PNG succeeds: ${String(png.stderr)}`);

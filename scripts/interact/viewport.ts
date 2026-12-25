@@ -16,13 +16,18 @@ export function normalizeViewport(viewport: { width: number; height: number; dev
   return { width, height, deviceScaleFactor };
 }
 
-export function mediaCaptureViewport(requested: Viewport | null | undefined, current: Viewport | null | undefined, defaultDpr: number) {
+export function mediaCaptureViewport(requested: Viewport | null | undefined, current: Viewport | null | undefined, kind: keyof typeof INTERACT_MEDIA_DPR) {
   const base = requested || current || DEFAULT_VIEWPORT;
+  const defaultDpr = INTERACT_MEDIA_DPR[kind];
   const normalized = normalizeViewport({
     width: base.width,
     height: base.height,
     deviceScaleFactor: requested?.deviceScaleFactor ?? defaultDpr,
   });
+  if (requested?.deviceScaleFactor == null && kind === "video") {
+    const longEdge = Math.max(normalized.width, normalized.height);
+    normalized.deviceScaleFactor = Math.min(4, Math.max(defaultDpr, 1440 / longEdge));
+  }
   if (normalized.width > MAX_CAPTURE_VIEWPORT || normalized.height > MAX_CAPTURE_VIEWPORT) {
     throw new InteractDriverError("invalidViewport", `capture viewport width and height must be at most ${MAX_CAPTURE_VIEWPORT}.`);
   }
