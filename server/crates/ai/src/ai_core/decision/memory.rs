@@ -233,6 +233,10 @@ impl AiDecisionMemory {
             .values()
             .map(fighters)
             .fold(0u32, u32::saturating_add);
+        self.jeff_v1_1.tanks_killed = enemies
+            .values()
+            .filter_map(|losses| losses.units.get(&EntityKind::Tank).copied())
+            .fold(0u32, u32::saturating_add);
         self.jeff_v1_1.value_lost = value(own);
         self.jeff_v1_1.value_killed = enemies.values().map(value).fold(0u32, u32::saturating_add);
     }

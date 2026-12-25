@@ -113,6 +113,8 @@ pub(super) struct V1_1Memory {
     /// Enemy fighters seen dying and Jeff's fighters lost so far (`AiDecisionMemory::note_losses`).
     pub(super) kills: u32,
     pub(super) deaths: u32,
+    /// Enemy Tanks seen dying so far (`peakkill`).
+    pub(super) tanks_killed: u32,
     /// The unit value killed and lost so far, Oil counted twice (`tradeexpand`).
     pub(super) value_killed: u32,
     pub(super) value_lost: u32,

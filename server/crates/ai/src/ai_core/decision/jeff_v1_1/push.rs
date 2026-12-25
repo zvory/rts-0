@@ -187,6 +187,8 @@ pub(in crate::ai_core::decision) struct PushMemory {
     going_in: bool,
     /// The most enemy Tanks remembered at once within `PEAK_TANK_TICKS`, and when.
     peak_tanks: (usize, u32),
+    /// Enemy Tanks seen dying by the time of that peak (`peakkill`).
+    peak_kills: u32,
     /// `pushstation`: the heaviest call looked at this decision, for the trace.
     call: String,
     /// The last fall back, for the trace: seconds, why, the front, the part of it the push's own
@@ -402,6 +404,7 @@ pub(in crate::ai_core::decision) fn note_enemy_army(
     }
     let tick = observation.tick;
     let ts = observation.map.tile_size as f32;
+    let memory_tanks_killed = memory.jeff_v1_1.tanks_killed;
     let push = &mut memory.jeff_v1_1.push;
     let mut seen = BTreeSet::new();
     for enemy in observation
@@ -451,6 +454,7 @@ pub(in crate::ai_core::decision) fn note_enemy_army(
         .count();
     if tanks_now >= push.peak_tanks.0 || tick.saturating_sub(push.peak_tanks.1) > PEAK_TANK_TICKS {
         push.peak_tanks = (tanks_now, tick);
+        push.peak_kills = memory_tanks_killed;
     }
     push.buildings
         .retain(|id, building| seen.contains(id) || !in_sight(building.at));
@@ -1225,12 +1229,20 @@ pub(in crate::ai_core::decision) fn objective(
     let center = super::super::frontal::group_center(observation, &tanks)?;
     // `goin`: far ahead, the push drives into the nearest known enemy base instead of holding short.
     memory.jeff_v1_1.push.going_in = false;
-    let enemy_tanks = memory
-        .jeff_v1_1
-        .push
-        .peak_tanks
-        .0
-        .max(memory.recent_enemy_tanks());
+    // `peakkill` (testing, off): the Tanks seen dying since that peak come off it. On Classic
+    // against Pressure AI (s84 p2) the push killed 16 Tanks from 8:00 to 10:00 and then outweighed
+    // everything remembered 3.3 times with 7 Tanks, but the 3-minute peak still counted the dead.
+    let peak = memory.jeff_v1_1.push.peak_tanks.0;
+    let peak = if super::off("peakkill") {
+        peak
+    } else {
+        let since = memory
+            .jeff_v1_1
+            .tanks_killed
+            .saturating_sub(memory.jeff_v1_1.push.peak_kills);
+        peak.saturating_sub(since as usize)
+    };
+    let enemy_tanks = peak.max(memory.recent_enemy_tanks());
     // `gtr` (testing, `JEFF_V11_LINE`, default `GOIN_RATIO`): the Tank lead it needs over the most
     // enemy Tanks remembered at once in the last 3 minutes. Against Eco AI on Wald des Todes (s83 p2)
     // the push outweighed every enemy remembered 2.5-23 times from 9:30 to 11:30 with 12 Tanks to a
