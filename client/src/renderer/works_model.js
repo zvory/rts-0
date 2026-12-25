@@ -156,6 +156,7 @@ function build(T, parts, scale, stage, surfaces) {
       litBay(x, 5.4, 4.41);
       if (interior) {
         interior.pool(x, 0.28, 4.1, 4.9, 7.7, 0.67);
+        interior.shaft(x, 2.9, 4.54, 2.65, 9.2, x * 0.13);
         interior.spills.push([x, 7.55, 5.1, 0.61]);
       }
       for (const i of [-1, 1]) {
@@ -215,6 +216,7 @@ function build(T, parts, scale, stage, surfaces) {
       if (interior) {
         box(x, 3.22, -1.22, 1.43, 0.14, 0.08, interior.warmGlass, interior.group);
         interior.pool(x, 0.20, -0.33, 3.8, 6.2, 0.68);
+        interior.shaft(x, 2.4, -1.31, 1.74, 7.4);
       }
       box(x, 0.92, -1.37, 2.22, 0.17, 1.36, "wood");
       for (const s of [-1, 1]) box(x + s * 0.9, 0.52, -1.14, 0.16, 0.83, 0.62, "steel");
@@ -232,8 +234,10 @@ function build(T, parts, scale, stage, surfaces) {
         box(x, 3.86, 3.56, 1.29, 0.68, 0.10, "dark", interior.group);
         for (const dx of [-0.28, 0.28])
           box(x + dx, 3.86, 3.62, 0.51, 0.52, 0.04, interior.softGlass, interior.group);
+        interior.shaft(x, 3.86, 3.651, 1.04, 5.8);
       }
       interior.pool(0.48, 0.17, 3.2, 6.7, 6.7, 0.58);
+      interior.shaft(0.62, 1.15, 4.72, 3.5, 6.9, 0.42);
       interior.spills.push([-4.15, 4.82, 4.7, 0.58], [0.6, 5.6, 5.8, 0.81], [4.8, 3.3, 4.8, 0.37]);
     }
     // Loose wheels, hubs, spare recoil cylinders, and a breech on timber blocks.

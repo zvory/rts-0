@@ -97,6 +97,7 @@ export function build(T, stage, surfaces) {
       if (interior) {
         box(c, 1.35, 3.539, 0.458, 0.686, 0.012,
           s === i ? interior.warmGlass : interior.softGlass, interior.group);
+        interior.shaft(c, 1.35, 3.549, 0.46, 6.05, i * 0.45 + s * 0.24);
       }
       box(c, 1.35, 3.55, 0.036, 0.67, 0.046, "trim");
       box(c, 1.35, 3.55, 0.46, 0.045, 0.045, "trim");

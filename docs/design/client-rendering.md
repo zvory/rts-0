@@ -463,7 +463,8 @@ profile. The Rocket Truck uses the same spread with a shorter, dimmer beam.
 
 Completed, visible Kriegsia Barracks, Engineering Complexes, Vehicle Works
 and Gun Works show warm interior light through windows, roof glass, vents
-and open bays. Nearby terrain receives soft spill from those openings.
+and open bays. Short translucent shafts start at the lit windows and bays,
+and nearby terrain receives soft spill from those openings.
 The shared model pose resets the lighting for daylight and for remembered
 or intel-only buildings.
 

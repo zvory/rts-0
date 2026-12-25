@@ -399,8 +399,10 @@ export function build(T, stage, surfaces) {
   litBay(0, 3.1, 5.54);
   box(-5.7, 5.43, -3.8, 0.65, 0.27, 0.65, "dark");
   if (interior) {
-    for (const x of [-4.3, -2.7, 2.7, 4.3])
+    for (const x of [-4.3, -2.7, 2.7, 4.3]) {
       box(x, 2.8, 5.289, 1.09, 1.96, 0.028, interior.softGlass, interior.group);
+      interior.shaft(x, 2.8, 5.311, 1.06, 6.3, x * 0.12);
+    }
     interior.pool(0, 0.35, 0, 11.1, 9.3, 0.67);
     interior.spills.push([-3.85, 5.97, 4.6, 0.48], [3.85, 5.97, 4.6, 0.48], [0, 6.9, 4.75, 0.52]);
   }
