@@ -858,8 +858,10 @@ and vision-only records. Matching owner/kind rigs share one filter, restoring ea
 exit, disappearance or rig replacement. The health bar pool retains clipped sprites from one
 worker-owned silhouette atlas. Bars and their marks use 125% of their authored size at 1×.
 They retain 80% of that size on screen, with the remaining 20% following camera zoom
-up to 2×. The bar's lower edge keeps its sprite-relative anchor. Each mark overlaps the
-first cell, whose fill extends into the mark in both the batch and Graphics paths.
+up to 2×. The bar's lower edge keeps its sprite-relative anchor. The role mark overlays the
+leftmost cell inside the bar's horizontal footprint. Its tinted portion ends at the same
+depletion edge as the bar in both the batch and Graphics paths. A Panzerfaust unit switches
+to the Rifleman mark when the server reports the launcher spent.
 
 The detached feedback context also carries the observer-only all-unit-range preference. When it is
 enabled, Pixi draws the existing range profile for every currently visible, non-reveal unit record,
