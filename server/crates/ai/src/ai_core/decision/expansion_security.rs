@@ -1119,6 +1119,17 @@ pub(super) fn update_and_stage(
                 || memory.jeff_v1_1.natclear.holds(*id)
         })
         .collect();
+    // `roll` (testing): a mined-out natural lets its guards go forward, and with them its support.
+    if live_jeff {
+        if let Some(center) = memory.expansion_security.site.and_then(|site| {
+            building_center(site, EntityKind::ResourceDepot, observation.map.tile_size)
+        }) {
+            if jeff_v1_1::roll::rolled(observation, memory, center) {
+                memory.expansion_security.riflemen.clear();
+                return true;
+            }
+        }
+    }
     let security = &mut memory.expansion_security;
     let Some(site) = security.site else {
         return false;

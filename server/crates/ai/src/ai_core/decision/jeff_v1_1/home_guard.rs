@@ -55,6 +55,11 @@ pub(in crate::ai_core::decision) fn guard(
     let ts = observation.map.tile_size as f32;
     let tick = observation.tick;
     let main = tile_center(observation.own_start_tile, observation.map.tile_size);
+    // `roll` (testing): a mined-out main lets its guards go forward.
+    if super::roll::rolled(observation, memory, main) {
+        memory.jeff_v1_1.home_guard = HomeGuardMemory::default();
+        return;
+    }
     let tanks: Vec<&AiEntitySummary> = observation
         .owned
         .iter()

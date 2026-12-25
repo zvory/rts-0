@@ -32,6 +32,7 @@ pub(super) mod pf_hold;
 pub(super) mod counter;
 pub(super) mod push;
 pub(super) mod resume;
+pub(super) mod roll;
 pub(super) mod reveal;
 pub(super) mod rifle_raid;
 pub(super) mod rovers;
