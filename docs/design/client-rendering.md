@@ -149,7 +149,9 @@ Infantry team paint is darkest on the Machine Gunner, intermediate on the Riflem
 and lightest on the Panzerfaust. The Panzerfaust model reshapes the helmet rim and
 adjusts the shared Rifleman rig after clip sampling. Idle narrows the stance. Idle
 and run anchor the rifle to the right hand, leaving the shooting and launcher poses
-on their original tracks.
+on their original tracks. A loaded Panzerfaust has a 74% opaque ivory outline
+around the launcher. The unlit shell shares the warhead’s visibility and instance
+transforms. It casts no shadow and disappears on launch or death.
 
 Model sizes are calibrated against the displayed east-facing sprites at equal zoom.
 Compare the whole silhouette, including carriage and rack height. The AT gun, mortar,

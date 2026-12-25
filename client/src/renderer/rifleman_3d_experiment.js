@@ -13,7 +13,7 @@ import { ModelBatches } from "./model_batches.js";
 import { ModelGroups } from "./model_groups.js";
 import { KIND, SETUP, WEAPON_KIND } from "../protocol.js";
 import { INFANTRY_MODEL_WORLD_PX_PER_METER } from "./rigs/infantry_visual_scale.js";
-import { equipPanzerfaust } from "./panzerfaust_model.js";
+import { addLoadedOutline, equipPanzerfaust } from "./panzerfaust_model.js";
 import * as THREE from "/assets/experiments/rifleman-live-3d/three/three.module.js";
 import { GLTFLoader } from "/assets/experiments/rifleman-live-3d/three/loaders/GLTFLoader.js";
 import { applyWorldYDepth } from "./world_y_depth.js";
@@ -205,6 +205,7 @@ async function loadModel(name, panzerfaust = false, observer = false) {
   const kit = panzerfaust ? equipPanzerfaust(THREE, human) : null;
   const glasses = observer ? equipBinoculars(THREE, human) : null;
   mergeHuman(THREE, human, gltf, mergeGeometries);
+  const outline = kit && addLoadedOutline(THREE, kit.head);
   for (const clip of gunner ? ["idle", "run", "setup", "shoot", "trench"] : ["idle", "run", "shoot"])
     if (!gltf.animations.some(c => c.name === clip)) throw Error(`Missing ${name} clip: ${clip}`);
   const gestures = !observer && equipGestures(THREE, human);
@@ -224,6 +225,8 @@ async function loadModel(name, panzerfaust = false, observer = false) {
   if (!muzzle || shoes.some((shoe) => !shoe)) throw Error(`Missing ${name} attachment`);
   if (gunner) prepareGunnerDeployment(THREE, human, gltf.animations);
   human.baked = bakeClips(THREE, human, gltf.animations, shoes, muzzle, kit, gunner, gestures, glasses);
+  // Only live clips show readiness. Falls traverse the original model directly.
+  outline?.removeFromParent();
   const packedShoes = [];
   if (gunner) {
     human.baked.pose(human.baked.actions.get("setup"), 0);

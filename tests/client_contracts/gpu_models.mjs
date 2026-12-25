@@ -5,7 +5,7 @@ import { GLTFLoader } from "../../client/assets/experiments/rifleman-live-3d/thr
 import { mergeGeometries } from "../../client/assets/experiments/rifleman-live-3d/three/utils/BufferGeometryUtils.js";
 import { ModelBatches } from "../../client/src/renderer/model_batches.js";
 import { posedGroupMatrix, VehicleBatches } from "../../client/src/renderer/vehicle_batches.js";
-import { equipPanzerfaust } from "../../client/src/renderer/panzerfaust_model.js";
+import { addLoadedOutline, equipPanzerfaust } from "../../client/src/renderer/panzerfaust_model.js";
 import { mergeHuman } from "../../client/src/renderer/merge_infantry.js";
 import { gunnerTurn, gunnerDeploymentAnchor, infantrySoleBase, prepareGunnerDeployment } from "../../client/src/renderer/gunner_deployment.js";
 import { MODEL_CAMERA_ELEVATION } from "../../client/src/renderer/model_lighting.js";
@@ -258,6 +258,7 @@ for (const kind of ["rifleman", "machine-gunner", "panzerfaust"]) {
   const human = gltf.scene;
   const kit = kind === "panzerfaust" ? equipPanzerfaust(T, human) : null;
   mergeHuman(T, human, gltf, mergeGeometries);
+  const outline = kit && addLoadedOutline(T, kit.head);
   const shoes = ["shoe_l", "shoe_r"].map(n => human.getObjectByName(n));
   const muzzle = human.getObjectByName("MuzzleFire");
   const anchors = [...shoes, muzzle, ...(kit ? [kit.tip] : [])];
@@ -287,6 +288,7 @@ for (const kind of ["rifleman", "machine-gunner", "panzerfaust"]) {
     }
   }
   const baked = bakeClips(T, human, gltf.animations, shoes, muzzle, kit, kind === "machine-gunner");
+  outline?.removeFromParent();
   if (kind === "machine-gunner") {
     const entity = { kind: "machine_gunner", setupState: "setting_up", x: 100, y: 200 };
     const sole = new T.Vector3();
@@ -365,6 +367,17 @@ for (const kind of ["rifleman", "machine-gunner", "panzerfaust"]) {
       layer.modelBatches.flush({render(){}},null);
       let drawn = 0;
       for (const batch of models.batches.values()) drawn += batch.count * batch.geometry.index.count;
+      if (outline) {
+        const rims = [...models.batches.values()].filter(batch => batch.material.isMeshBasicMaterial);
+        assert.equal(rims.length, 1);
+        const [rim] = rims;
+        assert.equal(rim.count, loaded && !launch ? 1 : 0);
+        assert.equal(rim.instanceMatrix, rim.streamOwner.instanceMatrix);
+        assert.equal(rim.material.opacity, 0.74);
+        assert.equal(rim.material.depthWrite, false);
+        assert.equal(rim.material.side, T.BackSide);
+        if (loaded && !launch) indices += outline.geometry.index.count;
+      }
       assert.equal(drawn, indices, kind + " " + name + " part visibility");
       models.reset();
     }
@@ -400,7 +413,7 @@ for (const kind of ["rifleman", "machine-gunner", "panzerfaust"]) {
   assert.ok(models.scene.children.every(mesh => mesh.count === 0));
   overflow.destroy();
   for (const batch of models.batches.values()) {
-    const shader = { ...T.ShaderLib.standard, uniforms: {} };
+    const shader = { ...(batch.material.isMeshBasicMaterial ? T.ShaderLib.basic : T.ShaderLib.standard), uniforms: {} };
     batch.material.onBeforeCompile(shader);
     assert.equal(shader.uniforms.posePalette.value, baked.texture);
     assert.match(shader.vertexShader, /mat4 posed/);

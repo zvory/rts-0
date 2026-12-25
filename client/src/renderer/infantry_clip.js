@@ -214,7 +214,7 @@ function compile(models, kind, parts, texture, entrenched) {
   const groups = new Map();
   for (const item of parts) {
     const m = item.node.material;
-    const key = [item.mask, m.customProgramCacheKey(), m.roughness, m.metalness, ...m.emissive.toArray(),
+    const key = [item.mask, m.type, m.customProgramCacheKey(), m.roughness, m.metalness, ...(m.emissive?.toArray() ?? []),
       m.emissiveIntensity, m.side, m.flatShading, m.userData.teamPaint].join(",");
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key).push(item);
