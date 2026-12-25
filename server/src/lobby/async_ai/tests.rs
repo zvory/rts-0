@@ -63,8 +63,8 @@ fn busy_worker_coalesces_input_and_catches_the_missed_decision() {
             exited,
         }),
     );
-    let mut ai = AsyncAi::start(vec![controller], AiAlivePolicy::Normal).unwrap();
     let mut game = game();
+    let mut ai = AsyncAi::start(&game, vec![controller], AiAlivePolicy::Normal).unwrap();
     for _ in 0..8 {
         game.tick();
     }
@@ -114,6 +114,7 @@ fn manual_ai() -> (SyncSender<Completed>, AsyncAi) {
     let ai = AsyncAi {
         policy: AiAlivePolicy::Normal,
         stats: AsyncAiStats::default(),
+        opening_holds: 0,
         workers: vec![AiWorker {
             player_id: 1,
             profile_id: rts_ai::DEFAULT_LIVE_PROFILE_ID,
@@ -149,6 +150,40 @@ fn cpu_debt_discards_a_pending_view_and_resumes_from_the_current_tick() {
     let state = ai.workers[0].inbox.state.lock().unwrap();
     assert_eq!(state.latest.as_ref().unwrap().snapshot.tick, 11);
     assert_eq!(ai.stats.observations_published, 2);
+}
+
+#[test]
+fn opening_cpu_debt_never_blocks_a_bot_past_the_cap() {
+    let blocked_ticks = |charged_at: u32| {
+        let mut budget = CpuBudget::default();
+        budget.refill(charged_at);
+        budget.charge(500_000_000);
+        (1..)
+            .find(|wait| {
+                budget.refill(charged_at + wait);
+                budget.can_observe()
+            })
+            .unwrap()
+    };
+    assert_eq!(blocked_ticks(7), OPENING_THINK_CAP_TICKS);
+    assert!(blocked_ticks(OPENING_TICKS) > 200);
+}
+
+#[test]
+fn match_waits_at_tick_zero_for_map_analysis_up_to_the_cap() {
+    let (_sender, mut ai) = manual_ai();
+    assert!(!ai.hold_opening(1), "a running match never waits");
+    for _ in 0..OPENING_THINK_CAP_TICKS {
+        assert!(ai.hold_opening(0));
+    }
+    assert!(
+        !ai.hold_opening(0),
+        "a slow bot cannot hold the match longer"
+    );
+
+    let (_sender, mut ai) = manual_ai();
+    ai.workers[0].inbox.prepared.store(true, Ordering::Release);
+    assert!(!ai.hold_opening(0), "a ready bot needs no wait");
 }
 
 #[test]

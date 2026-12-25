@@ -1,10 +1,5 @@
 use std::time::Duration;
 
-use rts_ai::AiController;
-use rts_sim::game::PlayerInit;
-
-use super::types::AiSlot;
-
 const AUTOMATED_MATCH_HISTORY_ROOM_PREFIXES: [&str; 4] =
     ["itest-", "ai-itest-", "client-smoke-", "reg-"];
 pub(in crate::lobby) const MATCH_COUNTDOWN_WORDS: [&str; 3] = ["Drei!", "Zwei!", "Eins!"];
@@ -49,23 +44,4 @@ pub(in crate::lobby) fn match_history_participants_are_automated(participants: &
         has_bravo |= name == "Bravo";
     }
     has_alpha && has_bravo
-}
-
-pub(super) fn live_ai_controllers(
-    players: &[PlayerInit],
-    ai_slots: &[AiSlot],
-) -> Vec<AiController> {
-    players
-        .iter()
-        .filter(|player| player.is_ai)
-        .map(|player| {
-            let profile_id = ai_slots
-                .iter()
-                .find(|ai| ai.id == player.id)
-                .map(|ai| ai.profile_id)
-                .unwrap_or(rts_ai::DEFAULT_LIVE_PROFILE_ID);
-            let profile_id = rts_ai::resolve_live_profile_id_for_match(profile_id);
-            AiController::with_profile_id(player.id, profile_id)
-        })
-        .collect()
 }

@@ -1,3 +1,4 @@
+use super::super::async_ai::AsyncAi;
 use super::super::connection::send_or_log;
 use super::super::dev_replay::match_seed;
 use super::super::faction_validation::ai_seat_faction_id;
@@ -94,11 +95,25 @@ impl RoomTask {
 
         let game =
             Game::new_with_random_ai_profiles_and_map_metadata(&inits, seed, map, map_metadata);
+        let bots = self.ai_players.iter().map(|ai| (ai.id, ai.profile_id));
+        let async_ai = match AsyncAi::prepare(&game, inits.len(), bots) {
+            Ok(ai) => ai,
+            Err(error) => {
+                crate::log_warn!(room = %self.room, %error, "async AI worker startup failed");
+                self.clear_match_preparation();
+                self.broadcast_lobby();
+                self.broadcast(&ServerMessage::Error {
+                    msg: "Could not start the AI players. Try starting the match again.".into(),
+                });
+                return None;
+            }
+        };
         Some(PreparedLiveMatch {
             game: Box::new(game),
             inits,
             seed,
             match_run_id: crate::structured_log::new_match_run_id(&self.room),
+            async_ai,
         })
     }
 

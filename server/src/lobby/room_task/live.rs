@@ -5,12 +5,11 @@ use tokio::time::Instant as TokioInstant;
 
 use super::super::connection::{send_or_log, CommandLifecycleSample, ConnectionSink};
 use super::super::launch::{LaunchRecipient, StartPayloadBuilder};
-use super::super::live_tick::{live_ai_alive_policy, LiveTickDriver, LiveTickResult};
+use super::super::live_tick::{LiveTickDriver, LiveTickResult};
 use super::super::participants::late_spectator_notice_name;
 use super::super::projection::RecipientRole;
 use super::super::session_policy::{RoomTimeSource, SessionPhase};
-use super::super::{async_ai::AsyncAi, CommandLifecycleTiming};
-use super::helpers::live_ai_controllers;
+use super::super::CommandLifecycleTiming;
 use super::types::{PendingClientCommandAck, Phase, RoomPlayer};
 use super::RoomTask;
 use crate::protocol::{
@@ -415,22 +414,12 @@ impl RoomTask {
             inits,
             seed,
             match_run_id,
+            mut async_ai,
         } = prepared;
         let match_player_count = inits.len();
-        let alive_policy = live_ai_alive_policy(match_player_count, self.ai_players.len());
-        let controllers = live_ai_controllers(&inits, &self.ai_players);
-        let async_ai = match AsyncAi::configure(&game, alive_policy, controllers) {
-            Ok(ai) => ai,
-            Err(error) => {
-                crate::log_warn!(room = %self.room, %error, "async AI worker startup failed");
-                self.clear_match_preparation();
-                self.broadcast_lobby();
-                self.broadcast(&ServerMessage::Error {
-                    msg: "Could not start the AI players. Try starting the match again.".into(),
-                });
-                return;
-            }
-        };
+        if let Some(ai) = async_ai.as_mut() {
+            ai.observe(&game);
+        }
         self.prepare_live_match_launch();
         self.capture_replay_start_for(&game);
         let match_human_count = inits.iter().filter(|p| !p.is_ai).count();
@@ -507,6 +496,11 @@ impl RoomTask {
             && !self.finish_live_resume_countdown_if_due()
         {
             return;
+        }
+        if let (Phase::InGame(game), Some(ai)) = (&self.phase, self.async_ai.as_mut()) {
+            if ai.hold_opening(game.tick_count()) {
+                return;
+            }
         }
         self.apply_lab_scenario_actions();
         // Take ownership of the game for the duration of the tick so we can both mutate it and
