@@ -146,11 +146,11 @@ export class GrassLayer {
     if (childIndex < 0) layer.addChild(this.mesh);
     else layer.addChildAt(this.mesh, childIndex);
   }
-  update(nowMs, zoom = 1, raining) {
+  update(nowMs, zoom = 1, rainIntensity) {
     if (!this.uniforms) return;
     const { uniforms } = this.uniforms;
     uniforms.uTime = nowMs / 1000;
-    if (uniforms.uRaining !== undefined) uniforms.uRaining = Number(!!raining);
+    if (uniforms.uRaining !== undefined) uniforms.uRaining = rainIntensity ?? 0;
     if (uniforms.uZoom !== undefined) uniforms.uZoom = zoom;
   }
   // Presentation updates the clock after feedback has selected this frame's flash.
@@ -199,6 +199,6 @@ export function reconcileGrassLayer(renderer, requestedTechnique = 0) {
 
 export function updateTerrainMaterials(renderer, nowMs) {
   renderer._shorelineLayer?.update(nowMs);
-  renderer._waterLayer?.update(nowMs, renderer._map?.raining);
-  renderer._grassLayer?.update(nowMs, renderer.world?.scale?.x, renderer._map?.raining);
+  renderer._waterLayer?.update(nowMs, renderer._map?.rainIntensity);
+  renderer._grassLayer?.update(nowMs, renderer.world?.scale?.x, renderer._map?.rainIntensity);
 }

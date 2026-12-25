@@ -444,7 +444,8 @@ leaving forty seconds at full darkness. Shorter nights split the available time
 between fades. The terrain keeps its baked daytime relief. Each ten-minute block
 independently rolls the authored chance of one 60-second shower. Its start is
 uniform over whole seconds 0 through 540, using the shared rain seed and block
-index. Classic sets the chance to 100 percent. Rain may overlap night.
+index. The tint, shadows, drops, ripples and grass ease into and out of rain
+over the first and last four seconds of each shower. Classic sets the chance to 100 percent. Rain may overlap night.
 
 The map editor preserves the schedule and offers Clear, Rain and Storm
 independently of Day and Night. Fixed night or wet presets override the schedule,
@@ -453,8 +454,9 @@ skips the weather mesh and keeps the existing grass and water shaders. Rain fall
 vertically with still grass. Storm adds a second layer of drops and uses the same
 traveling gust for grass bending, blade highlights and drop direction. The worker
 anchors impacts and ripples to world cells using visual time. A fixed grid limits
-work at overview zoom. Airborne rain fades near screen center and the local cursor
-(viewport CSS pixels in feedback context, omitted during fixed capture). Weather
+work at overview zoom. Drops stay faint near screen center and the local cursor,
+growing longer, wider and brighter toward the viewport edges. Cursor positions use
+viewport CSS pixels in feedback context and are omitted during fixed capture. Weather
 never changes movement, vision, combat or fog. The night composite precedes
 rain streaks, while units and health bars draw over them.
 

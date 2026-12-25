@@ -20,18 +20,20 @@ export function weatherAtTick(cycle, tick) {
   // Conditional on a successful roll, the remaining fraction is uniform.
   const start = roll < chance ? Math.floor(541 * (roll / chance)) : Infinity;
   const elapsed = seconds % 600 - start;
-  return { darkness, raining: elapsed >= 0 && elapsed < 60 };
+  // Ease both ends of the shower over four seconds, including on replay seeks.
+  const t = Math.max(0, Math.min(1, elapsed / 4, (60 - elapsed) / 4));
+  return { darkness, raining: elapsed >= 0 && elapsed < 60, rainIntensity: t * t * (3 - 2 * t) };
 }
 
 export function beginWeatherFrame(renderer, tick) {
   const map = renderer._map;
   if (map?.weatherCycle) {
-    const { darkness, raining } = weatherAtTick(map.weatherCycle, tick);
+    const { darkness, rainIntensity } = weatherAtTick(map.weatherCycle, tick);
     map.darkness = darkness;
-    map.raining = raining;
+    map.rainIntensity = rainIntensity;
     renderer._night = darkness > 0 ? renderer._cycleNight : null;
     renderer._cycleNight?.setDarkness(darkness);
-    renderer._rain?.setWeather(raining, darkness);
+    renderer._rain?.setWeather(rainIntensity, darkness);
   }
   renderer._night?.beginFrame();
 }
