@@ -4,10 +4,16 @@ use super::super::map::Map;
 use super::super::replay::CommandLogEntry;
 use super::super::state::{GameState, TrackedRng};
 use super::super::MapMetadata;
-use super::{
-    CheckpointPayloadError, LEGACY_INFANTRY_RULES_VERSION, MAX_RNG_DRAWS_CONSUMED,
-    PROTOCOL_VERSION, RNG_ALGORITHM, RULES_VERSION, SIM_SCHEMA_VERSION,
-};
+use super::{CheckpointPayloadError, MAX_RNG_DRAWS_CONSUMED};
+
+// Version 9 adds Cosmic Energy balances and pending non-passive insight credits.
+// Physical positions remain Q19.12 with pinned portable gameplay math.
+// Keep older payloads outside this boundary instead of silently guessing missing fields.
+pub(super) const SIM_SCHEMA_VERSION: u32 = 9;
+const LEGACY_INFANTRY_RULES_VERSION: u32 = 1;
+const RULES_VERSION: u32 = 2;
+const PROTOCOL_VERSION: u32 = 1;
+const RNG_ALGORITHM: &str = "rts-xoshiro256pp-pcg32-rand086-draws-v1";
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
