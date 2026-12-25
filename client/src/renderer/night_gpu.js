@@ -84,15 +84,29 @@ uniform float scale;
 uniform float ms;
 uniform float density;
 flat out float intensity;
+// Seed by mote so paths stay continuous and repeat at the same visual time.
+float random01(uint seed){
+ seed ^= seed >> 16u;
+ seed *= 0x7feb352du;
+ seed ^= seed >> 15u;
+ seed *= 0x846ca68bu;
+ seed ^= seed >> 16u;
+ return float(seed >> 8u) / 16777216.;
+}
 void main(){
- float j=float(gl_VertexID);
+ uint id=uint(gl_VertexID)*8u+1u;
  vec2 dim=vec2(textureSize(layers,0));
- vec2 pos=mod(vec2(j*43.264+9.*sin(j*217.)+ms*.014,j*181.32+6.*sin(j*113.+ms*.001)),dim);
+ vec2 origin=vec2(random01(id),random01(id+1u))*dim;
+ vec2 drift=vec2(mix(-4.,10.,random01(id+2u)),mix(-3.,3.,random01(id+3u)));
+ float phase=random01(id+4u)*6.283185;
+ float t=ms*.001;
+ float sway=t*mix(.4,1.2,random01(id+5u))+phase;
+ vec2 pos=mod(origin+t*drift+vec2(2.*cos(sway),4.*sin(sway)),dim);
  vec2 tc=vec2(pos.x,dim.y-pos.y)/dim;
  vec2 energy=textureLod(layers,tc,0.).rg*scale;
- intensity=dot(energy,vec2(.46,.39))*(.56+.44*sin(ms*.006+j));
+ intensity=dot(energy,vec2(.46,.39))*.5*(.56+.44*sin(t*mix(2.,5.,random01(id+6u))+phase));
  gl_Position=vec4(tc*2.-1.,0.,1.);
- gl_PointSize=(1.4+mod(j,3.)*.32)*4.*density;
+ gl_PointSize=mix(2.,4.,random01(id+7u))*density;
 }`;
 const dustFS = `#version 300 es
 precision highp float;
@@ -299,7 +313,7 @@ function build(g, clean, destroy) {
       g.useProgram(dust);
       g.uniform1f(clock, time);
       g.uniform1f(density, w / width);
-      g.drawArrays(g.POINTS, 0, 780);
+      g.drawArrays(g.POINTS, 0, 300);
       g.disable(g.BLEND);
       g.bindTexture(T, null);
       g.activeTexture(g.TEXTURE0);
