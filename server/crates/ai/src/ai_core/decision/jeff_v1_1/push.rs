@@ -1257,9 +1257,18 @@ pub(in crate::ai_core::decision) fn objective(
     // the push outweighed every enemy remembered 2.5-23 times from 9:30 to 11:30 with 12 Tanks to a
     // peak of 8, stood off Eco's Tanks at home, and lost the game; such held pushes came in 12 of 13
     // drawn games against Eco and all 5 against Pressure.
+    // `gtrmin` (testing, default 0): `gtr` only for a push of at least this many Tanks. At 1.25 on
+    // Open Basin against Pressure AI (s82 p1) a 3-Tank push drove in at 6:30 on 640 remembered to a
+    // real 3,650 and lost a won game; The River lost three so.
     if !super::off("goin")
         && ours >= enemy_army(observation, memory) * GOIN_RATIO
-        && tanks.len() as f32 >= enemy_tanks as f32 * super::param("gtr", GOIN_RATIO)
+        && tanks.len() as f32
+            >= enemy_tanks as f32
+                * if tanks.len() as f32 >= super::param("gtrmin", 0.0) {
+                    super::param("gtr", GOIN_RATIO)
+                } else {
+                    GOIN_RATIO
+                }
     {
         let nearest = known_depots(observation, memory, enemy_main)
             .into_iter()
