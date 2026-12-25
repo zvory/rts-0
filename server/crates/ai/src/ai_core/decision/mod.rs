@@ -1170,8 +1170,16 @@ where
                 memory.home_outgunned = defense::tank_siege(observation, &local_defenders)
                     .is_some_and(|siege| !siege.matched());
                 if memory.home_outgunned {
+                    let big = is_jeff_v1_1(profile.id)
+                        && !jeff_v1_1::off("bigrecall")
+                        && jeff_v1_1::push::big_recall_due(
+                            observation,
+                            memory,
+                            facts.nearest_public_enemy_base.map(|base| (base.x, base.y)),
+                        );
+                    let max_tanks = if big { usize::MAX } else { frontal::SMALL_PUSH_TANKS };
                     if let Some(units) =
-                        frontal::recall_small_push_home(&mut actions, observation, memory)
+                        frontal::recall_push_home(&mut actions, observation, memory, max_tanks)
                     {
                         local_defense_assigned.extend(units.iter().copied());
                         intents.push(AiIntent::Move { units });

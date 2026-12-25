@@ -1477,6 +1477,31 @@ pub(in crate::ai_core::decision) fn value_lead(
     push_army(observation, &units, 0) / enemy_army(observation, memory).max(1.0)
 }
 
+/// `bigrecall`: the enemy remembered behind the launched push is worth at least `BIG_RECALL_SHARE`
+/// of the push, and the push stands more than `BIG_RECALL_KEEP_TILES` from the enemy main (killing
+/// the main ends the game).
+pub(in crate::ai_core::decision) fn big_recall_due(
+    observation: &AiObservation,
+    memory: &AiDecisionMemory,
+    enemy_main: Option<(f32, f32)>,
+) -> bool {
+    let units = push_units(memory);
+    let ours = push_army(observation, &units, 0);
+    if ours <= 0.0 || behind_push(observation, memory) < ours * super::param("brs", BIG_RECALL_SHARE) {
+        return false;
+    }
+    let tanks: Vec<u32> = memory.containment.active_tanks.iter().copied().collect();
+    let Some(center) = super::super::frontal::group_center(observation, &tanks) else {
+        return false;
+    };
+    let ts = observation.map.tile_size as f32;
+    enemy_main.is_none_or(|main| {
+        dist2(center.0, center.1, main.0, main.1) > squared(BIG_RECALL_KEEP_TILES * ts)
+    })
+}
+const BIG_RECALL_SHARE: f32 = 0.5;
+const BIG_RECALL_KEEP_TILES: f32 = 25.0;
+
 /// The most enemy Tanks remembered at once lately (`goin`, `southroute`).
 pub(in crate::ai_core::decision) fn peak_enemy_tanks(memory: &AiDecisionMemory) -> usize {
     memory.jeff_v1_1.push.peak_tanks.0

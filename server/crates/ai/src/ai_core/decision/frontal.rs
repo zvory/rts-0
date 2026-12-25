@@ -484,7 +484,7 @@ pub(super) fn sync_containment_recovery(
 
 /// End the current push: the next one assembles at the regroup point, one Tank larger.
 /// A launched push this small comes home when enemy Tanks shelling a base outnumber the home Tanks.
-const SMALL_PUSH_TANKS: usize = 4;
+pub(super) const SMALL_PUSH_TANKS: usize = 4;
 
 /// Bring a small launched push home to the home post (the HQ without one). It re-forms from there
 /// like a push that fell back, but a recall is not a failed push, so the next push is no larger.
@@ -494,11 +494,24 @@ pub(super) fn recall_small_push_home(
     observation: &AiObservation,
     memory: &mut AiDecisionMemory,
 ) -> Option<Vec<u32>> {
+    recall_push_home(actions, observation, memory, SMALL_PUSH_TANKS)
+}
+
+/// `bigrecall` (Jeff's AI V1.1, testing): a push of any size comes home the same way while
+/// `jeff_v1_1::push::big_recall_due` holds. On the 3 Player Map against Eco AI (s80 p2) a 12-15
+/// Tank push stood at the enemy's side from 8:30 while 10-13 Eco Tanks walked past it and took the
+/// third, the Factory and the main (9:40-10:53), the enemy behind it worth as much as the push.
+pub(super) fn recall_push_home(
+    actions: &mut AiActionContext<'_>,
+    observation: &AiObservation,
+    memory: &mut AiDecisionMemory,
+    max_tanks: usize,
+) -> Option<Vec<u32>> {
     let push = &memory.containment;
     if !push.wave_launched
         || push.recovery_active
         || push.active_tanks.is_empty()
-        || push.active_tanks.len() > SMALL_PUSH_TANKS
+        || push.active_tanks.len() > max_tanks
         || memory.enemy_main_destroyed
     {
         return None;
