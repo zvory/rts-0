@@ -117,9 +117,14 @@ pub(in crate::ai_core::decision) fn try_build_live<F>(
 where
     F: FnMut(EntityKind, u32, u32) -> bool,
 {
+    // `tankexit` (testing): never box a Factory in (`jeff_v1_1::tank_exit`).
+    let tank_exit = map_analysis.filter(|_| !jeff_v1_1::off("tankexit"));
     let mut safe = |building: EntityKind, tile_x: u32, tile_y: u32| {
         placeable(building, tile_x, tile_y)
             && clear_of_tanks(observation, micro, building, tile_x, tile_y)
+            && tank_exit.is_none_or(|analysis| {
+                jeff_v1_1::tank_exit::keeps_exit(observation, analysis, building, tile_x, tile_y)
+            })
     };
     let crossroads = defense::crossroads_wall_aware_approach_direction(observation).is_some();
     let first_barracks = kind == EntityKind::Barracks && facts.building_count(kind) == 0;

@@ -44,6 +44,7 @@ pub(super) mod squad_keep;
 pub(super) mod stations;
 pub(super) mod strike;
 pub(super) mod tank_pause;
+pub(super) mod tank_exit;
 pub(super) mod tank_raid;
 pub(super) mod third_base;
 pub(super) mod tree_fire;
