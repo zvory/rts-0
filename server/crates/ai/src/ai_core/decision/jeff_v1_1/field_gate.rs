@@ -193,18 +193,14 @@ pub(in crate::ai_core::decision) fn base_due(
                 observation.map.tile_size,
             )
         });
-        let left = |at: (f32, f32)| super::roll::patches_left(observation, at);
-        let note = format!(
-            "R{:.1}{}/{}",
-            left(main),
-            u8::from(super::roll::rolled(observation, memory, main)),
-            natural.map_or("-".to_string(), |at| format!(
-                "{:.1}{}",
-                left(at),
-                u8::from(super::roll::rolled(observation, memory, at))
-            )),
-        );
-        memory.jeff_v1_1.field_gate.note.push_str(&note);
+        // Only once a base has rolled: trace text alone shifts the bench's games (2026-12-25), so an
+        // always-on token would set every game apart from the baseline from the first tick.
+        let main_rolled = super::roll::rolled(observation, memory, main);
+        let natural_rolled = natural.is_some_and(|at| super::roll::rolled(observation, memory, at));
+        if main_rolled || natural_rolled {
+            let note = format!("R{}{}", u8::from(main_rolled), u8::from(natural_rolled));
+            memory.jeff_v1_1.field_gate.note.push_str(&note);
+        }
     }
     due
 }
