@@ -19,7 +19,6 @@ const shapes = new Map([
 ]);
 const infantry = footprint(5.6, 4.2, 4.8);
 const CELL = 96;
-const ROW = 65536;
 
 // The frame owns the grid. Link each blocker into a single bucket and
 // expand light bounds by the largest projected radius to avoid duplicates.
@@ -56,11 +55,33 @@ export function buildBlockers(r, scene) {
       points[offset + i + 1] = py;
       radius2 = Math.max(radius2, px * px + py * py);
     }
-    const key = Math.floor(y / CELL) * ROW + Math.floor(x / CELL);
+    const row = Math.floor(y / CELL), col = Math.floor(x / CELL);
+    const key = `${row},${col}`;
     const radius = Math.sqrt(radius2);
     padding = Math.max(padding, radius);
-    grid.set(key, { x, y, radius, offset, hull, id: b.id, height: b.height ?? (hull ? 23 : 16), next: grid.get(key) });
+    grid.set(key, { row, col, x, y, radius, offset, hull, id: b.id, height: b.height ?? (hull ? 23 : 16), next: grid.get(key) });
     offset += 12;
+  }
+
+  let occupiedCells;
+  function* cellsInBounds(left, right, top, bottom) {
+    // A silhouette near the perspective horizon can make padding enormous.
+    // Keep scans proportional to occupied cells and preserve row-major order
+    // when the shadow buffer fills partway through a query.
+    const columns = right - left + 1, rows = bottom - top + 1;
+    if (!(columns * rows <= grid.size)) {
+      occupiedCells ??= [...grid.values()].sort((a, b) => a.row - b.row || a.col - b.col);
+      for (const cell of occupiedCells) {
+        if (cell.row >= top && cell.row <= bottom && cell.col >= left && cell.col <= right) yield cell;
+      }
+      return;
+    }
+    for (let row = 0; row < rows; row++) {
+      for (let col = 0; col < columns; col++) {
+        const cell = grid.get(`${top + row},${left + col}`);
+        if (cell) yield cell;
+      }
+    }
   }
 
   return function shadows(x, y, range, ownerId, ux, uy, spread, height, write) {
@@ -74,57 +95,56 @@ export function buildBlockers(r, scene) {
     const right = Math.floor((Math.max(x, farX) + mx) / CELL);
     const top = Math.floor((Math.min(y, farY) - my) / CELL);
     const bottom = Math.floor((Math.max(y, farY) + my) / CELL);
-    for (let row = top; row <= bottom; row++)
-      for (let col = left; col <= right; col++) {
-        for (let b = grid.get(row * ROW + col); b; b = b.next) {
-          if (b.id === ownerId) continue;
-          const rx = b.x - x,
-            ry = b.y - y;
-          if (beam) {
-            const ahead = rx * ux + ry * uy;
-            if (
-              ahead <= 0 ||
-              ahead > range + b.radius ||
-              Math.abs(rx * uy - ry * ux) > 10 + ahead * (spread + 0.12) + 1.15 * b.radius
-            )
-              continue;
-          }
-          const d = Math.sqrt(rx * rx + ry * ry);
-          if (d < 1 || d > range + b.radius) continue;
-          const dx = rx / d,
-            dy = ry / d;
-          let low = 0,
-            high = 0,
-            depth = 0;
-          for (let i = b.offset; i < b.offset + 12; i += 2) {
-            const px = points[i],
-              py = points[i + 1];
-            const along = px * dx + py * dy,
-              side = px * dy - py * dx;
-            depth = Math.max(depth, Math.abs(along));
-            const a = side / Math.max(1, d + along),
-              z = -side / Math.max(1, d - along);
-            low = Math.min(low, a, z);
-            high = Math.max(high, a, z);
-          }
-          if (!beam && d - depth < 1) continue;
-          const start = Math.max(2, d + depth * (beam ? (b.hull ? -0.36 : 0.12) : -0.3));
-          const end = !beam && height > b.height ? Math.min(range, (d * height) / (height - b.height)) : range;
-          if (end <= start) continue;
+    for (const cell of cellsInBounds(left, right, top, bottom)) {
+      for (let b = cell; b; b = b.next) {
+        if (b.id === ownerId) continue;
+        const rx = b.x - x,
+          ry = b.y - y;
+        if (beam) {
+          const ahead = rx * ux + ry * uy;
           if (
-            write(
-              dx,
-              dy,
-              start,
-              end,
-              low,
-              high,
-              beam ? 0.058 + Math.min(0.12, 5 / start) : 0.12,
-              beam ? (b.hull ? 0.95 : 0.87) : 0.89,
-            ) === false
+            ahead <= 0 ||
+            ahead > range + b.radius ||
+            Math.abs(rx * uy - ry * ux) > 10 + ahead * (spread + 0.12) + 1.15 * b.radius
           )
-            return;
+            continue;
         }
+        const d = Math.sqrt(rx * rx + ry * ry);
+        if (d < 1 || d > range + b.radius) continue;
+        const dx = rx / d,
+          dy = ry / d;
+        let low = 0,
+          high = 0,
+          depth = 0;
+        for (let i = b.offset; i < b.offset + 12; i += 2) {
+          const px = points[i],
+            py = points[i + 1];
+          const along = px * dx + py * dy,
+            side = px * dy - py * dx;
+          depth = Math.max(depth, Math.abs(along));
+          const a = side / Math.max(1, d + along),
+            z = -side / Math.max(1, d - along);
+          low = Math.min(low, a, z);
+          high = Math.max(high, a, z);
+        }
+        if (!beam && d - depth < 1) continue;
+        const start = Math.max(2, d + depth * (beam ? (b.hull ? -0.36 : 0.12) : -0.3));
+        const end = !beam && height > b.height ? Math.min(range, (d * height) / (height - b.height)) : range;
+        if (end <= start) continue;
+        if (
+          write(
+            dx,
+            dy,
+            start,
+            end,
+            low,
+            high,
+            beam ? 0.058 + Math.min(0.12, 5 / start) : 0.12,
+            beam ? (b.hull ? 0.95 : 0.87) : 0.89,
+          ) === false
+        )
+          return;
       }
+    }
   };
 }

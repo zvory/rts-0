@@ -87,6 +87,20 @@ scene.lamps[0] = { ...yardLamp, x: -40, facing: 0 };
 assert.deepEqual(lights().map(([type]) => type), [0], "an offscreen fixture can still light a visible approach");
 
 renderer._mapTiltDegrees = 45;
+scene.lamps[0] = { ...yardLamp, x: 245, y: 100, facing: 0 };
+const [, x, y, range, , ux, uy, spread, , owner, height] = lights()[0];
+function floodlightShadows() {
+  const hits = [];
+  buildBlockers(renderer, scene)(x, y, range, owner, ux, uy, spread, height, (...hit) => hits.push(hit));
+  return hits;
+}
+scene.bodies.set(soldier.id, { ...soldier, x: 290 });
+const tiltedShadows = floodlightShadows();
+assert.equal(tiltedShadows.length, 1);
+const horizon = (600 + 1800 / Math.sin(Math.PI / 4) * (1 - 1e-6)) / 2;
+scene.bodies.set(8, { ...soldier, id: 8, x: 400, y: horizon + 4.8 });
+assert.deepEqual(floodlightShadows(), tiltedShadows, "a near-horizon blocker cannot stall a visible beam's shadow search");
+scene.bodies.clear();
 scene.lamps[0] = { ...yardLamp, y: 1426 };
 assert.deepEqual(lights(), [], "a long offscreen beam near the horizon skips emission and blocker search");
 scene.lamps[0] = { ...yardLamp, y: 1500 };
@@ -126,9 +140,11 @@ try {
   const active = owner._night;
   active.gpu = { destroy() { freed++; } };
   active.bodies.set(7, soldier);
+  active.lamps.push(yardLamp);
   active.flashes.push([1, 1]);
   active.beginFrame();
   assert.equal(active.bodies.size, 0);
+  assert.equal(active.lamps.length, 0);
   assert.equal(active.flashes.length, 0);
   owner._map = map;
   installNight(owner);
