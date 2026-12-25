@@ -68,10 +68,10 @@ function trenchHelmetAlignmentY(strip, frame) {
 // Helmet heights in projected world pixels at the nominal model scale.
 export function infantryModelHelmetHeight(gunner, entrenched, deployment, yaw) {
   if (entrenched) return gunner ? 20 : 12;
-  if (!gunner) return 33;
+  if (!gunner) return 27;
   // The deployed gunner leans forward. Allow for that lean as he turns
   // using his heading, independent of the recoil and leg animations.
-  const deployedHeight = 28 + 12 * Math.cos(yaw + 0.18);
+  const deployedHeight = 31 + 12 * Math.cos(yaw + 0.18);
   const t = Math.max(0, Math.min(1, deployment));
   return 37 + (deployedHeight - 37) * t * t * (3 - 2 * t);
 }
