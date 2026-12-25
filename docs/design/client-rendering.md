@@ -1092,7 +1092,7 @@ perspective/height alignment remain prototype limitations.
 Default grass uses the current world scale to ease blade contrast down as the camera
 pulls back. The full-resolution animated poses blend toward softer shading derived
 from the same 512 × 512 ground tile. The blend follows a smooth curve in log zoom
-from zero at 1.65× to 65% at 0.42×. The grass material owns and releases the extra
+from zero at 1.65× to 77% at 0.42×. The grass material owns and releases the extra
 ground texture alongside its wind and pose textures.
 
 Roads render above grass and sand and below shoreline and cliff art. A world-space asphalt
