@@ -28,12 +28,13 @@ function transmission(blocker, x, y) {
   return 1 - opacity * cover * smoothstep(0, 14, depth - start) * smoothstep(0, 16, end - depth);
 }
 
-export function lightModels(renderer, scene) {
+export function lightModels(renderer, scene, shadows) {
   const { width, height } = renderer.app.renderer.screen;
+  const { modelHeadlights } = scene;
   const blockers = [], receivers = [];
   emitHeadlights(renderer, scene, width / 2, height / 2, (_kind, x, y, range, power, ux, uy, spread, halfWidth, id, sourceHeight, lamp) => {
     blockers.length = receivers.length = 0;
-    scene.blockers(x, y, range, id, ux, uy, spread, sourceHeight,
+    shadows(x, y, range, id, ux, uy, spread, sourceHeight,
       (...blocker) => { blockers.push(blocker); },
       receiver => { receivers.push(receiver); });
 
@@ -45,7 +46,7 @@ export function lightModels(renderer, scene) {
       const side = (dx * uy - dy * ux) / (halfWidth + spread * depth);
       const across = Math.max(0, 1 - side * side);
       let energy = power * across ** 3 * (1 - t * t) ** 2 * smoothstep(0, halfWidth, depth) / (1 + 0.65 * t);
-      const threshold = Math.max(0.015, body.headlight?.[3] ?? 0);
+      const threshold = modelHeadlights.get(body.receiver)?.[3] ?? 0.015;
       if (energy <= threshold) continue;
       for (const blocker of blockers) {
         if (blocker[8] !== body.id) energy *= transmission(blocker, dx, dy);
@@ -55,7 +56,7 @@ export function lightModels(renderer, scene) {
       const lx = lamp.x - body.x, lz = lamp.y - body.y;
       const length = Math.hypot(lx, lz) || 1;
       // Keep the strongest visible beam and aim the fill almost horizontally.
-      body.headlight = [lx / length, 0.1, lz / length, energy];
+      modelHeadlights.set(body.receiver, [lx / length, 0.1, lz / length, energy]);
     }
   });
 }

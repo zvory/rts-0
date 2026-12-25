@@ -857,7 +857,7 @@ export class Renderer {
       this._drawSafely("smokes", () => this._drawSmokes(feedbackView));
       this._smokeGfx.finish?.();
     });
-    this._night?.prepare();
+    if (this._night) this._drawSafely("nightPrepare", () => this._night.prepare());
     time("renderer.directModels", () => this._directModels?.prepare());
     time("renderer.fogDraw", () => this._drawSafely("fog", () => this._drawFog(fog)));
     time("renderer.feedbackOverlays", () => {

@@ -164,10 +164,11 @@ export class DirectGpu {
   prepareHeadlights(group, page) {
     const { headlightMap, headlightPage, modelNight } = this.uniforms;
     headlightPage.value[0] = 0;
-    if (!modelNight.value || !page || !this.owner._night?.lamps.length) return;
+    const night = this.owner._night;
+    if (!modelNight.value || !page || !night?.blockers || !night.modelHeadlights.size) return;
     let texture = headlightMap.value;
     for (let i = 0; i < group.targets.length; i++) {
-      const light = group.targets[i].nightBody?.headlight;
+      const light = night.modelHeadlights.get(group.targets[i]);
       if (!light) continue;
       if (!texture) {
         const T = group.T;

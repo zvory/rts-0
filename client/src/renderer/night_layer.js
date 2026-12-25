@@ -18,17 +18,22 @@ export function installNight(renderer) {
     rockets: [],
     smokes: [],
     bodies: new Map(),
+    modelHeadlights: new Map(),
+    blockers: null,
     gpu: null,
     now: 0,
     disabled: false,
     beginFrame() {
       this.lamps.length = this.flashes.length = this.rockets.length = this.smokes.length = 0;
       this.bodies.clear();
+      this.modelHeadlights.clear();
+      this.blockers = null;
     },
     prepare() {
       if (this.disabled) return;
-      this.blockers = buildBlockers(renderer, this);
-      if (this.lamps.length) lightModels(renderer, this);
+      const blockers = buildBlockers(renderer, this);
+      if (this.lamps.length) lightModels(renderer, this, blockers);
+      this.blockers = blockers;
     },
     destroy() {
       node.parent?.removeChild(node);
@@ -46,7 +51,7 @@ function draw(renderer, scene) {
   const { gl, renderTarget: system } = pixi;
   const { renderTarget, renderSurface, viewport } = system;
   // Never composite into offscreen passes such as unit masks or minimap textures.
-  if (scene.disabled || !renderTarget.isRoot || gl.isContextLost()) return;
+  if (!scene.blockers || scene.disabled || !renderTarget.isRoot || gl.isContextLost()) return;
   const { width, height, x = 0, y = 0 } = viewport;
   try {
     scene.gpu ??= makeNight(gl);
