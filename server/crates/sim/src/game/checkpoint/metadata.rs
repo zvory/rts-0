@@ -5,8 +5,8 @@ use super::super::replay::CommandLogEntry;
 use super::super::state::{GameState, TrackedRng};
 use super::super::MapMetadata;
 use super::{
-    CheckpointPayloadError, MAX_RNG_DRAWS_CONSUMED, PROTOCOL_VERSION, RNG_ALGORITHM, RULES_VERSION,
-    SIM_SCHEMA_VERSION,
+    CheckpointPayloadError, LEGACY_INFANTRY_RULES_VERSION, MAX_RNG_DRAWS_CONSUMED,
+    PROTOCOL_VERSION, RNG_ALGORITHM, RULES_VERSION, SIM_SCHEMA_VERSION,
 };
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
@@ -38,13 +38,17 @@ impl CheckpointCompatibilityV1 {
         Self::new("debug", option_env!("GIT_SHA").unwrap_or("unknown"))
     }
 
+    pub(super) fn uses_legacy_infantry_clearance(&self) -> bool {
+        self.rules_version == LEGACY_INFANTRY_RULES_VERSION
+    }
+
     pub(super) fn validate(&self) -> Result<(), CheckpointPayloadError> {
         if self.sim_schema_version != SIM_SCHEMA_VERSION {
             return Err(CheckpointPayloadError::InvalidValue {
                 field: "compatibility.simSchemaVersion",
             });
         }
-        if self.rules_version != RULES_VERSION {
+        if self.rules_version != RULES_VERSION && !self.uses_legacy_infantry_clearance() {
             return Err(CheckpointPayloadError::InvalidValue {
                 field: "compatibility.rulesVersion",
             });
