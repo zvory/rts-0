@@ -49,11 +49,12 @@ export function createIndustrialModel(T, roofColor, { works = false, surfaces } 
     return g;
   }
   const rotors = [];
-  function fan(x, y, z, r) {
+  function fan(x, y, z, r, interior) {
     const rotor = group();
     rotor.position.set(x, y, z);
     rotors.push(rotor);
     post(x, z, y - 0.1, 0.08, r, "door");
+    if (interior) post(x, z, y - 0.019, 0.012, r * 0.86, interior.softGlass, interior.group);
     for (let i = 0; i < 5; i++) {
       const angle = (i * 2 * pi) / 5;
       box(

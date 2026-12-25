@@ -472,10 +472,13 @@ Only visible bodies and permitted combat effects contribute to the light field.
 Headlights follow vehicle hulls. The Scout Car and Command Car share a beam
 profile. The Rocket Truck uses the same spread with a shorter, dimmer beam.
 
-Completed, visible Kriegsia Resource Depots, Barracks, Training Centres,
-Engineering Complexes, Vehicle Works and Gun Works cast fixed floodlight
-patterns around their footprints. Remembered buildings and vision-only intel
-do not emit light.
+Completed, visible Kriegsia Resource Depots (including the Observation Post
+upgrade), Training Centres, Barracks, Engineering Complexes, Vehicle Works
+and Gun Works show warm interior light through windows, roof glass, vents
+and open bays. Short translucent shafts start at the lit windows and bays,
+and nearby terrain receives soft spill from those openings.
+The shared model pose resets the lighting for daylight and for remembered
+or intel-only buildings.
 
 The worker groups projected silhouettes in a
 spatial grid and tests nearby blockers for each light. These approximate
@@ -490,7 +493,7 @@ The worker accumulates light with instanced WebGL draws and shades the world
 on the GPU. The night composite runs before the depth-sorted units layer.
 Models on that layer use a cool ambient tint and their own fill. Visible 3D unit
 models in the atlas also receive a small directional highlight from their strongest
-headlight or floodlight beam after occlusion. The model shader applies it to surfaces facing
+headlight beam after occlusion. The model shader applies it to surfaces facing
 the light, using the same smoke and body blockers as the terrain lights.
 Smoke and forest outlines also draw after the composite. Avoid reading the framebuffer into JavaScript during normal play.
 Keep fog, health bars, placement feedback, editor tools, HUD and the minimap

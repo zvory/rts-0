@@ -1,3 +1,4 @@
+import { poseBuildingInterior } from "./building_interior.js";
 import { buildingFinishes } from "./building_finishes.js";
 import { barracksPaint, depotPaint, trainingPaint, industrialPaint, worksPaint } from "./building_palettes.js";
 import { VEHICLE_HULLS } from "../config.js";
@@ -124,7 +125,7 @@ export function createKjExperiment() {
       buildingMaps.delete(map);
       gpu.initTexture(map);
     },
-    renderBuilding(renderer, entity, color, time) {
+    renderBuilding(renderer, entity, color, time, interiorLit = false) {
       const cultivator = cultivatorBuilding(entity)?.key;
       const constructing = !cultivator && isConstructionScaffold(entity);
       const modelKind = cultivator ?? (constructing ? "construction:" + entity.kind
@@ -154,8 +155,9 @@ export function createKjExperiment() {
         stage.position.y = stage.rotation.y = 0;
         stage.scale.setScalar(1);
       }
-      model.update(time, hexToInt(color), entity);
+      model.update(time, hexToInt(color), entity, interiorLit);
       model.assemble?.(entity.buildProgress);
+      poseBuildingInterior(renderer._night, instance, entity, interiorLit);
       const fits = lighting.sync(renderer._map?.sun, renderer._map?.darkness ?? renderer._map?.night);
       sun.castShadow = groups.selfShadow =
         renderer._castShadowsEnabled && fits;
