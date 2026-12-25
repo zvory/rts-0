@@ -1231,9 +1231,14 @@ pub(in crate::ai_core::decision) fn objective(
         .peak_tanks
         .0
         .max(memory.recent_enemy_tanks());
+    // `gtr` (testing, `JEFF_V11_LINE`, default `GOIN_RATIO`): the Tank lead it needs over the most
+    // enemy Tanks remembered at once in the last 3 minutes. Against Eco AI on Wald des Todes (s83 p2)
+    // the push outweighed every enemy remembered 2.5-23 times from 9:30 to 11:30 with 12 Tanks to a
+    // peak of 8, stood off Eco's Tanks at home, and lost the game; such held pushes came in 12 of 13
+    // drawn games against Eco and all 5 against Pressure.
     if !super::off("goin")
         && ours >= enemy_army(observation, memory) * GOIN_RATIO
-        && tanks.len() as f32 >= enemy_tanks as f32 * GOIN_RATIO
+        && tanks.len() as f32 >= enemy_tanks as f32 * super::param("gtr", GOIN_RATIO)
     {
         let nearest = known_depots(observation, memory, enemy_main)
             .into_iter()
