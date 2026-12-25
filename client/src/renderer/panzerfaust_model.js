@@ -131,6 +131,7 @@ export function addLoadedOutline(T, head) {
     color: 0xfff6d6, side: T.BackSide, transparent: true, opacity: 0.74,
     depthWrite: false, toneMapped: false,
   });
+  material.userData.loadedOutline = true;
   const outline = new T.Mesh(geometry, material);
   outline.rotation.z = -Math.PI / 2;
   head.add(outline);

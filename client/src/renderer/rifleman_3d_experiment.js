@@ -260,7 +260,7 @@ function configureInfantryMaterials(resources, soilY, gunner = false) {
       ? (teamPaint ? "(modelNight ? 0.44 : 0.3325)" : "(modelNight ? 0.93 : 0.85)")
       : teamPaint && !applyCloth ? "(modelNight ? 0.78 : 0.665)" : "1.0";
     material.customProgramCacheKey = function () {
-      return (applyCloth ? "camo" : gain) + (this.userData.entrenched ? "-trench" : "");
+      return (this.userData.loadedOutline ? "loadedOutline" : applyCloth ? "camo" : gain) + (this.userData.entrenched ? "-trench" : "");
     };
     material.onBeforeCompile = function (shader) {
       applyCloth?.(shader);
@@ -269,6 +269,17 @@ function configureInfantryMaterials(resources, soilY, gunner = false) {
         `#include <project_vertex>
           heightAboveSoil = (instanceMatrix * vec4(transformed, 1.0)).y - ${soilY};`,
       );
+      // The unlit rim already specifies its final display color. Keep the soil
+      // cut, but skip lighting and the direct renderer's contrast adjustment.
+      if (material.userData.loadedOutline) {
+        const ivory = material.color.clone().convertLinearToSRGB().toArray();
+        shader.fragmentShader = "varying float heightAboveSoil;\n" + shader.fragmentShader.replace(
+          "#include <dithering_fragment>",
+          `${this.userData.entrenched ? "if (heightAboveSoil < 0.0) discard;" : ""}
+           gl_FragColor.rgb = vec3(${ivory.join(",")});`,
+        );
+        return;
+      }
       // Match the directional sprite's display brightness after ACES, including highlights.
       shader.fragmentShader = "varying float heightAboveSoil; \n" + shader.fragmentShader.replace(
         "#include <colorspace_fragment>",
