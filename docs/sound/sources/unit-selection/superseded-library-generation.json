@@ -1,0 +1,197 @@
+{
+  "docs/sound/sources/unit-selection/masters/worker-1.wav": {
+    "sources": [
+      "docs/sound/sources/unit-selection/raw/library/worker.mp3"
+    ],
+    "sha256": "8e364a839934746f6849ff1a70fce98aebff2721ed7e0090018c48cf3d530a28",
+    "invocation": "python3 -B docs/sound/sources/unit-selection/rebuild.py",
+    "processing": "slice_library.py",
+    "script_sha256": "465ea3d95b3c6de77641266dc211a9d2567b65a31ac78ccf5003f341ea34b6d5",
+    "start_sample": 9261,
+    "end_sample": 43218,
+    "spoken": "\u00a1S\u00ed, se\u00f1or!",
+    "generation": {
+      "provider": "ElevenLabs",
+      "method": "POST",
+      "endpoint": "https://api.elevenlabs.io/v1/text-to-speech/dlGxemPxFMTY7iXagmOj?output_format=mp3_44100_128",
+      "parameters": {
+        "text": "[nervous and eager to please] \u00a1S\u00ed, se\u00f1or!\n\n\u00a1Perd\u00f3n, se\u00f1or!\n\n\u00a1Sigo trabajando!",
+        "model_id": "eleven_v4",
+        "language_code": "es"
+      },
+      "spoken_lines": [
+        "\u00a1S\u00ed, se\u00f1or!",
+        "\u00a1Perd\u00f3n, se\u00f1or!",
+        "\u00a1Sigo trabajando!"
+      ],
+      "voice": {
+        "name": "Fernando Mart\u00ednez - Rapid, Persuasive",
+        "language": "es",
+        "accent": "latin american",
+        "category": "high_quality",
+        "voice_id": "dlGxemPxFMTY7iXagmOj",
+        "public_owner_id": "615d2b8bda021af8e423fe2ac2467be802ba8efda45b0afe6d49c32e299ee9c3",
+        "usage_character_count_1y": 9437643820,
+        "cloned_by_count": 626050,
+        "add_blocked_reason": null,
+        "is_added_by_user": false,
+        "rank_in_filtered_results": 1,
+        "source": "ElevenLabs Voice Library"
+      },
+      "invocation": [
+        "npx",
+        "-y",
+        "@elevenlabs/cli@1.21.0",
+        "text-to-speech",
+        "convert",
+        "--voice-id",
+        "dlGxemPxFMTY7iXagmOj",
+        "--output-format",
+        "mp3_44100_128",
+        "--json",
+        "-",
+        "--format",
+        "http",
+        "--no-retry"
+      ],
+      "generator_sha256": "96ee45a2781550b9edd1466ae16a5d14683a6cef9143d8d4af6894cba40f3edc",
+      "utc": "2026-12-25T14:56:31.957685+00:00",
+      "defaults": "Seed and voice settings omitted; provider defaults. Duration set by provider.",
+      "raw": "worker.mp3",
+      "sha256": "dc7a6c5c2a62e84d5477cd5b792d2cc6593b4fa77f9a75638496cb03f7fd5c40",
+      "request_id": "Qrrk3Zbjil5OaMX4872P",
+      "history_id": "473MDS6Tl5CXMF9alTdu",
+      "processing": null
+    }
+  },
+  "docs/sound/sources/unit-selection/masters/worker-2.wav": {
+    "sources": [
+      "docs/sound/sources/unit-selection/raw/library/worker.mp3"
+    ],
+    "sha256": "e2df8492c74f82383de92a43d441f20166291081b7e7233a39fe835ca4b98098",
+    "invocation": "python3 -B docs/sound/sources/unit-selection/rebuild.py",
+    "processing": "slice_library.py",
+    "script_sha256": "465ea3d95b3c6de77641266dc211a9d2567b65a31ac78ccf5003f341ea34b6d5",
+    "start_sample": 56889,
+    "end_sample": 89964,
+    "spoken": "\u00a1Perd\u00f3n, se\u00f1or!",
+    "generation": {
+      "provider": "ElevenLabs",
+      "method": "POST",
+      "endpoint": "https://api.elevenlabs.io/v1/text-to-speech/dlGxemPxFMTY7iXagmOj?output_format=mp3_44100_128",
+      "parameters": {
+        "text": "[nervous and eager to please] \u00a1S\u00ed, se\u00f1or!\n\n\u00a1Perd\u00f3n, se\u00f1or!\n\n\u00a1Sigo trabajando!",
+        "model_id": "eleven_v4",
+        "language_code": "es"
+      },
+      "spoken_lines": [
+        "\u00a1S\u00ed, se\u00f1or!",
+        "\u00a1Perd\u00f3n, se\u00f1or!",
+        "\u00a1Sigo trabajando!"
+      ],
+      "voice": {
+        "name": "Fernando Mart\u00ednez - Rapid, Persuasive",
+        "language": "es",
+        "accent": "latin american",
+        "category": "high_quality",
+        "voice_id": "dlGxemPxFMTY7iXagmOj",
+        "public_owner_id": "615d2b8bda021af8e423fe2ac2467be802ba8efda45b0afe6d49c32e299ee9c3",
+        "usage_character_count_1y": 9437643820,
+        "cloned_by_count": 626050,
+        "add_blocked_reason": null,
+        "is_added_by_user": false,
+        "rank_in_filtered_results": 1,
+        "source": "ElevenLabs Voice Library"
+      },
+      "invocation": [
+        "npx",
+        "-y",
+        "@elevenlabs/cli@1.21.0",
+        "text-to-speech",
+        "convert",
+        "--voice-id",
+        "dlGxemPxFMTY7iXagmOj",
+        "--output-format",
+        "mp3_44100_128",
+        "--json",
+        "-",
+        "--format",
+        "http",
+        "--no-retry"
+      ],
+      "generator_sha256": "96ee45a2781550b9edd1466ae16a5d14683a6cef9143d8d4af6894cba40f3edc",
+      "utc": "2026-12-25T14:56:31.957685+00:00",
+      "defaults": "Seed and voice settings omitted; provider defaults. Duration set by provider.",
+      "raw": "worker.mp3",
+      "sha256": "dc7a6c5c2a62e84d5477cd5b792d2cc6593b4fa77f9a75638496cb03f7fd5c40",
+      "request_id": "Qrrk3Zbjil5OaMX4872P",
+      "history_id": "473MDS6Tl5CXMF9alTdu",
+      "processing": null
+    }
+  },
+  "docs/sound/sources/unit-selection/masters/worker-3.wav": {
+    "sources": [
+      "docs/sound/sources/unit-selection/raw/library/worker.mp3"
+    ],
+    "sha256": "7ecdf613de0ef5e3759ff81c5b5c919395a8ac8e3c20823e8194624650c4216b",
+    "invocation": "python3 -B docs/sound/sources/unit-selection/rebuild.py",
+    "processing": "slice_library.py",
+    "script_sha256": "465ea3d95b3c6de77641266dc211a9d2567b65a31ac78ccf5003f341ea34b6d5",
+    "start_sample": 105399,
+    "end_sample": 144648,
+    "spoken": "\u00a1Sigo trabajando!",
+    "generation": {
+      "provider": "ElevenLabs",
+      "method": "POST",
+      "endpoint": "https://api.elevenlabs.io/v1/text-to-speech/dlGxemPxFMTY7iXagmOj?output_format=mp3_44100_128",
+      "parameters": {
+        "text": "[nervous and eager to please] \u00a1S\u00ed, se\u00f1or!\n\n\u00a1Perd\u00f3n, se\u00f1or!\n\n\u00a1Sigo trabajando!",
+        "model_id": "eleven_v4",
+        "language_code": "es"
+      },
+      "spoken_lines": [
+        "\u00a1S\u00ed, se\u00f1or!",
+        "\u00a1Perd\u00f3n, se\u00f1or!",
+        "\u00a1Sigo trabajando!"
+      ],
+      "voice": {
+        "name": "Fernando Mart\u00ednez - Rapid, Persuasive",
+        "language": "es",
+        "accent": "latin american",
+        "category": "high_quality",
+        "voice_id": "dlGxemPxFMTY7iXagmOj",
+        "public_owner_id": "615d2b8bda021af8e423fe2ac2467be802ba8efda45b0afe6d49c32e299ee9c3",
+        "usage_character_count_1y": 9437643820,
+        "cloned_by_count": 626050,
+        "add_blocked_reason": null,
+        "is_added_by_user": false,
+        "rank_in_filtered_results": 1,
+        "source": "ElevenLabs Voice Library"
+      },
+      "invocation": [
+        "npx",
+        "-y",
+        "@elevenlabs/cli@1.21.0",
+        "text-to-speech",
+        "convert",
+        "--voice-id",
+        "dlGxemPxFMTY7iXagmOj",
+        "--output-format",
+        "mp3_44100_128",
+        "--json",
+        "-",
+        "--format",
+        "http",
+        "--no-retry"
+      ],
+      "generator_sha256": "96ee45a2781550b9edd1466ae16a5d14683a6cef9143d8d4af6894cba40f3edc",
+      "utc": "2026-12-25T14:56:31.957685+00:00",
+      "defaults": "Seed and voice settings omitted; provider defaults. Duration set by provider.",
+      "raw": "worker.mp3",
+      "sha256": "dc7a6c5c2a62e84d5477cd5b792d2cc6593b4fa77f9a75638496cb03f7fd5c40",
+      "request_id": "Qrrk3Zbjil5OaMX4872P",
+      "history_id": "473MDS6Tl5CXMF9alTdu",
+      "processing": null
+    }
+  }
+}

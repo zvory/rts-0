@@ -51,7 +51,7 @@ def rebuild_legacy(records, work):
 
 def rebuild_library_take(master, record, work):
     verify(HERE / "slice_library.py", record["script_sha256"])
-    source = HERE / "raw" / "library" / (Path(master).stem.rsplit("-", 1)[0] + ".mp3")
+    source = HERE / "raw" / "library" / Path(record["generation"]["raw"]).name
     source_for(master, record, source)
     slice_take(source, work / Path(master).name, record["start_sample"], record["end_sample"])
 
@@ -59,6 +59,7 @@ def rebuild_library_take(master, record, work):
 def main():
     records = json.loads((HERE / "generation.json").read_text())
     superseded = json.loads((HERE / "superseded-generation.json").read_text())
+    superseded_library = json.loads((HERE / "superseded-library-generation.json").read_text())
     legacy = {
         master: record for master, record in records.items()
         if record["processing"] != "slice_library.py"
@@ -67,13 +68,16 @@ def main():
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp)
         rebuild_legacy({**legacy, **superseded}, work)
+        for master, record in superseded_library.items():
+            rebuild_library_take(master, record, work)
+            verify(work / Path(master).name, record["sha256"])
         for master, record in records.items():
             if record["processing"] == "slice_library.py":
                 rebuild_library_take(master, record, work)
             verify(ROOT / master, record["sha256"])
             verify(work / Path(master).name, record["sha256"])
 
-    print(f"Verified {len(records)} selection masters and {len(superseded)} superseded takes.")
+    print(f"Verified {len(records)} selection masters and {len(superseded) + len(superseded_library)} superseded takes.")
 
 
 if __name__ == "__main__":
