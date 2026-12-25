@@ -8,6 +8,7 @@ import { frameStripFrameIndex, frameStripSpriteOffset, frameStripWorldScale } fr
 import { infantryGroundAnchor, infantryTrenchFrameTuning, isDirectionalInfantryStrip } from './rigs/infantry_ground_alignment.js';
 import { createDaoCorona } from "./dao_corona.js";
 import { MORTAR_VISUAL_SCALE } from "./mortar_geometry.js";
+import { modelScale } from "./lab_model_render.js";
 import { gfxNoFill, gfxEllipse, gfxPoly, gfxRect, gfxReset, gfxFill, gfxStroke, gfxStrokePaths } from "./native_graphics.js";
 import {
   carriedItemMask,
@@ -37,6 +38,7 @@ import {
   angleDelta,
   clamp01,
   dashedLine,
+  ellipseDashes,
   drawAntiTankGun,
   drawFacingWedge,
   drawInfantryBase,
@@ -69,6 +71,20 @@ const HP_PER_SEGMENT = 15;
 const HP_SEGMENTS_PER_MAJOR_DIVIDER = 7;
 const HP_MINOR_DIVIDER_WIDTH = 0.75;
 const HP_MAJOR_DIVIDER_WIDTH = 1.5;
+
+// Ground-plane radii, with an optional offset along the carriage's forward axis.
+// The gun footprints enclose the wheels and trails under the raised barrels.
+const CARRIAGE_RINGS = {
+  [KIND.MORTAR_TEAM]: [14, 10, -7],
+  [KIND.ANTI_TANK_GUN]: [18, 15, -8],
+  [KIND.ARTILLERY]: [24, 21, -12],
+};
+const VEHICLE_RINGS = {
+  [KIND.COMMAND_CAR]: [22, 13],
+  [KIND.SCOUT_CAR]: [24, 14],
+  [KIND.ROCKET_LAUNCHER]: [30, 15],
+  [KIND.SCOUT_PLANE]: [24, 21],
+};
 
 export function _ownerColors(state) {
   const out = new Map();
@@ -200,28 +216,16 @@ export function _drawSelectionAndHp(e, selection, state, ownerColor = null) {
 }
 
 function drawSelectionRing(renderer, entity, color) {
-  const { x, y, rx, ry, rotation, dotted } = selectionRing(renderer, entity);
+  const { x, y, rx, ry, rotation } = selectionRing(renderer, entity);
   const dashed = isUnit(entity.kind);
-  const key = `${rx}|${ry}|${color}|${dashed}|${dotted}`;
+  const key = `${rx}|${ry}|${color}|${dashed}`;
   const g = renderer._staticSlot("selectionRings", entity.id, key);
   g.position.set(x, y);
   g.rotation = rotation;
   if (!g.rtsStaticRedraw) return;
 
   if (dashed) {
-    const count = dotted ? 12 : Math.max(12, Math.round(Math.PI * (rx + ry) / 8));
-    const step = Math.PI * 2 / count;
-    const fraction = dotted ? 0.24 : 0.55;
-    const paths = [];
-    for (let i = 0; i < count; i += 1) {
-      const points = [];
-      for (let j = 0; j <= 2; j += 1) {
-        const angle = step * (i + fraction * (j / 2 - 0.5));
-        points.push([rx * Math.cos(angle), ry * Math.sin(angle)]);
-      }
-      paths.push(points);
-    }
-    gfxStrokePaths(g, paths, 1.1, color, 0.85);
+    gfxStrokePaths(g, ellipseDashes(rx, ry, 2.5, 3.5), 1.1, color, 0.85);
   } else {
     gfxStroke(g, 4, color, 0.16);
     gfxEllipse(g, 0, 0, rx, ry);
@@ -235,24 +239,28 @@ function selectionRing(renderer, entity) {
   const { kind, x, y } = entity;
   const facing = Number.isFinite(entity.facing) ? entity.facing : 0;
   const context = renderer._unitRenderContexts?.get(entity.id);
-  if (kind === KIND.MORTAR_TEAM) {
+  const carriage = CARRIAGE_RINGS[kind];
+  if (carriage) {
     const rotation = context?.carriageVisualFacing ?? facing;
-    const scale = context?.visualScale ?? MORTAR_VISUAL_SCALE;
-    // The center of the wheel and trail footprint lies aft of the bore origin.
-    const offset = -7 * scale;
-    return { x: x + Math.cos(rotation) * offset, y: y + Math.sin(rotation) * offset,
-      rx: 14 * scale, ry: 10 * scale, rotation, dotted: false };
+    const scale = modelScale[kind] * (context?.visualScale ?? (kind === KIND.MORTAR_TEAM ? MORTAR_VISUAL_SCALE : 1));
+    const [rx, ry, offset] = carriage;
+    return { x: x + Math.cos(rotation) * offset * scale, y: y + Math.sin(rotation) * offset * scale,
+      rx: rx * scale, ry: ry * scale, rotation };
   }
-  if (kind === KIND.WORKER || kind === KIND.RIFLEMAN || kind === KIND.BINOCULARS ||
-      kind === KIND.PANZERFAUST || kind === KIND.MACHINE_GUNNER || isDiscipleKind(kind)) {
-    const instance = renderedBoundedFrameStrip(renderer, entity);
-    const anchor = instance?.groundAnchor ?? infantryGroundAnchor(entity, context, instance?.strip);
-    const radius = Math.max(6, (entityBodyRadius(entity) || 9) * 0.68);
-    return { ...anchor, rx: radius, ry: radius * 0.8, rotation: 0, dotted: true };
+  const vehicle = VEHICLE_RINGS[kind];
+  if (vehicle) {
+    const [rx, ry] = vehicle;
+    return { x, y, rx, ry, rotation: facing };
+  }
+  if (isUnit(kind) && kind !== KIND.TANK) {
+    const instance = renderer._liveRigPools?.liveUnitRigs?.get(entity.id);
+    const anchor = instance?.groundAnchor
+      ?? (instance?.kjKind ? { x, y } : infantryGroundAnchor(entity, context, instance?.strip));
+    const radius = Math.max(6, entityBodyRadius(entity) * 0.68);
+    return { ...anchor, rx: radius, ry: radius * 0.8, rotation: 0 };
   }
   const ring = renderer._ringRadius(entity);
-  return { x, y: y + ring.cy, rx: ring.rx, ry: ring.ry,
-    rotation: usesVehicleSelectionBody(kind) ? facing : 0, dotted: false };
+  return { x, y: y + ring.cy, rx: ring.rx, ry: ring.ry, rotation: kind === KIND.TANK ? facing : 0 };
 }
 
 export function _drawAboveFogHp(e, state, ownerColor = null) {
