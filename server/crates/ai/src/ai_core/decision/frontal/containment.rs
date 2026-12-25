@@ -14,6 +14,9 @@ const ASSEMBLY_GATHERED_TILES: f32 = 10.0;
 /// three quarters of its Tanks stood within 11-14 tiles of its centre, never within 10, and the
 /// enemy main stood. Six of the 720 combined-build games held a 12+ Tank push home 2+ minutes so.
 const ASSEMBLY_GATHERED_TILES_PER_ROOT: f32 = 2.6;
+/// ...only while the push outweighs every enemy fighter remembered this many times: looser on
+/// Afrika against Eco AI (s89 p1, 6 test games), a level push fell back and lost 16 Tanks.
+const ASMGROW_LEAD: f32 = 2.0;
 /// ...and a marching push moves on from a waypoint once three quarters of its Tanks are this close
 /// to it after the waypoint timeout.
 const WAYPOINT_GATHERED_TILES: f32 = 5.0;
@@ -316,6 +319,7 @@ pub(super) fn issue_expansion_containment_wave(
         // waiting at home for the rest of the game.
         let gathered_tiles = if memory.profile_id().is_some_and(is_jeff_v1_1)
             && !jeff_v1_1::off("asmgrow")
+            && jeff_v1_1::push::value_lead(observation, memory) >= ASMGROW_LEAD
         {
             ASSEMBLY_GATHERED_TILES
                 .max(ASSEMBLY_GATHERED_TILES_PER_ROOT * (tanks.len() as f32).det_sqrt())
