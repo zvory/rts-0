@@ -118,8 +118,9 @@ import { RecordingGraphics, installFakePixi } from "./pixi_fakes.mjs";
   const orderGfx = new RecordingGraphics();
   _drawOrderPlan.call({ _groundFeedbackGfx: orderGfx }, feedbackView);
   assert(
-    orderGfx.calls.some((call) => call[0] === "lineTo"),
-    "passive omniscient spectators draw server-projected unit order plans",
+    orderGfx.calls.some((call) => call[0] === "drawPolygon")
+      && !orderGfx.calls.some((call) => call[0] === "lineTo"),
+    "passive omniscient spectators see a single move's destination marker without a connector",
   );
 }
 
@@ -768,7 +769,10 @@ function nearPoint(call, point, epsilon = 0.001) {
       hp: 70,
       maxHp: 70,
       state: STATE.MOVE,
-      orderPlan: [{ kind: ORDER_STAGE.MOVE, x: 140, y: 128 }],
+      orderPlan: [
+        { kind: ORDER_STAGE.MOVE, x: 140, y: 128 },
+        { kind: ORDER_STAGE.ATTACK_MOVE, x: 176, y: 150 },
+      ],
       debugPath: {
         waypoints: [{ x: 110, y: 100 }, { x: 128, y: 116 }],
         goal: { x: 140, y: 128 },
@@ -1015,7 +1019,10 @@ function nearPoint(call, point, epsilon = 0.001) {
 
   const orderGfx = new RecordingGraphics();
   _drawOrderPlan.call({ _groundFeedbackGfx: orderGfx }, feedbackView);
-  assert(orderGfx.calls.some((call) => call[0] === "lineTo"), "lab P2 selected units draw accepted order plans");
+  const connectorEnds = orderGfx.calls.filter((call, index, calls) =>
+    call[0] === "lineTo" && calls[index + 1]?.[0] === "lineStyle" && calls[index + 1][1] === 1.5);
+  assertDeepEqual(connectorEnds, [["lineTo", 140, 128], ["lineTo", 176, 150]],
+    "lab P2 queued move and attack-move orders draw one thin, solid connector each");
 
   const debugGfx = new RecordingGraphics();
   _drawDebugPathOverlay.call({ _groundFeedbackGfx: debugGfx }, feedbackView);
@@ -1028,7 +1035,8 @@ function nearPoint(call, point, epsilon = 0.001) {
   const ringGfx = new RecordingGraphics();
   _drawSelectionAndHp.call(
     {
-      _slot() {
+      _staticSlot() {
+        ringGfx.rtsStaticRedraw = true;
         return ringGfx;
       },
       _ringRadius() {
@@ -1138,7 +1146,8 @@ function nearPoint(call, point, epsilon = 0.001) {
     const ringGfx = new RecordingGraphics();
     _drawSelectionAndHp.call(
       {
-        _slot() {
+        _staticSlot() {
+          ringGfx.rtsStaticRedraw = true;
           return ringGfx;
         },
         _ringRadius() {

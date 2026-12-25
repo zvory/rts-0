@@ -9,7 +9,8 @@ function drawSelectedRing(entity) {
   const ringGfx = new RecordingGraphics();
   _drawSelectionAndHp.call(
     {
-      _slot() {
+      _staticSlot() {
+        ringGfx.rtsStaticRedraw = true;
         return ringGfx;
       },
       _ringRadius() {
@@ -41,9 +42,19 @@ assertApprox(tankRing.x, 100, 0.001,
   "vehicle selection rotation keeps the ring horizontally centered on the entity");
 assertApprox(tankRing.y, 102, 0.001,
   "vehicle selection rotation keeps the ground-projection offset screen-aligned");
-const tankEllipses = tankRing.calls.filter((call) => call[0] === "drawEllipse");
-assert(
-  tankEllipses.length === 2
-    && tankEllipses.every((call) => call[1] === 0 && call[2] === 0),
-  "vehicle selection ovals rotate around their own center",
-);
+const tankDashStarts = tankRing.calls.filter((call) => call[0] === "moveTo");
+assert(tankDashStarts.length > 1, "the vehicle ring uses separate dashes");
+for (const [, x, y] of tankDashStarts) {
+  assertApprox((x / 20) ** 2 + (y / 12) ** 2, 1, 0.002,
+    "vehicle selection dashes follow the ellipse around the ring's local center");
+}
+for (const ring of [tankRing, riflemanRing]) {
+  for (const [i, call] of ring.calls.entries()) {
+    if (call[0] !== "moveTo") continue;
+    const [, x, y] = call;
+    const [, midX, midY] = ring.calls[i + 1];
+    const [, endX, endY] = ring.calls[i + 2];
+    assertApprox(Math.hypot(midX - x, midY - y) + Math.hypot(endX - midX, endY - midY), 2.5, 0.025,
+      "infantry and vehicle selection dashes have the same length");
+  }
+}

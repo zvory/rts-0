@@ -724,9 +724,10 @@ The visible unit selection ring is a ground-layer overlay. Infantry and other
 foot units use a tight ring centered on their ground anchor. Mortars, anti-tank guns
 and artillery use the center and heading of their carriage footprint. Other vehicles
 use their visual footprint, with the scout plane's ring directly below it. All unit
-rings use the same dash length measured along the ground-plane ellipse. Active and
-queued move-order connectors use dashes. These overlays are independent of the
-selection proxies below.
+rings use the same dash length measured along the ground-plane ellipse. Move and
+attack-move orders show thin, solid connectors while a unit has more than one order
+in its plan. A single move still shows its destination marker. These overlays are
+independent of the selection proxies below.
 
 Selection is an app-side sibling of the presentation frame and is never sent to a backend:
 
