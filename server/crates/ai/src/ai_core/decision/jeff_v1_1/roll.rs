@@ -7,10 +7,11 @@
 //! Depot stands, whatever is left to mine there.
 //!
 //! Once Jeff has `rollbases` (3) complete Depots, a base whose Steel and Oil within mining range
-//! hold less than `rollleft` (1,500, about a minute of a full base) lets its keepers go: the home
-//! guard at the main (`home_guard`), the natural's guards and support at the natural
-//! (`expansion_security`, `natural`). Free, they fall to the systems that hold the live bases and
-//! the push: the stations and base lines weight bases by their live extractors.
+//! hold less than `rollleft` (1,500, about a minute of a full base) lets its keepers go. At the
+//! main: the home Tank (`memory`), the home guard (`home_guard`, off live) and the Riflemen past
+//! `rollmain` (2) and its threat's share (`stations`, `MAIN_MIN_RIFLES` 8 otherwise). At the
+//! natural: its guards and support (`expansion_security`, `natural`). Free, they fall to the
+//! systems that hold the live bases and the push.
 
 use super::*;
 use crate::ai_core::decision::geometry::{dist2, squared};

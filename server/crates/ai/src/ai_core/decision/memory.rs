@@ -765,6 +765,12 @@ impl AiDecisionMemory {
             self.home_defensive_tank = None;
             return;
         }
+        // `roll` (testing, Jeff's AI V1.1 only): a mined-out main keeps no home Tank.
+        let main = geometry::tile_center(observation.own_start_tile, observation.map.tile_size);
+        if super::jeff_v1_1::roll::rolled(observation, self, main) {
+            self.home_defensive_tank = None;
+            return;
+        }
         // The live Jeff never takes a Tank of the launched push for home: home defense would hold it
         // at the home post while the push waited for it to catch up, for the rest of the game.
         let push_tanks: BTreeSet<u32> = if crate::ai_core::profiles::runs_live_jeff(profile.id)

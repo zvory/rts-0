@@ -1012,23 +1012,37 @@ pub(in crate::ai_core::decision) fn place_riflemen(
         .and_then(|base| memory.jeff_v1_1.stations.threats.get(&base.depot))
         .map_or(0, |(value, _)| *value);
     let rifle_value = super::push::unit_value(EntityKind::Rifleman).max(1) as f32;
+    // `roll` (testing): a mined-out main keeps `rollmain` Riflemen past its threat's share, not
+    // `MAIN_MIN_RIFLES`; the rest go to the bases still mining.
+    let main_min = if main.is_some_and(|base| super::roll::rolled(observation, memory, base.at)) {
+        super::param("rollmain", 2.0).max(0.0) as usize
+    } else {
+        MAIN_MIN_RIFLES
+    };
     let main_need =
-        MAIN_MIN_RIFLES.max((THREAT_SHARE * main_threat as f32 / rifle_value).ceil() as usize);
+        main_min.max((THREAT_SHARE * main_threat as f32 / rifle_value).ceil() as usize);
     let n = pool.len();
     let natural_quota = super::natural::support_wanted(memory, profile_id).min(n);
     let main_floor = main_need.min(n - natural_quota);
     let left = n - natural_quota - main_floor;
-    // Bases past the natural, by weight.
+    // Bases past the natural, by weight. `rollwt` (testing): by what each still holds, so a new
+    // base draws its share before its extractors go up.
+    let weigh_left = super::roll::weigh_left(observation);
+    let mines_of = |base: &Base| {
+        if weigh_left {
+            super::roll::patches_left(observation, base.at)
+        } else {
+            base.extractors.len() as f32
+        }
+    };
     let mut outer: Vec<(u32, f32)> = bases
         .iter()
-        .filter(|base| {
-            !base.main && Some(base.depot) != natural_depot && !base.extractors.is_empty()
-        })
+        .filter(|base| !base.main && Some(base.depot) != natural_depot && mines_of(base) >= 1.0)
         .map(|base| {
             let remote = 1.0
                 + dist2(base.at.0, base.at.1, main_at.0, main_at.1).det_sqrt()
                     / (REMOTE_TILES * ts);
-            (base.depot, base.extractors.len() as f32 * remote)
+            (base.depot, mines_of(base) * remote)
         })
         .collect();
     outer.sort_by(|a, b| b.1.total_cmp(&a.1).then(a.0.cmp(&b.0)));
