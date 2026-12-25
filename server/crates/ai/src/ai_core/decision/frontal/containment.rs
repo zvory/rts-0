@@ -8,6 +8,12 @@ use crate::ai_core::decision::geometry::squared;
 /// `ASSEMBLY_GATHERED_TILES` of its centre.
 const ASSEMBLY_GATHERED_TICKS: u32 = config::TICK_HZ * 30;
 const ASSEMBLY_GATHERED_TILES: f32 = 10.0;
+/// `asmgrow` (Jeff's AI V1.1, testing): the gathered radius grows to this many tiles times the
+/// square root of the push's Tank count (from 15 Tanks up). On Open Basin against Eco AI (s89 p1)
+/// a 25-31 Tank push re-formed from 13:30 to the tick cap 20 times the enemy's remembered army:
+/// three quarters of its Tanks stood within 11-14 tiles of its centre, never within 10, and the
+/// enemy main stood. Six of the 720 combined-build games held a 12+ Tank push home 2+ minutes so.
+const ASSEMBLY_GATHERED_TILES_PER_ROOT: f32 = 2.6;
 /// ...and a marching push moves on from a waypoint once three quarters of its Tanks are this close
 /// to it after the waypoint timeout.
 const WAYPOINT_GATHERED_TILES: f32 = 5.0;
@@ -308,6 +314,14 @@ pub(super) fn issue_expansion_containment_wave(
         // The live Jeff also launches once most of its Tanks have gathered, a while after the hard
         // timeout: one Tank held behind a building, or the Scout Car elsewhere, kept a 24-Tank push
         // waiting at home for the rest of the game.
+        let gathered_tiles = if memory.profile_id().is_some_and(is_jeff_v1_1)
+            && !jeff_v1_1::off("asmgrow")
+        {
+            ASSEMBLY_GATHERED_TILES
+                .max(ASSEMBLY_GATHERED_TILES_PER_ROOT * (tanks.len() as f32).det_sqrt())
+        } else {
+            ASSEMBLY_GATHERED_TILES
+        };
         let most_gathered = live_jeff
             && assembly_elapsed >= ASSEMBLY_GATHERED_TICKS
             && (v1_1_launch.is_some()
@@ -319,7 +333,7 @@ pub(super) fn issue_expansion_containment_wave(
                     .filter(|unit| tanks.contains(&unit.id))
                     .filter(|unit| {
                         dist2(unit.x, unit.y, formation_center.0, formation_center.1)
-                            <= squared(ASSEMBLY_GATHERED_TILES * tile_size)
+                            <= squared(gathered_tiles * tile_size)
                     })
                     .count();
                 gathered * 4 >= tanks.len() * 3
