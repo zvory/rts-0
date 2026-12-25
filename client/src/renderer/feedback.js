@@ -49,7 +49,7 @@ import {
 import { MAGIC_ANCHOR_COLOR, drawMagicAnchor } from "./magic_anchor_effect.js";
 import { feedbackOwner } from "./feedback_ownership.js";
 import { drawLabToolPreview } from "./lab_tool_preview.js";
-import { drawBreakthroughAura } from "./breakthrough_aura.js";
+import { drawBreakthroughMarkers } from "./breakthrough_aura.js";
 import {
   angleDelta,
   clamp01,
@@ -406,7 +406,12 @@ export function _drawAbilityTargetPreview(view) {
   if (areaOrigins.length > 0 && preview.radiusPx > 0) {
     for (const origin of areaOrigins) {
       if (!finiteNumber(origin.x) || !finiteNumber(origin.y)) continue;
-      drawBreakthroughAura(g, origin.x, origin.y, preview.radiusPx, 0.92);
+      if (preview.ability === ABILITY.BREAKTHROUGH) {
+        drawBreakthroughMarkers(g, origin.x, origin.y, preview.radiusPx, true);
+      } else {
+        gfxStroke(g, 2.5, 0xf2d16b, 0.92);
+        gfxCircle(g, origin.x, origin.y, preview.radiusPx);
+      }
     }
     return;
   }
