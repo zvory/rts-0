@@ -115,6 +115,29 @@ function shapeStahlhelm(T, helmet) {
   }
 }
 
+// One unlit back-facing shell. Parenting it to the warhead shares the loaded
+// batch's pose stream and hides the entire rim as soon as the round leaves.
+export function addLoadedOutline(T, head) {
+  const width = 0.029;
+  // Axial position and radius in launcher metres, from the tube to the nose.
+  const profile = [
+    [-0.58 - width, 0], [-0.58 - width, 0.052 + width],
+    [0.55, 0.052 + width], [0.635, 0.068 + width],
+    [0.75, 0.12 + width], [0.86, 0.12 + width],
+    [0.95 + width, 0.081 + width], [0.95 + width, 0],
+  ];
+  const geometry = new T.LatheGeometry(profile.map(([x, r]) => new T.Vector2(r, x)), 24);
+  const material = new T.MeshBasicMaterial({
+    color: 0xfff6d6, side: T.BackSide, transparent: true, opacity: 0.74,
+    depthWrite: false, toneMapped: false,
+  });
+  material.userData.loadedOutline = true;
+  const outline = new T.Mesh(geometry, material);
+  outline.rotation.z = -Math.PI / 2;
+  head.add(outline);
+  return outline;
+}
+
 export function equipPanzerfaust(T, human) {
   const rifle = human.getObjectByName("Rifle"),
     coat = human.getObjectByName("Coat");
