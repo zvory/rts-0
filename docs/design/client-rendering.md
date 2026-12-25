@@ -854,10 +854,10 @@ including under a stationary cursor. Only the nullable `hoverUnitId` crosses the
 context. The worker checks it against this frame's live visible units, excluding temporary reveals
 and vision-only records. Matching owner/kind rigs share one filter, restoring earlier filters on
 exit, disappearance or rig replacement. The health bar pool retains clipped sprites from one
-worker-owned silhouette atlas. Bars and their marks retain 80% of their size on screen,
-with the remaining 20% following camera zoom up to 2×. The bar's lower edge keeps its
-sprite-relative anchor. Each mark overlaps the first cell, whose fill extends into the
-mark in both the batch and Graphics paths.
+worker-owned silhouette atlas. Bars and their marks use 125% of their authored size at 1×.
+They retain 80% of that size on screen, with the remaining 20% following camera zoom
+up to 2×. The bar's lower edge keeps its sprite-relative anchor. Each mark overlaps the
+first cell, whose fill extends into the mark in both the batch and Graphics paths.
 
 The detached feedback context also carries the observer-only all-unit-range preference. When it is
 enabled, Pixi draws the existing range profile for every currently visible, non-reveal unit record,
