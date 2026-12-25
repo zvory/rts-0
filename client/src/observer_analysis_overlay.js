@@ -295,6 +295,9 @@ export class ObserverAnalysisOverlay {
   }
 
   renderBody(tab, frameViews = null, { profiler = null } = {}) {
+    const focusedLossesSummary = tab?.id === UNITS_LOST_TAB_ID
+      && document.activeElement?.classList.contains("replay-losses-summary")
+      && this.bodyEl?.contains(document.activeElement);
     renderObserverAnalysisBody(this, tab, frameViews, {
       armyValue: ARMY_VALUE_TAB_ID,
       production: PRODUCTION_TAB_ID,
@@ -305,6 +308,9 @@ export class ObserverAnalysisOverlay {
       unitsLost: UNITS_LOST_TAB_ID,
       calculateViewportArmyValue,
     }, { profiler });
+    if (focusedLossesSummary) {
+      this.bodyEl.querySelector(".replay-losses-summary")?.focus({ preventScroll: true });
+    }
     profiler?.recordDiagnosticCounter?.(
       Array.isArray(frameViews?.authoritativeEntities)
         ? "entityViews.cache.hit.observer.authoritative"
@@ -470,28 +476,35 @@ export class ObserverAnalysisOverlay {
   }
 
   renderLosses(analysis) {
-    if (!analysis) return this.renderUnitsLost(analysis);
+    if (!analysis) return renderEmptyMetric("Waiting for observer analysis");
     const wrap = document.createElement("div");
     wrap.className = "replay-analysis-metric";
-    wrap.append(
-      renderResourcesLostMetric({
-        analysis, players: this.getPlayers(), collectionHistory: this.resourceCollectionHistory.samples,
-      }),
-      this.renderUnitsLost(analysis),
-    );
+
+    const details = document.createElement("details");
+    details.className = "replay-losses-breakdown";
+    details.open = this.bodyEl.querySelector(".replay-losses-breakdown")?.open === true;
+
+    const summary = document.createElement("summary");
+    summary.className = "replay-analysis-metric-heading replay-losses-summary";
+    summary.textContent = "Destroyed units and buildings";
+
+    const breakdown = document.createElement("div");
+    breakdown.className = "replay-analysis-metric";
+    wrap.appendChild(renderResourcesLostMetric({
+      analysis, players: this.getPlayers(), collectionHistory: this.resourceCollectionHistory.samples,
+      breakdown,
+    }));
+    this.appendUnitsLost(analysis, breakdown);
+    details.append(summary, breakdown);
+    wrap.appendChild(details);
     return wrap;
   }
 
-  renderUnitsLost(analysis) {
-    const wrap = this.renderAnalysisMetric("replay-units-lost", "Destroyed units and buildings");
+  appendUnitsLost(analysis, wrap) {
     const rows = playerAnalysisRows({ analysis, players: this.getPlayers() });
-    if (!analysis) {
-      wrap.appendChild(renderEmptyMetric("Waiting for observer analysis"));
-      return wrap;
-    }
     if (!rows.some((row) => row.unitsLost.length > 0 || row.buildingsLost.length > 0)) {
       wrap.appendChild(renderEmptyMetric("No units or buildings lost"));
-      return wrap;
+      return;
     }
 
     for (const player of rows) {
@@ -536,7 +549,6 @@ export class ObserverAnalysisOverlay {
         }));
       }
     }
-    return wrap;
   }
 
   renderAnalysisMetric(className, headingText) {

@@ -769,7 +769,7 @@ import { textWithin } from "./dom_text.mjs";
         },
       ],
     });
-    const unitsLostText = textWithin(root);
+    const unitsLostText = textWithin(root.querySelector(".replay-losses-breakdown"));
     assert(
       unitsLostText.includes("Total lost") && unitsLostText.includes("3") && unitsLostText.includes("400") && unitsLostText.includes("150"),
       "units lost tab includes per-player totals with steel and oil value lost",
@@ -926,19 +926,37 @@ import { textWithin } from "./dom_text.mjs";
 
     restored.selectedTab = "units-lost";
     overlay.render();
-    const resourcesLostText = textWithin(root);
+    const breakdown = root.querySelector(".replay-losses-breakdown");
+    const resourcesLost = root.querySelector(".replay-resources-lost");
     assert(
-      resourcesLostText.includes("Destroyed units and buildings")
-        && resourcesLostText.includes("Resources lost")
-        && !resourcesLostText.includes("Spent steel and oil value of units and buildings that were destroyed")
-        && resourcesLostText.includes("Total")
-        && resourcesLostText.includes("550")
-        && resourcesLostText.includes("150"),
-      "Losses combines the destroyed entity breakdown with the resource totals",
+      breakdown.tagName === "DETAILS" && breakdown.open === false
+        && breakdown.children[0].tagName === "SUMMARY"
+        && breakdown.children[0].textContent === "Destroyed units and buildings",
+      "Losses provides a collapsed native disclosure for the breakdown",
     );
     assert(
-      resourcesLostText.includes("Red") && resourcesLostText.includes("Blue"),
-      "Losses renders per-player killed unit value",
+      resourcesLost.querySelectorAll(".replay-resources-lost-row").length === 1
+        && textWithin(resourcesLost).includes("Total")
+        && textWithin(resourcesLost).includes("550")
+        && textWithin(resourcesLost).includes("150"),
+      "Losses keeps the combined resource total visible outside the disclosure",
+    );
+    assert(
+      breakdown.querySelectorAll(".replay-resources-lost-row").length === 2,
+      "the disclosure contains per-player resource totals",
+    );
+    breakdown.open = true;
+    document.activeElement = breakdown.children[0];
+    overlay.applyReplayResourceHistory({ replace: true, samples: [
+      { tick: 0, steel: 0, oil: 0, lostSteel: 0, lostOil: 0 },
+      { tick: 30, steel: 0, oil: 0, lostSteel: 50, lostOil: 25 },
+    ] });
+    const updatedResourcesLost = root.querySelector(".replay-resources-lost");
+    const updatedBreakdown = root.querySelector(".replay-losses-breakdown");
+    assert(
+      updatedBreakdown !== breakdown && updatedBreakdown.open && updatedBreakdown.children[0].focused
+        && updatedResourcesLost.querySelectorAll(".replay-resource-advantage-chart").length === 2,
+      "replay updates refresh both charts and preserve the expanded breakdown and its keyboard focus",
     );
 
     const tabButtons = root.querySelectorAll(".replay-analysis-tab");
