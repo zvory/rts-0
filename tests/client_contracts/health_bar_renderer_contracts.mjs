@@ -12,7 +12,8 @@ import { installFakePixi } from "./pixi_fakes.mjs";
 import {renderFrameStripUnit} from '../../client/src/renderer/rigs/frame_strip_runtime.js';
 import {STRIP as mortarPrototype} from '../../client/src/renderer/rigs/mortar_prototype_metadata.js';
 import {createInspectionPngPixiFactory,FakeContainer} from '../helpers/rig_inspection_pixi.mjs';
-import { uprightWorldPoint } from '../../client/src/renderer/upright_unit_sprite.js';
+import { projectRendererWorldPoint, uprightWorldPoint } from '../../client/src/renderer/upright_unit_sprite.js';
+import { infantryModelHelmetHeight } from "../../client/src/renderer/rigs/infantry_ground_alignment.js";
 import { _infantryFrameStrip } from '../../client/src/renderer/directional_strips.js';
 
 const restorePixi = installFakePixi();
@@ -115,6 +116,41 @@ try {
   const uprightTop = uprightWorldPoint(tiltedRenderer, tower, { x: tower.x, y: flatTop });
   assert(towerBar.y === uprightTop.y && towerBar.y !== flatTop,
     "the renderer prewarps the tower bar with its upright sprite");
+  const rifleman = { id: 42, kind: KIND.RIFLEMAN, x: 85, y: 120, hp: 20, maxHp: 40 };
+  const groundAnchor = { x: rifleman.x, y: rifleman.y + 10 };
+  const helmet = { x: groundAnchor.x, y: groundAnchor.y - infantryModelHelmetHeight(false, false, 0, 0) };
+  const soldier = { rawRifleman3d: true, modelSize: 80, visualTopY: helmet.y, groundAnchor };
+  const infantryBar = makeBar();
+  for (const zoom of [0.4, 1, 2, 8]) {
+    for (const tilt of [0, 35]) {
+      const renderer = {
+        ...tiltedRenderer, _mapTiltDegrees: tilt,
+        _liveRigPools: { liveUnitRigs: new Map([[rifleman.id, soldier]]) },
+        _infantryFrameStrip,
+        _healthBarScale: healthBarWorldScale(zoom),
+        world: { ...tiltedRenderer.world, scale: { x: zoom } },
+      };
+      _hpBar.call(renderer, infantryBar, rifleman);
+      const uprightHelmet = uprightWorldPoint(renderer, groundAnchor, helmet);
+      const head = projectRendererWorldPoint(renderer, uprightHelmet);
+      const bottom = projectRendererWorldPoint(renderer, {
+        x: infantryBar.x, y: infantryBar.y + 5 * infantryBar.scaleY,
+      });
+      assert(Math.abs(bottom.x - head.x) < 1e-8 && Math.abs(head.y - bottom.y - 3) < 1e-8,
+        "the infantry bar's lower edge stays three screen pixels above the model helmet");
+      const idleY = infantryBar.y;
+      _hpBar.call(renderer, infantryBar, { ...rifleman, state: "move", facing: 2 });
+      assert(infantryBar.y === idleY, "the 3D rifleman bar ignores sprite-frame selection");
+    }
+  }
+  const packedHeight = infantryModelHelmetHeight(true, false, 0, Math.PI);
+  const setupHeight = infantryModelHelmetHeight(true, false, 0.5, Math.PI);
+  const deployedHeight = infantryModelHelmetHeight(true, false, 1, Math.PI);
+  assert(packedHeight > setupHeight && setupHeight > deployedHeight,
+    "the machine gunner's helmet anchor lowers through deployment");
+  assert(infantryModelHelmetHeight(true, true, 0, 0) === infantryModelHelmetHeight(true, true, 1, Math.PI),
+    "the trench anchor stays steady through deployment and turning");
+
   // A static Lab override has no infantry/setup animation flags, but its bar
   // must still clear the authored tube rather than use the legacy body radius.
   const mortar={id:77,kind:KIND.MORTAR_TEAM,x:100,y:120,hp:75,maxHp:75,facing:Math.PI/2,weaponFacing:Math.PI/3};

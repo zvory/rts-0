@@ -65,6 +65,17 @@ function trenchHelmetAlignmentY(strip, frame) {
   return 0;
 }
 
+// Helmet heights in projected world pixels at the nominal model scale.
+export function infantryModelHelmetHeight(gunner, entrenched, deployment, yaw) {
+  if (entrenched) return gunner ? 20 : 12;
+  if (!gunner) return 33;
+  // The deployed gunner leans forward. Allow for that lean as he turns
+  // using his heading, independent of the recoil and leg animations.
+  const deployedHeight = 28 + 12 * Math.cos(yaw + 0.18);
+  const t = Math.max(0, Math.min(1, deployment));
+  return 37 + (deployedHeight - 37) * t * t * (3 - 2 * t);
+}
+
 export function infantryGroundAnchor(entity, context = {}, strip = null) {
   let offset = directionalInfantryGroundOffset(entity, context.occupiedTrench, context);
   if (entity.kind === KIND.BOW_NOVICE && usesBowDiscipleGroundAlignment(strip)

@@ -20,7 +20,7 @@ import { applyWorldYDepth } from "./world_y_depth.js";
 
 import { rigContainerScale } from "./rigs/animation.js";
 import { hexToInt } from "./shared.js";
-import { infantryGroundAnchor } from "./rigs/infantry_ground_alignment.js";
+import { infantryGroundAnchor, infantryModelHelmetHeight } from "./rigs/infantry_ground_alignment.js";
 
 export async function createRifleman3dExperiment(panzerfaust = false) {
   const models = panzerfaust
@@ -164,10 +164,10 @@ export async function createRifleman3dExperiment(panzerfaust = false) {
         };
       }
       groups.push(renderer, human, entity.kind, instance, entrenched, shadow);
-      // Keep the bar over the helmet even when a carried launcher sticks up.
-      instance.visualTopY = entrenched
-        ? anchor.y - (gunner ? 0.76 : 0.62) * scale
-        : undefined;
+      instance.groundAnchor = anchor;
+      const helmetHeight = infantryModelHelmetHeight(gunner, entrenched,
+        stepping ? deployment : 0, human.rotation.y);
+      instance.visualTopY = anchor.y - helmetHeight * instance.container.scale.x;
       tip.setFromMatrixPosition((kit && (windup || launch) ? kit.tip : muzzle).matrixWorld);
       instance.muzzle = modelMuzzle(tip, camera, instance);
       instance.launchMuzzle = launch || windup ? instance.muzzle : null;
