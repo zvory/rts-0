@@ -78,3 +78,4 @@ Before starting any fixing plan from a fresh incident, confirm:
 - [2026-06-19 beta Matt/Alex lag incident](2026-06-19-beta-matt-alex/)
 - [2026-06-24 beta Alex command jitter evidence](2026-06-24-beta-alex-command-jitter/)
 - [2026-06-30 beta Soupman/Alex lag incident](2026-06-30-beta-soupman-alex-lag/)
+- [2026-12-24 Soupman frame gaps, command delays and beta stress tests](2026-12-24-soupman-performance/)
