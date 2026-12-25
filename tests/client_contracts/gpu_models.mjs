@@ -347,7 +347,11 @@ for (const kind of ["rifleman", "machine-gunner", "panzerfaust"]) {
       mixer.stopAllAction();
       source.reset().play();
       mixer.setTime(windup ? Math.min(0.297, t * 0.78) : launch ? 0.35 + t * 0.55 : t);
-      kit?.pose(draw, launch, loaded, clip.name, phase);
+      if (name === "run") {
+        // The fall sampler includes the procedural jog and carried launcher.
+        action.sample(t);
+        if (kit) kit.tube.visible = loaded;
+      } else kit?.pose(draw, launch, loaded, clip.name, phase);
       human.updateMatrixWorld(true);
       const expected = positions();
       let indices = 0;

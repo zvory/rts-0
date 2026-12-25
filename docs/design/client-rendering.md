@@ -315,7 +315,14 @@ Moving parts and separately rising construction groups retain their own
 pivots. Picking and footprint placement continue to use the existing building
 rules.
 
-At load time each infantry rig samples its authored tracks at roughly 480 Hz,
+The 3D Rifleman, Panzerfaust, Machine Gunner and binocular scout advance
+their jog by rendered distance. Each soldier starts at a stable ID-based phase.
+One left/right cycle covers 1.62 model meters at the displayed scale. Planted
+boots counter forward travel while the knees bend toward the direction of motion.
+A gap over 250 ms, a clock rewind or a jump of at least 32 world pixels resets
+the phase. The same jog sampler reconstructs the starting pose for falls.
+
+At load time each infantry rig samples its tracks at up to roughly 60 Hz,
 including separate launcher windup and release poses. The shader interpolates
 adjacent rigid transforms at the current animation time, then applies facing
 and camera projection. Launcher tube, warhead and muzzle flash visibility are
