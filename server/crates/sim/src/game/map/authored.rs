@@ -267,7 +267,6 @@ struct AuthoredMap {
     night: bool,
     #[serde(default)]
     weather: rts_contract::MapWeather,
-    #[serde(default)]
     weather_cycle: Option<rts_contract::WeatherCycle>,
     #[serde(default = "rts_contract::default_moon_direction")]
     moon_direction: u16,
