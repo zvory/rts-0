@@ -9,6 +9,7 @@
 // See docs/design/protocol.md.
 // Change both files together. Builders construct the exact JSON the server expects.
 
+export { SnapshotDelivery } from "./protocol_snapshot_delivery.js";
 import { parseProtocolFrame } from "./protocol_frame.js";
 import { decodeCompactSnapshot } from "./protocol_snapshot.js";
 import {
@@ -141,9 +142,17 @@ export function parseServerFrame(frame) {
  * @param {object} raw parsed WebSocket JSON payload
  * @returns {object}
  */
-export function decodeServerMessage(raw) {
+export function decodeServerMessage(raw, delivery, arrival, bytes = 0) {
   if (!raw || typeof raw !== "object") throw new Error("server message must be an object");
-  if (raw.t === S.SNAPSHOT && raw.v !== undefined) return decodeCompactSnapshot(raw);
+  if (raw.t === S.START || raw.t === S.ROOM_TIME_SEEK_STARTED) delivery?.reset();
+  if (raw.t === S.SNAPSHOT && raw.v !== undefined) {
+    const snapshot = decodeCompactSnapshot(raw);
+    if (raw.sd !== undefined) {
+      if (!delivery) throw new Error("Socket snapshot requires a delivery context");
+      delivery.apply(snapshot, raw.sd, arrival ?? performance.now(), bytes);
+    }
+    return snapshot;
+  }
   return raw;
 }
 

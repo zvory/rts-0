@@ -2,6 +2,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import {
+  DELIVERY_FIELDS,
   attachAgentDigest,
   appendAgentDigestMarkdown,
   formatClientRowsTsv,
@@ -10,14 +11,8 @@ import {
   formatPackageReadme,
   formatServerTickRowsTsv,
 } from "./net-report-incident-package.mjs";
-import {
-  appendCommandLifecycleMarkdown,
-  summarizeCommandLifecycle,
-} from "./net-report-command-lifecycle.mjs";
-import {
-  appendSnapshotPayloadMarkdown,
-  summarizeSnapshotPayload,
-} from "./net-report-snapshot-payload.mjs";
+import { appendCommandLifecycleMarkdown, summarizeCommandLifecycle } from "./net-report-command-lifecycle.mjs";
+import { appendSnapshotPayloadMarkdown, summarizeSnapshotPayload } from "./net-report-snapshot-payload.mjs";
 import {
   addPathingPhaseEvidence,
   appendPathingDiagnosticsMarkdown,
@@ -48,6 +43,9 @@ const METRICS = [
   ["rtt_ms", "RTT"],
   ["rtt_max_ms", "RTT max"],
   ["snapshot_jitter_ms", "snapshot jitter"],
+  ["delivery_excess_max_ms", "delivery excess"],
+  ["delivery_sequence_gaps", "delivery sequence gaps"],
+  ["trench_baseline_misses", "trench baseline misses"],
   ["snapshot_gap_max_ms", "snapshot gap"],
   ["snapshot_late_frame_count", "late snapshot frames"],
   ["predicted_snapshot_late_frame_count", "predicted while late"],
@@ -158,6 +156,7 @@ const SUMMARY_FIELDS = [
   "rtt_ms",
   "rtt_max_ms",
   "snapshot_jitter_ms",
+  ...DELIVERY_FIELDS,
   "snapshot_gap_max_ms",
   "snapshot_late_frame_count",
   "predicted_snapshot_late_frame_count",

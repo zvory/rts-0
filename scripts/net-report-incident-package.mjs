@@ -4,6 +4,18 @@ const PACKAGE_SCHEMA_VERSION = 1;
 const TOP_WINDOW_LIMIT = 5;
 const DEFAULT_TIMELINE_BAND_MS = 60_000;
 
+export const DELIVERY_FIELDS = [
+  "delivery_samples",
+  "delivery_excess_max_ms",
+  "delivery_writer_gap_ms",
+  "delivery_arrival_gap_ms",
+  "delivery_tick",
+  "delivery_sequence",
+  "delivery_bytes",
+  "delivery_sequence_gaps",
+  "trench_baseline_misses",
+];
+
 const CLIENT_ROW_FIELDS = [
   "timestamp",
   "match_run_id",
@@ -34,6 +46,7 @@ const CLIENT_ROW_FIELDS = [
   "snapshot_over_segment_budget_pct_x100",
   "prediction_mode",
   "prediction_replay_max_ticks",
+  ...DELIVERY_FIELDS,
 ];
 
 const SERVER_TICK_ROW_FIELDS = [

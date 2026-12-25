@@ -52,6 +52,15 @@ export function snapshotReportFields({ reportStats, transportStats, snapshotProc
   const snapshotApply = snapshotProcessing?.snapshotApplySummary() || {};
   const predictionApply = snapshotProcessing?.predictionApplySummary() || {};
   return {
+    deliverySamples: clampU32(transportStats?.deliverySamples),
+    deliveryExcessMaxMs: clampU32(transportStats?.deliveryExcessMaxMs),
+    deliveryWriterGapMs: clampU32(transportStats?.deliveryWriterGapMs),
+    deliveryArrivalGapMs: clampU32(transportStats?.deliveryArrivalGapMs),
+    deliveryTick: clampU32(transportStats?.deliveryTick),
+    deliverySequence: clampU32(transportStats?.deliverySequence),
+    deliveryBytes: clampU32(transportStats?.deliveryBytes),
+    deliverySequenceGaps: clampU32(transportStats?.deliverySequenceGaps),
+    trenchBaselineMisses: clampU32(transportStats?.trenchBaselineMisses),
     snapshotBytesTotal: clampU32(transportStats?.snapshotBytesTotal),
     snapshotBytesMax: clampU32(transportStats?.snapshotBytesMax),
     snapshotBytesAvg: clampU32(transportStats?.snapshotBytesAvg),

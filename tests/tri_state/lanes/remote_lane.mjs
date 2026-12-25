@@ -1,4 +1,4 @@
-import { decodeServerMessage, parseServerFrame } from "../../../client/src/protocol.js";
+import { SnapshotDelivery, decodeServerMessage, parseServerFrame } from "../../../client/src/protocol.js";
 import { summarizeSnapshot, ownEntityByKind } from "../diffs.mjs";
 import { snapshotTimeoutMs } from "../snapshot_wait.mjs";
 
@@ -22,6 +22,7 @@ export class RemoteLane {
   }
 
   async start() {
+    this.delivery = new SnapshotDelivery();
     this.ws = new WebSocket(this.url);
     this.ws.binaryType = "arraybuffer";
     this.ws.onmessage = (event) => this.onMessage(event);
@@ -52,7 +53,7 @@ export class RemoteLane {
   onMessage(event) {
     let message;
     try {
-      message = decodeServerMessage(parseServerFrame(event.data));
+      message = decodeServerMessage(parseServerFrame(event.data), this.delivery);
     } catch (err) {
       this.artifacts.remote({ event: "decode.error", message: err.message });
       return;

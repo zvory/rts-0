@@ -3,7 +3,7 @@
 //  - a giant/duplicated units[] array must NOT stall the room (DoS guard)
 //  - a join rejected mid-match must NOT wedge the socket (can still join another room)
 // Usage: start the server, then `node tests/regression.mjs`.
-import { decodeServerMessage, parseServerFrame } from "../client/src/protocol.js";
+import { SnapshotDelivery, decodeServerMessage, parseServerFrame } from "../client/src/protocol.js";
 import { scaledTimeoutMs } from "./team_harness.mjs";
 
 const URL = process.env.RTS_WS || "ws://127.0.0.1:8081/ws";
@@ -14,11 +14,12 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 class Client {
   constructor() {
+    this.delivery = new SnapshotDelivery();
     this.ws = new WebSocket(URL); this.playerId = null; this.lastSnapshot = null; this.msgs = []; this.waiters = [];
     this.ws.binaryType = "arraybuffer";
     this.nextClientSeq = 1;
     this.ws.onmessage = (e) => {
-      const m = decodeServerMessage(parseServerFrame(e.data)); this.msgs.push(m);
+      const m = decodeServerMessage(parseServerFrame(e.data), this.delivery); this.msgs.push(m);
       if (m.t === "welcome") this.playerId = m.playerId;
       if (m.t === "snapshot") this.lastSnapshot = m;
       this.waiters = this.waiters.filter((w) => !w.test(m) || (w.resolve(m), false));
