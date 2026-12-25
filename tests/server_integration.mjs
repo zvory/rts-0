@@ -97,6 +97,8 @@ const { ok } = assertions;
   );
   const steelNodes = startA.map.resources.filter((e) => e.kind === "steel");
   ok(steelNodes.length > 0 && typeof steelNodes[0].id === "number", `start lists neutral steel nodes (${steelNodes.length})`);
+  ok(A.rawSnapshots[0].sd?.[0] === 1 && A.rawSnapshots[0].sd[2] === 0,
+     "first snapshot supplies a full trench baseline and socket sequence");
   ok(!snap.entities.some((e) => e.kind === "steel" || e.kind === "oil"), "snapshot omits static resource entities");
   ok(!snap.entities.some((e) => e.owner === B.playerId), `FOG: A cannot see B at start`);
 
@@ -206,6 +208,7 @@ const { ok } = assertions;
      `REPLAY: playback defaults to 2x (${roomTimeStateA.speed}/${roomTimeStateB.speed})`);
 
   await A.waitNext((m) => m.t === "snapshot" && m.tick >= 2, 4000, "advancing replay snapshot");
+  const beforeSeek = A.rawSnapshots.length;
   A.send({ t: "seekRoomTimeTo", tick: 0 });
   const [seekStartedA, seekStartedB, seekStartedC] = await Promise.all([
     A.waitFor((m) => m.t === "roomTimeSeekStarted", 4000, "A replay seek started"),
@@ -217,6 +220,13 @@ const { ok } = assertions;
       m.controllerId === A.playerId && m.fromTick >= 2 && m.targetTick === 0),
     `REPLAY: accepted seek immediately broadcasts controller/distance to every viewer (${seekStartedA.fromTick}->${seekStartedA.targetTick})`,
   );
+
+  // The latest-only slot can replace tick zero before the writer takes it.
+  const hasReset = () => A.rawSnapshots.slice(beforeSeek).some(
+    (frame) => frame.sd?.[2] === 0 && frame.rr === true,
+  );
+  if (!hasReset()) await A.waitNext(hasReset, 4000, "full snapshot after seek");
+  ok(hasReset(), "REPLAY: seek restores a full trench and resource baseline");
 
   A.send({ t: "returnToLobby" });
   const lobbyAfterReplay = await A.waitFor((m) => m.t === "lobby" && m.players.length === 3, 4000, "lobby after replay");
