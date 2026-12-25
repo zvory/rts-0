@@ -1,5 +1,5 @@
 import { projectModelClick } from "./model_click.js";
-import { DIRECTIONAL_INFANTRY_SIZE_MULTIPLIER, STATS, entityBodyRadius, INFANTRY_TRENCH, directionalInfantryGroundOffset, infantrySpriteTuning, infantryTrenchHeading, infantryTrenchPoseTuning, infantryTrenchScaleRatio } from "../config.js";
+import { DIRECTIONAL_INFANTRY_SIZE_MULTIPLIER, STATS, entityBodyRadius, INFANTRY_TRENCH, directionalInfantryGroundOffset, infantrySpriteTuning, infantryTrenchHeading, infantryTrenchPoseTuning, infantryTrenchScaleRatio, kriegsiaInfantryScale } from "../config.js";
 import { KIND, isBuilding, isResource, isUnit } from "../protocol.js";
 import { clickGeometry } from "./click_geometry.js";
 import { DEFAULT_HIT_RADIUS, DEFAULT_TILE_SIZE } from "./constants.js";
@@ -90,11 +90,12 @@ export function selectionProxyForEntity(entity, tileSize = DEFAULT_TILE_SIZE, pr
     pointClick.clickFootprint = polygonFootprint(entity.x, groundY - 16, 28, 48, 0);
     pointClick.directClickFootprint = polygonFootprint(entity.x, groundY - 16, 22, 42, 0);
   }
-  if ([KIND.BINOCULARS,KIND.RIFLEMAN,KIND.MACHINE_GUNNER,KIND.PANZERFAUST].includes(entity.kind)) {
+  const infantryScale = kriegsiaInfantryScale(entity.kind);
+  if (infantryScale > 1) {
     const trenchId = Number(entity.occupiedTrenchId);
     const occupiedTrench = Number.isInteger(trenchId) && trenchId > 0;
     const tuning = infantrySpriteTuning(entity.kind, occupiedTrench);
-    const bodyScale = DIRECTIONAL_INFANTRY_SIZE_MULTIPLIER * tuning.size;
+    const bodyScale = DIRECTIONAL_INFANTRY_SIZE_MULTIPLIER * tuning.size * infantryScale;
     // Authored body bounds only; collision, marquee and selection rings keep the ground footprint.
     pointClick.uprightClick = true;
     const groundY = entity.y + directionalInfantryGroundOffset(entity);
@@ -111,8 +112,8 @@ export function selectionProxyForEntity(entity, tileSize = DEFAULT_TILE_SIZE, pr
       const pose = infantryTrenchPoseTuning(entity.kind, infantryTrenchHeading(entity));
       const posedBodyScale = bodyScale * infantryTrenchScaleRatio(entity.kind, pose);
       const box = (width, height) => {
-        const top = ((-20 - height / 2) * posedBodyScale + sinkPx * bodyScale + tuning.sink) * scale + (pose?.y ?? 0);
-        const bottom = clipY * scale * DIRECTIONAL_INFANTRY_SIZE_MULTIPLIER;
+        const top = ((-20 - height / 2) * posedBodyScale + sinkPx * bodyScale + tuning.sink * infantryScale) * scale + (pose?.y ?? 0);
+        const bottom = clipY * scale * DIRECTIONAL_INFANTRY_SIZE_MULTIPLIER * infantryScale;
         return polygonFootprint(entity.x + (pose?.x ?? 0), entity.y + (top + bottom) / 2,
           width * scale * posedBodyScale, bottom - top, 0);
       };

@@ -157,8 +157,10 @@ Model sizes are calibrated against the displayed east-facing sprites at equal zo
 Compare the whole silhouette, including carriage and rack height. The AT gun, mortar,
 rocket truck and cars use extra scale for readability alongside standing infantry.
 The procedural models scale at the stage origin before shadow and muzzle projection.
-The three infantry models share about 18.7 world pixels per meter. The Rifleman and
-Panzerfaust use the same body mesh and scale, including after firing the launcher.
+Riflemen, Binoculars, Panzerfausts and Machine Gunners apply a 1.2× rig transform to
+the calibrated 18.7 world pixels per meter. Hit outlines, muzzle positions and shadows use
+the same transform. Riflemen and Panzerfausts share the body mesh and scale, including after
+firing the launcher.
 Equipment extending above the helmet does not affect body size.
 Standing infantry in the default 3D view wait 1,800 observed idle ticks before
 becoming eligible for a seven-second scan or a one-minute smoke break. Each eligible

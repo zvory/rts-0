@@ -14,8 +14,8 @@ function edge(kind, inside, outside, extras = {}) {
   assert.equal(pickSelectionProxy(s, { x: 100 + outside, y: 100 }), null, `${kind} outside reviewed radius`);
 }
 edge(KIND.WORKER, 13.4, 13.6);
-edge(KIND.RIFLEMAN, 17.7, 17.8);
-for (const kind of [KIND.PANZERFAUST, KIND.MACHINE_GUNNER]) edge(kind, 15.3, 15.5);
+edge(KIND.RIFLEMAN, 21.2, 21.3);
+for (const kind of [KIND.BINOCULARS, KIND.PANZERFAUST, KIND.MACHINE_GUNNER]) edge(kind, 18.4, 18.5);
 edge(KIND.WARRIOR, 13.9, 14.1);
 for (const kind of [KIND.WIND_ADEPT, KIND.MAGIC_ADEPT]) edge(kind, 19.4, 19.6);
 edge(KIND.WAR_ADEPT, 22.7, 22.8);
@@ -82,21 +82,21 @@ const clump = scene([
   unit(KIND.RIFLEMAN, { id: 1, owner: 1 }),
   unit(KIND.WAR_ADEPT, { id: 2, x: 130 }),
 ]);
-assert.equal(pickSelectionProxy(clump, { x: 115, y: 100 }, {
+assert.equal(pickSelectionProxy(clump, { x: 117, y: 100 }, {
   preference: p => p.owner === 1 ? 1 : 0,
 })?.id, 2);
 // Boundary distance wins between halos, rather than distance to unit centers.
 const halos = scene([
   unit(KIND.RIFLEMAN, { id: 1 }),
-  unit(KIND.WAR_ADEPT, { id: 2, x: 136 }),
+  unit(KIND.WAR_ADEPT, { id: 2, x: 138 }),
 ]);
-assert.equal(pickSelectionProxy(halos, { x: 116.5, y: 100 })?.id, 2);
-assert.equal(pickSelectionProxy(halos, { x: 116.5, y: 100 }, { eligible: p => p.id === 1 })?.id, 1);
+assert.equal(pickSelectionProxy(halos, { x: 119.5, y: 100 })?.id, 2);
+assert.equal(pickSelectionProxy(halos, { x: 119.5, y: 100 }, { eligible: p => p.id === 1 })?.id, 1);
 const ties = scene([unit(KIND.RIFLEMAN, { id: 2 }), unit(KIND.RIFLEMAN, { id: 1 })]);
-assert.equal(pickSelectionProxy(ties, { x: 115, y: 100 })?.id, 1);
+assert.equal(pickSelectionProxy(ties, { x: 119, y: 100 })?.id, 1);
 // Direct building hits cannot be stolen by a nearby unit's halo.
 const building = scene([unit(KIND.RIFLEMAN), unit(KIND.DEPOT, { id: 2, x: 140 })]);
-assert.equal(pickSelectionProxy(building, { x: 115, y: 100 })?.id, 2);
+assert.equal(pickSelectionProxy(building, { x: 118, y: 100 })?.id, 2);
 // Click geometry never changes marquee bodies or admits reveal-only entities.
 assert.deepEqual(selectionProxiesInScreenRect(scene([unit(KIND.RIFLEMAN)]), {
   x0: 112, y0: 99, x1: 113, y1: 101,

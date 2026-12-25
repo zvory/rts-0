@@ -564,7 +564,7 @@ Top-level shape:
     "createdBy": "server|replay|lab|debug",
     "serverBuildSha": "...",
     "simSchemaVersion": 9,
-    "rulesVersion": 1,
+    "rulesVersion": 2,
     "protocolVersion": 1,
     "requiredFeatures": [],
     "optionalFeatures": []
@@ -773,6 +773,12 @@ or unit kind, and incompatible RNG algorithm. Developer-only detail, including t
 id, dangling reference, field path, or invariant that failed, is logged or exposed only in debug
 tooling. The importer must validate all of this before constructing a live `Game`; partially
 constructed state is not allowed to escape.
+
+Rules version 2 enlarges Kriegsia infantry bodies. When restoring a rules version 1
+checkpoint, the loader retains legal positions and moves any affected infantry overlapping
+static terrain to the nearest legal landing within one tile. Relocated units discard their old
+path and trench occupation. If no landing exists within that bound, the loader rejects the
+checkpoint with a placement error.
 
 Compatibility policy is strict. Same-version readers may add optional compatibility
 metadata only when old readers can ignore it without changing authoritative state. Adding,

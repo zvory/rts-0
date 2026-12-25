@@ -29,10 +29,12 @@ first-shot readiness, windups, projectile travel, and barrage unload duration ar
 The disposable Panzerfaust rocket has no repeat cooldown; its rifle follows the doubled cadence.
 The infantry Machine Gunner fires 20% faster than that cadence: 10 ticks instead of 12.
 Scout Car MG and Tank coax retain 12-tick cycles for three evenly spaced shots.
-Rifleman and Panzerfaust physical radii are 9.9 px (formerly 9); Machine Gunner radius is
-11 px (formerly 10). Collision, placement and client ground-selection footprints use these
-10% larger radii. Directional infantry art, shadows, muzzle offsets, click rectangles and
-selection ovals are also 10% larger. The directional art calibration is 0.77 (formerly 0.7);
+Riflemen, Binoculars and Panzerfausts have an 11.88 px physical radius. Machine Gunners
+have a 13.2 px radius. The 20% increase applies to body collision, path segment clearance,
+placement, formation spacing and client ground selection. The 32 px path grid keeps the existing
+tile-level clearance class for these bodies, and world-space movement tests use the full radius.
+Model and sprite rigs, shadows, muzzle offsets, click bounds and selection ovals scale by 20%.
+Mortar Teams keep their existing body and visual dimensions.
 Machine Gunner sprite brightness is 85%, Panzerfaust brightness 115%, and Rifleman 100%.
 These brightness adjustments apply to the full team-colored sprite, including equipment.
 Mortar Fire has a further 50% cooldown increase to 180 ticks (6 seconds).

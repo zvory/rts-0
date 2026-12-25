@@ -877,9 +877,10 @@ assert(
     const shadowCalls = shadowRig?.parts.get("part.shadow")?.display.calls || [];
 
     assert(unitStrip?.container.zIndex === entity.y, "PNG infantry bodies use world-Y depth");
-    assert(unitStrip?.container.scaleX === 0.85 && unitStrip.container.scaleY === 0.85,
-      "occupied infantry frame strip scales down while in a trench");
-    assert(shadowRig?.container.scaleX === 0.85 && shadowRig.container.scaleY === 0.85,
+    const trenchScale = 1.2 * 0.85;
+    assert(unitStrip?.container.scaleX === trenchScale && unitStrip.container.scaleY === trenchScale,
+      "occupied infantry frame strip applies both body scale and trench reduction");
+    assert(shadowRig?.container.scaleX === trenchScale && shadowRig.container.scaleY === trenchScale,
       "occupied infantry shadow scales with the frame strip");
     const occupiedTint = unitStrip?.sprite?.tint;
     assert(Number.isInteger(occupiedTint) && occupiedTint !== COLORS.trenchDirt,
@@ -949,7 +950,7 @@ assert(
       trenches: [{ id: 80, x: 260, y: 160, radiusTiles: 0.375 }],
     });
 
-    assert(unitStrip.container.scaleX === 1 && unitStrip.container.scaleY === 1,
+    assert(unitStrip.container.scaleX === 1.2 && unitStrip.container.scaleY === 1.2,
       "infantry frame strip returns to normal scale after leaving a trench");
     assert(unitStrip.sprite.tint === occupiedTint,
       "infantry frame strip keeps the team tint after leaving a trench");

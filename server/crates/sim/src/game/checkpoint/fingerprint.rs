@@ -5,6 +5,7 @@ use rand::RngCore;
 use serde::{ser::SerializeMap, Serialize, Serializer};
 use sha2::{Digest, Sha256};
 
+use super::metadata::SIM_SCHEMA_VERSION;
 use super::*;
 
 pub(in crate::game) const END_STATE_HASH_ALGORITHM: &str = "rts-end-state-json-sha256-v5";

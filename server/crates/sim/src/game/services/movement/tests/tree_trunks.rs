@@ -99,8 +99,10 @@ fn rifleman_recovery_step_near_shoreline_trees_makes_progress() {
         });
     }
     let mut entities = EntityStore::new();
-    let start = (3125.6404, 1846.9987);
-    let recovery = (3122.4226, 1839.6171);
+    // Keep the replay's route geometry and leave room for today's wider Rifleman.
+    let radius_growth = config::unit_stats(EntityKind::Rifleman).unwrap().radius - 9.9;
+    let start = (3125.6404 - radius_growth, 1846.9987);
+    let recovery = (3122.4226 - radius_growth, 1839.6171);
     let goal = (3396.1968, 2960.7869);
     let rifleman = entities
         .spawn_unit(1, EntityKind::Rifleman, start.0, start.1)

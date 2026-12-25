@@ -40,7 +40,7 @@ fn novice_smaller_body_controls_collision_without_shrinking_war() {
         .spawn_unit(1, EntityKind::Warrior, 100.0, 100.0)
         .unwrap();
     let other = entities
-        .spawn_unit(2, EntityKind::Rifleman, 127.0, 100.0)
+        .spawn_unit(2, EntityKind::Rifleman, 129.5, 100.0)
         .unwrap();
     let unit = entities.get_mut(war).unwrap();
     unit.set_disciple_kind_for_test(EntityKind::WarAdept);
