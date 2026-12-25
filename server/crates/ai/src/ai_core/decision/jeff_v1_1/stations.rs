@@ -614,6 +614,8 @@ pub(in crate::ai_core::decision) fn station(
         .map(|player| tile_center(player.start_tile, observation.map.tile_size))
         .min_by(|a, b| dist2(a.0, a.1, home.0, home.1).total_cmp(&dist2(b.0, b.1, home.0, home.1)));
     let main = bases.iter().find(|base| base.main);
+    // `rollwt` (testing): bases weighted by what they still hold, not their live extractors.
+    let weigh_left = super::roll::weigh_left(observation);
     let main_center = memory
         .home_post
         .map(|post| post.center())
@@ -655,7 +657,11 @@ pub(in crate::ai_core::decision) fn station(
             facing,
             line: main_line,
             remote: 1.0,
-            weight: main.extractors.len() as f32 + MAIN_WEIGHT,
+            weight: if weigh_left {
+                super::roll::patches_left(observation, main.at)
+            } else {
+                main.extractors.len() as f32
+            } + MAIN_WEIGHT,
             floor: floor_of(main.depot),
             main: true,
         });
@@ -670,7 +676,11 @@ pub(in crate::ai_core::decision) fn station(
         let Some(point) = line.tank_points(1, ts).first().copied() else {
             continue;
         };
-        let mines = base.extractors.len() as f32;
+        let mines = if weigh_left {
+            super::roll::patches_left(observation, base.at)
+        } else {
+            base.extractors.len() as f32
+        };
         let floor = floor_of(base.depot);
         if let Some(station) = stations.iter_mut().find(|station| {
             dist2(station.center.0, station.center.1, point.0, point.1) <= squared(COVER_TILES * ts)
