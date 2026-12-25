@@ -513,6 +513,9 @@ impl<'a> MoveCoordinator<'a> {
         }
         entities.release_miner(id);
         if let Some(e) = entities.get_mut(id) {
+            if e.binocular_bearing().is_some() {
+                e.lower_binoculars();
+            }
             e.replace_active_order(Order::attack(target));
             e.set_target_id(Some(target));
             e.reset_gather_state();
@@ -534,6 +537,9 @@ impl<'a> MoveCoordinator<'a> {
         };
         entities.release_miner(id);
         if let Some(e) = entities.get_mut(id) {
+            if e.binocular_bearing().is_some() {
+                e.lower_binoculars();
+            }
             e.replace_active_order(order);
             e.set_target_id(Some(target));
             e.reset_gather_state();

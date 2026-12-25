@@ -207,7 +207,7 @@ pub(in crate::game) fn combat_system(
                 Some(e) => e,
                 None => continue,
             };
-            if e.hp == 0 || !e.can_attack() {
+            if e.hp == 0 || !e.can_attack() || e.binocular_bearing().is_some() {
                 continue;
             }
             // Workers executing a Gather order ignore nearby enemies so defensive fire cannot

@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import * as T from "../client/assets/experiments/rifleman-live-3d/three/three.module.js";
 import { GLTFLoader } from "../client/assets/experiments/rifleman-live-3d/three/loaders/GLTFLoader.js";
 import { mergeGeometries } from "../client/assets/experiments/rifleman-live-3d/three/utils/BufferGeometryUtils.js";
-import { binocularsPose, equipBinoculars } from "../client/src/renderer/binoculars_model.js";
+import { binocularsPose, equipBinoculars, equipRiflemanBinoculars } from "../client/src/renderer/binoculars_model.js";
 import { mergeHuman } from "../client/src/renderer/merge_infantry.js";
 import { bakeClips } from "../client/src/renderer/infantry_clip.js";
 
@@ -71,3 +71,29 @@ assert.deepEqual(sample(64000, false), held);
 sample(82000, true);
 sample(82100, false);
 assert.deepEqual(sample(85000, false), held);
+
+
+const rifleman = await new GLTFLoader().parseAsync(Uint8Array.from(await readFile(file)).buffer, "");
+const rifleNode = name => rifleman.scene.getObjectByName(name);
+const optics = equipRiflemanBinoculars(T, rifleman.scene);
+mergeHuman(T, rifleman.scene, rifleman, mergeGeometries);
+const rifleClips = bakeClips(T, rifleman.scene, rifleman.animations, [rifleNode("shoe_l"), rifleNode("shoe_r")],
+  rifleNode("MuzzleFire"), null, false, null, null, optics);
+let rifleMeshes = 0;
+rifleNode("Rifle").traverse(part => { if (part.isMesh) rifleMeshes++; });
+assert.ok(rifleMeshes > 0);
+rifleClips.actions.get("idle").sample(.1);
+const stableJoints = ["Rifle", "arm_r", "sleeve_r", "hand_r", "shoe_l", "shoe_r"].map(rifleNode);
+const matrices = () => stableJoints.map(node => {
+  node.updateMatrix();
+  return node.matrix.toArray();
+});
+const rightSide = matrices();
+rifleClips.actions.get("riflemanFocus").sample(0);
+const low = rifleNode("hand_l").position.y;
+rifleClips.actions.get("riflemanFocus").sample(1);
+assert.deepEqual(matrices(), rightSide, "the right arm keeps its grip on the rifle");
+assert.ok(rifleNode("hand_l").position.y > low + .2);
+assert.ok(Math.abs(rifleNode("Helmet").position.y - rifleNode("hand_l").position.y) < .06);
+assert.ok(rifleClips.texture.image.data.every(Number.isFinite));
+rifleClips.texture.dispose();

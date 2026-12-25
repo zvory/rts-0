@@ -488,9 +488,9 @@ await withFakeDocument(async () => {
     "LabPanel spawn palette excludes the ability-only Kriegsia Scout Plane",
   );
   assert(
-    STATS[KIND.BARRACKS].trains.length === 4 &&
+    !STATS[KIND.BARRACKS].trains.includes(KIND.BINOCULARS) &&
       [KIND.BINOCULARS, KIND.PANZERFAUST].every(kind => labSpawnUnitKindsForFaction(DEFAULT_FACTION_ID).includes(kind)),
-    "LabPanel exposes Binoculars and Panzerfaust units from the Barracks catalog",
+    "LabPanel retains the standalone Binoculars asset after Barracks production is removed",
   );
   assertDeepEqual(
     labSpawnUnitKindsForFaction("ekat"),

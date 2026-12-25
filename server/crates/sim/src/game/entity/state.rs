@@ -287,6 +287,9 @@ pub struct CombatState {
     /// Materialized owner research; refreshed each tick, including newly spawned tanks.
     #[serde(default)]
     pub tank_plus: bool,
+    /// Materialized owner research for current and future Riflemen.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub binoculars_researched: bool,
     /// Set when tank movement reset the range this tick, so combat does not immediately re-add one
     /// stationary tick after the movement phase.
     pub tank_stationary_range_reset_this_tick: bool,
@@ -319,6 +322,7 @@ impl Default for CombatState {
             mortar_aim: None,
             tank_stationary_range_ticks: 0,
             tank_plus: false,
+            binoculars_researched: false,
             tank_stationary_range_reset_this_tick: false,
             tank_armor_reaction_lock: None,
             panzerfaust: None,

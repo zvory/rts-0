@@ -201,6 +201,7 @@ pub mod lobby_kinds {
 /// Permanent upgrade ids used by production/research and snapshot projection.
 pub mod upgrades {
     pub const METHAMPHETAMINES: &str = "methamphetamines";
+    pub const BINOCULARS: &str = "binoculars";
     pub const PANZERFAUSTS: &str = "panzerfausts";
     pub const FORTIFICATIONS: &str = "fortifications";
     pub const ENTRENCHMENT: &str = "entrenchment";
@@ -223,6 +224,7 @@ pub mod upgrades {
     pub const ALL: &[&str] = &[
         METHAMPHETAMINES,
         PANZERFAUSTS,
+        BINOCULARS,
         ENTRENCHMENT,
         FORTIFICATIONS,
         ANTI_TANK_GUN_UNLOCK,
@@ -606,6 +608,7 @@ const ABILITY_OBJECT_KIND_CODES: &[(&str, u8)] = &[
 const UPGRADE_CODES: &[(&str, u8)] = &[
     (upgrades::METHAMPHETAMINES, 1),
     (upgrades::PANZERFAUSTS, 10),
+    (upgrades::BINOCULARS, 23),
     (upgrades::ANTI_TANK_GUN_UNLOCK, 2),
     (upgrades::TANK_UNLOCK, 3),
     (upgrades::ARTILLERY_UNLOCK, 4),
@@ -962,6 +965,7 @@ fn upgrade_vocabulary() -> BTreeMap<&'static str, &'static str> {
     string_map(&[
         ("METHAMPHETAMINES", upgrades::METHAMPHETAMINES),
         ("PANZERFAUSTS", upgrades::PANZERFAUSTS),
+        ("BINOCULARS", upgrades::BINOCULARS),
         ("ENTRENCHMENT", upgrades::ENTRENCHMENT),
         ("FORTIFICATIONS", upgrades::FORTIFICATIONS),
         ("ANTI_TANK_GUN_UNLOCK", upgrades::ANTI_TANK_GUN_UNLOCK),

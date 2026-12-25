@@ -14,6 +14,7 @@ import {
 } from "./protocol.js";
 import {
   COLORS,
+  canSetUpManually,
   MINIMAP_FOG_EXPLORED_ALPHA,
   MINIMAP_FOG_UNEXPLORED_ALPHA,
   STATS,
@@ -1316,8 +1317,7 @@ export class Minimap {
     const sel = this.state.selectedEntities() || [];
     return sel.filter((e) =>
       ownOwner(this.state, e.owner, this.controlPolicy) &&
-      (e.kind === KIND.BINOCULARS || e.kind === KIND.ANTI_TANK_GUN ||
-        e.kind === KIND.ARTILLERY));
+      canSetUpManually(e));
   }
 
   _issueOrder(wx, wy, queued = false) {

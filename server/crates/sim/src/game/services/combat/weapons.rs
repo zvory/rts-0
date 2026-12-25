@@ -140,11 +140,11 @@ pub(super) fn tick_deployed_weapon_setup(
     e: &mut Entity,
     turn_allowed: impl Fn(&Entity, f32) -> bool,
 ) {
-    if !requires_weapon_setup(e.kind) {
+    if e.can_focus_binoculars() {
+        e.tick_binoculars();
         return;
     }
-    if e.kind == EntityKind::Binoculars {
-        e.tick_binoculars();
+    if !requires_weapon_setup(e.kind) {
         return;
     }
     rotate_support_weapon_toward_setup_facing(e, turn_allowed);

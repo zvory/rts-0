@@ -87,6 +87,18 @@ export const MINING_ANCHOR_RANGE_TILES = 11.0;
 export const OIL_LOAD = 2;
 export const HARVEST_TICKS = 40;
 export const ANTI_TANK_GUN_DEPLOYED_RANGE_TILES = 22;
+export const BINOCULARS_PASSIVE_SIGHT_TILES = 14;
+export const BINOCULARS_RESEARCH_TICKS = TICK_HZ * 20;
+
+export function canFocusBinoculars(entity) {
+  return entity.kind === KIND.BINOCULARS ||
+    (entity.kind === KIND.RIFLEMAN && entity.setupState != null);
+}
+
+export function canSetUpManually(entity) {
+  return canFocusBinoculars(entity) || entity.kind === KIND.ANTI_TANK_GUN || entity.kind === KIND.ARTILLERY;
+}
+
 export const BINOCULARS_RANGE_TILES = 28;
 export const BINOCULARS_NEAR_TILES = 3;
 export const BINOCULARS_ARC_RAD = Math.PI / 6;
@@ -204,7 +216,7 @@ export const STATS = Object.freeze({
     rangeTiles: 5, cost: { steel: 35, oil: 0 }, supply: 1, buildTicks: 300,
     description: "Standard infantry." },
   [KIND.BINOCULARS]: { armored: false, label: "Binoculars", icon: "BI", size: 9.9, sight: 14,
-    rangeTiles: 0, cost: { steel: 50, oil: 50 }, supply: 1, buildTicks: 300, requires: KIND.TRAINING_CENTRE,
+    rangeTiles: 0, cost: { steel: 50, oil: 50 }, supply: 1, buildTicks: 300,
     description: "Unarmed scout. Z focuses 14-tile sight into a 28-tile, 30° cone with 3 tiles around him." },
   [KIND.PANZERFAUST]: { armored: false, label: "Panzerfaust", icon: "PF", size: 9.9, sight: 11,
     rangeTiles: 5, cost: { steel: 55, oil: 10 }, supply: 1, buildTicks: 300,
@@ -303,7 +315,7 @@ export const STATS = Object.freeze({
   [KIND.DEPOT]: { label: "Supply Depot", icon: "SD", footW: 2, footH: 2, sight: 1,
     cost: { steel: 100, oil: 0 }, buildTicks: 300, trains: [] },
   [KIND.BARRACKS]: { label: "Barracks", icon: "BK", footW: 3, footH: 2, sight: 1,
-    cost: { steel: 150, oil: 0 }, buildTicks: 200, trains: [KIND.RIFLEMAN, KIND.MACHINE_GUNNER, KIND.PANZERFAUST, KIND.BINOCULARS], requires: KIND.RESOURCE_DEPOT,
+    cost: { steel: 150, oil: 0 }, buildTicks: 200, trains: [KIND.RIFLEMAN, KIND.MACHINE_GUNNER, KIND.PANZERFAUST], requires: KIND.RESOURCE_DEPOT,
     description: "Build infantry." },
   [KIND.OBSERVATION_POST]: { label: "Observation Post", icon: "OP", footW: 2, footH: 2, sight: 30,
     cost: { steel: 150, oil: 0 }, buildTicks: TICK_HZ * 15, trains: [],
@@ -311,7 +323,7 @@ export const STATS = Object.freeze({
     description: "Upgrade this Resource Depot to reveal a circular area through buildings." },
   [KIND.TRAINING_CENTRE]: { label: "Training Centre", icon: "TC", footW: 3, footH: 2, sight: 1,
     cost: { steel: 100, oil: 25 }, buildTicks: 560, trains: [],
-    researches: [UPGRADE.METHAMPHETAMINES, UPGRADE.PANZERFAUSTS, UPGRADE.ENTRENCHMENT, UPGRADE.FORTIFICATIONS],
+    researches: [UPGRADE.METHAMPHETAMINES, UPGRADE.PANZERFAUSTS, UPGRADE.ENTRENCHMENT, UPGRADE.FORTIFICATIONS, UPGRADE.BINOCULARS],
     requires: [KIND.RESOURCE_DEPOT, KIND.BARRACKS],
     description: "Research advanced infantry." },
   [KIND.ENGINEERING_COMPLEX]: { label: "Engineering Complex", icon: "EC", footW: 3, footH: 3, sight: 1,
@@ -739,6 +751,15 @@ export const UPGRADES = Object.freeze({
     cost: Object.freeze({ steel: 100, oil: 150 }),
     researchTicks: METHAMPHETAMINES_RESEARCH_TICKS,
     description: "Boosts infantry movement and attack speed.",
+    researchedAt: KIND.TRAINING_CENTRE,
+  }),
+  [UPGRADE.BINOCULARS]: Object.freeze({
+    upgrade: UPGRADE.BINOCULARS,
+    label: "Binoculars",
+    icon: "BI",
+    cost: Object.freeze({ steel: 75, oil: 75 }),
+    researchTicks: BINOCULARS_RESEARCH_TICKS,
+    description: "Riflemen see 14 tiles and can focus a 28-tile sight cone with Z.",
     researchedAt: KIND.TRAINING_CENTRE,
   }),
   [UPGRADE.PANZERFAUSTS]: Object.freeze({

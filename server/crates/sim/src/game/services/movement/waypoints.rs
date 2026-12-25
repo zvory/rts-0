@@ -129,7 +129,9 @@ pub(super) fn advance_moving_units(
             if post_shot_locked || panzerfaust_movement_locked(e) {
                 continue;
             }
-            if requires_weapon_setup(e.kind) && !matches!(e.weapon_setup(), WeaponSetup::Packed) {
+            if (requires_weapon_setup(e.kind) || e.can_focus_binoculars())
+                && !matches!(e.weapon_setup(), WeaponSetup::Packed)
+            {
                 continue;
             }
             (
