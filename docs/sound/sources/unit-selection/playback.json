@@ -251,23 +251,23 @@
   },
   "client/assets/sound/units/select-worker-2.mp3": {
     "source": "docs/sound/sources/unit-selection/masters/worker-2.wav",
-    "source_sha256": "2107243932a1d63e28f0c0aed9429df6716dc1d9b14f95e56e6edd28e98571bb",
+    "source_sha256": "6f0c5ab75fca51aae9c702c8f5ed5450137caa4f442e93839139546ca953cfdc",
     "invocation": "python3 docs/sound/sources/unit-selection/encode.py",
     "target_lufs": -17.55,
-    "filters": "volume=2.00dB,alimiter=limit=0.8600:level=false:latency=true",
-    "lufs": -17.5,
-    "dbtp": -5.2,
-    "sha256": "02345107f533800f152aabe34453b8440ed50a589d95cb26e3370bdd6f8e086f"
+    "filters": "volume=3.50dB,alimiter=limit=0.8600:level=false:latency=true",
+    "lufs": -17.6,
+    "dbtp": -2.5,
+    "sha256": "fc7ff2db36e94c830fc12326a0f3467a9830538e8a4bebb5e0a11720ae13447c"
   },
   "client/assets/sound/units/select-worker-3.mp3": {
     "source": "docs/sound/sources/unit-selection/masters/worker-3.wav",
-    "source_sha256": "5a6d2ac6549b650e07aff8466e910a8b52d2f8474e8aa16470a0c395456834e7",
+    "source_sha256": "44eeadad06a2de21d4215723d2d6b7b4b4cb28b7b73dffb873dea9012dbaff13",
     "invocation": "python3 docs/sound/sources/unit-selection/encode.py",
     "target_lufs": -17.55,
-    "filters": "volume=3.00dB,alimiter=limit=0.8600:level=false:latency=true",
+    "filters": "volume=1.60dB,alimiter=limit=0.8600:level=false:latency=true",
     "lufs": -17.5,
     "dbtp": -4.9,
-    "sha256": "aa8192c4037b9160bf591d280d78b721e52c8230359b794c0f6e4ee0a0923681"
+    "sha256": "1f74b845e32c1302c92b773f9a73c21c54ca1891827f15e3eee9826003b5c9ba"
   },
   "client/assets/sound/units/select-rocket-truck-1.mp3": {
     "source": "docs/sound/sources/unit-selection/masters/rocket-truck-1.wav",

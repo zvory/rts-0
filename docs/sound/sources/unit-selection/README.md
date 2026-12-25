@@ -19,15 +19,16 @@ and commercial rights for these recordings are unverified. Check them before shi
 | Mortar | George, casual Northern English | Go ahead. / Mortar here. / Coordinates? |
 | Scout car | Liam, excited and fast, Irish | Go, go! / Faster! / What next?! |
 | Command car | Commander Brake, stern German | Report! / Your orders? / Jawohl! |
-| Worker | Ruhaan, nervous Indian English | Yes, sir! / Sorry, sir! / Still working! |
+| Worker | Ruhaan, eager Indian English | Yes, sir! / Right away! / Ready to work! |
 | Rocket Truck | Prince Nur, booming Russian | Ракеты готовы! / Огневая задача? / Полный залп! |
 
-The current Rifleman, Panzerfaust, Tank, Anti-tank Gun, Worker and Rocket Truck
-masters are individual calls cut from the recorded three-call auditions in
-`raw/library/`. The processing records preserve the reviewed sample ranges.
+The Rifleman, Panzerfaust, Tank, Anti-tank Gun, Rocket Truck and first Worker
+masters are individual calls cut from three-call auditions in `raw/library/`.
+The other two Worker calls are the approved brisk single-line takes. The
+processing records preserve the sample ranges.
 [Superseded recordings](superseded-generation.json) preserve the source mappings
 for the prior single-call auditions. The [superseded library recordings](superseded-library-generation.json)
-preserve the Spanish Worker audition and its slice timings.
+preserve the Spanish Worker audition and the retired English Worker calls.
 
 ## Verify the archive offline
 

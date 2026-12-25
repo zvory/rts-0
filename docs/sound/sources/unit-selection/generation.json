@@ -1161,43 +1161,25 @@
   },
   "docs/sound/sources/unit-selection/masters/worker-2.wav": {
     "sources": [
-      "docs/sound/sources/unit-selection/raw/library/worker-indian-english.mp3"
+      "docs/sound/sources/unit-selection/raw/library/worker-right-away-b.mp3"
     ],
-    "sha256": "2107243932a1d63e28f0c0aed9429df6716dc1d9b14f95e56e6edd28e98571bb",
+    "sha256": "6f0c5ab75fca51aae9c702c8f5ed5450137caa4f442e93839139546ca953cfdc",
     "invocation": "python3 -B docs/sound/sources/unit-selection/rebuild.py",
     "processing": "slice_library.py",
     "script_sha256": "465ea3d95b3c6de77641266dc211a9d2567b65a31ac78ccf5003f341ea34b6d5",
-    "start_sample": 48951,
-    "end_sample": 78498,
-    "spoken": "Sorry, sir!",
+    "start_sample": 1544,
+    "end_sample": 44982,
+    "spoken": "Right away!",
     "generation": {
       "provider": "ElevenLabs",
       "method": "POST",
       "endpoint": "https://api.elevenlabs.io/v1/text-to-speech/siw1N9V8LmYeEWKyWBxv?output_format=mp3_44100_128",
       "parameters": {
-        "text": "[nervous, hurried and eager to please] Yes, sir!\n\nSorry, sir!\n\nStill working!",
+        "text": "[alert, eager to please, brisk and clearly articulated] Right away!",
         "model_id": "eleven_v4",
         "language_code": "en"
       },
-      "spoken_lines": [
-        "Yes, sir!",
-        "Sorry, sir!",
-        "Still working!"
-      ],
-      "voice": {
-        "name": "Ruhaan - Clear, Loud and Cheerful",
-        "language": "en",
-        "accent": "indian",
-        "category": "high_quality",
-        "voice_id": "siw1N9V8LmYeEWKyWBxv",
-        "public_owner_id": "f87f057c2250691953ac2e6227859706764bd08c88a055a18c74261957885a51",
-        "usage_character_count_1y": 1908739159,
-        "cloned_by_count": 79999,
-        "add_blocked_reason": null,
-        "is_added_by_user": false,
-        "rank_in_filtered_results": 1,
-        "source": "ElevenLabs Voice Library"
-      },
+      "defaults": "Duration set by provider; seed, voice settings and prompt influence omitted.",
       "invocation": [
         "npx",
         "-y",
@@ -1214,55 +1196,53 @@
         "http",
         "--no-retry"
       ],
-      "generator_sha256": "f3a8084ff780a83715d8f1741580a542c1358cfa51de68860e4d508a2a4f6cd2",
-      "utc": "2026-12-25T15:14:59.137839+00:00",
-      "defaults": "Seed and voice settings omitted; provider defaults. Duration set by provider.",
-      "raw": "worker-indian-english.mp3",
-      "sha256": "c1b41c372f704db4397fdf363083cf20c2d706ad1e84e9ef7e74298458eb7112",
-      "request_id": "szA6IlYsJ0UDsu34tqKv",
-      "history_id": "vx4fn1DBp4FMz0MWAkKE",
+      "generator_sha256": "ad0300c5fcfc151b8f4739842f64e4d0e872160e2771439846a8bc23a3776f34",
+      "utc": "2026-12-25T17:32:35.977568+00:00",
+      "raw": "worker-right-away-b.mp3",
+      "sha256": "baf18b5000917fc956712a3eac256fb6a93ce9d41b7ced716bcb768b674acf38",
+      "spoken_lines": [
+        "Right away!"
+      ],
+      "voice": {
+        "name": "Ruhaan - Clear, Loud and Cheerful",
+        "language": "en",
+        "accent": "indian",
+        "category": "high_quality",
+        "voice_id": "siw1N9V8LmYeEWKyWBxv",
+        "public_owner_id": "f87f057c2250691953ac2e6227859706764bd08c88a055a18c74261957885a51",
+        "usage_character_count_1y": 1908739159,
+        "cloned_by_count": 79999,
+        "add_blocked_reason": null,
+        "is_added_by_user": false,
+        "rank_in_filtered_results": 1,
+        "source": "ElevenLabs Voice Library"
+      },
+      "request_id": "bPGpyRqHVeSdOM2d9Ig4",
+      "history_id": "pIeLJ1T1buFBROpj9YA0",
       "processing": null
     }
   },
   "docs/sound/sources/unit-selection/masters/worker-3.wav": {
     "sources": [
-      "docs/sound/sources/unit-selection/raw/library/worker-indian-english.mp3"
+      "docs/sound/sources/unit-selection/raw/library/worker-ready-to-work-b.mp3"
     ],
-    "sha256": "5a6d2ac6549b650e07aff8466e910a8b52d2f8474e8aa16470a0c395456834e7",
+    "sha256": "44eeadad06a2de21d4215723d2d6b7b4b4cb28b7b73dffb873dea9012dbaff13",
     "invocation": "python3 -B docs/sound/sources/unit-selection/rebuild.py",
     "processing": "slice_library.py",
     "script_sha256": "465ea3d95b3c6de77641266dc211a9d2567b65a31ac78ccf5003f341ea34b6d5",
-    "start_sample": 91287,
-    "end_sample": 127890,
-    "spoken": "Still working!",
+    "start_sample": 0,
+    "end_sample": 46746,
+    "spoken": "Ready to work!",
     "generation": {
       "provider": "ElevenLabs",
       "method": "POST",
       "endpoint": "https://api.elevenlabs.io/v1/text-to-speech/siw1N9V8LmYeEWKyWBxv?output_format=mp3_44100_128",
       "parameters": {
-        "text": "[nervous, hurried and eager to please] Yes, sir!\n\nSorry, sir!\n\nStill working!",
+        "text": "[alert, eager to please, brisk and clearly articulated] Ready to work!",
         "model_id": "eleven_v4",
         "language_code": "en"
       },
-      "spoken_lines": [
-        "Yes, sir!",
-        "Sorry, sir!",
-        "Still working!"
-      ],
-      "voice": {
-        "name": "Ruhaan - Clear, Loud and Cheerful",
-        "language": "en",
-        "accent": "indian",
-        "category": "high_quality",
-        "voice_id": "siw1N9V8LmYeEWKyWBxv",
-        "public_owner_id": "f87f057c2250691953ac2e6227859706764bd08c88a055a18c74261957885a51",
-        "usage_character_count_1y": 1908739159,
-        "cloned_by_count": 79999,
-        "add_blocked_reason": null,
-        "is_added_by_user": false,
-        "rank_in_filtered_results": 1,
-        "source": "ElevenLabs Voice Library"
-      },
+      "defaults": "Duration set by provider; seed, voice settings and prompt influence omitted.",
       "invocation": [
         "npx",
         "-y",
@@ -1279,13 +1259,29 @@
         "http",
         "--no-retry"
       ],
-      "generator_sha256": "f3a8084ff780a83715d8f1741580a542c1358cfa51de68860e4d508a2a4f6cd2",
-      "utc": "2026-12-25T15:14:59.137839+00:00",
-      "defaults": "Seed and voice settings omitted; provider defaults. Duration set by provider.",
-      "raw": "worker-indian-english.mp3",
-      "sha256": "c1b41c372f704db4397fdf363083cf20c2d706ad1e84e9ef7e74298458eb7112",
-      "request_id": "szA6IlYsJ0UDsu34tqKv",
-      "history_id": "vx4fn1DBp4FMz0MWAkKE",
+      "generator_sha256": "ad0300c5fcfc151b8f4739842f64e4d0e872160e2771439846a8bc23a3776f34",
+      "utc": "2026-12-25T17:32:34.475595+00:00",
+      "raw": "worker-ready-to-work-b.mp3",
+      "sha256": "7928eaa5cf18c96c142fe12c8c1bce6a127ed0dcd4869700eee423b2e7abd56e",
+      "spoken_lines": [
+        "Ready to work!"
+      ],
+      "voice": {
+        "name": "Ruhaan - Clear, Loud and Cheerful",
+        "language": "en",
+        "accent": "indian",
+        "category": "high_quality",
+        "voice_id": "siw1N9V8LmYeEWKyWBxv",
+        "public_owner_id": "f87f057c2250691953ac2e6227859706764bd08c88a055a18c74261957885a51",
+        "usage_character_count_1y": 1908739159,
+        "cloned_by_count": 79999,
+        "add_blocked_reason": null,
+        "is_added_by_user": false,
+        "rank_in_filtered_results": 1,
+        "source": "ElevenLabs Voice Library"
+      },
+      "request_id": "z9GQdTNamjgoMHCHpRPo",
+      "history_id": "2OjxUsPow7L61ukmSDuk",
       "processing": null
     }
   },
