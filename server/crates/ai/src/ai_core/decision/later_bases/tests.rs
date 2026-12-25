@@ -222,11 +222,11 @@ fn a_dead_guard_counts_as_lost_but_one_reassigned_home_does_not() {
     let mut memory = AiDecisionMemory::default();
     memory.later_bases.guards = BTreeSet::from([7, 8]);
     memory.home_defensive_tank = Some(8);
-    assert!(!drop_lost_guards(&observation, &mut memory));
+    assert!(!drop_lost_guards(&observation, &mut memory, (30.0, 30.0)));
     assert_eq!(memory.later_bases.guards, BTreeSet::from([7]));
 
     observation.owned.retain(|unit| unit.id != 7);
-    assert!(drop_lost_guards(&observation, &mut memory));
+    assert!(drop_lost_guards(&observation, &mut memory, (30.0, 30.0)));
     assert!(memory.later_bases.guards.is_empty());
 }
 
