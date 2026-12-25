@@ -25,7 +25,7 @@ import {
   usablePredictionAdapter,
 } from "./prediction_runtime_startup.js";
 import { createPixiBackendBundle } from "./renderer/backend_bundle.js";
-import { createMatchWithPreparedRenderer } from "./match_startup.js";
+import { createMatchWithPreparedRenderer, recoverReplayRenderer } from "./match_startup.js";
 import { liveUnitIconMarkupFor } from "./renderer/rigs/unit_icon_sources.js";
 import { LivePauseOverlay } from "./live_pause_overlay.js";
 import { MatchObserverDiagnostics } from "./match_observer_diagnostics.js";
@@ -1225,9 +1225,14 @@ export class Match {
     applyRoomTimeStateModel(this, state);
   }
 
+  recoverReplayRenderer(error) {
+    return recoverReplayRenderer(this, error);
+  }
+
   /** Reset timeline-derived client presentation before a replay seek streams replacement state. */
   prepareReplaySeek(seek = null) {
     if (!this.replayViewer) return false;
+    this.replayHasSeeked = true;
     this.stopAllMachineGunSounds();
     this.combatAudio?.updateWorldCombatBed(false);
     this.combatAudio?.updateThrowSwordSounds();

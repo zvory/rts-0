@@ -201,7 +201,8 @@ async function presentFrame(message) {
     if (retained?.status === "retained") presentation.decalsPresented(frame.groundDecalRevision);
     const terminal = await submission.settled;
     if (terminal?.status !== "presented") {
-      throw new Error(terminal?.error?.message || `Pixi frame ${frameId} was not presented.`);
+      if (terminal?.error) throw terminal.error;
+      throw new Error(`Pixi frame ${frameId} was not presented.`);
     }
   }
   if (renderer?.app?.renderer?.gl?.isContextLost?.()) {
