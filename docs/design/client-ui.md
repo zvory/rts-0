@@ -697,8 +697,9 @@ accumulate samples from observer analysis. History arrival invalidates each tab 
 of the latest analysis payload.
 Research groups
 completed permanent upgrades by player, retaining an explicit empty row when a player has
-completed none. The Losses tab lists destroyed units and buildings by kind, including zero-cost
-Steel Mines and Pump Jacks. Resources Lost uses the same panel width and chart dimensions as Resources and Alive Resources, with its definition in a tooltip instead of a heading and paragraph. Resources Lost is the spent steel/oil value of units and buildings that
+completed none. The Losses tab shows the loss charts and combined resource total by default.
+Expand Destroyed units and buildings to see per-player totals and losses by kind, including
+zero-cost Steel Mines and Pump Jacks. Resources Lost uses the same panel width and chart dimensions as Resources and Alive Resources, with its definition in a tooltip instead of a heading and paragraph. Resources Lost is the spent steel/oil value of units and buildings that
 died, excluding stockpile changes, harvesting, refunds, and cancelled queues.
 
 `match_observer_diagnostics.js` owns the ordinary observer analysis overlay for `Match`,
