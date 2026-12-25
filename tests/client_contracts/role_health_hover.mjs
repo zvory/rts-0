@@ -71,10 +71,10 @@ const roleIcon = {
 };
 const slot = { roleIcon, renderable: false };
 const icons = Object.create(HealthIcons.prototype);
-const rifleView = { x: 10, y: 0, texture: {} };
-const launcherView = { x: 192, y: 192, texture: {} };
-const workerView = { x: 0, y: 0, texture: {} };
-const serfView = { x: 0, y: 192, texture: {} };
+const rifleView = { x: 10, y: 0, edge: 10.1, silhouetteLeft: 4, texture: {} };
+const launcherView = { ...rifleView, x: 192, y: 192, edge: 8, texture: {} };
+const workerView = { ...rifleView, x: 0, texture: {} };
+const serfView = { ...workerView, y: 192, texture: {} };
 icons.views = new Map([
   [KIND.RIFLEMAN, rifleView], [KIND.PANZERFAUST, launcherView],
   [KIND.WORKER, workerView], ["serf", serfView],
@@ -84,16 +84,21 @@ draw(1);
 const fullWidth = clip.frame.width;
 assert(slot.renderable && roleIcon.visible && !roleIcon.empty.visible);
 assert.equal(roleIcon.fill.tint, 0x445566);
-assert(roleIcon.position.x + fullWidth * roleIcon.scale.x / 2 > -15,
-  "the icon is centered inside the bar");
-for (const fraction of [0.5, 0.05]) {
+assert.equal(fullWidth, 192);
+assert(Math.abs(roleIcon.position.x + rifleView.edge - (-16)) < 0.001,
+  "the silhouette covers the outer left border");
+for (const fraction of [0.27, 0.05]) {
   draw(fraction);
   assert(roleIcon.empty.visible && roleIcon.fill.visible);
-  assert(Math.abs(roleIcon.position.x + clip.frame.width * roleIcon.scale.x - (30 * fraction - 15)) < 0.001,
-    "the tinted icon and the rectangular fill end at the same horizontal position");
+  const overhang = (roleIcon.position.x + rifleView.silhouetteLeft) - (-15);
+  const expectedEdge = 30 * fraction - 15 + overhang * Math.max(0, 1 - fraction * 3);
+  assert(Math.abs(roleIcon.position.x + clip.frame.width * roleIcon.scale.x - expectedEdge) < 0.001,
+    "the tinted icon follows the fill and drains the overhang with the leftmost cell");
 }
 draw(0.05);
 assert.equal(clip.count, 3, "repeated frames reuse the color clip");
+draw(0);
+assert(roleIcon.empty.visible && !roleIcon.fill.visible, "the overhang has no tint at zero HP");
 draw(0.05, false);
 assert.equal(roleIcon.visible, false);
 
