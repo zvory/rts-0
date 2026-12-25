@@ -513,7 +513,11 @@ where
         .copied()
         .zip(slots.iter().copied())
         .collect();
-    if memory.later_bases.v1_1 && escort > GUARD_TANKS && !jeff_v1_1::off("esctank") {
+    if memory.later_bases.v1_1
+        && escort > GUARD_TANKS
+        && !jeff_v1_1::off("esctank")
+        && !jeff_v1_1::third_base::enemy_armor_near(observation, site_center)
+    {
         jeff_v1_1::third_base::tank_behind_rifles(
             observation,
             map_analysis,

@@ -334,6 +334,19 @@ const ESCORT_TANK_SPACING_TILES: f32 = 2.0;
 /// While fewer than half the escort's Riflemen stand at their posts, its Tanks go to the Riflemen's
 /// centre; then to `ESCORT_TANK_POST_TILES` in front of the site, `ESCORT_TANK_SPACING_TILES` apart.
 /// A standing Tank reaches 14 tiles, so from there it still covers the line.
+/// `escarmor` (testing): enemy Tanks are this close to the new base, so its escort Tanks stand
+/// in the Rifle line instead of behind it. Eco Chokes s84 p1 and Classic s80 p1: Eco's Tank push
+/// reached the third with Jeff's Tanks parked at the Depot; the line died first, then the Tanks.
+pub(in crate::ai_core::decision) fn enemy_armor_near(observation: &AiObservation, site: (f32, f32)) -> bool {
+    if super::off("escarmor") {
+        return false;
+    }
+    let reach = super::param("eat", 20.0) * observation.map.tile_size as f32;
+    observation.visible_enemies.iter().any(|enemy| {
+        enemy.kind == EntityKind::Tank && enemy.hp > 0 && dist2(enemy.x, enemy.y, site.0, site.1) <= reach * reach
+    })
+}
+
 pub(in crate::ai_core::decision) fn tank_behind_rifles(
     observation: &AiObservation,
     map_analysis: Option<&AiMapAnalysis>,
