@@ -69,11 +69,13 @@ try {
     batch.flush(pool, seen);
     assert(batch.mesh.geometry.instanceCount === 18 && batch.buffer.upload[8] === 170 - first.rtsHalfWidth,
       "only visible bars upload, retaining pool order across moves");
+    const normalScale = healthBarWorldScale(1);
+    assert(normalScale === 1.25, "health bars are 25% larger at standard zoom");
     const zoom = 0.4;
     const scale = renderer._healthBarScale = healthBarWorldScale(zoom);
     draw(1, 170);
     batch.flush(pool, seen, scale);
-    assert(Math.abs(batch.buffer.upload[10] * zoom / first.rtsHalfWidth - 0.88) < 0.001,
+    assert(Math.abs(batch.buffer.upload[10] * zoom / (first.rtsHalfWidth * normalScale) - 0.88) < 0.001,
       "zoomed-out batched fills retain 88% of their normal screen width");
     const batchedY = batch.buffer.upload[9];
     assert(Math.abs(batch.buffer.upload[11] - first.rtsBarHeight * scale) < 0.001,

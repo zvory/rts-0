@@ -6,7 +6,7 @@ const STRIDE = 8;
 
 export function healthBarWorldScale(zoom) {
   // Keep 80% of the normal size fixed on screen and cap growth in close-up Lab views.
-  return (0.8 + 0.2 * Math.min(zoom, 2)) / zoom;
+  return 1.25 * (0.8 + 0.2 * Math.min(zoom, 2)) / zoom;
 }
 const vertex = `#version 300 es
 precision highp float;
