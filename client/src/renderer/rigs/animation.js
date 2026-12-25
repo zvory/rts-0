@@ -4,6 +4,7 @@ import { VEHICLE_HULLS, HARVEST_TICKS, STATS, TICK_HZ, INFANTRY_TRENCH } from ".
 import { ABILITY, KIND, SETUP, STATE, WEAPON_KIND } from "../../protocol.js";
 import { weaponRecoilDurationMs } from "../../weapon_recoil_cycle.js";
 import { angleLerp, clamp01, hexToInt, polar, recoilVector, smoothstep01, tankBodyVisual, weaponRecoilOffset } from "../shared.js";
+import { isConstructionScaffold } from "../entity_state.js";
 import { normalizedPartSet } from "./part_selection.js";
 
 const RIG_CONTEXT_READY = Symbol("rtsRigContextReady");
@@ -154,7 +155,7 @@ export function createRigRenderContext(entity, {
 }
 
 function extractorAnimation(entity, now) {
-  if (entity.extractorActive !== true || !Number.isFinite(now)) {
+  if (entity.extractorActive !== true || isConstructionScaffold(entity) || !Number.isFinite(now)) {
     return RESTING_EXTRACTOR_ANIMATION;
   }
 

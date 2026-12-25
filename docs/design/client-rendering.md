@@ -393,8 +393,9 @@ The renderer can hide a plain unfiltered page mesh when the full prewarped
 quad lies outside the padded sheet. Its pose, world shadow and selection
 outline still update. Glow and filtered bodies keep their usual paths.
 
-3D buildings share the unit layer. Steel mines and pump jacks normally use
-ground-aligned sprites. Their status and selection overlays remain independent.
+3D buildings share the unit layer. Steel mines use an upright jackhammer sprite
+and pump jacks normally use ground-aligned sprites. Their status and selection
+overlays remain independent.
 For 3D buildings, when the entire color tile lies
 outside the camera crop, reserve its original page slot. Skip all geometry
 only if directional self-shading and explicit world shadows are both absent.
@@ -575,24 +576,29 @@ Loaded Panzerfausts keep their launcher for movement and rifle fire, equip it du
 authoritative windup, and return to Rifleman art after launch recovery. New frame origins
 and muzzle points are explicit packed metadata.
 PNG building bodies use the same upright compensation,
-including Tournament Grounds, Three Dao Pavilion and the fallback pump jack and steel mine rigs.
+including Tournament Grounds, Three Dao Pavilion, steel mines and the fallback pump jack rig.
 Every atlas part retains its animated pivot, team tint, alpha and authored paint order. Ground shadows, selection/placement
 footprints, status overlays, the Healing Seal ground effect, SVG/loading fallbacks, other unit
 kinds and world labels retain ground-sheet projection. Pooled rig teardown releases
 the compensated meshes and their GPU resources.
 
-Steel and oil deposits, steel mines and pump jacks use ground-aligned
-orthographic sprites at both graphics settings. Completed extractors can fall
-back to the direct model pass while the sheet loads or on asset failure.
+Steel mines use a team-tinted jackhammer sprite at both graphics settings. The
+active tool hops seven times per second, with a small sideways drift. It rests
+during construction and when mining is inactive. The ore is drawn separately by
+the resource layer.
+
+Steel and oil deposits and pump jacks use ground-aligned orthographic sprites
+at both graphics settings. Completed pump jacks can fall back to the direct
+model pass while the sheet loads or on asset failure.
 Rebuild the shared sheet with
 `node scripts/art/bake-resources.mjs`. Each pose pairs fixed materials and shadow with
 owner paint in adjacent cells. At load time the worker resamples the 156-pixel
-source cells into a nearest-sampled sheet. Extractors use 64-pixel cells for
+source cells into a nearest-sampled sheet. Pump jacks use 64-pixel cells for
 their 64-world-pixel span. Both deposits have a frame for each whole size from
 35 to 64 pixels. Depletion selects the nearest frame while the displayed span
 shrinks continuously to 55%. Camera zoom never changes the selected frame.
-On the sheet, active pump jacks cycle in 2.4 seconds and steel mines strike
-five times per second. Construction and inactive extractors hold a resting pose. Node size,
+On the sheet, active pump jacks cycle in 2.4 seconds. Construction and inactive
+pump jacks hold a resting pose. Node size,
 fog dimming, gold rims and mining marks remain independent of the baked art. The older
 building rigs and procedural deposits cover loading or asset failure.
 
