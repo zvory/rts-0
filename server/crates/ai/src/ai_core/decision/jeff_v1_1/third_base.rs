@@ -326,7 +326,17 @@ pub(in crate::ai_core::decision) fn escort(
             .filter(|unit| !memory.jeff_v1_1.natural.holds(unit.id))
             .collect();
         let wanted = super::third_base_rifles();
-        if riflemen.len() < wanted {
+        // `escmin` (testing): past `escort2`'s window the escort leaves with `escmin` (default 8)
+        // free Riflemen instead of waiting for all of them. On Schone Tage against Rush AI (player 2,
+        // opening B, 5 of 5 games without a win) 10 were free from 7:00 on, the natural's holders,
+        // the push and expansion security keeping the rest, and base 3 waited all game while Rush
+        // took four bases.
+        let need = if !super::off("escmin") && observation.tick >= escort_two_until() {
+            (super::param("escmin", 8.0).max(1.0) as usize).min(wanted)
+        } else {
+            wanted
+        };
+        if riflemen.len() < need {
             return None;
         }
         riflemen.sort_by(|a, b| {
