@@ -187,6 +187,8 @@ impl LabCheckpointScenarioMap {
                 )
             })
             .collect();
+        let coordinates =
+            |tiles: Vec<MapTile>| tiles.into_iter().map(|tile| (tile.x, tile.y)).collect();
         let map = Map {
             width: data.width,
             height: data.height,
@@ -208,41 +210,13 @@ impl LabCheckpointScenarioMap {
                 .collect(),
             base_resource_counts,
             doodads: data.doodads,
-            concealment_tiles: data
-                .concealment_tiles
-                .into_iter()
-                .map(|tile| (tile.x, tile.y))
-                .collect(),
-            no_vehicle_tiles: data
-                .no_vehicle_tiles
-                .into_iter()
-                .map(|tile| (tile.x, tile.y))
-                .collect(),
-            no_building_tiles: data
-                .no_building_tiles
-                .into_iter()
-                .map(|tile| (tile.x, tile.y))
-                .collect(),
-            no_entrenchment_tiles: data
-                .no_entrenchment_tiles
-                .into_iter()
-                .map(|tile| (tile.x, tile.y))
-                .collect(),
-            damage_reduction_tiles: data
-                .damage_reduction_tiles
-                .into_iter()
-                .map(|tile| (tile.x, tile.y))
-                .collect(),
-            slow_movement_tiles: data
-                .slow_movement_tiles
-                .into_iter()
-                .map(|tile| (tile.x, tile.y))
-                .collect(),
-            unwalkable_tiles: data
-                .unwalkable_tiles
-                .into_iter()
-                .map(|tile| (tile.x, tile.y))
-                .collect(),
+            concealment_tiles: coordinates(data.concealment_tiles),
+            no_vehicle_tiles: coordinates(data.no_vehicle_tiles),
+            no_building_tiles: coordinates(data.no_building_tiles),
+            no_entrenchment_tiles: coordinates(data.no_entrenchment_tiles),
+            damage_reduction_tiles: coordinates(data.damage_reduction_tiles),
+            slow_movement_tiles: coordinates(data.slow_movement_tiles),
+            unwalkable_tiles: coordinates(data.unwalkable_tiles),
         };
         if map.materialized_hash() != self.materialized_hash {
             return Err(LabError::InvalidMap {

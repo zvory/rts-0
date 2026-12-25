@@ -15,7 +15,7 @@ use super::{
     supported_map_version, validate_map_lighting, AuthoredMapData, BaseResourceCounts, Map,
     StartAssignmentPlayer, CURRENT_MAP_VERSION,
 };
-use crate::protocol::terrain;
+use crate::protocol::{terrain, MapTile as AuthoredLocation};
 use rts_protocol::{MapSun, MAX_OIL_PATCHES_PER_BASE, MAX_STEEL_PATCHES_PER_BASE};
 
 /// Bound authored locations before any game entities are allocated from them. The game currently
@@ -284,13 +284,6 @@ struct AuthoredMap {
     slow_movement_tiles: Vec<AuthoredLocation>,
     #[serde(default)]
     unwalkable_tiles: Vec<AuthoredLocation>,
-}
-
-#[derive(Debug, Clone, Copy, Deserialize)]
-#[serde(deny_unknown_fields)]
-struct AuthoredLocation {
-    x: u32,
-    y: u32,
 }
 
 #[derive(Debug, Clone, Copy, Deserialize)]
