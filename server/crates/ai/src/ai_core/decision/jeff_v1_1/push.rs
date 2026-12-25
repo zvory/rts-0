@@ -1380,7 +1380,7 @@ fn enemy_army(observation: &AiObservation, memory: &AiDecisionMemory) -> f32 {
         .sum()
 }
 
-/// `pushclose` (testing): where a push that stopped on contact but has nothing in range closes in.
+/// `pushclose`: where a push that stopped on contact but has nothing in range closes in.
 ///
 /// The push stops once an enemy Tank or anti-Tank unit is within `contact_stop_tiles` (18) of it,
 /// and its Tanks then shoot only what stands inside their 14-tile reach, else hold. On Crossroads as

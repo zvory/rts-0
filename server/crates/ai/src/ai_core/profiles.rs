@@ -589,6 +589,15 @@ pub(crate) fn is_live_jeff(id: &str) -> bool {
 /// Pressure AI 2 better, 4 worse). With no extractor in sight the Meth raid makes for the enemy
 /// main's far field, where its Engineers now start (`raidrear`, `jeff_v1_1::meth_strike`): 95 games
 /// +0.032 +- 0.028, Wald des Todes vs Pressure AI 5-15 -> 10-10 (5 better, none worse), Eco AI 2 worse.
+/// A raid on the main with the main's Depot the last one standing is fought at once (`rdlast`,
+/// `defense::raid`): Rush AI on 6 maps, 48 games +0.083 +- 0.040 (4 better, none worse). Fighters
+/// seen holding the natural keep it unsecured for 60 s after they were last seen (`natquiet`,
+/// `expansion_security`): The River vs Rush AI as player 2 lost 4 of 7 when the Depot went down in
+/// the gap. A push holding on contact closes in on the enemy that stopped it while 2x ahead on value
+/// (`pushclose`, `jeff_v1_1::push`): 13 Pressure AI losses +0.154 +- 0.104. The Meth raid's
+/// Riflemen walk in on a target they have no clear shot at (`fightlos`, `meth_strike`): Wald des
+/// Todes vs Pressure AI, the raid kills 4 Riflemen instead of 2. Together on the 28 games they changed
+/// over 720 (beta dc7a1f19c): +0.196 +- 0.074, 6 better, none worse.
 /// Every other V1.1 switch stays off.
 const JEFF_V1_1_FEATURES: &str = "meth,earlyrifles,factoryfirst,natforward,natsupport,tankcharge,\
 surplus,committed,tankraid,scout,smokecover,raidcar,raidwindow,deny,tankplus,base3,tug,tug2,mghome,\
@@ -600,7 +609,7 @@ breakout,mainfront,rebuild,ncbreak,siteretry,mirror,skipmid,raidcamp,raidfight,f
 standfire,pumpfirst,entafter,pfpack,pfscreen,pflate,pfready,pffill,pfsafe,pfwave,pfpush,natguns,\
 dedupe,masspush,scoutmeet,scoutcare,meetonly,escort2,e2new,trapdrive,fbkeep,fbface,\
 mainsee,squiet,spassive,mainvis,ngfall,mpschone,e2route,ngmain,rdmain,nghome,natmove,nmschone,\
-esctank,raidrear";
+esctank,raidrear,rdlast,natquiet,pushclose,fightlos";
 /// The Tank line's numbers Jeff's AI plays with (`jeff_v1_1::front_line`).
 const JEFF_V1_1_LINE: &str = "shape=2,spacing=8";
 /// The matchup micro's tuning Jeff's AI plays with (`jeff_v1_1::matchup`, the `mm` feature), over

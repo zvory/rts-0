@@ -1255,15 +1255,15 @@ pub(super) fn update_and_stage(
             .walk_sent
             .retain(|id, _| security.riflemen.contains(id));
     }
-    // `natquiet` (testing): fighters seen holding the site keep it unsecured for `nqs` seconds
-    // (default 30) after they were last seen there. On The River vs Rush AI as player 2 the gun line
+    // `natquiet`: fighters seen holding the site keep it unsecured for `nqs` seconds
+    // (default 60) after they were last seen there. On The River vs Rush AI as player 2 the gun line
     // drove Rush AI's first guns out of sight at 2:21, the Depot went down at 2:25 and the guns
     // came back and took it at 3:30 in every game (7 of 7, 4 lost).
     let quiet = is_jeff_v1_1(profile_id)
         && !jeff_v1_1::off("natquiet")
         && security.contested_tick.is_some_and(|tick| {
             (observation.tick.saturating_sub(tick) as f32)
-                < jeff_v1_1::param("nqs", 30.0) * config::TICK_HZ as f32
+                < jeff_v1_1::param("nqs", 60.0) * config::TICK_HZ as f32
         });
     let contested = contested || quiet;
     let near_since = if near && !contested {

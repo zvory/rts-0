@@ -636,7 +636,7 @@ pub(in crate::ai_core::decision) fn respond(
     }
     // Once engaged a response sees its fight through; otherwise a raid nobody can beat is met on
     // the dug-in line rather than in the open.
-    // `rdlast` (testing): with the main's Depot the only one standing, a raid on the main is
+    // `rdlast`: with the main's Depot the only one standing, a raid on the main is
     // fought at once, whatever the trade. On Crossroads against Rush AI as player 2 (s86) five to
     // eight of its guns walked into the main at 2:35; ten Riflemen, outmatched, fell back behind
     // the Depot and watched it go down at 3:19, which ends the game.

@@ -47,7 +47,7 @@ pub(super) fn fight(
         .iter()
         .map(|enemy| (enemy.id, (enemy.x.round() as i32, enemy.y.round() as i32)))
         .collect();
-    // `fightlos` (testing): an enemy is in reach only with a clear shot at it. A shot never
+    // `fightlos`: an enemy is in reach only with a clear shot at it. A shot never
     // crosses a forest it entered from open ground, and the simulation walks only a blocked Tank in
     // closer: a blocked Rifleman in range stands on its attack order. On Wald des Todes as player 2
     // against Pressure AI (s82) three of the four sneaking Riflemen stood 5.3 tiles from a lone

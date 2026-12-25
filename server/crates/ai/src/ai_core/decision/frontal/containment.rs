@@ -965,7 +965,7 @@ pub(super) fn issue_expansion_containment_wave(
                     live_jeff && push_uses_available_armor,
                     contact_target,
                 ) {
-                    // `pushclose` (testing): see `push::close_in`.
+                    // `pushclose`: see `push::close_in`.
                     memory.containment.stationary_since = None;
                     actions::attack_move_units(actions, tanks.iter().copied(), at.0, at.1);
                 } else if endgame_search_active {
