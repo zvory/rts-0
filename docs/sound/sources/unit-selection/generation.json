@@ -1,85 +1,196 @@
 {
   "docs/sound/sources/unit-selection/masters/anti-tank-1.wav": {
-    "sha256": "dbb2fa942e903c9fe03272dea1c5b411510b13528c2ce512b67e360e113c00cc",
     "sources": [
-      "docs/sound/sources/unit-selection/raw/anti-tank-1.mp3"
+      "docs/sound/sources/unit-selection/raw/library/anti-tank.mp3"
     ],
-    "processing": "python3 review.py",
-    "script_sha256": "17b4c58b6f7af18b7ad7bd59f57cd19ac90af7bafbed0b05b830cc770ea58a1b",
+    "sha256": "7cc081e93da8dfb0204d75b566a4ef6f9d76977d92cbff78840fbee097463fd7",
+    "invocation": "python3 -B docs/sound/sources/unit-selection/rebuild.py",
+    "processing": "slice_library.py",
+    "script_sha256": "465ea3d95b3c6de77641266dc211a9d2567b65a31ac78ccf5003f341ea34b6d5",
+    "start_sample": 1323,
+    "end_sample": 28224,
+    "spoken": "Distance ?",
     "generation": {
       "provider": "ElevenLabs",
       "method": "POST",
-      "endpoint": "https://api.elevenlabs.io/v1/text-to-speech/bIHbv24MWmeRgasZH58o?output_format=mp3_44100_128",
+      "endpoint": "https://api.elevenlabs.io/v1/text-to-speech/aQROLel5sQbj1vuIVi6B?output_format=mp3_44100_128",
       "parameters": {
-        "text": "[strong French accent][nasal, thin, impatient] Range?",
-        "model_id": "eleven_v4"
+        "text": "[brisk and impatient] Distance ?\n\nAzimut ?\n\nÉlévation ?",
+        "model_id": "eleven_v4",
+        "language_code": "fr"
       },
-      "voice": "Will",
-      "spoken": "Range?",
-      "defaults": "Seed omitted. Other settings provider defaults. Duration and prompt influence unavailable.",
-      "invocation": "python3 -i generate.py",
-      "version": "07fce61e17c40a6ab52c54be861fc41a26f5264a66901fe3f4b86b019ca4e0d6",
-      "utc": "2026-12-23T01:24:24.675022+00:00",
-      "raw": "anti-tank-1.mp3",
-      "sha256": "ca6293b457d986954f977683640f85607a5d46402dda7bf610511e234101f88a",
-      "request_id": "nzI8NG7rIxvERPpslJhg",
-      "history_id": "tOsKmaSf5JYlnGJr39cc",
+      "spoken_lines": [
+        "Distance ?",
+        "Azimut ?",
+        "Élévation ?"
+      ],
+      "voice": {
+        "name": "Nicolas - Narrator",
+        "language": "fr",
+        "accent": "parisian",
+        "category": "high_quality",
+        "voice_id": "aQROLel5sQbj1vuIVi6B",
+        "public_owner_id": "b247dc107f092f9c7fd88dd7ac6a4e149890d670ca93290b7924034b604422c1",
+        "usage_character_count_1y": 2849259592,
+        "cloned_by_count": 824327,
+        "add_blocked_reason": null,
+        "is_added_by_user": false,
+        "rank_in_filtered_results": 1,
+        "source": "ElevenLabs Voice Library"
+      },
+      "invocation": [
+        "npx",
+        "-y",
+        "@elevenlabs/cli@1.21.0",
+        "text-to-speech",
+        "convert",
+        "--voice-id",
+        "aQROLel5sQbj1vuIVi6B",
+        "--output-format",
+        "mp3_44100_128",
+        "--json",
+        "-",
+        "--format",
+        "http",
+        "--no-retry"
+      ],
+      "generator_sha256": "96ee45a2781550b9edd1466ae16a5d14683a6cef9143d8d4af6894cba40f3edc",
+      "utc": "2026-12-25T14:56:19.970532+00:00",
+      "defaults": "Seed and voice settings omitted; provider defaults. Duration set by provider.",
+      "raw": "anti-tank.mp3",
+      "sha256": "0e1e5735506821be04cb6eaf04c4d13764144523290a2e1e8d1014b1850503c0",
+      "request_id": "xjFUBH4O9ywA0cGFbNt3",
+      "history_id": "EdBF27viJWJsTUjwYhu4",
       "processing": null
     }
   },
   "docs/sound/sources/unit-selection/masters/anti-tank-2.wav": {
-    "sha256": "51f37ced695f2acde88c45217d9c1861511014fbef7eb0ed1d1f86eadd26d58b",
     "sources": [
-      "docs/sound/sources/unit-selection/raw/anti-tank-2.mp3"
+      "docs/sound/sources/unit-selection/raw/library/anti-tank.mp3"
     ],
-    "processing": "python3 review.py",
-    "script_sha256": "17b4c58b6f7af18b7ad7bd59f57cd19ac90af7bafbed0b05b830cc770ea58a1b",
+    "sha256": "a5ac75d44cdd48135fc9fed1f4dfab95a13ee8d837e5541ebebbbd8fdc308029",
+    "invocation": "python3 -B docs/sound/sources/unit-selection/rebuild.py",
+    "processing": "slice_library.py",
+    "script_sha256": "465ea3d95b3c6de77641266dc211a9d2567b65a31ac78ccf5003f341ea34b6d5",
+    "start_sample": 32193,
+    "end_sample": 56448,
+    "spoken": "Azimut ?",
     "generation": {
       "provider": "ElevenLabs",
       "method": "POST",
-      "endpoint": "https://api.elevenlabs.io/v1/text-to-speech/bIHbv24MWmeRgasZH58o?output_format=mp3_44100_128",
+      "endpoint": "https://api.elevenlabs.io/v1/text-to-speech/aQROLel5sQbj1vuIVi6B?output_format=mp3_44100_128",
       "parameters": {
-        "text": "[strong French accent][nasal, thin, impatient] Bearing?",
-        "model_id": "eleven_v4"
+        "text": "[brisk and impatient] Distance ?\n\nAzimut ?\n\nÉlévation ?",
+        "model_id": "eleven_v4",
+        "language_code": "fr"
       },
-      "voice": "Will",
-      "spoken": "Bearing?",
-      "defaults": "Seed omitted. Other settings provider defaults. Duration and prompt influence unavailable.",
-      "invocation": "python3 -i generate.py",
-      "version": "07fce61e17c40a6ab52c54be861fc41a26f5264a66901fe3f4b86b019ca4e0d6",
-      "utc": "2026-12-23T01:24:25.287328+00:00",
-      "raw": "anti-tank-2.mp3",
-      "sha256": "c4cb59616c6532a400ea6fb70e1162acdbbb942153a31b294c807ffd0b1e2f2e",
-      "request_id": "6IC4LYK2aO4VUKHvPi76",
-      "history_id": "HDklXu65hTBmrji3rDRY",
+      "spoken_lines": [
+        "Distance ?",
+        "Azimut ?",
+        "Élévation ?"
+      ],
+      "voice": {
+        "name": "Nicolas - Narrator",
+        "language": "fr",
+        "accent": "parisian",
+        "category": "high_quality",
+        "voice_id": "aQROLel5sQbj1vuIVi6B",
+        "public_owner_id": "b247dc107f092f9c7fd88dd7ac6a4e149890d670ca93290b7924034b604422c1",
+        "usage_character_count_1y": 2849259592,
+        "cloned_by_count": 824327,
+        "add_blocked_reason": null,
+        "is_added_by_user": false,
+        "rank_in_filtered_results": 1,
+        "source": "ElevenLabs Voice Library"
+      },
+      "invocation": [
+        "npx",
+        "-y",
+        "@elevenlabs/cli@1.21.0",
+        "text-to-speech",
+        "convert",
+        "--voice-id",
+        "aQROLel5sQbj1vuIVi6B",
+        "--output-format",
+        "mp3_44100_128",
+        "--json",
+        "-",
+        "--format",
+        "http",
+        "--no-retry"
+      ],
+      "generator_sha256": "96ee45a2781550b9edd1466ae16a5d14683a6cef9143d8d4af6894cba40f3edc",
+      "utc": "2026-12-25T14:56:19.970532+00:00",
+      "defaults": "Seed and voice settings omitted; provider defaults. Duration set by provider.",
+      "raw": "anti-tank.mp3",
+      "sha256": "0e1e5735506821be04cb6eaf04c4d13764144523290a2e1e8d1014b1850503c0",
+      "request_id": "xjFUBH4O9ywA0cGFbNt3",
+      "history_id": "EdBF27viJWJsTUjwYhu4",
       "processing": null
     }
   },
   "docs/sound/sources/unit-selection/masters/anti-tank-3.wav": {
-    "sha256": "35a06990a0ecc2a9d5ccd7a66bcc3edf03697ceb6178f071e937e4a311bc48ba",
     "sources": [
-      "docs/sound/sources/unit-selection/raw/anti-tank-3.mp3"
+      "docs/sound/sources/unit-selection/raw/library/anti-tank.mp3"
     ],
-    "processing": "python3 review.py",
-    "script_sha256": "17b4c58b6f7af18b7ad7bd59f57cd19ac90af7bafbed0b05b830cc770ea58a1b",
+    "sha256": "747c0851afcc8ae7d921cad7c75f3808887aa9ca63e13539b484a615c9d36387",
+    "invocation": "python3 -B docs/sound/sources/unit-selection/rebuild.py",
+    "processing": "slice_library.py",
+    "script_sha256": "465ea3d95b3c6de77641266dc211a9d2567b65a31ac78ccf5003f341ea34b6d5",
+    "start_sample": 63063,
+    "end_sample": 89082,
+    "spoken": "Élévation ?",
     "generation": {
       "provider": "ElevenLabs",
       "method": "POST",
-      "endpoint": "https://api.elevenlabs.io/v1/text-to-speech/bIHbv24MWmeRgasZH58o?output_format=mp3_44100_128",
+      "endpoint": "https://api.elevenlabs.io/v1/text-to-speech/aQROLel5sQbj1vuIVi6B?output_format=mp3_44100_128",
       "parameters": {
-        "text": "[strong French accent][nasal, thin, impatient] Elevation?",
-        "model_id": "eleven_v4"
+        "text": "[brisk and impatient] Distance ?\n\nAzimut ?\n\nÉlévation ?",
+        "model_id": "eleven_v4",
+        "language_code": "fr"
       },
-      "voice": "Will",
-      "spoken": "Elevation?",
-      "defaults": "Seed omitted. Other settings provider defaults. Duration and prompt influence unavailable.",
-      "invocation": "python3 -i generate.py",
-      "version": "07fce61e17c40a6ab52c54be861fc41a26f5264a66901fe3f4b86b019ca4e0d6",
-      "utc": "2026-12-23T01:24:25.430863+00:00",
-      "raw": "anti-tank-3.mp3",
-      "sha256": "47401fdbcff8640012cf3bbd8697b5a36f8c194ad6009db87d2fe0c9998e34c1",
-      "request_id": "r681X4ckH28n2z0a2P3r",
-      "history_id": "8Mcggn5y3TCUFvW1j4Xk",
+      "spoken_lines": [
+        "Distance ?",
+        "Azimut ?",
+        "Élévation ?"
+      ],
+      "voice": {
+        "name": "Nicolas - Narrator",
+        "language": "fr",
+        "accent": "parisian",
+        "category": "high_quality",
+        "voice_id": "aQROLel5sQbj1vuIVi6B",
+        "public_owner_id": "b247dc107f092f9c7fd88dd7ac6a4e149890d670ca93290b7924034b604422c1",
+        "usage_character_count_1y": 2849259592,
+        "cloned_by_count": 824327,
+        "add_blocked_reason": null,
+        "is_added_by_user": false,
+        "rank_in_filtered_results": 1,
+        "source": "ElevenLabs Voice Library"
+      },
+      "invocation": [
+        "npx",
+        "-y",
+        "@elevenlabs/cli@1.21.0",
+        "text-to-speech",
+        "convert",
+        "--voice-id",
+        "aQROLel5sQbj1vuIVi6B",
+        "--output-format",
+        "mp3_44100_128",
+        "--json",
+        "-",
+        "--format",
+        "http",
+        "--no-retry"
+      ],
+      "generator_sha256": "96ee45a2781550b9edd1466ae16a5d14683a6cef9143d8d4af6894cba40f3edc",
+      "utc": "2026-12-25T14:56:19.970532+00:00",
+      "defaults": "Seed and voice settings omitted; provider defaults. Duration set by provider.",
+      "raw": "anti-tank.mp3",
+      "sha256": "0e1e5735506821be04cb6eaf04c4d13764144523290a2e1e8d1014b1850503c0",
+      "request_id": "xjFUBH4O9ywA0cGFbNt3",
+      "history_id": "EdBF27viJWJsTUjwYhu4",
       "processing": null
     }
   },
@@ -336,170 +447,371 @@
     }
   },
   "docs/sound/sources/unit-selection/masters/panzerfaust-1.wav": {
-    "sha256": "f69d0ab9cfb6a3c18048f4c6a7cc90fb100f588fcb36f19f6dd1e773b8b9c4b9",
     "sources": [
-      "docs/sound/sources/unit-selection/raw/panzerfaust-1.mp3"
+      "docs/sound/sources/unit-selection/raw/library/panzerfaust.mp3"
     ],
-    "processing": "python3 review.py",
-    "script_sha256": "17b4c58b6f7af18b7ad7bd59f57cd19ac90af7bafbed0b05b830cc770ea58a1b",
+    "sha256": "50630f3a164a44b97faa700389b3e94c3e0d949dd19a9ac7b43064286af18e16",
+    "invocation": "python3 -B docs/sound/sources/unit-selection/rebuild.py",
+    "processing": "slice_library.py",
+    "script_sha256": "465ea3d95b3c6de77641266dc211a9d2567b65a31ac78ccf5003f341ea34b6d5",
+    "start_sample": 3969,
+    "end_sample": 45864,
+    "spoken": "Rakieta gotowa!",
     "generation": {
       "provider": "ElevenLabs",
       "method": "POST",
-      "endpoint": "https://api.elevenlabs.io/v1/text-to-speech/SOYHLrjzK2X1ezoPC6cr?output_format=mp3_44100_128",
+      "endpoint": "https://api.elevenlabs.io/v1/text-to-speech/hIssydxXZ1WuDorjx6Ic?output_format=mp3_44100_128",
       "parameters": {
-        "text": "[strong German accent][youthful, fervent, eager, breathless] Send me!",
-        "model_id": "eleven_v4"
+        "text": "[eager, forceful and quick] Rakieta gotowa!\n\nDo akcji!\n\nAtak!",
+        "model_id": "eleven_v4",
+        "language_code": "pl"
       },
-      "voice": "Harry",
-      "spoken": "Send me!",
-      "defaults": "Seed omitted. Other settings provider defaults. Duration and prompt influence unavailable.",
-      "invocation": "python3 -i generate.py",
-      "version": "07fce61e17c40a6ab52c54be861fc41a26f5264a66901fe3f4b86b019ca4e0d6",
-      "utc": "2026-12-23T01:24:20.886436+00:00",
-      "raw": "panzerfaust-1.mp3",
-      "sha256": "8b00f9ecdaa107000a57e98bcd10a93924d07eeaef77eecda397826e539550b8",
-      "request_id": "xCdwOHOz4pcShfg0uYCk",
-      "history_id": "ggzhTW0lrHpJ0f8ebb4m",
+      "spoken_lines": [
+        "Rakieta gotowa!",
+        "Do akcji!",
+        "Atak!"
+      ],
+      "voice": {
+        "name": "Adam - Serious, Rich, and Smoky",
+        "language": "pl",
+        "accent": "mazovian",
+        "category": "high_quality",
+        "voice_id": "hIssydxXZ1WuDorjx6Ic",
+        "public_owner_id": "5900d21f3915dcc6556b7a9b57171dc028a2fd886c920b9819efb75100732fa2",
+        "usage_character_count_1y": 3233724884,
+        "cloned_by_count": 444588,
+        "add_blocked_reason": null,
+        "is_added_by_user": false,
+        "rank_in_filtered_results": 1,
+        "source": "ElevenLabs Voice Library"
+      },
+      "invocation": [
+        "npx",
+        "-y",
+        "@elevenlabs/cli@1.21.0",
+        "text-to-speech",
+        "convert",
+        "--voice-id",
+        "hIssydxXZ1WuDorjx6Ic",
+        "--output-format",
+        "mp3_44100_128",
+        "--json",
+        "-",
+        "--format",
+        "http",
+        "--no-retry"
+      ],
+      "generator_sha256": "37fb8e88261baebba4baf150524eb19bb4548d66b37f2b97c2635c5d7d573710",
+      "utc": "2026-12-25T15:00:53.138589+00:00",
+      "defaults": "Seed and voice settings omitted; provider defaults. Duration set by provider.",
+      "raw": "panzerfaust.mp3",
+      "sha256": "4bb30669816082ec6b592008888d1cf0f72a68ddcbc74e8f7c9b3fbdcb36a9af",
+      "request_id": "FdIMhOnqmOWlQgpRRb19",
+      "history_id": "ryCguAHchWaTcYJIlKqg",
       "processing": null
     }
   },
   "docs/sound/sources/unit-selection/masters/panzerfaust-2.wav": {
-    "sha256": "91015de9e8d9fa3d8f93d1c8e5fd5237845b2a13962a3bae23177f3db42fe05c",
     "sources": [
-      "docs/sound/sources/unit-selection/raw/panzerfaust-2.mp3"
+      "docs/sound/sources/unit-selection/raw/library/panzerfaust.mp3"
     ],
-    "processing": "python3 review.py",
-    "script_sha256": "17b4c58b6f7af18b7ad7bd59f57cd19ac90af7bafbed0b05b830cc770ea58a1b",
+    "sha256": "591673ebcd60a7037c51a0843de5133885eb18d09622b679649b487a385265b2",
+    "invocation": "python3 -B docs/sound/sources/unit-selection/rebuild.py",
+    "processing": "slice_library.py",
+    "script_sha256": "465ea3d95b3c6de77641266dc211a9d2567b65a31ac78ccf5003f341ea34b6d5",
+    "start_sample": 51597,
+    "end_sample": 84672,
+    "spoken": "Do akcji!",
     "generation": {
       "provider": "ElevenLabs",
       "method": "POST",
-      "endpoint": "https://api.elevenlabs.io/v1/text-to-speech/SOYHLrjzK2X1ezoPC6cr?output_format=mp3_44100_128",
+      "endpoint": "https://api.elevenlabs.io/v1/text-to-speech/hIssydxXZ1WuDorjx6Ic?output_format=mp3_44100_128",
       "parameters": {
-        "text": "[strong German accent][youthful, fervent, eager, breathless] For victory!",
-        "model_id": "eleven_v4"
+        "text": "[eager, forceful and quick] Rakieta gotowa!\n\nDo akcji!\n\nAtak!",
+        "model_id": "eleven_v4",
+        "language_code": "pl"
       },
-      "voice": "Harry",
-      "spoken": "For victory!",
-      "defaults": "Seed omitted. Other settings provider defaults. Duration and prompt influence unavailable.",
-      "invocation": "python3 -i generate.py",
-      "version": "07fce61e17c40a6ab52c54be861fc41a26f5264a66901fe3f4b86b019ca4e0d6",
-      "utc": "2026-12-23T01:24:20.912872+00:00",
-      "raw": "panzerfaust-2.mp3",
-      "sha256": "5531fab322759ddba1828eec46181c476d920412356e44e65378b46ae52cc783",
-      "request_id": "1Jm0FxWFdmt3X4WlNBHt",
-      "history_id": "njd594vGoUl1AbhDJxDN",
+      "spoken_lines": [
+        "Rakieta gotowa!",
+        "Do akcji!",
+        "Atak!"
+      ],
+      "voice": {
+        "name": "Adam - Serious, Rich, and Smoky",
+        "language": "pl",
+        "accent": "mazovian",
+        "category": "high_quality",
+        "voice_id": "hIssydxXZ1WuDorjx6Ic",
+        "public_owner_id": "5900d21f3915dcc6556b7a9b57171dc028a2fd886c920b9819efb75100732fa2",
+        "usage_character_count_1y": 3233724884,
+        "cloned_by_count": 444588,
+        "add_blocked_reason": null,
+        "is_added_by_user": false,
+        "rank_in_filtered_results": 1,
+        "source": "ElevenLabs Voice Library"
+      },
+      "invocation": [
+        "npx",
+        "-y",
+        "@elevenlabs/cli@1.21.0",
+        "text-to-speech",
+        "convert",
+        "--voice-id",
+        "hIssydxXZ1WuDorjx6Ic",
+        "--output-format",
+        "mp3_44100_128",
+        "--json",
+        "-",
+        "--format",
+        "http",
+        "--no-retry"
+      ],
+      "generator_sha256": "37fb8e88261baebba4baf150524eb19bb4548d66b37f2b97c2635c5d7d573710",
+      "utc": "2026-12-25T15:00:53.138589+00:00",
+      "defaults": "Seed and voice settings omitted; provider defaults. Duration set by provider.",
+      "raw": "panzerfaust.mp3",
+      "sha256": "4bb30669816082ec6b592008888d1cf0f72a68ddcbc74e8f7c9b3fbdcb36a9af",
+      "request_id": "FdIMhOnqmOWlQgpRRb19",
+      "history_id": "ryCguAHchWaTcYJIlKqg",
       "processing": null
     }
   },
   "docs/sound/sources/unit-selection/masters/panzerfaust-3.wav": {
-    "sha256": "7dc528c1fa5397f6296a10ac66d28508647403e195f87033002affe6f10d887b",
     "sources": [
-      "docs/sound/sources/unit-selection/raw/panzerfaust-3.mp3"
+      "docs/sound/sources/unit-selection/raw/library/panzerfaust.mp3"
     ],
-    "processing": "python3 review.py",
-    "script_sha256": "17b4c58b6f7af18b7ad7bd59f57cd19ac90af7bafbed0b05b830cc770ea58a1b",
+    "sha256": "5686bed5660af06d9b7ab73b174d8035bcd91c3c03cc9dd4c5cb019bb059c7fd",
+    "invocation": "python3 -B docs/sound/sources/unit-selection/rebuild.py",
+    "processing": "slice_library.py",
+    "script_sha256": "465ea3d95b3c6de77641266dc211a9d2567b65a31ac78ccf5003f341ea34b6d5",
+    "start_sample": 90405,
+    "end_sample": 115542,
+    "spoken": "Atak!",
     "generation": {
       "provider": "ElevenLabs",
       "method": "POST",
-      "endpoint": "https://api.elevenlabs.io/v1/text-to-speech/SOYHLrjzK2X1ezoPC6cr?output_format=mp3_44100_128",
+      "endpoint": "https://api.elevenlabs.io/v1/text-to-speech/hIssydxXZ1WuDorjx6Ic?output_format=mp3_44100_128",
       "parameters": {
-        "text": "[strong German accent][youthful, fervent, eager, breathless] No retreat!",
-        "model_id": "eleven_v4"
+        "text": "[eager, forceful and quick] Rakieta gotowa!\n\nDo akcji!\n\nAtak!",
+        "model_id": "eleven_v4",
+        "language_code": "pl"
       },
-      "voice": "Harry",
-      "spoken": "No retreat!",
-      "defaults": "Seed omitted. Other settings provider defaults. Duration and prompt influence unavailable.",
-      "invocation": "python3 -i generate.py",
-      "version": "07fce61e17c40a6ab52c54be861fc41a26f5264a66901fe3f4b86b019ca4e0d6",
-      "utc": "2026-12-23T01:24:21.954212+00:00",
-      "raw": "panzerfaust-3.mp3",
-      "sha256": "3dfc601d4d5b49699c9def636765e63d183422761687fb5d3dbc93ed56c8b111",
-      "request_id": "Ur6fn8rzgByCq5iOBhc9",
-      "history_id": "wmFA49bekXdOy8YrpCyi",
+      "spoken_lines": [
+        "Rakieta gotowa!",
+        "Do akcji!",
+        "Atak!"
+      ],
+      "voice": {
+        "name": "Adam - Serious, Rich, and Smoky",
+        "language": "pl",
+        "accent": "mazovian",
+        "category": "high_quality",
+        "voice_id": "hIssydxXZ1WuDorjx6Ic",
+        "public_owner_id": "5900d21f3915dcc6556b7a9b57171dc028a2fd886c920b9819efb75100732fa2",
+        "usage_character_count_1y": 3233724884,
+        "cloned_by_count": 444588,
+        "add_blocked_reason": null,
+        "is_added_by_user": false,
+        "rank_in_filtered_results": 1,
+        "source": "ElevenLabs Voice Library"
+      },
+      "invocation": [
+        "npx",
+        "-y",
+        "@elevenlabs/cli@1.21.0",
+        "text-to-speech",
+        "convert",
+        "--voice-id",
+        "hIssydxXZ1WuDorjx6Ic",
+        "--output-format",
+        "mp3_44100_128",
+        "--json",
+        "-",
+        "--format",
+        "http",
+        "--no-retry"
+      ],
+      "generator_sha256": "37fb8e88261baebba4baf150524eb19bb4548d66b37f2b97c2635c5d7d573710",
+      "utc": "2026-12-25T15:00:53.138589+00:00",
+      "defaults": "Seed and voice settings omitted; provider defaults. Duration set by provider.",
+      "raw": "panzerfaust.mp3",
+      "sha256": "4bb30669816082ec6b592008888d1cf0f72a68ddcbc74e8f7c9b3fbdcb36a9af",
+      "request_id": "FdIMhOnqmOWlQgpRRb19",
+      "history_id": "ryCguAHchWaTcYJIlKqg",
       "processing": null
     }
   },
   "docs/sound/sources/unit-selection/masters/rifleman-1.wav": {
-    "sha256": "c53296ffe82231b167b9111d127b2c98803eeab170ebf3a50fcf3867eade7921",
     "sources": [
-      "docs/sound/sources/unit-selection/raw/rifleman-1.mp3"
+      "docs/sound/sources/unit-selection/raw/library/rifleman.mp3"
     ],
-    "processing": "python3 review.py",
-    "script_sha256": "17b4c58b6f7af18b7ad7bd59f57cd19ac90af7bafbed0b05b830cc770ea58a1b",
+    "sha256": "8ed8cf92db82e43c222759274f1c1d3494020f7d45f8dc4375549805c3cb2731",
+    "invocation": "python3 -B docs/sound/sources/unit-selection/rebuild.py",
+    "processing": "slice_library.py",
+    "script_sha256": "465ea3d95b3c6de77641266dc211a9d2567b65a31ac78ccf5003f341ea34b6d5",
+    "start_sample": 3087,
+    "end_sample": 24696,
+    "spoken": "Orders?",
     "generation": {
       "provider": "ElevenLabs",
       "method": "POST",
       "endpoint": "https://api.elevenlabs.io/v1/text-to-speech/onwK4e9ZLuTAKqWW03F9?output_format=mp3_44100_128",
       "parameters": {
-        "text": "[British accent][firm, short military replies] Orders?",
-        "model_id": "eleven_v4"
+        "text": "[clipped and attentive] Orders?\n\nSir!\n\nReady.",
+        "model_id": "eleven_v4",
+        "language_code": "en"
       },
-      "voice": "Daniel",
-      "spoken": "Orders?",
-      "defaults": "Seed omitted. Other settings provider defaults. Duration and prompt influence unavailable.",
-      "invocation": "python3 -i generate.py",
-      "version": "07fce61e17c40a6ab52c54be861fc41a26f5264a66901fe3f4b86b019ca4e0d6",
-      "utc": "2026-12-23T01:24:19.129938+00:00",
-      "raw": "rifleman-1.mp3",
-      "sha256": "a18ac17fc5cf457caf620b5f42fdca7780c3035e08bfeb6335bc453717ca3d1c",
-      "request_id": "ytXfNXdMYPIc7J41Q7Im",
-      "history_id": "EzHemfNzYG5NcdnVFZVa",
+      "spoken_lines": [
+        "Orders?",
+        "Sir!",
+        "Ready."
+      ],
+      "voice": {
+        "name": "Daniel",
+        "language": "en",
+        "accent": "british",
+        "voice_id": "onwK4e9ZLuTAKqWW03F9",
+        "source": "Original Rifleman voice"
+      },
+      "invocation": [
+        "npx",
+        "-y",
+        "@elevenlabs/cli@1.21.0",
+        "text-to-speech",
+        "convert",
+        "--voice-id",
+        "onwK4e9ZLuTAKqWW03F9",
+        "--output-format",
+        "mp3_44100_128",
+        "--json",
+        "-",
+        "--format",
+        "http",
+        "--no-retry"
+      ],
+      "generator_sha256": "96ee45a2781550b9edd1466ae16a5d14683a6cef9143d8d4af6894cba40f3edc",
+      "utc": "2026-12-25T14:56:07.648907+00:00",
+      "defaults": "Seed and voice settings omitted; provider defaults. Duration set by provider.",
+      "raw": "rifleman.mp3",
+      "sha256": "057d189a988ffdbb5074573b7a1435987cc63b3841d1bd506bec1e181b441425",
+      "request_id": "LRnSDWnJ69toj75dk7ID",
+      "history_id": "GWJUv7lesyELpjvWe202",
       "processing": null
     }
   },
   "docs/sound/sources/unit-selection/masters/rifleman-2.wav": {
-    "sha256": "4983725f7ea4f4aba5e71666b70eddfb4e295312e50f9095abda2166d2cc4acb",
     "sources": [
-      "docs/sound/sources/unit-selection/raw/rifleman-2.mp3"
+      "docs/sound/sources/unit-selection/raw/library/rifleman.mp3"
     ],
-    "processing": "python3 review.py",
-    "script_sha256": "17b4c58b6f7af18b7ad7bd59f57cd19ac90af7bafbed0b05b830cc770ea58a1b",
+    "sha256": "fd39303a4f7282d8b9d6494316643ef715bd2dfdaf5bf6706ea8cbe3a096bcda",
+    "invocation": "python3 -B docs/sound/sources/unit-selection/rebuild.py",
+    "processing": "slice_library.py",
+    "script_sha256": "465ea3d95b3c6de77641266dc211a9d2567b65a31ac78ccf5003f341ea34b6d5",
+    "start_sample": 33957,
+    "end_sample": 51156,
+    "spoken": "Sir!",
     "generation": {
       "provider": "ElevenLabs",
       "method": "POST",
       "endpoint": "https://api.elevenlabs.io/v1/text-to-speech/onwK4e9ZLuTAKqWW03F9?output_format=mp3_44100_128",
       "parameters": {
-        "text": "[British accent][firm, short military replies] Sir!",
-        "model_id": "eleven_v4"
+        "text": "[clipped and attentive] Orders?\n\nSir!\n\nReady.",
+        "model_id": "eleven_v4",
+        "language_code": "en"
       },
-      "voice": "Daniel",
-      "spoken": "Sir!",
-      "defaults": "Seed omitted. Other settings provider defaults. Duration and prompt influence unavailable.",
-      "invocation": "python3 -i generate.py",
-      "version": "07fce61e17c40a6ab52c54be861fc41a26f5264a66901fe3f4b86b019ca4e0d6",
-      "utc": "2026-12-23T01:24:19.950975+00:00",
-      "raw": "rifleman-2.mp3",
-      "sha256": "3ce508e9c7fd9fef55508f7139e11f52559b806bb66e994e56a3d1fb343ea984",
-      "request_id": "gSrmr7PhzkgS432SXu23",
-      "history_id": "aYnqx75Hs8E1HkF1p0hi",
+      "spoken_lines": [
+        "Orders?",
+        "Sir!",
+        "Ready."
+      ],
+      "voice": {
+        "name": "Daniel",
+        "language": "en",
+        "accent": "british",
+        "voice_id": "onwK4e9ZLuTAKqWW03F9",
+        "source": "Original Rifleman voice"
+      },
+      "invocation": [
+        "npx",
+        "-y",
+        "@elevenlabs/cli@1.21.0",
+        "text-to-speech",
+        "convert",
+        "--voice-id",
+        "onwK4e9ZLuTAKqWW03F9",
+        "--output-format",
+        "mp3_44100_128",
+        "--json",
+        "-",
+        "--format",
+        "http",
+        "--no-retry"
+      ],
+      "generator_sha256": "96ee45a2781550b9edd1466ae16a5d14683a6cef9143d8d4af6894cba40f3edc",
+      "utc": "2026-12-25T14:56:07.648907+00:00",
+      "defaults": "Seed and voice settings omitted; provider defaults. Duration set by provider.",
+      "raw": "rifleman.mp3",
+      "sha256": "057d189a988ffdbb5074573b7a1435987cc63b3841d1bd506bec1e181b441425",
+      "request_id": "LRnSDWnJ69toj75dk7ID",
+      "history_id": "GWJUv7lesyELpjvWe202",
       "processing": null
     }
   },
   "docs/sound/sources/unit-selection/masters/rifleman-3.wav": {
-    "sha256": "39de1db759f822382ee85ddec6e16f501cc1db1e513341aaa609676812bd7cbd",
     "sources": [
-      "docs/sound/sources/unit-selection/raw/rifleman-3.mp3"
+      "docs/sound/sources/unit-selection/raw/library/rifleman.mp3"
     ],
-    "processing": "python3 review.py",
-    "script_sha256": "17b4c58b6f7af18b7ad7bd59f57cd19ac90af7bafbed0b05b830cc770ea58a1b",
+    "sha256": "f6151b005767ef4d3dc4295183bfde3f5f4edd5b393fe8fe56c0926e3d0af9fc",
+    "invocation": "python3 -B docs/sound/sources/unit-selection/rebuild.py",
+    "processing": "slice_library.py",
+    "script_sha256": "465ea3d95b3c6de77641266dc211a9d2567b65a31ac78ccf5003f341ea34b6d5",
+    "start_sample": 61299,
+    "end_sample": 80262,
+    "spoken": "Ready.",
     "generation": {
       "provider": "ElevenLabs",
       "method": "POST",
       "endpoint": "https://api.elevenlabs.io/v1/text-to-speech/onwK4e9ZLuTAKqWW03F9?output_format=mp3_44100_128",
       "parameters": {
-        "text": "[British accent][firm, short military replies] Ready.",
-        "model_id": "eleven_v4"
+        "text": "[clipped and attentive] Orders?\n\nSir!\n\nReady.",
+        "model_id": "eleven_v4",
+        "language_code": "en"
       },
-      "voice": "Daniel",
-      "spoken": "Ready.",
-      "defaults": "Seed omitted. Other settings provider defaults. Duration and prompt influence unavailable.",
-      "invocation": "python3 -i generate.py",
-      "version": "07fce61e17c40a6ab52c54be861fc41a26f5264a66901fe3f4b86b019ca4e0d6",
-      "utc": "2026-12-23T01:24:19.960546+00:00",
-      "raw": "rifleman-3.mp3",
-      "sha256": "4f792206fd76e58d516ac9f487fcc948fdfee38b7dbccf0b23b1b96385883326",
-      "request_id": "dExDHL5JIcVQCDqgG5HH",
-      "history_id": "LzVqSEqeDUp0wKywB2CB",
+      "spoken_lines": [
+        "Orders?",
+        "Sir!",
+        "Ready."
+      ],
+      "voice": {
+        "name": "Daniel",
+        "language": "en",
+        "accent": "british",
+        "voice_id": "onwK4e9ZLuTAKqWW03F9",
+        "source": "Original Rifleman voice"
+      },
+      "invocation": [
+        "npx",
+        "-y",
+        "@elevenlabs/cli@1.21.0",
+        "text-to-speech",
+        "convert",
+        "--voice-id",
+        "onwK4e9ZLuTAKqWW03F9",
+        "--output-format",
+        "mp3_44100_128",
+        "--json",
+        "-",
+        "--format",
+        "http",
+        "--no-retry"
+      ],
+      "generator_sha256": "96ee45a2781550b9edd1466ae16a5d14683a6cef9143d8d4af6894cba40f3edc",
+      "utc": "2026-12-25T14:56:07.648907+00:00",
+      "defaults": "Seed and voice settings omitted; provider defaults. Duration set by provider.",
+      "raw": "rifleman.mp3",
+      "sha256": "057d189a988ffdbb5074573b7a1435987cc63b3841d1bd506bec1e181b441425",
+      "request_id": "LRnSDWnJ69toj75dk7ID",
+      "history_id": "GWJUv7lesyELpjvWe202",
       "processing": null
     }
   },
@@ -588,279 +900,588 @@
     }
   },
   "docs/sound/sources/unit-selection/masters/tank-1.wav": {
-    "sha256": "c5f26bd53414b9e7fa498c36b8188b0f71ebbc81ad9f4df0db77e2e4e073c996",
     "sources": [
-      "docs/sound/sources/unit-selection/raw/tank-1.mp3"
+      "docs/sound/sources/unit-selection/raw/library/tank.mp3"
     ],
-    "processing": "python3 review.py",
-    "script_sha256": "17b4c58b6f7af18b7ad7bd59f57cd19ac90af7bafbed0b05b830cc770ea58a1b",
+    "sha256": "1a1d8a56af1f9d7770d58f243f58f404fc021845f20cf6a6615f0f6b866f404a",
+    "invocation": "python3 -B docs/sound/sources/unit-selection/rebuild.py",
+    "processing": "slice_library.py",
+    "script_sha256": "465ea3d95b3c6de77641266dc211a9d2567b65a31ac78ccf5003f341ea34b6d5",
+    "start_sample": 1323,
+    "end_sample": 16758,
+    "spoken": "Sì?",
     "generation": {
       "provider": "ElevenLabs",
       "method": "POST",
-      "endpoint": "https://api.elevenlabs.io/v1/text-to-speech/N2lVS1w4EtoT3dr4eOWO?output_format=mp3_44100_128",
+      "endpoint": "https://api.elevenlabs.io/v1/text-to-speech/W71zT1VwIFFx3mMGH2uZ?output_format=mp3_44100_128",
       "parameters": {
-        "text": "[strong London Cockney accent][gravelly, cocky, with a smirk] Yeah?",
-        "model_id": "eleven_v4"
+        "text": "[confident, brisk] Sì?\n\nPerforanti!\n\nCannoniere pronto!",
+        "model_id": "eleven_v4",
+        "language_code": "it"
       },
-      "voice": "Callum",
-      "spoken": "Yeah?",
-      "defaults": "Seed omitted. Other settings provider defaults. Duration and prompt influence unavailable.",
-      "invocation": "python3 -i generate.py",
-      "version": "07fce61e17c40a6ab52c54be861fc41a26f5264a66901fe3f4b86b019ca4e0d6",
-      "utc": "2026-12-23T01:24:23.631682+00:00",
-      "raw": "tank-1.mp3",
-      "sha256": "66f7c91b068d5472bb65953f8f94ea3a14e8fdf6b55c52881cfd966a64386ec4",
-      "request_id": "jBA44NokTcPGmC4og29d",
-      "history_id": "QdDjsKNxuU792KqfmjxU",
+      "spoken_lines": [
+        "Sì?",
+        "Perforanti!",
+        "Cannoniere pronto!"
+      ],
+      "voice": {
+        "name": "MarcoTrox - Warm, Balanced and Polished",
+        "language": "it",
+        "accent": "standard",
+        "category": "high_quality",
+        "voice_id": "W71zT1VwIFFx3mMGH2uZ",
+        "public_owner_id": "d0bc74494e98081c4e15ba13dc421de4c9112aa6b7715616e49e2abad7b7a8b6",
+        "usage_character_count_1y": 1169667384,
+        "cloned_by_count": 502064,
+        "add_blocked_reason": null,
+        "is_added_by_user": false,
+        "rank_in_filtered_results": 1,
+        "source": "ElevenLabs Voice Library"
+      },
+      "invocation": [
+        "npx",
+        "-y",
+        "@elevenlabs/cli@1.21.0",
+        "text-to-speech",
+        "convert",
+        "--voice-id",
+        "W71zT1VwIFFx3mMGH2uZ",
+        "--output-format",
+        "mp3_44100_128",
+        "--json",
+        "-",
+        "--format",
+        "http",
+        "--no-retry"
+      ],
+      "generator_sha256": "96ee45a2781550b9edd1466ae16a5d14683a6cef9143d8d4af6894cba40f3edc",
+      "utc": "2026-12-25T14:56:15.157262+00:00",
+      "defaults": "Seed and voice settings omitted; provider defaults. Duration set by provider.",
+      "raw": "tank.mp3",
+      "sha256": "92e6d29fe8637eba27c66ccfe1df89beb9c558d8fd1c77b3836b16aefcd7e415",
+      "request_id": "wxtqxgkMaqUSt83mR0EA",
+      "history_id": "86PpQpK3JVGKm3MgnEqX",
       "processing": null
     }
   },
   "docs/sound/sources/unit-selection/masters/tank-2.wav": {
-    "sha256": "2d9355dae386856a1b3be2baaa89511beb9ae444698d8625f2ba72994efcdd01",
     "sources": [
-      "docs/sound/sources/unit-selection/raw/tank-2.mp3"
+      "docs/sound/sources/unit-selection/raw/library/tank.mp3"
     ],
-    "processing": "python3 review.py",
-    "script_sha256": "17b4c58b6f7af18b7ad7bd59f57cd19ac90af7bafbed0b05b830cc770ea58a1b",
+    "sha256": "59ef457a4d18d37d1a2a7e8d92a8d47800ac8dc1c4a6fafb5f0903d4233e101d",
+    "invocation": "python3 -B docs/sound/sources/unit-selection/rebuild.py",
+    "processing": "slice_library.py",
+    "script_sha256": "465ea3d95b3c6de77641266dc211a9d2567b65a31ac78ccf5003f341ea34b6d5",
+    "start_sample": 27783,
+    "end_sample": 65268,
+    "spoken": "Perforanti!",
     "generation": {
       "provider": "ElevenLabs",
       "method": "POST",
-      "endpoint": "https://api.elevenlabs.io/v1/text-to-speech/N2lVS1w4EtoT3dr4eOWO?output_format=mp3_44100_128",
+      "endpoint": "https://api.elevenlabs.io/v1/text-to-speech/W71zT1VwIFFx3mMGH2uZ?output_format=mp3_44100_128",
       "parameters": {
-        "text": "[strong London Cockney accent][gravelly, cocky, with a smirk] Armour piercing!",
-        "model_id": "eleven_v4"
+        "text": "[confident, brisk] Sì?\n\nPerforanti!\n\nCannoniere pronto!",
+        "model_id": "eleven_v4",
+        "language_code": "it"
       },
-      "voice": "Callum",
-      "spoken": "Armour piercing!",
-      "defaults": "Seed omitted. Other settings provider defaults. Duration and prompt influence unavailable.",
-      "invocation": "python3 -i generate.py",
-      "version": "07fce61e17c40a6ab52c54be861fc41a26f5264a66901fe3f4b86b019ca4e0d6",
-      "utc": "2026-12-23T01:24:23.816305+00:00",
-      "raw": "tank-2.mp3",
-      "sha256": "dce0e77eee1edcfa2f1a26f061f15b795ac18b5f60b58915f53cf2469149e293",
-      "request_id": "D1m0YyVLThernlPrkkSP",
-      "history_id": "EPXWhsxz1V6WSgRbZyYX",
+      "spoken_lines": [
+        "Sì?",
+        "Perforanti!",
+        "Cannoniere pronto!"
+      ],
+      "voice": {
+        "name": "MarcoTrox - Warm, Balanced and Polished",
+        "language": "it",
+        "accent": "standard",
+        "category": "high_quality",
+        "voice_id": "W71zT1VwIFFx3mMGH2uZ",
+        "public_owner_id": "d0bc74494e98081c4e15ba13dc421de4c9112aa6b7715616e49e2abad7b7a8b6",
+        "usage_character_count_1y": 1169667384,
+        "cloned_by_count": 502064,
+        "add_blocked_reason": null,
+        "is_added_by_user": false,
+        "rank_in_filtered_results": 1,
+        "source": "ElevenLabs Voice Library"
+      },
+      "invocation": [
+        "npx",
+        "-y",
+        "@elevenlabs/cli@1.21.0",
+        "text-to-speech",
+        "convert",
+        "--voice-id",
+        "W71zT1VwIFFx3mMGH2uZ",
+        "--output-format",
+        "mp3_44100_128",
+        "--json",
+        "-",
+        "--format",
+        "http",
+        "--no-retry"
+      ],
+      "generator_sha256": "96ee45a2781550b9edd1466ae16a5d14683a6cef9143d8d4af6894cba40f3edc",
+      "utc": "2026-12-25T14:56:15.157262+00:00",
+      "defaults": "Seed and voice settings omitted; provider defaults. Duration set by provider.",
+      "raw": "tank.mp3",
+      "sha256": "92e6d29fe8637eba27c66ccfe1df89beb9c558d8fd1c77b3836b16aefcd7e415",
+      "request_id": "wxtqxgkMaqUSt83mR0EA",
+      "history_id": "86PpQpK3JVGKm3MgnEqX",
       "processing": null
     }
   },
   "docs/sound/sources/unit-selection/masters/tank-3.wav": {
-    "sha256": "2d09be73c15dadbd98fab36115f279d8218c977411105b8517d10247c1108457",
     "sources": [
-      "docs/sound/sources/unit-selection/raw/tank-3.mp3"
+      "docs/sound/sources/unit-selection/raw/library/tank.mp3"
     ],
-    "processing": "python3 review.py",
-    "script_sha256": "17b4c58b6f7af18b7ad7bd59f57cd19ac90af7bafbed0b05b830cc770ea58a1b",
+    "sha256": "514a0d37eb4862d7f04ff6e44a63603a222fdbeece80bb18ea013d66219d512c",
+    "invocation": "python3 -B docs/sound/sources/unit-selection/rebuild.py",
+    "processing": "slice_library.py",
+    "script_sha256": "465ea3d95b3c6de77641266dc211a9d2567b65a31ac78ccf5003f341ea34b6d5",
+    "start_sample": 70119,
+    "end_sample": 115542,
+    "spoken": "Cannoniere pronto!",
     "generation": {
       "provider": "ElevenLabs",
       "method": "POST",
-      "endpoint": "https://api.elevenlabs.io/v1/text-to-speech/N2lVS1w4EtoT3dr4eOWO?output_format=mp3_44100_128",
+      "endpoint": "https://api.elevenlabs.io/v1/text-to-speech/W71zT1VwIFFx3mMGH2uZ?output_format=mp3_44100_128",
       "parameters": {
-        "text": "[strong London Cockney accent][gravelly, cocky, with a smirk] Gunner up!",
-        "model_id": "eleven_v4"
+        "text": "[confident, brisk] Sì?\n\nPerforanti!\n\nCannoniere pronto!",
+        "model_id": "eleven_v4",
+        "language_code": "it"
       },
-      "voice": "Callum",
-      "spoken": "Gunner up!",
-      "defaults": "Seed omitted. Other settings provider defaults. Duration and prompt influence unavailable.",
-      "invocation": "python3 -i generate.py",
-      "version": "07fce61e17c40a6ab52c54be861fc41a26f5264a66901fe3f4b86b019ca4e0d6",
-      "utc": "2026-12-23T01:24:24.533585+00:00",
-      "raw": "tank-3.mp3",
-      "sha256": "adb789e6979e2fcb2f575a1f2a4013280e4a59575b2ef38c766e092bf0802507",
-      "request_id": "3YiZJTnEOKYbsKlmoDAE",
-      "history_id": "dz49iMrAkYRp4DLSylNo",
+      "spoken_lines": [
+        "Sì?",
+        "Perforanti!",
+        "Cannoniere pronto!"
+      ],
+      "voice": {
+        "name": "MarcoTrox - Warm, Balanced and Polished",
+        "language": "it",
+        "accent": "standard",
+        "category": "high_quality",
+        "voice_id": "W71zT1VwIFFx3mMGH2uZ",
+        "public_owner_id": "d0bc74494e98081c4e15ba13dc421de4c9112aa6b7715616e49e2abad7b7a8b6",
+        "usage_character_count_1y": 1169667384,
+        "cloned_by_count": 502064,
+        "add_blocked_reason": null,
+        "is_added_by_user": false,
+        "rank_in_filtered_results": 1,
+        "source": "ElevenLabs Voice Library"
+      },
+      "invocation": [
+        "npx",
+        "-y",
+        "@elevenlabs/cli@1.21.0",
+        "text-to-speech",
+        "convert",
+        "--voice-id",
+        "W71zT1VwIFFx3mMGH2uZ",
+        "--output-format",
+        "mp3_44100_128",
+        "--json",
+        "-",
+        "--format",
+        "http",
+        "--no-retry"
+      ],
+      "generator_sha256": "96ee45a2781550b9edd1466ae16a5d14683a6cef9143d8d4af6894cba40f3edc",
+      "utc": "2026-12-25T14:56:15.157262+00:00",
+      "defaults": "Seed and voice settings omitted; provider defaults. Duration set by provider.",
+      "raw": "tank.mp3",
+      "sha256": "92e6d29fe8637eba27c66ccfe1df89beb9c558d8fd1c77b3836b16aefcd7e415",
+      "request_id": "wxtqxgkMaqUSt83mR0EA",
+      "history_id": "86PpQpK3JVGKm3MgnEqX",
       "processing": null
     }
   },
   "docs/sound/sources/unit-selection/masters/worker-1.wav": {
     "sources": [
-      "docs/sound/sources/unit-selection/raw/worker-1.mp3"
+      "docs/sound/sources/unit-selection/raw/library/worker.mp3"
     ],
-    "sha256": "353fdbadc706f0ad5ea38dc2ed62617ccbab963a956f8fbbdc4b48202eae8b81",
-    "invocation": "python3 review.py",
-    "script_sha256": "67bea92d0994f8a1fdc528ee353a2053e2e08b1d84ae24bf5e9fdb79df0cf328",
-    "lufs": -16.6,
-    "dbtp": -2.5,
-    "gain_db": 0.6499999999999986,
+    "sha256": "8e364a839934746f6849ff1a70fce98aebff2721ed7e0090018c48cf3d530a28",
+    "invocation": "python3 -B docs/sound/sources/unit-selection/rebuild.py",
+    "processing": "slice_library.py",
+    "script_sha256": "465ea3d95b3c6de77641266dc211a9d2567b65a31ac78ccf5003f341ea34b6d5",
+    "start_sample": 9261,
+    "end_sample": 43218,
+    "spoken": "¡Sí, señor!",
     "generation": {
       "provider": "ElevenLabs",
       "method": "POST",
-      "endpoint": "https://api.elevenlabs.io/v1/text-to-speech/JBFqnCBsd6RMkjVDRZzb?output_format=mp3_44100_128",
+      "endpoint": "https://api.elevenlabs.io/v1/text-to-speech/dlGxemPxFMTY7iXagmOj?output_format=mp3_44100_128",
       "parameters": {
-        "text": "[working-class English accent][startled and frightened, blurting out a quick loud answer, tense rising pitch, desperate to please] Yes, sir!",
-        "model_id": "eleven_v4"
+        "text": "[nervous and eager to please] ¡Sí, señor!\n\n¡Perdón, señor!\n\n¡Sigo trabajando!",
+        "model_id": "eleven_v4",
+        "language_code": "es"
       },
-      "voice": "George",
-      "spoken": "Yes, sir!",
-      "defaults": "Seed omitted. Other settings provider defaults. Duration and prompt influence unavailable.",
-      "invocation": "python3 -i generate.py",
-      "version": "b4369388752f77428d1fd5de47996e989a628d59c7e65f6494add808869174c9",
-      "utc": "2026-12-23T02:39:59.762506+00:00",
-      "raw": "worker-1.mp3",
-      "sha256": "22e49d3b7fd41ac16a43a327674ddb46b2b64a99dca9a43f3cb9b637e228640f",
-      "request_id": "kl7ILH7fZ5vPZPwPBR5P",
-      "history_id": "g7xwogr60gEzTR1sSabq",
+      "spoken_lines": [
+        "¡Sí, señor!",
+        "¡Perdón, señor!",
+        "¡Sigo trabajando!"
+      ],
+      "voice": {
+        "name": "Fernando Martínez - Rapid, Persuasive",
+        "language": "es",
+        "accent": "latin american",
+        "category": "high_quality",
+        "voice_id": "dlGxemPxFMTY7iXagmOj",
+        "public_owner_id": "615d2b8bda021af8e423fe2ac2467be802ba8efda45b0afe6d49c32e299ee9c3",
+        "usage_character_count_1y": 9437643820,
+        "cloned_by_count": 626050,
+        "add_blocked_reason": null,
+        "is_added_by_user": false,
+        "rank_in_filtered_results": 1,
+        "source": "ElevenLabs Voice Library"
+      },
+      "invocation": [
+        "npx",
+        "-y",
+        "@elevenlabs/cli@1.21.0",
+        "text-to-speech",
+        "convert",
+        "--voice-id",
+        "dlGxemPxFMTY7iXagmOj",
+        "--output-format",
+        "mp3_44100_128",
+        "--json",
+        "-",
+        "--format",
+        "http",
+        "--no-retry"
+      ],
+      "generator_sha256": "96ee45a2781550b9edd1466ae16a5d14683a6cef9143d8d4af6894cba40f3edc",
+      "utc": "2026-12-25T14:56:31.957685+00:00",
+      "defaults": "Seed and voice settings omitted; provider defaults. Duration set by provider.",
+      "raw": "worker.mp3",
+      "sha256": "dc7a6c5c2a62e84d5477cd5b792d2cc6593b4fa77f9a75638496cb03f7fd5c40",
+      "request_id": "Qrrk3Zbjil5OaMX4872P",
+      "history_id": "473MDS6Tl5CXMF9alTdu",
       "processing": null
-    },
-    "processing": "python3 review_worker_rocket.py"
+    }
   },
   "docs/sound/sources/unit-selection/masters/worker-2.wav": {
     "sources": [
-      "docs/sound/sources/unit-selection/raw/worker-2.mp3"
+      "docs/sound/sources/unit-selection/raw/library/worker.mp3"
     ],
-    "sha256": "923347c7b59942e954ae73301312b53fa5e4a4e7bdbcffbd99105c7bf9a2a987",
-    "invocation": "python3 review.py",
-    "script_sha256": "67bea92d0994f8a1fdc528ee353a2053e2e08b1d84ae24bf5e9fdb79df0cf328",
-    "lufs": -16.6,
-    "dbtp": -2.6,
-    "gain_db": 0,
+    "sha256": "e2df8492c74f82383de92a43d441f20166291081b7e7233a39fe835ca4b98098",
+    "invocation": "python3 -B docs/sound/sources/unit-selection/rebuild.py",
+    "processing": "slice_library.py",
+    "script_sha256": "465ea3d95b3c6de77641266dc211a9d2567b65a31ac78ccf5003f341ea34b6d5",
+    "start_sample": 56889,
+    "end_sample": 89964,
+    "spoken": "¡Perdón, señor!",
     "generation": {
       "provider": "ElevenLabs",
       "method": "POST",
-      "endpoint": "https://api.elevenlabs.io/v1/text-to-speech/JBFqnCBsd6RMkjVDRZzb?output_format=mp3_44100_128",
+      "endpoint": "https://api.elevenlabs.io/v1/text-to-speech/dlGxemPxFMTY7iXagmOj?output_format=mp3_44100_128",
       "parameters": {
-        "text": "[working-class English accent][startled and frightened, blurting out a quick loud answer, tense rising pitch, desperate to please] Sorry, sir!",
-        "model_id": "eleven_v4"
+        "text": "[nervous and eager to please] ¡Sí, señor!\n\n¡Perdón, señor!\n\n¡Sigo trabajando!",
+        "model_id": "eleven_v4",
+        "language_code": "es"
       },
-      "voice": "George",
-      "spoken": "Sorry, sir!",
-      "defaults": "Seed omitted. Other settings provider defaults. Duration and prompt influence unavailable.",
-      "invocation": "python3 -i generate.py",
-      "version": "b4369388752f77428d1fd5de47996e989a628d59c7e65f6494add808869174c9",
-      "utc": "2026-12-23T02:40:01.313721+00:00",
-      "raw": "worker-2.mp3",
-      "sha256": "eafbba504b01ebcd8ba4e20e64ad0b9479e6fd0b2d0bc469ffe94bc802ff68b0",
-      "request_id": "UbUSMqcygrOcQw79EToz",
-      "history_id": "xnKGXiXjQY2QTfw4csk9",
+      "spoken_lines": [
+        "¡Sí, señor!",
+        "¡Perdón, señor!",
+        "¡Sigo trabajando!"
+      ],
+      "voice": {
+        "name": "Fernando Martínez - Rapid, Persuasive",
+        "language": "es",
+        "accent": "latin american",
+        "category": "high_quality",
+        "voice_id": "dlGxemPxFMTY7iXagmOj",
+        "public_owner_id": "615d2b8bda021af8e423fe2ac2467be802ba8efda45b0afe6d49c32e299ee9c3",
+        "usage_character_count_1y": 9437643820,
+        "cloned_by_count": 626050,
+        "add_blocked_reason": null,
+        "is_added_by_user": false,
+        "rank_in_filtered_results": 1,
+        "source": "ElevenLabs Voice Library"
+      },
+      "invocation": [
+        "npx",
+        "-y",
+        "@elevenlabs/cli@1.21.0",
+        "text-to-speech",
+        "convert",
+        "--voice-id",
+        "dlGxemPxFMTY7iXagmOj",
+        "--output-format",
+        "mp3_44100_128",
+        "--json",
+        "-",
+        "--format",
+        "http",
+        "--no-retry"
+      ],
+      "generator_sha256": "96ee45a2781550b9edd1466ae16a5d14683a6cef9143d8d4af6894cba40f3edc",
+      "utc": "2026-12-25T14:56:31.957685+00:00",
+      "defaults": "Seed and voice settings omitted; provider defaults. Duration set by provider.",
+      "raw": "worker.mp3",
+      "sha256": "dc7a6c5c2a62e84d5477cd5b792d2cc6593b4fa77f9a75638496cb03f7fd5c40",
+      "request_id": "Qrrk3Zbjil5OaMX4872P",
+      "history_id": "473MDS6Tl5CXMF9alTdu",
       "processing": null
-    },
-    "processing": "python3 review_worker_rocket.py"
+    }
   },
   "docs/sound/sources/unit-selection/masters/worker-3.wav": {
     "sources": [
-      "docs/sound/sources/unit-selection/raw/worker-3.mp3"
+      "docs/sound/sources/unit-selection/raw/library/worker.mp3"
     ],
-    "sha256": "800fe84d2fc67a5fc6ec0f56c05cb20354a3c0c6ed527d79e607b04ce3e3f475",
-    "invocation": "python3 review.py",
-    "script_sha256": "67bea92d0994f8a1fdc528ee353a2053e2e08b1d84ae24bf5e9fdb79df0cf328",
-    "lufs": -16.5,
-    "dbtp": -2.7,
-    "gain_db": -0.75,
+    "sha256": "7ecdf613de0ef5e3759ff81c5b5c919395a8ac8e3c20823e8194624650c4216b",
+    "invocation": "python3 -B docs/sound/sources/unit-selection/rebuild.py",
+    "processing": "slice_library.py",
+    "script_sha256": "465ea3d95b3c6de77641266dc211a9d2567b65a31ac78ccf5003f341ea34b6d5",
+    "start_sample": 105399,
+    "end_sample": 144648,
+    "spoken": "¡Sigo trabajando!",
     "generation": {
       "provider": "ElevenLabs",
       "method": "POST",
-      "endpoint": "https://api.elevenlabs.io/v1/text-to-speech/JBFqnCBsd6RMkjVDRZzb?output_format=mp3_44100_128",
+      "endpoint": "https://api.elevenlabs.io/v1/text-to-speech/dlGxemPxFMTY7iXagmOj?output_format=mp3_44100_128",
       "parameters": {
-        "text": "[working-class English accent][startled and frightened, blurting out a quick loud answer, tense rising pitch, desperate to please] Still working!",
-        "model_id": "eleven_v4"
+        "text": "[nervous and eager to please] ¡Sí, señor!\n\n¡Perdón, señor!\n\n¡Sigo trabajando!",
+        "model_id": "eleven_v4",
+        "language_code": "es"
       },
-      "voice": "George",
-      "spoken": "Still working!",
-      "defaults": "Seed omitted. Other settings provider defaults. Duration and prompt influence unavailable.",
-      "invocation": "python3 -i generate.py",
-      "version": "b4369388752f77428d1fd5de47996e989a628d59c7e65f6494add808869174c9",
-      "utc": "2026-12-23T02:40:01.175191+00:00",
-      "raw": "worker-3.mp3",
-      "sha256": "a2121c7151bdf2697bbc6e2744d261d94be1283a27fc13b048fd530210098fa2",
-      "request_id": "q4c7gAkii4ND4v2hYYMX",
-      "history_id": "QFbK96Or4Yg1BTiEVlNw",
+      "spoken_lines": [
+        "¡Sí, señor!",
+        "¡Perdón, señor!",
+        "¡Sigo trabajando!"
+      ],
+      "voice": {
+        "name": "Fernando Martínez - Rapid, Persuasive",
+        "language": "es",
+        "accent": "latin american",
+        "category": "high_quality",
+        "voice_id": "dlGxemPxFMTY7iXagmOj",
+        "public_owner_id": "615d2b8bda021af8e423fe2ac2467be802ba8efda45b0afe6d49c32e299ee9c3",
+        "usage_character_count_1y": 9437643820,
+        "cloned_by_count": 626050,
+        "add_blocked_reason": null,
+        "is_added_by_user": false,
+        "rank_in_filtered_results": 1,
+        "source": "ElevenLabs Voice Library"
+      },
+      "invocation": [
+        "npx",
+        "-y",
+        "@elevenlabs/cli@1.21.0",
+        "text-to-speech",
+        "convert",
+        "--voice-id",
+        "dlGxemPxFMTY7iXagmOj",
+        "--output-format",
+        "mp3_44100_128",
+        "--json",
+        "-",
+        "--format",
+        "http",
+        "--no-retry"
+      ],
+      "generator_sha256": "96ee45a2781550b9edd1466ae16a5d14683a6cef9143d8d4af6894cba40f3edc",
+      "utc": "2026-12-25T14:56:31.957685+00:00",
+      "defaults": "Seed and voice settings omitted; provider defaults. Duration set by provider.",
+      "raw": "worker.mp3",
+      "sha256": "dc7a6c5c2a62e84d5477cd5b792d2cc6593b4fa77f9a75638496cb03f7fd5c40",
+      "request_id": "Qrrk3Zbjil5OaMX4872P",
+      "history_id": "473MDS6Tl5CXMF9alTdu",
       "processing": null
-    },
-    "processing": "python3 review_worker_rocket.py"
+    }
   },
   "docs/sound/sources/unit-selection/masters/rocket-truck-1.wav": {
     "sources": [
-      "docs/sound/sources/unit-selection/raw/rocket-truck-1.mp3"
+      "docs/sound/sources/unit-selection/raw/library/rocket-truck.mp3"
     ],
-    "sha256": "825ae51323dac7b537d3bfe9cfdfcc8d6366b59d15191e831b8cf9add3e372b2",
-    "invocation": "python3 review.py",
-    "script_sha256": "67bea92d0994f8a1fdc528ee353a2053e2e08b1d84ae24bf5e9fdb79df0cf328",
-    "lufs": -17.4,
-    "dbtp": -4.7,
-    "gain_db": -3.5500000000000007,
+    "sha256": "8e6927390edb3b6412eda5fe858367caf258695a92a79b6bb2871e03d0eb3e9f",
+    "invocation": "python3 -B docs/sound/sources/unit-selection/rebuild.py",
+    "processing": "slice_library.py",
+    "script_sha256": "465ea3d95b3c6de77641266dc211a9d2567b65a31ac78ccf5003f341ea34b6d5",
+    "start_sample": 6615,
+    "end_sample": 56448,
+    "spoken": "Ракеты готовы!",
     "generation": {
       "provider": "ElevenLabs",
       "method": "POST",
-      "endpoint": "https://api.elevenlabs.io/v1/text-to-speech/pNInz6obpgDQGcFmaJgB?output_format=mp3_44100_128",
+      "endpoint": "https://api.elevenlabs.io/v1/text-to-speech/gJEfHTTiifXEDmO687lC?output_format=mp3_44100_128",
       "parameters": {
-        "text": "[very thick native Russian accent speaking English, strongly rolled Rs, Russian vowel sounds][powerful, booming, proud veteran artilleryman, barking clipped military calls] Rockets ready!",
-        "model_id": "eleven_v4"
+        "text": "[booming and forceful] Ракеты готовы!\n\nОгневая задача?\n\nПолный залп!",
+        "model_id": "eleven_v4",
+        "language_code": "ru"
       },
-      "voice": "Adam",
-      "spoken": "Rockets ready!",
-      "defaults": "Seed omitted. Other settings provider defaults. Duration and prompt influence unavailable.",
-      "invocation": "python3 -i generate.py",
-      "version": "b4369388752f77428d1fd5de47996e989a628d59c7e65f6494add808869174c9",
-      "utc": "2026-12-23T02:40:02.742184+00:00",
-      "raw": "rocket-truck-1.mp3",
-      "sha256": "04c1bd205f7ccda7fcca65f9447058994f514c3b11aaffedc8f21a50132013a4",
-      "request_id": "wdZ2k8FSx7djkLtTKn0Q",
-      "history_id": "y3EI6Bqa0o7UgIgaM8BX",
+      "spoken_lines": [
+        "Ракеты готовы!",
+        "Огневая задача?",
+        "Полный залп!"
+      ],
+      "voice": {
+        "name": "Prince Nur - Deep, Rich and Balanced",
+        "language": "ru",
+        "accent": "standard",
+        "category": "professional",
+        "voice_id": "gJEfHTTiifXEDmO687lC",
+        "public_owner_id": "810035bb0570f7b4d2c167d14d8ea5bde595b042e89a96e29991818087d29c29",
+        "usage_character_count_1y": 1108183982,
+        "cloned_by_count": 707662,
+        "add_blocked_reason": null,
+        "is_added_by_user": false,
+        "rank_in_filtered_results": 2,
+        "source": "ElevenLabs Voice Library"
+      },
+      "invocation": [
+        "npx",
+        "-y",
+        "@elevenlabs/cli@1.21.0",
+        "text-to-speech",
+        "convert",
+        "--voice-id",
+        "gJEfHTTiifXEDmO687lC",
+        "--output-format",
+        "mp3_44100_128",
+        "--json",
+        "-",
+        "--format",
+        "http",
+        "--no-retry"
+      ],
+      "generator_sha256": "96ee45a2781550b9edd1466ae16a5d14683a6cef9143d8d4af6894cba40f3edc",
+      "utc": "2026-12-25T14:56:34.529680+00:00",
+      "defaults": "Seed and voice settings omitted; provider defaults. Duration set by provider.",
+      "raw": "rocket-truck.mp3",
+      "sha256": "1b9ce36b0a1af638c20a0036e395618851e89c20a254e5d20c6cc3654984f5ee",
+      "request_id": "MMZokwWobIvoKTwHXX6S",
+      "history_id": "H6mVnvPQf0GBmeolkuTc",
       "processing": null
-    },
-    "processing": "python3 review_worker_rocket.py"
+    }
   },
   "docs/sound/sources/unit-selection/masters/rocket-truck-2.wav": {
     "sources": [
-      "docs/sound/sources/unit-selection/raw/rocket-truck-2.mp3"
+      "docs/sound/sources/unit-selection/raw/library/rocket-truck.mp3"
     ],
-    "sha256": "38981680535f7ac4623a063a1e0aee0558f1723821075cd9f05de0ab36a708b3",
-    "invocation": "python3 review.py",
-    "script_sha256": "67bea92d0994f8a1fdc528ee353a2053e2e08b1d84ae24bf5e9fdb79df0cf328",
-    "lufs": -17.6,
-    "dbtp": -6.0,
-    "gain_db": -4.550000000000001,
+    "sha256": "bb8a0705848d32a080639ef67ef5d7bd4ed2cab68497f25e821bd3e0f08f19fc",
+    "invocation": "python3 -B docs/sound/sources/unit-selection/rebuild.py",
+    "processing": "slice_library.py",
+    "script_sha256": "465ea3d95b3c6de77641266dc211a9d2567b65a31ac78ccf5003f341ea34b6d5",
+    "start_sample": 65709,
+    "end_sample": 112014,
+    "spoken": "Огневая задача?",
     "generation": {
       "provider": "ElevenLabs",
       "method": "POST",
-      "endpoint": "https://api.elevenlabs.io/v1/text-to-speech/pNInz6obpgDQGcFmaJgB?output_format=mp3_44100_128",
+      "endpoint": "https://api.elevenlabs.io/v1/text-to-speech/gJEfHTTiifXEDmO687lC?output_format=mp3_44100_128",
       "parameters": {
-        "text": "[very thick native Russian accent speaking English, strongly rolled Rs, Russian vowel sounds][powerful, booming, proud veteran artilleryman, barking clipped military calls] Fire mission?",
-        "model_id": "eleven_v4"
+        "text": "[booming and forceful] Ракеты готовы!\n\nОгневая задача?\n\nПолный залп!",
+        "model_id": "eleven_v4",
+        "language_code": "ru"
       },
-      "voice": "Adam",
-      "spoken": "Fire mission?",
-      "defaults": "Seed omitted. Other settings provider defaults. Duration and prompt influence unavailable.",
-      "invocation": "python3 -i generate.py",
-      "version": "b4369388752f77428d1fd5de47996e989a628d59c7e65f6494add808869174c9",
-      "utc": "2026-12-23T02:40:02.791931+00:00",
-      "raw": "rocket-truck-2.mp3",
-      "sha256": "32117e963625cdf1f8ef661b039b7eab81fa5487829496a459e65e732e89438b",
-      "request_id": "Z6WefehCYoJyyhuWFja7",
-      "history_id": "oyVt2DPVEOtGR3uSuSEh",
+      "spoken_lines": [
+        "Ракеты готовы!",
+        "Огневая задача?",
+        "Полный залп!"
+      ],
+      "voice": {
+        "name": "Prince Nur - Deep, Rich and Balanced",
+        "language": "ru",
+        "accent": "standard",
+        "category": "professional",
+        "voice_id": "gJEfHTTiifXEDmO687lC",
+        "public_owner_id": "810035bb0570f7b4d2c167d14d8ea5bde595b042e89a96e29991818087d29c29",
+        "usage_character_count_1y": 1108183982,
+        "cloned_by_count": 707662,
+        "add_blocked_reason": null,
+        "is_added_by_user": false,
+        "rank_in_filtered_results": 2,
+        "source": "ElevenLabs Voice Library"
+      },
+      "invocation": [
+        "npx",
+        "-y",
+        "@elevenlabs/cli@1.21.0",
+        "text-to-speech",
+        "convert",
+        "--voice-id",
+        "gJEfHTTiifXEDmO687lC",
+        "--output-format",
+        "mp3_44100_128",
+        "--json",
+        "-",
+        "--format",
+        "http",
+        "--no-retry"
+      ],
+      "generator_sha256": "96ee45a2781550b9edd1466ae16a5d14683a6cef9143d8d4af6894cba40f3edc",
+      "utc": "2026-12-25T14:56:34.529680+00:00",
+      "defaults": "Seed and voice settings omitted; provider defaults. Duration set by provider.",
+      "raw": "rocket-truck.mp3",
+      "sha256": "1b9ce36b0a1af638c20a0036e395618851e89c20a254e5d20c6cc3654984f5ee",
+      "request_id": "MMZokwWobIvoKTwHXX6S",
+      "history_id": "H6mVnvPQf0GBmeolkuTc",
       "processing": null
-    },
-    "processing": "python3 review_worker_rocket.py"
+    }
   },
   "docs/sound/sources/unit-selection/masters/rocket-truck-3.wav": {
     "sources": [
-      "docs/sound/sources/unit-selection/raw/rocket-truck-3.mp3"
+      "docs/sound/sources/unit-selection/raw/library/rocket-truck.mp3"
     ],
-    "sha256": "76f87f2d83b34b32b4a5deba9c47b0bcda3d8f7f2bc0eeed7d2e4416bec4388c",
-    "invocation": "python3 review.py",
-    "script_sha256": "67bea92d0994f8a1fdc528ee353a2053e2e08b1d84ae24bf5e9fdb79df0cf328",
-    "lufs": -17.5,
-    "dbtp": -4.4,
-    "gain_db": -3.0500000000000007,
+    "sha256": "31597b76be0ac6005e2b58da197b00cbfb3d6553a3a4adce4560ebfd09f79532",
+    "invocation": "python3 -B docs/sound/sources/unit-selection/rebuild.py",
+    "processing": "slice_library.py",
+    "script_sha256": "465ea3d95b3c6de77641266dc211a9d2567b65a31ac78ccf5003f341ea34b6d5",
+    "start_sample": 124803,
+    "end_sample": 166698,
+    "spoken": "Полный залп!",
     "generation": {
       "provider": "ElevenLabs",
       "method": "POST",
-      "endpoint": "https://api.elevenlabs.io/v1/text-to-speech/pNInz6obpgDQGcFmaJgB?output_format=mp3_44100_128",
+      "endpoint": "https://api.elevenlabs.io/v1/text-to-speech/gJEfHTTiifXEDmO687lC?output_format=mp3_44100_128",
       "parameters": {
-        "text": "[very thick native Russian accent speaking English, strongly rolled Rs, Russian vowel sounds][powerful, booming, proud veteran artilleryman, barking clipped military calls] Full salvo!",
-        "model_id": "eleven_v4"
+        "text": "[booming and forceful] Ракеты готовы!\n\nОгневая задача?\n\nПолный залп!",
+        "model_id": "eleven_v4",
+        "language_code": "ru"
       },
-      "voice": "Adam",
-      "spoken": "Full salvo!",
-      "defaults": "Seed omitted. Other settings provider defaults. Duration and prompt influence unavailable.",
-      "invocation": "python3 -i generate.py",
-      "version": "b4369388752f77428d1fd5de47996e989a628d59c7e65f6494add808869174c9",
-      "utc": "2026-12-23T02:40:04.219364+00:00",
-      "raw": "rocket-truck-3.mp3",
-      "sha256": "334b883dfb87adc8c7fec2716b34fe0ac1ea1c95289786a6c856349fb86cb98e",
-      "request_id": "N17XZpIoUjLYzDAFDELW",
-      "history_id": "Fsx0QknvCzGa8Ug9zPyL",
+      "spoken_lines": [
+        "Ракеты готовы!",
+        "Огневая задача?",
+        "Полный залп!"
+      ],
+      "voice": {
+        "name": "Prince Nur - Deep, Rich and Balanced",
+        "language": "ru",
+        "accent": "standard",
+        "category": "professional",
+        "voice_id": "gJEfHTTiifXEDmO687lC",
+        "public_owner_id": "810035bb0570f7b4d2c167d14d8ea5bde595b042e89a96e29991818087d29c29",
+        "usage_character_count_1y": 1108183982,
+        "cloned_by_count": 707662,
+        "add_blocked_reason": null,
+        "is_added_by_user": false,
+        "rank_in_filtered_results": 2,
+        "source": "ElevenLabs Voice Library"
+      },
+      "invocation": [
+        "npx",
+        "-y",
+        "@elevenlabs/cli@1.21.0",
+        "text-to-speech",
+        "convert",
+        "--voice-id",
+        "gJEfHTTiifXEDmO687lC",
+        "--output-format",
+        "mp3_44100_128",
+        "--json",
+        "-",
+        "--format",
+        "http",
+        "--no-retry"
+      ],
+      "generator_sha256": "96ee45a2781550b9edd1466ae16a5d14683a6cef9143d8d4af6894cba40f3edc",
+      "utc": "2026-12-25T14:56:34.529680+00:00",
+      "defaults": "Seed and voice settings omitted; provider defaults. Duration set by provider.",
+      "raw": "rocket-truck.mp3",
+      "sha256": "1b9ce36b0a1af638c20a0036e395618851e89c20a254e5d20c6cc3654984f5ee",
+      "request_id": "MMZokwWobIvoKTwHXX6S",
+      "history_id": "H6mVnvPQf0GBmeolkuTc",
       "processing": null
-    },
-    "processing": "python3 review_worker_rocket.py"
+    }
   }
 }

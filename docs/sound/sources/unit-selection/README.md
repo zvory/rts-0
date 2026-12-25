@@ -12,40 +12,42 @@ and commercial rights for these recordings are unverified. Check them before shi
 | Unit | Voice and delivery | Takes 1, 2, 3 |
 | --- | --- | --- |
 | Rifleman | Daniel, clipped British | Orders? / Sir! / Ready. |
-| Panzerfaust | Harry, young and fervent, German | Send me! / For victory! / No retreat! |
+| Panzerfaust | Adam, eager Polish | Rakieta gotowa! / Do akcji! / Atak! |
 | Machine gunner | Bill, grizzled Scottish sergeant | Taking position. / Covering left. / Sector clear. |
-| Tank | Callum, cocky Cockney | Yeah? / Armour piercing! / Gunner up! |
-| Anti-tank gun | Will, nasal and impatient, French | Range? / Bearing? / Elevation? |
+| Tank | MarcoTrox, brisk Italian | Sì? / Perforanti! / Cannoniere pronto! |
+| Anti-tank gun | Nicolas, brisk French | Distance ? / Azimut ? / Élévation ? |
 | Mortar | George, casual Northern English | Go ahead. / Mortar here. / Coordinates? |
 | Scout car | Liam, excited and fast, Irish | Go, go! / Faster! / What next?! |
 | Command car | Commander Brake, stern German | Report! / Your orders? / Jawohl! |
-| Worker | George, frightened and eager to please, English | Yes, sir! / Sorry, sir! / Still working! |
-| Rocket Truck | Adam, booming Russian-accented artilleryman | Rockets ready! / Fire mission? / Full salvo! |
+| Worker | Fernando Martínez, nervous Spanish | ¡Sí, señor! / ¡Perdón, señor! / ¡Sigo trabajando! |
+| Rocket Truck | Prince Nur, booming Russian | Ракеты готовы! / Огневая задача? / Полный залп! |
 
-[Worker and Rocket Truck retakes](review_worker_rocket.py) use separate trims to remove
-repeated phrases, with the Worker audition 1 LU louder. Production encoding matches
-both units to Breakthrough. The archive keeps the original audition scripts unchanged
-under distinct names. Use the processing script listed for each master.
+The current Rifleman, Panzerfaust, Tank, Anti-tank Gun, Worker and Rocket Truck
+masters are individual calls cut from the recorded three-call auditions in
+`raw/library/`. The processing records preserve the reviewed sample ranges.
+[Superseded recordings](superseded-generation.json) preserve the source mappings
+for the prior versions of these roles.
 
-## Verify the original recordings offline
+## Verify the archive offline
 
-Run `python3 docs/sound/sources/unit-selection/rebuild.py` from the repo root.
-The verifier checks the original MP3s and WAVs, then runs the unchanged audition
-script in a temporary directory and compares every rebuilt WAV by SHA-256.
+Run `python3 -B docs/sound/sources/unit-selection/rebuild.py` from the repo root.
+The verifier checks raw recording hashes and rebuilds the masters in a temporary
+directory. It compares the output against the archived hashes and retained masters.
 The verified environment used Python 3.14.6 and FFmpeg 8.1.2 on a little-endian Mac.
 
-[review.py](review.py) decodes at 44.1 kHz mono. It raises pitch and increases tempo
-for Panzerfaust and scout car, trims quiet edges and scales each take to a peak
-of 27000 in signed 16-bit PCM. This preserves the audition mix. Check perceived
-loudness separately before encoding for gameplay.
+The [original audition script](review.py) raises the pitch and tempo of the original
+Panzerfaust and Scout Car clips, trims quiet edges and peak-normalizes the original
+takes. The [Worker and Rocket Truck retake script](review_worker_rocket.py) trims
+their prior English-language recordings. [Library slicing](slice_library.py) trims
+and fades the approved newer calls at 44.1 kHz mono, with silence padding for calls
+shorter than half a second before the production encoder measures loudness.
 
 ## Request a new take
 
 [generation.json](generation.json) maps each master to its raw file and original
-request. The nested generation record includes the SHA-256 of the original local
-generator in `version`, its invocation, UTC timestamp, request IDs and raw hash.
-The original generator used local Keychain access. The equivalent request below
-uses the recorded endpoint and JSON parameters directly.
+request. The nested generation record includes the generator checksum, invocation,
+UTC timestamp, available request IDs and raw hash. Use the recorded endpoint and
+JSON parameters directly.
 
 1. From this directory, choose a master and extract its request with jq.
 2. In a fresh output directory, use an authenticated ElevenLabs API client to POST
@@ -54,9 +56,8 @@ uses the recorded endpoint and JSON parameters directly.
    so successive takes will vary.
 3. Save the new MP3 and a matching `<filename>.mp3.json` sidecar with fresh IDs,
    invocation, timestamp and hashes following the [review process](../../REVIEW_PROCESS.md).
-   For a complete batch, place all MP3s for that batch and sidecars beside a copy of
-   its processing script saved as `review.py` and run `python3 review.py` there. Keep new output separate
-   from the archived originals.
+   For a three-call request, extract the individual calls using the timing in the new
+   recording. Keep audition output separate from the archived originals.
 
 ```sh
 master=docs/sound/sources/unit-selection/masters/panzerfaust-1.wav

@@ -8,9 +8,10 @@ import subprocess
 import sys
 import tempfile
 
-here = Path(__file__).resolve().parent
-root = here.parents[3]
-records = json.loads((here / "generation.json").read_text())
+from slice_library import slice_take
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[3]
 
 
 def verify(path, expected):
@@ -18,31 +19,62 @@ def verify(path, expected):
         raise ValueError(f"Unexpected SHA-256 for {path}")
 
 
-with tempfile.TemporaryDirectory() as tmp:
-    work = Path(tmp)
-    scripts = {f"python3 {name}": here / name for name in ("review.py", "review_worker_rocket.py")}
+def source_for(master, record, expected_source):
+    master_path = HERE / "masters" / Path(master).name
+    generation = record["generation"]
+    if (
+        master != master_path.relative_to(ROOT).as_posix()
+        or record["sources"] != [expected_source.relative_to(ROOT).as_posix()]
+        or generation["raw"] != expected_source.name
+    ):
+        raise ValueError(f"Inconsistent source mapping for {master}")
+    verify(expected_source, generation["sha256"])
+    return master_path
+
+
+def rebuild_legacy(records, work):
+    scripts = {f"python3 {name}": HERE / name for name in ("review.py", "review_worker_rocket.py")}
     for master, record in records.items():
-        script = scripts[record["processing"]]
-        verify(script, record["script_sha256"])
-        master_path = here / "masters" / Path(master).name
-        source = here / "raw" / master_path.with_suffix(".mp3").name
-        generation = record["generation"]
-        # review.py pairs takes by basename, independently of the manifest.
-        if (
-            master != master_path.relative_to(root).as_posix()
-            or record["sources"] != [source.relative_to(root).as_posix()]
-            or generation["raw"] != source.name
-        ):
-            raise ValueError(f"Inconsistent source mapping for {master}")
-        verify(master_path, record["sha256"])
-        verify(source, generation["sha256"])
-        shutil.copy(source, work)
-        (work / (source.name + ".json")).write_text(json.dumps(generation))
+        verify(scripts[record["processing"]], record["script_sha256"])
+        source = HERE / "raw" / Path(master).with_suffix(".mp3").name
+        source_for(master, record, source)
+        shutil.copyfile(source, work / source.name)
+        (work / (source.name + ".json")).write_text(json.dumps(record["generation"]))
 
     for script in scripts.values():
         # Each archived script records its own hash under the original filename.
-        shutil.copy(script, work / "review.py")
+        shutil.copyfile(script, work / "review.py")
         subprocess.run([sys.executable, "review.py"], cwd=work, check=True)
     for master, record in records.items():
         verify(work / Path(master).name, record["sha256"])
-    print(f"Verified {len(records)} selection masters against raw recordings.")
+
+
+def rebuild_library_take(master, record, work):
+    verify(HERE / "slice_library.py", record["script_sha256"])
+    source = HERE / "raw" / "library" / (Path(master).stem.rsplit("-", 1)[0] + ".mp3")
+    source_for(master, record, source)
+    slice_take(source, work / Path(master).name, record["start_sample"], record["end_sample"])
+
+
+def main():
+    records = json.loads((HERE / "generation.json").read_text())
+    superseded = json.loads((HERE / "superseded-generation.json").read_text())
+    legacy = {
+        master: record for master, record in records.items()
+        if record["processing"] != "slice_library.py"
+    }
+
+    with tempfile.TemporaryDirectory() as tmp:
+        work = Path(tmp)
+        rebuild_legacy({**legacy, **superseded}, work)
+        for master, record in records.items():
+            if record["processing"] == "slice_library.py":
+                rebuild_library_take(master, record, work)
+            verify(ROOT / master, record["sha256"])
+            verify(work / Path(master).name, record["sha256"])
+
+    print(f"Verified {len(records)} selection masters and {len(superseded)} superseded takes.")
+
+
+if __name__ == "__main__":
+    main()
