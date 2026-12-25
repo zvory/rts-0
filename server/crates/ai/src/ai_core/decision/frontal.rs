@@ -482,6 +482,12 @@ pub(super) fn sync_containment_recovery(
     begin_containment_recovery(memory);
 }
 
+/// The centre of the launched push's Tanks (`recallwarn`'s `rwfar`).
+pub(super) fn push_center(observation: &AiObservation, memory: &AiDecisionMemory) -> Option<(f32, f32)> {
+    let tanks: Vec<u32> = memory.containment.active_tanks.iter().copied().collect();
+    group_center(observation, &tanks)
+}
+
 /// End the current push: the next one assembles at the regroup point, one Tank larger.
 /// A launched push this small comes home when enemy Tanks shelling a base outnumber the home Tanks.
 pub(super) const SMALL_PUSH_TANKS: usize = 4;

@@ -1185,7 +1185,24 @@ where
                         &local_defenders,
                         jeff_v1_1::param("rwreach", RECALL_WARN_TILES),
                     )
-                    .is_some_and(|siege| !siege.matched());
+                    .is_some_and(|siege| {
+                        // `rwfar` (default 0): only a push at least this many tiles from the
+                        // Tanks comes home; nearer, it can take them on where it is. On The River
+                        // against Pressure AI (s80 p1) a push 25 tiles out was called back from
+                        // three parked Tanks and the game it had won was lost.
+                        let far = jeff_v1_1::param("rwfar", 0.0);
+                        !siege.matched()
+                            && (far <= 0.0
+                                || frontal::push_center(observation, memory).is_none_or(|at| {
+                                    let ts = observation.map.tile_size as f32;
+                                    geometry::dist2(
+                                        at.0,
+                                        at.1,
+                                        siege.contact.centroid.0,
+                                        siege.contact.centroid.1,
+                                    ) >= (far * ts) * (far * ts)
+                                }))
+                    });
                 if memory.home_outgunned || warned {
                     let big = is_jeff_v1_1(profile.id)
                         && !jeff_v1_1::off("bigrecall")
