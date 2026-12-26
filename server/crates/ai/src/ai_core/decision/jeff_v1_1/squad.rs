@@ -143,7 +143,7 @@ fn padded(posts: &[(f32, f32)], spacing: f32, bounds: (f32, f32)) -> Option<Padd
         let (a, b) = (w[0], w[1]);
         let gap = d2(a, b).det_sqrt();
         if step - gap > 0.5 {
-            let rise = ((step * 0.5).powi(2) - (gap * 0.5).powi(2))
+            let rise = ((step * 0.5).det_powi(2) - (gap * 0.5).det_powi(2))
                 .max(0.0)
                 .det_sqrt();
             let middle = ((a.0 + b.0) * 0.5, (a.1 + b.1) * 0.5);
@@ -197,7 +197,7 @@ fn slots_on(points: &[(f32, f32)], n: usize) -> Vec<(f32, f32)> {
 }
 
 fn d2(a: (f32, f32), b: (f32, f32)) -> f32 {
-    (a.0 - b.0).powi(2) + (a.1 - b.1).powi(2)
+    (a.0 - b.0).det_powi(2) + (a.1 - b.1).det_powi(2)
 }
 
 fn cell(p: (f32, f32), tile: f32) -> (i64, i64) {

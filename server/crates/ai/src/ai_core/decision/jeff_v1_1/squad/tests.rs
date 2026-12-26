@@ -134,7 +134,7 @@ fn riflemen_sent_with_one_line_end_on_the_posts_line_predicted() {
             // Riflemen in a loose group 7 tiles out from the depot, the posts a rank 2.5 tiles
             // apart another 7 tiles out, in one of four directions.
             let angle = noise(seed, 1) * std::f32::consts::TAU;
-            let dir = (angle.cos(), angle.sin());
+            let dir = (angle.det_cos(), angle.det_sin());
             let across = (-dir.1, dir.0);
             let n = 3 + (seed as usize % 5);
             let mut members = Vec::new();
@@ -205,7 +205,7 @@ fn riflemen_sent_with_one_line_end_on_the_posts_line_predicted() {
                 };
                 seated += 1;
                 // The game snaps a slot to the nearest free open tile; a blocked post moves.
-                if d2((unit.x, unit.y), *post) <= (0.75 * TILE).powi(2) {
+                if d2((unit.x, unit.y), *post) <= (0.75 * TILE).det_powi(2) {
                     on_post += 1;
                 } else {
                     // Off its post only where the game moved it off a blocked tile: still nearest

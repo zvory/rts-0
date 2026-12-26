@@ -1407,7 +1407,7 @@ fn send_group(
         walking.iter().map(|(_, at)| at.1).sum::<f32>() / n,
     );
     let members: BTreeSet<u32> = walking.iter().map(|(unit, _)| unit.id).collect();
-    let ground = (IDLE_SLOT_TILES + 0.5 * n.sqrt()) * ts;
+    let ground = (IDLE_SLOT_TILES + 0.5 * n.det_sqrt()) * ts;
     let need = match &pack.group {
         None => walking
             .iter()

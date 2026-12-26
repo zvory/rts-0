@@ -1408,7 +1408,7 @@ fn gather_fight_point(
         });
     }
     let (dx, dy) = (enemy.0 - own.0, enemy.1 - own.1);
-    let len = (dx * dx + dy * dy).sqrt();
+    let len = (dx * dx + dy * dy).det_sqrt();
     if len < 1.0 {
         return Some(own);
     }

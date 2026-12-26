@@ -869,7 +869,7 @@ fn judge(
         return FREE;
     };
     let at = (gun.x, gun.y);
-    let dist = |x: f32, y: f32, p: (f32, f32)| dist2(x, y, p.0, p.1).sqrt();
+    let dist = |x: f32, y: f32, p: (f32, f32)| dist2(x, y, p.0, p.1).det_sqrt();
     let gun_reach = RANGE_TILES * ts;
     let soon_reach = gun_reach + soon_tiles() * ts;
     let near: Vec<&AiEntitySummary> = tanks

@@ -612,6 +612,7 @@ pub(in crate::ai_core::decision) fn finish(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use rts_rules::math::GameplayMath as _;
 
     const TS: f32 = config::TILE_SIZE as f32;
     const SIZE: u32 = 64;
@@ -729,7 +730,7 @@ mod tests {
             .spot(at(25.5, 30.5), raider)
             .expect("a spot round the wall");
         assert!(g.clear_shot(spot, raider));
-        let range = dist2(spot.0, spot.1, raider.0, raider.1).sqrt() / TS;
+        let range = dist2(spot.0, spot.1, raider.0, raider.1).det_sqrt() / TS;
         assert!(
             (SPOT_MIN_TILES..=SPOT_MAX_TILES).contains(&range),
             "{range}"

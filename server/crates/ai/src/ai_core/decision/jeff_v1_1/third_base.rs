@@ -17,6 +17,7 @@
 
 use super::*;
 use crate::ai_core::decision::geometry::dist2;
+use rts_rules::math::GameplayMath as _;
 
 const ESCORT_TANKS: usize = 2;
 const ESCORT_RIFLES: usize = 4;
@@ -187,7 +188,7 @@ pub(in crate::ai_core::decision) fn note_natural_route(
             )
         })
         .reduce(f32::min);
-    memory.jeff_v1_1.natural_route_tiles = nearest.map(|d2| (d2.sqrt() / ts).min(999.0) as u16);
+    memory.jeff_v1_1.natural_route_tiles = nearest.map(|d2| (d2.det_sqrt() / ts).min(999.0) as u16);
     memory.jeff_v1_1.natural_on_route = Some(nearest.is_some_and(|d2| d2 <= reach * reach));
 }
 

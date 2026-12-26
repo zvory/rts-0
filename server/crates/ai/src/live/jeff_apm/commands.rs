@@ -212,7 +212,7 @@ pub(super) fn game_picks(
         let at = position(set[i].0)?;
         let mut ranked: Vec<(f32, usize)> = free
             .iter()
-            .map(|&j| (dist2(at, set[j].1).sqrt(), j))
+            .map(|&j| (dist2(at, set[j].1).det_sqrt(), j))
             .collect();
         ranked.sort_by(|a, b| a.0.total_cmp(&b.0).then(a.1.cmp(&b.1)));
         let &(best_d, best) = ranked.first()?;
@@ -273,8 +273,8 @@ pub(super) fn formation_line(
         syy += (p.1 - cy) * (p.1 - cy);
         sxy += (p.0 - cx) * (p.1 - cy);
     }
-    let angle = 0.5 * (2.0 * sxy).atan2(sxx - syy);
-    let (ux, uy) = (angle.cos(), angle.sin());
+    let angle = 0.5 * (2.0 * sxy).det_atan2(sxx - syy);
+    let (ux, uy) = (angle.det_cos(), angle.det_sin());
     let mut sorted = points.to_vec();
     sorted.sort_by(|a, b| {
         ((a.0 - cx) * ux + (a.1 - cy) * uy).total_cmp(&((b.0 - cx) * ux + (b.1 - cy) * uy))
@@ -282,7 +282,7 @@ pub(super) fn formation_line(
     let mut cumulative = vec![0.0f32];
     for w in sorted.windows(2) {
         let last = cumulative.last().copied().unwrap_or(0.0);
-        cumulative.push(last + dist2(w[0], w[1]).sqrt());
+        cumulative.push(last + dist2(w[0], w[1]).det_sqrt());
     }
     let total = cumulative.last().copied().unwrap_or(0.0);
     if total / ((n - 1) as f32) < tile {
@@ -315,7 +315,7 @@ pub(super) fn line_slots(line: &[(f32, f32)]) -> Vec<(f32, f32)> {
     let mut cumulative = vec![0.0f32];
     for w in line.windows(2) {
         let last = cumulative.last().copied().unwrap_or(0.0);
-        cumulative.push(last + dist2(w[0], w[1]).sqrt());
+        cumulative.push(last + dist2(w[0], w[1]).det_sqrt());
     }
     let total = cumulative.last().copied().unwrap_or(0.0);
     (0..n)
@@ -375,7 +375,7 @@ pub(super) fn padded_line(
     }
     let longest = chain
         .windows(2)
-        .map(|w| dist2(w[0], w[1]).sqrt())
+        .map(|w| dist2(w[0], w[1]).det_sqrt())
         .fold(0.0, f32::max);
     // Every gap as long as the longest, which needs no bend (nor do evenly spaced points); a
     // little over the game's own spacing, so it never folds the line into a second rank.
@@ -383,9 +383,11 @@ pub(super) fn padded_line(
     let mut line = vec![chain[0]];
     for w in chain.windows(2) {
         let (a, b) = (w[0], w[1]);
-        let gap = dist2(a, b).sqrt();
+        let gap = dist2(a, b).det_sqrt();
         if step - gap > 0.5 {
-            let rise = ((step * 0.5).powi(2) - (gap * 0.5).powi(2)).max(0.0).sqrt();
+            let rise = ((step * 0.5).det_powi(2) - (gap * 0.5).det_powi(2))
+                .max(0.0)
+                .det_sqrt();
             let middle = ((a.0 + b.0) * 0.5, (a.1 + b.1) * 0.5);
             let across = if gap > 1e-3 {
                 (-(b.1 - a.1) / gap, (b.0 - a.0) / gap)
@@ -434,7 +436,7 @@ pub(super) fn slots_on(line: &[(f32, f32)], n: usize) -> Vec<(f32, f32)> {
     let mut cumulative = vec![0.0f32];
     for w in line.windows(2) {
         let last = cumulative.last().copied().unwrap_or(0.0);
-        cumulative.push(last + dist2(w[0], w[1]).sqrt());
+        cumulative.push(last + dist2(w[0], w[1]).det_sqrt());
     }
     let total = cumulative.last().copied().unwrap_or(0.0);
     (0..n)
@@ -490,7 +492,7 @@ pub(super) fn own_slots_at(
         };
         let mut ranked: Vec<(f32, usize)> = free
             .iter()
-            .map(|&i| (dist2(at, slots[i]).sqrt(), i))
+            .map(|&i| (dist2(at, slots[i]).det_sqrt(), i))
             .collect();
         ranked.sort_by(|a, b| a.0.total_cmp(&b.0).then(a.1.cmp(&b.1)));
         let Some(&(best_d, best)) = ranked.first() else {

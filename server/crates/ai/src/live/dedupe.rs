@@ -16,6 +16,7 @@
 //! `REFRESH_TICKS` (points within `SAME_TILES`), and the unit stands without a target. Queued-only
 //! additions always go and forget the unit, as do orders of any kind not tracked here.
 
+use rts_rules::math::GameplayMath as _;
 use std::collections::BTreeMap;
 
 use rts_sim::game::command::SimCommand;
@@ -85,7 +86,7 @@ fn units_mut(command: &mut SimCommand) -> Option<&mut Vec<u32>> {
 }
 
 fn same(a: &[Sig], b: &[Sig], near: f32) -> bool {
-    let close = |p: (f32, f32), q: (f32, f32)| (p.0 - q.0).hypot(p.1 - q.1) <= near;
+    let close = |p: (f32, f32), q: (f32, f32)| (p.0 - q.0).det_hypot(p.1 - q.1) <= near;
     a.len() == b.len()
         && a.iter().zip(b).all(|pair| match pair {
             (Sig::Move(x0, y0), Sig::Move(x1, y1))

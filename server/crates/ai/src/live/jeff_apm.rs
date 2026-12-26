@@ -19,6 +19,7 @@
 //! orders go out in the order Jeff gave them (a queued follower never jumps its leader). Orders
 //! whose units all died are dropped.
 
+use rts_rules::math::GameplayMath as _;
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
 use rts_sim::game::command::SimCommand;
@@ -1076,7 +1077,7 @@ impl JeffApm {
         let fair = |set: &[(u32, (f32, f32))], picks: &[usize]| {
             set.iter().zip(picks).all(|((id, own), pick)| {
                 position(*id).is_some_and(|at| {
-                    dist2(at, set[*pick].1).sqrt() <= dist2(at, *own).sqrt() + slack
+                    dist2(at, set[*pick].1).det_sqrt() <= dist2(at, *own).det_sqrt() + slack
                 })
             })
         };
@@ -1277,7 +1278,7 @@ impl JeffApm {
                 self.last_sent.get(id).is_some_and(|(at, last)| {
                     let near = match (last, self.pos.get(id)) {
                         (Sig::Move(x, y) | Sig::AttackMove(x, y), Some(p)) if rel > 0.0 => (rel
-                            * dist2(*p, (*x, *y)).sqrt())
+                            * dist2(*p, (*x, *y)).det_sqrt())
                         .max(self.tile)
                         .min(near.max(self.tile)),
                         _ => near,
@@ -1361,7 +1362,7 @@ impl JeffApm {
                     if walk <= 0.0 || !self.moving.contains(id) {
                         return false;
                     }
-                    let tol = (rel * dist2(*at, (ox, oy)).sqrt())
+                    let tol = (rel * dist2(*at, (ox, oy)).det_sqrt())
                         .max(walk)
                         .min(cap.max(walk));
                     jump2 <= tol * tol
