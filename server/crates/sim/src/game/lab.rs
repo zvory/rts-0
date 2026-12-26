@@ -1,19 +1,17 @@
 //! Authoritative validated Lab mutation and repair API at the `Game` seam.
 
 use rts_rules::math::GameplayMath as _;
+use serde::{Deserialize, Serialize};
 use std::collections::HashSet;
 
-use serde::{Deserialize, Serialize};
-
 use super::{systems, Game, MapMetadata, PlayerInit};
-use crate::config;
 use crate::game::entity::{Entity, EntityKind, EntityStore, Order, OrderIntent, NEUTRAL};
 use crate::game::map::{Map, CURRENT_MAP_VERSION};
 use crate::game::services::occupancy::{footprint_center, footprint_tiles, Occupancy};
 use crate::game::services::standability;
 use crate::game::upgrade::UpgradeKind;
 use crate::protocol::{terrain, Command, LabMapDraft};
-use crate::rules;
+use crate::{config, rules};
 
 mod checkpoint_scenario;
 mod map_draft;
@@ -550,6 +548,8 @@ impl Game {
             elevation,
             sun: draft.sun,
             night: draft.night,
+            weather: draft.weather,
+            weather_cycle: draft.weather_cycle,
             moon_direction: draft.moon_direction,
             starts,
             base_sites,

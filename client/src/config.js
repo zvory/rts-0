@@ -14,6 +14,7 @@ export {
   INFANTRY_SELECTION_OVAL_FLATTENING,
   DIRECTIONAL_INFANTRY_SIZE_MULTIPLIER,
   infantrySpriteTuning,
+  kriegsiaInfantryScale,
   infantryTrenchHeading,
   infantryTrenchPoseTuning,
   infantryTrenchScaleRatio,

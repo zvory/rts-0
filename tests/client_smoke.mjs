@@ -10,9 +10,7 @@
 //   node tests/client_smoke.mjs        (server must be running on :8081)
 // Env: RTS_URL (default http://127.0.0.1:8081/), CHROME (path to a Chrome/Chromium binary).
 import puppeteer from "puppeteer-core";
-import fs from "node:fs";
-import os from "node:os";
-import path from "node:path";
+import { launchIsolatedChrome } from "../scripts/isolated-chrome.mjs";
 
 const BASE_URL = process.env.RTS_URL || "http://127.0.0.1:8081/";
 const TEST_URL = (() => {
@@ -29,7 +27,6 @@ let failures = 0;
 const VERBOSE = !!process.env.RTS_VERBOSE;
 const ok = (c, m) => { if (!c) { console.log("  FAIL " + m); failures++; } else if (VERBOSE) { console.log("  PASS " + m); } };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const chromeProfileDir = fs.mkdtempSync(path.join(os.tmpdir(), "rts-chrome-"));
 
 function recordRequestFailure(request) {
   const url = request.url();
@@ -79,12 +76,12 @@ async function selectConfirmedLobbyMap(page, mapName) {
   await page.waitForFunction(lobbyMapConfirmed, { timeout: 5000 }, mapName);
 }
 
-const browser = await puppeteer.launch({
+const { browser, close } = await launchIsolatedChrome(puppeteer, {
   executablePath: CHROME,
   headless: "new",
   // Allow shared-runner startup contention without relaxing gameplay assertions.
   timeout: 60000,
-  args: ["--no-sandbox", "--window-size=1440,900", `--user-data-dir=${chromeProfileDir}`],
+  args: ["--no-sandbox", "--window-size=1440,900"],
   defaultViewport: { width: 1440, height: 900 },
 });
 
@@ -1380,7 +1377,7 @@ try {
   if (consoleErrors.length) console.log("  -- consoleErrors:\n" + consoleErrors.slice(0, 12).map((e) => "     " + e).join("\n"));
   if (responseErrors.length) console.log("  -- responseErrors:\n" + responseErrors.slice(0, 12).map((e) => "     " + e).join("\n"));
 } finally {
-  await browser.close();
+  await close();
 }
 if (failures > 0) console.log(`\nCLIENT SMOKE: ${failures} FAILURE(S) ❌`);
 process.exit(failures === 0 ? 0 : 1);

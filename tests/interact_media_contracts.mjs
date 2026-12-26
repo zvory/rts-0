@@ -5,6 +5,7 @@ import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { PNG } from "pngjs";
 import { MediaStore, MAX_MEDIA_BYTES } from "../scripts/interact/media_store.ts";
+import { sweep } from "../scripts/interact/media_retention.ts";
 import { MediaFinisher } from "../scripts/interact/media_finish.ts";
 import { validateMediaInput } from "../scripts/interact/media_inputs.ts";
 import { createFixedCaptureEncoder } from "../scripts/interact/fixed_capture.ts";
@@ -42,7 +43,7 @@ async function capture(name,changed=false,metadata=provenance,frameCount=30) {
   for(let i=0;i<frameCount;i++) await encoder.write(frame(changed));
   await encoder.finish();
   fs.writeFileSync(manifestPath,JSON.stringify(metadata));
-  return {videoPath,source,manifestPath,artifact:store.register(videoPath,manifestPath,source)};
+  return {videoPath,source,manifestPath,artifact:await store.register(videoPath,manifestPath,source)};
 }
 try {
   const service=new InteractService();
@@ -56,7 +57,7 @@ try {
   assert.throws(()=>store.read(id),e=>e.code==="mediaArtifactMissing");
   assert.throws(()=>store.read("../../secret"),e=>e.code==="invalidInput");
   const a=await capture("baseline"), b=await capture("candidate",true);
-  assert.equal(store.register(a.videoPath,a.manifestPath,a.source).artifactId,a.artifact.artifactId,"repeated record-wait registration keeps its ID");
+  assert.equal((await store.register(a.videoPath,a.manifestPath,a.source)).artifactId,a.artifact.artifactId,"repeated record-wait registration keeps its ID");
   const decoded=tool("ffmpeg",["-v","error","-i",store.file(a.artifact,true),"-frames:v","1","-f","rawvideo","-pix_fmt","rgba","-"],{encoding:null});
   assert.deepEqual(decoded,PNG.sync.read(frame()).data,"FFV1 retains exact source RGBA pixels before H.264 encoding");
   let publications=0;
@@ -74,7 +75,7 @@ try {
   assert.equal(shortConcat.probe.frames,4,"concatenation retains each accelerated single-frame clip");
   const hdPath = path.join(tmp, "hd.mp4");
   tool("ffmpeg", ["-v", "error", "-f", "lavfi", "-i", "color=s=1920x1080", "-frames:v", "1", "-c:v", "libx264", hdPath]);
-  const hd = store.register(hdPath, a.manifestPath);
+  const hd = await store.register(hdPath, a.manifestPath);
   const hdConcat = await finisher.execute("media-compare", { artifacts: [hd.artifactId, hd.artifactId], layout: "concat" });
   assert.deepEqual([hdConcat.probe.width, hdConcat.probe.height], [1920, 1128], "concat preserves HD source detail plus the heading");
   const mixedConcat=await finisher.execute("media-compare",{artifacts:[short.artifact.artifactId,b.artifact.artifactId,short.artifact.artifactId,b.artifact.artifactId],layout:"concat",speed:8});
@@ -99,7 +100,7 @@ try {
   assert.equal(grid4.probe.width,640); assert.equal(grid4.probe.height,576);
   const conflictingVideo=path.join(tmp,"conflicting-compression.mp4");
   fs.copyFileSync(b.videoPath,conflictingVideo);
-  const sameRaw=store.register(conflictingVideo,a.manifestPath,a.source);
+  const sameRaw=await store.register(conflictingVideo,a.manifestPath,a.source);
   const black=await finisher.execute("media-compare",{artifacts:[a.artifact.artifactId,sameRaw.artifactId],layout:"difference",preset:"quality"});
   const pixels=tool("ffmpeg",["-v","error","-i",store.file(store.read(black.artifactId)),"-frames:v","1","-f","rawvideo","-pix_fmt","rgb24","-"],{encoding:null});
   assert.ok(pixels.every(v=>v===0),"identical lossless sources produce a black difference video");
@@ -107,7 +108,7 @@ try {
   const changed=tool("ffmpeg",["-v","error","-i",store.file(store.read(diff.artifactId)),"-frames:v","1","-f","rawvideo","-pix_fmt","rgb24","-"],{encoding:null});
   assert.ok(changed.some(v=>v>40),"changed source pixels appear in the difference video");
   await assert.rejects(finisher.execute("media-compare",{artifacts:[a.artifact.artifactId,webm.artifactId],layout:"difference"}),e=>e.code==="losslessSourceRequired");
-  const shifted=store.register(b.videoPath,b.manifestPath,b.source);
+  const shifted=await store.register(b.videoPath,b.manifestPath,b.source);
   const recordPath=path.join(store.root,shifted.artifactId,"artifact.json");const record=JSON.parse(fs.readFileSync(recordPath));
   record.provenance.capture.viewport.deviceScaleFactor=2;fs.writeFileSync(recordPath,JSON.stringify(record));
   await assert.rejects(finisher.execute("media-compare",{artifacts:[a.artifact.artifactId,shifted.artifactId],layout:"difference"}),e=>e.code==="mediaNotSynchronized");
@@ -118,8 +119,12 @@ try {
   fs.rmSync(path.join(tmp,"baseline"),{recursive:true,force:true});
   assert.equal((await finisher.execute("media-inspect",{artifactId:a.artifact.artifactId})).probe.frames,30,"artifact survives removal of its originating capture directory");
   const oversized=path.join(tmp,"oversized.mp4");const fd=fs.openSync(oversized,"w");fs.ftruncateSync(fd,MAX_MEDIA_BYTES+1);fs.closeSync(fd);
-  assert.throws(()=>store.register(oversized,b.manifestPath),e=>e.code==="mediaTooLarge");
+  await assert.rejects(()=>store.register(oversized,b.manifestPath),e=>e.code==="mediaTooLarge");
   const failed=new MediaFinisher({store,env:{RTS_INTERACT_FFMPEG:"/missing/ffmpeg"}});
   await assert.rejects(failed.execute("media-export",{artifactId:b.artifact.artifactId}),e=>e.code==="processSpawnFailed");
+  sweep(store.root, { apply: true, now: Date.now() + 49 * 3600_000 });
+  assert.equal((await finisher.execute("media-inspect",{artifactId:a.artifact.artifactId})).losslessSource,false);
+  assert.equal((await finisher.execute("media-export",{artifactId:a.artifact.artifactId})).probe.frames,30);
+  await assert.rejects(finisher.execute("media-compare",{artifacts:[a.artifact.artifactId,b.artifact.artifactId],layout:"difference"}),e=>e.code==="losslessSourceRequired");
   console.log("✅ interact_media_contracts: lossless pixels, exports, labeled layouts, synchronized diffs, persistence, input bounds and failure cleanup passed");
 } finally {fs.rmSync(tmp,{recursive:true,force:true});}

@@ -157,8 +157,10 @@ Model sizes are calibrated against the displayed east-facing sprites at equal zo
 Compare the whole silhouette, including carriage and rack height. The AT gun, mortar,
 rocket truck and cars use extra scale for readability alongside standing infantry.
 The procedural models scale at the stage origin before shadow and muzzle projection.
-The three infantry models share about 18.7 world pixels per meter. The Rifleman and
-Panzerfaust use the same body mesh and scale, including after firing the launcher.
+Riflemen, Binoculars, Panzerfausts and Machine Gunners apply a 1.2× rig transform to
+the calibrated 18.7 world pixels per meter. Hit outlines, muzzle positions and shadows use
+the same transform. Riflemen and Panzerfausts share the body mesh and scale, including after
+firing the launcher.
 Equipment extending above the helmet does not affect body size.
 Standing infantry in the default 3D view wait 1,800 observed idle ticks before
 becoming eligible for a seven-second scan or a one-minute smoke break. Each eligible
@@ -313,7 +315,14 @@ Moving parts and separately rising construction groups retain their own
 pivots. Picking and footprint placement continue to use the existing building
 rules.
 
-At load time each infantry rig samples its authored tracks at roughly 480 Hz,
+The 3D Rifleman, Panzerfaust, Machine Gunner and binocular scout advance
+their jog by rendered distance. Each soldier starts at a stable ID-based phase.
+One left/right cycle covers 1.62 model meters at the displayed scale. Planted
+boots counter forward travel while the knees bend toward the direction of motion.
+A gap over 250 ms, a clock rewind or a jump of at least 32 world pixels resets
+the phase. The same jog sampler reconstructs the starting pose for falls.
+
+At load time each infantry rig samples its tracks at up to roughly 60 Hz,
 including separate launcher windup and release poses. The shader interpolates
 adjacent rigid transforms at the current animation time, then applies facing
 and camera projection. Launcher tube, warhead and muzzle flash visibility are
@@ -433,6 +442,31 @@ Each unit uses the existing rig's facing, setup, movement and shot clocks. The A
 returning after the recoil event expires. Hull rock, rollback and weapon offsets are visual
 only and never move the simulation entity or the selection anchor.
 
+### Weather
+
+An optional `weatherCycle` runs from the authoritative match tick, including after
+a pause or replay seek. Classic sets 540 seconds of day and 60 seconds of night.
+The first and last ten seconds of night fade the landscape and model lighting,
+leaving forty seconds at full darkness. Shorter nights split the available time
+between fades. The terrain keeps its baked daytime relief. Each ten-minute block
+independently rolls the authored chance of one 60-second shower. Its start is
+uniform over whole seconds 0 through 540, using the shared rain seed and block
+index. The tint, shadows, drops, ripples and grass ease into and out of rain
+over the first and last four seconds of each shower. Classic sets the chance to 100 percent. Rain may overlap night.
+
+The map editor preserves the schedule and offers Clear, Rain and Storm
+independently of Day and Night. Fixed night or wet presets override the schedule,
+so Classic (Night) remains dry and moonlit. Clear without a schedule
+skips the weather mesh and keeps the existing grass and water shaders. Rain falls
+vertically with still grass. Storm adds a second layer of drops and uses the same
+traveling gust for grass bending, blade highlights and drop direction. The worker
+anchors impacts and ripples to world cells using visual time. A fixed grid limits
+work at overview zoom. Drops stay faint near screen center and the local cursor,
+growing longer, wider and brighter toward the viewport edges. Cursor positions use
+viewport CSS pixels in feedback context and are omitted during fixed capture. Weather
+never changes movement, vision, combat or fog. The night composite precedes
+rain streaks, while units and health bars draw over them.
+
 ### Night maps
 
 A map opts in with `night: true`. The optional `moonDirection` is the direction
@@ -444,18 +478,33 @@ pass is disabled at night. Lighting has no effect on sight, fog authority,
 targeting, movement or damage.
 
 Only visible bodies and permitted combat effects contribute to the light field.
-Headlights follow vehicle hulls. The worker groups projected silhouettes in a
+Headlights follow vehicle hulls. The Scout Car and Command Car share a beam
+profile. The Rocket Truck uses the same spread with a shorter, dimmer beam.
+
+Completed, visible Kriegsia Resource Depots (including the Observation Post
+upgrade), Training Centres, Barracks, Engineering Complexes, Vehicle Works
+and Gun Works show warm interior light through windows, roof glass, vents
+and open bays. Short translucent shafts start at the lit windows and bays,
+and nearby terrain receives soft spill from those openings.
+The shared model pose resets the lighting for daylight and for remembered
+or intel-only buildings.
+
+The worker groups projected silhouettes in a
 spatial grid and tests nearby blockers for each light. These approximate
-footprints soften and widen shadows with distance. Airborne rocket exhaust
+footprints soften and widen shadows with distance. Visible smoke clouds absorb
+light according to the distance a ray travels inside their projected footprint.
+Airborne rocket exhaust
 glows locally without projecting shadows. Muzzle flashes, moving cannon
 rounds, impacts and fading embers use the visual clock. Replacing the map clears
 the previous scene's lighting.
 
 The worker accumulates light with instanced WebGL draws and shades the world
 on the GPU. The night composite runs before the depth-sorted units layer.
-Models on that layer, including 3D buildings, use stronger fill and a cool tint
-instead of receiving the terrain grade a second time. Smoke and forest outlines
-also draw after the composite. Avoid reading the framebuffer into JavaScript during normal play.
+Models on that layer use a cool ambient tint and their own fill. Visible 3D unit
+models in the atlas also receive a small directional highlight from their strongest
+headlight beam after occlusion. The model shader applies it to surfaces facing
+the light, using the same smoke and body blockers as the terrain lights.
+Smoke and forest outlines also draw after the composite. Avoid reading the framebuffer into JavaScript during normal play.
 Keep fog, health bars, placement feedback, editor tools, HUD and the minimap
 readable independently of local light intensity. The camera, selection and
 simulation use the same inputs in daylight and at night.
@@ -704,6 +753,22 @@ overview fitting retain their orthographic policy, so map edges may be visible. 
 
 ## 3. Renderer-neutral selection
 
+The visible unit selection ring is a ground-layer overlay. Infantry and other
+foot units use a tight ring centered on their ground anchor. Mortars, anti-tank guns
+and artillery use the center and heading of their carriage footprint. Other vehicles
+use their visual footprint, with the scout plane's ring directly below it. All unit
+rings use the same dash length measured along the ground-plane ellipse. Move and
+attack-move orders show thin, solid connectors while a unit has more than one order
+in its plan. A single move still shows its destination marker. These overlays are
+independent of the selection proxies below.
+
+With Show Unit Ranges enabled, overlapping circular weapon ranges of selected
+units of the same owner share a dotted outer boundary. Minimum ranges, firing
+arcs and the show-all overlay stay separate. Selected Command Cars mark the
+Breakthrough radius with gold dashes. An active caster draws a gold halo below
+fog for every recipient who sees it. The opening wave and pulse follow the
+remaining aura ticks, independent of selection and the speed buff on nearby units.
+
 Selection is an app-side sibling of the presentation frame and is never sent to a backend:
 
 ```text
@@ -861,7 +926,11 @@ They retain 80% of that size on screen, with the remaining 20% following camera 
 up to 2×. The bar's lower edge keeps its sprite-relative anchor. The role mark covers the full left
 border. Its silhouette is positioned as far right as that coverage allows, and any overhang
 drains with the last health cell in both the batch and Graphics paths. A Panzerfaust unit switches
-to the Rifleman mark when the server reports the launcher spent.
+to the Rifleman mark when the server reports the launcher spent. Live 3D infantry
+anchor the bottom of the bar three screen pixels above a stable helmet height.
+Standing and running share the same height. Trench occupants use the exposed
+helmet height. The machine gunner transitions to a deployed height that accounts
+for the forward lean at its current heading.
 
 The detached feedback context also carries the observer-only all-unit-range preference. When it is
 enabled, Pixi draws the existing range profile for every currently visible, non-reveal unit record,
@@ -1092,7 +1161,7 @@ perspective/height alignment remain prototype limitations.
 Default grass uses the current world scale to ease blade contrast down as the camera
 pulls back. The full-resolution animated poses blend toward softer shading derived
 from the same 512 × 512 ground tile. The blend follows a smooth curve in log zoom
-from zero at 1.65× to 65% at 0.42×. The grass material owns and releases the extra
+from zero at 1.65× to 77% at 0.42×. The grass material owns and releases the extra
 ground texture alongside its wind and pose textures.
 
 Roads render above grass and sand and below shoreline and cliff art. A world-space asphalt

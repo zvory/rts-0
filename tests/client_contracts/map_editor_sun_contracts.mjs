@@ -169,6 +169,14 @@ assert.throws(() => createMapEditorPresentation({
 }), /elevation shape/, "editor presentation rejects malformed relief data");
 
 withFakeDocument((elements) => {
+  const cycleSession = new MapEditorSession();
+  const weatherCycle = { daySeconds: 540, nightSeconds: 60, rainChancePercent: 100 };
+  cycleSession.loadAuthoredMap({ ...authored, weatherCycle: { ...weatherCycle, rainSeed: 54 } });
+  assert.deepEqual(cycleSession.exportMap().weatherCycle, weatherCycle);
+  assert.deepEqual(cycleSession.materialized().weatherCycle, weatherCycle);
+  assert.throws(() => cycleSession.loadAuthoredMap({
+    ...authored, weatherCycle: { ...weatherCycle, daySeconds: -1 },
+  }), /weatherCycle/);
   const nightSession = new MapEditorSession();
   nightSession.loadAuthoredMap(authored);
   const view = Object.assign(Object.create(MapEditorViewport.prototype), {
@@ -188,6 +196,22 @@ withFakeDocument((elements) => {
   assert(!materializedMapsEqual(day, nightSession.materialized()));
   elements.length = 0;
   createMapEditorSunSettings(nightSession, view);
+  const weather = elements.filter((el) => el.tagName === "SELECT")[1];
+  assert.equal(weather.value, "clear");
+  for (const preset of ["rain", "storm"]) {
+    weather.value = preset;
+    weather.listeners.change();
+    assert.equal(nightSession.exportMap().weather, preset);
+    assert.equal(nightSession.materialized().weather, preset);
+    assert.equal(nightSession.exportMap().night, true);
+    const imported = new MapEditorSession();
+    imported.loadAuthoredMap(nightSession.exportMap());
+    assert(materializedMapsEqual(imported.materialized(), nightSession.materialized()));
+    assert(!materializedMapsEqual({ ...day, night: true }, imported.materialized()));
+    nightSession.undo();
+    assert.equal(nightSession.exportMap().weather, undefined);
+  }
+  assert.throws(() => new MapEditorSession().loadAuthoredMap({ ...authored, weather: "snow" }), /weather/);
   const slider = elements.find((el) => el["aria-label"] === "Moon direction");
   assert.equal(slider.value, "315");
   assert(!elements.some((el) => el["aria-label"] === "Stalingrad daylight time"));

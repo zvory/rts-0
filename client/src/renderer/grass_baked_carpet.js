@@ -1,3 +1,4 @@
+import { GUST_GLSL } from "./weather.js";
 import { GRASS_LIGHTING_GLSL } from "./grass_lighting.js";
 import { createWorkerSafeCanvas } from "./raster_primitives.js";
 import { grassGroundPixels, noise } from "./grass_ground.js";
@@ -7,19 +8,25 @@ const FRAMES = 8;
 const CLUMPS_PER_AXIS = 69;
 const WIND_SIZE = 128;
 
-function fragment(terrainLighting, night) { return `#version 300 es
+function fragment(terrainLighting, night, weather) {
+  const storm = weather === "storm";
+  const cycle = weather === "cycle";
+  const wet = storm || weather === "rain";
+  return `#version 300 es
 precision highp float;
 in vec2 vWorld;
 out vec4 finalColor;
 uniform float uTime;
 uniform vec4 uBlast;
 uniform vec3 uTint;
+${cycle ? "uniform float uRaining;" : ""}
 uniform sampler2D uGrassPoses;
 uniform sampler2D uTurf;
 uniform float uZoom;
 uniform sampler2D uWind;
 ${terrainLighting ? "uniform sampler2D uTerrainLight; uniform vec2 uMapWorldSize;" : ""}
 ${GRASS_LIGHTING_GLSL}
+${storm ? GUST_GLSL : ""}
 vec3 pose(vec2 uv,float index){
  return texture(uGrassPoses,vec2(fract(uv.x),(fract(uv.y)+mod(index,8.))/8.)).rgb;
 }
@@ -28,6 +35,9 @@ void main(){
  vec2 field=texture(uWind,p/650.+vec2(-uTime*.025,uTime*.008)).rg;
  // The atlas has fixed roots and eight bending poses. Blend current poses every frame.
  float phase=(dot(p,vec2(.014,.008))-uTime*1.35+field.r*2.)*(8./6.28318530718);
+ ${storm ? `float front=gustAt(p,uTime);
+ float sway=2.-abs(mod(phase+2.,8.)-4.);
+ phase=mix(.25+sway*.36,1.87+sway*.055,front);` : cycle ? "phase*=1.-uRaining;" : wet ? "phase=0.;" : ""}
  // Fold mirrored poses onto the same left-to-right range before blending.
  // Choosing the shortest arc can flip direction abruptly near the blast center.
  if(uBlast.w>0.){
@@ -46,14 +56,15 @@ void main(){
  vec3 detail=color-ground;
  float bladeContrast=mix(.34,.47,distanceBlend*distanceBlend);
  vec3 turf=base+bladeContrast*detail/(1.+4.*abs(detail.g));
- float smoothing=.65*distanceBlend;
+ float smoothing=.77*distanceBlend;
  color=mix(color,turf,smoothing);
  // Atmospheric scale/motion must not inherit the repeating blade-wind texture.
- ${night ? `float gust=dot(p,vec2(.015,.007))-uTime*1.32+field.r*2.;
+ ${night && !wet ? `float gust=dot(p,vec2(.015,.007))-uTime*1.32+field.r*2.;
  float shine=smoothstep(.67,1.,sin(gust+.7*noise(p/34.)));
  float tip=smoothstep(.37,.55,color.g);` : ""}
- color=mix(color,grassAtmosphere(p,color,1.),1.-smoothing*.16);
- ${night ? "color+=vec3(.06,.19,.28)*shine*tip*(.32+.68*noise(p/65.));" : ""}
+ color=mix(color,grassAtmosphere(p,color,${cycle ? "1.-uRaining" : wet ? "0." : "1."}),1.-smoothing*.16);
+ ${storm ? "color*=1.+front*.145;" : ""}
+ ${night && !wet ? "color+=vec3(.06,.19,.28)*shine*tip*(.32+.68*noise(p/65.));" : ""}
  ${terrainLighting ? "color*=texture(uTerrainLight,p/uMapWorldSize).rgb*(255./128.);" : ""}
  const float opacity=.90;
  finalColor=vec4(color*uTint*opacity,opacity);
@@ -252,7 +263,7 @@ function windCanvas() {
 }
 
 /** Default grass: bake static art once and blend current-frame wind poses. */
-export function createGrassBakedCarpetMaterial(pixi, terrainLighting = false, night = false) {
+export function createGrassBakedCarpetMaterial(pixi, terrainLighting = false, night = false, weather = "clear") {
   const canvas = createWorkerSafeCanvas(SIZE, SIZE * FRAMES);
   const ctx = canvas.getContext("2d");
   const image = ctx.createImageData(SIZE, SIZE);
@@ -275,7 +286,7 @@ export function createGrassBakedCarpetMaterial(pixi, terrainLighting = false, ni
   turf.source.scaleMode = "linear";
   turf.source.addressMode = "repeat";
   return {
-    fragment: fragment(terrainLighting, night),
+    fragment: fragment(terrainLighting, night, weather),
     resources: { uGrassPoses: grass.source, uTurf: turf.source, uWind: wind.source },
     textureBytes: SIZE * SIZE * (FRAMES + 1) * 4 + WIND_SIZE * WIND_SIZE * 4,
     destroy() {

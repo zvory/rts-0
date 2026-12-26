@@ -384,3 +384,63 @@ fn resource_delivery_diffs_taken_snapshots_and_resets_after_seek_view_and_rematc
     assert!(rematch.resource_reset);
     assert_eq!(rematch.resource_deltas.len(), 1);
 }
+
+#[test]
+fn trench_delivery_diffs_only_taken_snapshots_and_replaces_after_seek() {
+    use super::super::tests::test_snapshot;
+    use crate::protocol::{SnapshotDelivery, TrenchView};
+    let (sink, writer) = ConnectionSink::new();
+    let mut stats = ConnectionWriterStats::new(sink.stats.clone());
+    let mut delivery = SnapshotDelivery::default();
+    let enqueue = |tick, count| {
+        let mut snapshot = test_snapshot(tick, vec![]);
+        snapshot.resource_reset = true;
+        snapshot.trenches = (1..=count)
+            .map(|id| TrenchView {
+                id,
+                x: id as f32,
+                y: 128.,
+                radius_tiles: 1.,
+            })
+            .collect();
+        sink.try_send_snapshot(snapshot);
+    };
+    let mut take = || {
+        let (snapshot, _) = writer
+            .snapshots
+            .take_for_send(&mut stats)
+            .unwrap()
+            .into_parts();
+        let (_, payload) = delivery.encode(snapshot, 0).unwrap();
+        (
+            payload.bytes,
+            payload
+                .sections
+                .iter()
+                .find(|s| s.section == "trenches")
+                .map_or(0, |s| s.count),
+        )
+    };
+    enqueue(1, 300);
+    let (full, count) = take();
+    assert_eq!(count, 300);
+    enqueue(2, 301);
+    enqueue(3, 302);
+    assert_eq!(take().1, 2);
+    enqueue(4, 300);
+    let (small, count) = take();
+    assert_eq!(count, 0);
+    assert!(small * 10 < full);
+    for tick in 5..=31 {
+        enqueue(tick, 300);
+        assert_eq!(take().1, 0);
+    }
+    enqueue(32, 300);
+    assert_eq!(take().1, 300);
+    sink.clear_pending_snapshot();
+    enqueue(100, 280);
+    enqueue(101, 250);
+    assert_eq!(take().1, 250);
+    enqueue(20, 200);
+    assert_eq!(take().1, 200);
+}

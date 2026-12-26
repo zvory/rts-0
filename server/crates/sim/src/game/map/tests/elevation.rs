@@ -32,6 +32,20 @@ fn authored_relief_requires_valid_sun_and_round_trips_it() {
         75
     );
 
+    assert_eq!(map.weather, rts_contract::MapWeather::Clear);
+    authored["weather"] = serde_json::json!("rain");
+    let rainy = Map::from_authored_json(1, &authored.to_string(), 0).unwrap();
+    assert_eq!(rainy.weather, rts_contract::MapWeather::Rain);
+    assert_ne!(rainy.materialized_hash(), map.materialized_hash());
+    authored["weather"] = serde_json::json!("snow");
+    assert!(Map::from_authored_json(1, &authored.to_string(), 0).is_err());
+    authored["weather"] = serde_json::json!("clear");
+    assert_eq!(
+        Map::from_authored_json(1, &authored.to_string(), 0)
+            .unwrap()
+            .materialized_hash(),
+        map.materialized_hash()
+    );
     assert!(!map.night);
     assert_eq!(map.moon_direction, 315);
     authored["night"] = serde_json::json!(true);
@@ -107,4 +121,35 @@ fn materialized_hash_preserves_flat_legacy_identity_and_tracks_relief() {
         uniform_high_ground.materialized_hash(),
         "uniform nonzero elevation affects sight and must participate in map identity"
     );
+}
+
+#[test]
+fn classic_weather_cycle_reaches_match_start_and_changes_map_identity() {
+    let mut map = Map::load("Classic", 2, 42).unwrap();
+    let cycle = map.weather_cycle.take().unwrap();
+    let fixed = map.materialized_hash();
+    map.weather_cycle = Some(cycle);
+    assert_ne!(fixed, map.materialized_hash());
+    let players = [1, 2].map(|id| crate::game::PlayerInit {
+        id,
+        team_id: id,
+        faction_id: "kriegsia".to_string(),
+        name: format!("Player {id}"),
+        color: "#fff".to_string(),
+        is_ai: false,
+    });
+    let game = crate::game::Game::new_with_random_ai_profiles_and_map(&players, 42, map);
+    let start = game.start_payload();
+    let wire = serde_json::to_value(&start.map).unwrap();
+    assert_eq!(wire["weatherCycle"]["daySeconds"], 540);
+    assert_eq!(wire["weatherCycle"]["nightSeconds"], 60);
+    assert_eq!(wire["weatherCycle"]["rainChancePercent"], 100);
+    assert!(wire["weatherCycle"]["rainSeed"].is_u64());
+    assert_eq!(
+        serde_json::from_value::<rts_contract::MapInfo>(wire).unwrap(),
+        start.map
+    );
+    let mut invalid = serde_json::to_value(cycle).unwrap();
+    invalid["rainChancePercent"] = serde_json::json!(101);
+    assert!(serde_json::from_value::<rts_contract::WeatherCycle>(invalid).is_err());
 }

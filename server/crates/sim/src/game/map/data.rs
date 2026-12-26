@@ -16,6 +16,8 @@ pub struct AuthoredMapData {
     pub elevation: Vec<u8>,
     pub sun: Option<MapSun>,
     pub night: bool,
+    pub weather: rts_contract::MapWeather,
+    pub weather_cycle: Option<rts_contract::WeatherCycle>,
     pub moon_direction: u16,
     pub starts: Vec<(u32, u32)>,
     /// Empty for unrestricted maps; otherwise one authored team group per start.

@@ -225,6 +225,7 @@ mod tests {
         for (name, dimensions, base_count, expected_starts) in [
             ("Vintage", (126, 126), 10, [(9, 9), (116, 116)]),
             ("Classic", (155, 126), 12, [(23, 9), (130, 116)]),
+            ("Classic (Night)", (155, 126), 12, [(23, 9), (130, 116)]),
         ] {
             let authored = available
                 .iter()
@@ -235,6 +236,7 @@ mod tests {
                 .unwrap_or_else(|error| panic!("{name} should load: {error}"));
             assert_eq!((map.width, map.height), dimensions, "{name} dimensions");
             assert_eq!(map.base_sites.len(), base_count, "{name} permanent bases");
+            assert_eq!(map.night, name == "Classic (Night)", "{name} night mode");
             assert!(
                 Map::load(name, 3, 0x1234_5678).is_err(),
                 "{name} should not expose a third start location"

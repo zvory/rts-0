@@ -134,6 +134,8 @@ export class MapEditorSession {
       elevation: map.elevation,
       sun: map.sun,
       night: map.night,
+      weather: map.weather,
+      weatherCycle: map.weatherCycle,
       moonDirection: map.moonDirection,
       starts: (startPayload?.players || []).map((player) => ({ x: Number(player.startTileX), y: Number(player.startTileY) })),
       baseSites: [],
@@ -164,6 +166,8 @@ export class MapEditorSession {
       elevation: data.elevation,
       sun: data.sun,
       night: data.night,
+      weather: data.weather,
+      weatherCycle: data.weatherCycle,
       moonDirection: data.moonDirection,
       starts: data.starts,
       baseSites: data.baseSites || data.expansionSites,
@@ -609,6 +613,8 @@ export class MapEditorSession {
         : new Array(draft.width * draft.height).fill(0),
       sun: draft.sun ? { ...draft.sun } : null,
       ...(draft.night && { night: true }),
+      ...(draft.weatherCycle && { weatherCycle: { ...draft.weatherCycle } }),
+      ...(draft.weather && { weather: draft.weather }),
       ...(draft.moonDirection !== undefined && { moonDirection: draft.moonDirection }),
       starts: draft.startLocations.map(copyLocation),
       baseSites: draft.baseSites.map(copyBaseSite),
@@ -860,6 +866,8 @@ export function authoredMapFromMaterialized({
   elevation = [],
   sun = null,
   night,
+  weather,
+  weatherCycle,
   moonDirection,
   starts,
   baseSites,
@@ -901,6 +909,8 @@ export function authoredMapFromMaterialized({
     elevation: elevationRows,
     sun: sun ? { ...sun } : null,
     night,
+    weather,
+    weatherCycle,
     moonDirection,
     startLocations,
     baseSites: bases,
@@ -926,6 +936,8 @@ export function materializedMapsEqual(left, right) {
   if (!sameFlatArray(left.terrain, right.terrain)) return false;
   if (!sameFlatArray(left.elevation || [], right.elevation || [])) return false;
   if (JSON.stringify(left.sun || null) !== JSON.stringify(right.sun || null)) return false;
+  if (JSON.stringify(left.weatherCycle) !== JSON.stringify(right.weatherCycle)) return false;
+  if ((left.weather ?? "clear") !== (right.weather ?? "clear")) return false;
   if ((left.night ?? false) !== (right.night ?? false)
     || (left.moonDirection ?? DEFAULT_MOON_DIRECTION) !== (right.moonDirection ?? DEFAULT_MOON_DIRECTION)) return false;
   return sameLocationSet(left.starts, right.starts)
@@ -980,6 +992,12 @@ function normalizeDraft(draft) {
   draft.sun = normalizeMapSun(draft.sun);
   validateMapNight(draft);
   // Preserve a chosen bearing while switching back to daylight, but keep old maps sparse.
+  if (draft.weatherCycle) {
+    // A match seed is never part of the authored schedule.
+    const { daySeconds, nightSeconds, rainChancePercent } = draft.weatherCycle;
+    draft.weatherCycle = { daySeconds, nightSeconds, rainChancePercent };
+  } else delete draft.weatherCycle;
+  if (!draft.weather || draft.weather === "clear") delete draft.weather;
   if (!draft.night) delete draft.night;
   if (draft.moonDirection === undefined || draft.moonDirection === DEFAULT_MOON_DIRECTION) delete draft.moonDirection;
   const dimensions = { width, height };

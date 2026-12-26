@@ -1113,8 +1113,9 @@ mod tests {
         let entities = EntityStore::new();
         let occ = Occupancy::build(&map, &entities);
         let ts = config::TILE_SIZE as f32;
-        let start = (3.5 * ts, 5.0 * ts - 10.0);
-        let final_goal = (7.5 * ts, 5.0 * ts - 10.0);
+        let y = 5.0 * ts - 13.0;
+        let start = (3.5 * ts, y);
+        let final_goal = (7.5 * ts, y);
         let detour = (7.5 * ts, 3.5 * ts);
         let raw_reverse = vec![final_goal, detour];
 

@@ -22,6 +22,7 @@ import {
   SNAPSHOT_CODEC,
   SNAPSHOT_CODEC_VERSION,
   SNAPSHOT_FRAME_KIND,
+  SnapshotDelivery,
   PREDICTION_PROTOCOL_VERSION,
   cmd,
   msg,
@@ -308,7 +309,7 @@ import { messagePackSnapshotFrame } from "./snapshot_frame_helpers.mjs";
     "join builder can confirm replay joins",
   );
   const priorPerformance = globalThis.performance;
-  let nowSamples = [0, 2, 2, 5, 10, 13, 13, 17];
+  let nowSamples = [0, 2, 2, 5, 110, 113, 113, 117];
   globalThis.performance = { now: () => nowSamples.shift() ?? 17 };
   try {
     const reportNet = new Net("ws://example.invalid");
@@ -318,6 +319,7 @@ import { messagePackSnapshotFrame } from "./snapshot_frame_helpers.mjs";
         t: "snapshot",
         v: COMPACT_SNAPSHOT_VERSION,
         s: [1, 0, 0, 0, 0],
+        sd: [1, 33, 0, 0, 0],
         e: [],
         n: [0, 0, 0, 0, 0, PREDICTION_PROTOCOL_VERSION, 0, null],
       }),
@@ -327,11 +329,16 @@ import { messagePackSnapshotFrame } from "./snapshot_frame_helpers.mjs";
         t: "snapshot",
         v: COMPACT_SNAPSHOT_VERSION,
         s: [2, 0, 0, 0, 0],
+        sd: [2, 66, 0, 0, 0],
         e: [],
         n: [0, 0, 0, 0, 0, PREDICTION_PROTOCOL_VERSION, 0, null],
       }),
     });
     const stats = reportNet.consumeSnapshotReportStats();
+    assert(stats.deliverySamples === 1 && stats.deliveryExcessMaxMs === 77 &&
+      stats.deliveryWriterGapMs === 33 && stats.deliveryArrivalGapMs === 110 &&
+      stats.deliveryTick === 2 && stats.deliverySequence === 2 && stats.deliveryBytes > 0,
+      "delivery report pairs browser and server intervals on the same frame");
     assert(stats.snapshotMessageCount === 2, "Net reports snapshot message count");
     assert(stats.snapshotBytesTotal > stats.snapshotBytesMax, "Net reports bounded snapshot byte totals");
     assert(
@@ -548,3 +555,44 @@ import { messagePackSnapshotFrame } from "./snapshot_frame_helpers.mjs";
 }
 
 // ---------------------------------------------------------------------------
+
+// All patches refer to a full socket baseline, even when an intermediate message
+// is missing, the room coalesces ticks or a subscriber ignores a frame.
+{
+  const net = new Net("ws://example.invalid");
+  const seen = [];
+  net.on("snapshot", (m) => seen.push(m.trenches.map((row) => row.id).join(",")));
+  const send = (s, sd, ids) => net._onMessage({ data: messagePackSnapshotFrame({
+    t: "snapshot", v: COMPACT_SNAPSHOT_VERSION, s: [s, 0, 0, 0, 0],
+    e: [], n: [0, 0, 0, 0, 0], sd, tr: ids.map((id) => [id, 100, 200, 1]),
+  }) });
+  send(1, [1, 0, 0, 0, 0], [1, 3, 5]);
+  send(3, [3, 66, 1, 1, 2], [2]);
+  send(7, [4, 99, 1, 1, 1], []);
+  assert(seen.join("|") === "1,3,5|1,2,3,5|1,5", "skipped patch and middle deletion reconstruct exactly");
+  send(8, [5, 132, 1, 3, 1], []);
+  send(9, [6, 165, 5, 1, 0], []);
+  assert(seen.length === 3, "overlapping ends and unknown baselines never reach subscribers");
+  send(10, [7, 198, 0, 0, 0], [9]);
+  net._onMessage({ data: JSON.stringify({ t: "roomTimeSeekStarted" }) });
+  send(11, [8, 231, 7, 1, 0], []);
+  send(2, [9, 264, 0, 0, 0], []);
+  assert(seen.join("|") === "1,3,5|1,2,3,5|1,5|9|", "seek clears the baseline and empty full rows recover");
+  const stats = net.consumeSnapshotReportStats();
+  assert(stats.trenchBaselineMisses === 2 && stats.deliverySequenceGaps === 2, "gaps and missing bases counted");
+  assert(net.consumeSnapshotReportStats().trenchBaselineMisses === 0, "baseline counters drain");
+}
+
+{
+  const socket = new SnapshotDelivery();
+  const frame = { tick: 1, trenches: [{ id: 4 }] };
+  socket.apply(frame, [1, 0xfffffff0, 0, 0, 0], 100, 500);
+  socket.consume();
+  const next = { tick: 10, trenches: [] };
+  socket.apply(next, [2, 17, 1, 1, 0], 150, 70);
+  const report = socket.consume();
+  assert(next.trenches[0].id === 4 && report.deliveryExcessMaxMs === 17,
+    "baseline and paired timing survive a report boundary and writer clock wrap");
+  assertThrows(() => new SnapshotDelivery().apply({ trenches: [] }, [2, 17, 1, 1, 0], 150, 70),
+    "a new socket cannot reuse a previous connection's baseline");
+}

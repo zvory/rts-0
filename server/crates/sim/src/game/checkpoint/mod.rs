@@ -25,6 +25,7 @@ mod anti_tank_gun_memory;
 mod conversion;
 mod error;
 mod fingerprint;
+mod infantry_clearance;
 pub(in crate::game) use fingerprint::END_STATE_HASH_ALGORITHM;
 mod metadata;
 mod player_dto;
@@ -47,13 +48,6 @@ struct PlayerCheckpointRef<'a, T> {
 
 const CHECKPOINT_SCHEMA: &str = "rts.gameCheckpoint";
 const CHECKPOINT_VERSION: u32 = rts_contract::GAME_CHECKPOINT_CURRENT_VERSION;
-// Version 9 adds Cosmic Energy balances and pending non-passive insight credits.
-// Physical positions remain Q19.12 with pinned portable gameplay math.
-// Keep older payloads outside this boundary instead of silently guessing missing fields.
-const SIM_SCHEMA_VERSION: u32 = 9;
-const RULES_VERSION: u32 = 1;
-const PROTOCOL_VERSION: u32 = 1;
-const RNG_ALGORITHM: &str = "rts-xoshiro256pp-pcg32-rand086-draws-v1";
 const MAX_PAYLOAD_BYTES: usize = 4 * 1024 * 1024;
 const MAX_RNG_DRAWS_CONSUMED: u64 = 10_000_000;
 const MAX_PLAYERS: usize = 8;
@@ -263,7 +257,10 @@ impl GameCheckpointV1 {
             entry.entry.map_authored || !legacy_tank_traps.contains(&entry.building_id)
         });
         self.validate_against(&map, &map_metadata)?;
-        let entities = self.entities.into_store();
+        let mut entities = self.entities.into_store();
+        if self.compatibility.uses_legacy_infantry_clearance() {
+            infantry_clearance::restore_legacy_positions(&map, &mut entities)?;
+        }
         // Legacy launch checkpoints are safe to seed at tick zero; historical nonzero
         // checkpoints cannot reconstruct knowledge from the current hidden world.
         let mut resource_memory = self.resource_memory.unwrap_or_default();

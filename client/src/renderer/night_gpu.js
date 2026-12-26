@@ -1,5 +1,4 @@
 import { composite, emitLights } from "./night_emit.js";
-import { buildBlockers } from "./night_blockers.js";
 
 const vs = `#version 300 es
 layout(location=0) in vec4 source;
@@ -46,6 +45,21 @@ void main(){
  for(int i=int(parameters.y);i<end;i++){
    ivec2 p=ivec2((i&511)*2,i>>9);
    vec4 a=texelFetch(blockers,p,0);
+   if(a.z<0.){
+     // Intersect the source-to-fragment segment with the projected smoke.
+     vec2 radius=vec2(-a.z,a.w);
+     vec2 center=a.xy/radius, ray=q/radius;
+     float lengthSquared=dot(ray,ray);
+     if(lengthSquared<.00001)continue;
+     float mid=dot(center,ray)/lengthSquared;
+     float side=ray.x*center.y-ray.y*center.x;
+     float chord=lengthSquared-side*side;
+     if(chord<=0.)continue;
+     float halfWidth=sqrt(chord)/lengthSquared;
+     float through=max(0.,min(1.,mid+halfWidth)-max(0.,mid-halfWidth));
+     power*=exp(-1.9*through*sqrt(lengthSquared));
+     continue;
+   }
    float t=dot(q,a.xy);
    if(t<=a.z||t>=a.w)continue;
    vec4 b=texelFetch(blockers,p+ivec2(1,0),0);
@@ -65,6 +79,7 @@ void main(){
 const grade = `#version 300 es
 precision highp float;
 uniform highp sampler2D base;
+uniform float darkness;
 uniform highp sampler2D layers;
 uniform float scale;
 in vec2 tex;
@@ -73,7 +88,7 @@ ${composite}
 void main(){
  vec3 raw=texture(base,tex).rgb;
  vec3 light=texture(layers,tex).rgb*scale;
- color=vec4(grade(raw,light,tex),1.);
+ color=vec4(mix(raw,grade(raw,light,tex),darkness),1.);
 }`;
 
 // A vertex fetch samples the light field once per dust mote, with no CPU readback.
@@ -84,15 +99,29 @@ uniform float scale;
 uniform float ms;
 uniform float density;
 flat out float intensity;
+// Seed by mote so paths stay continuous and repeat at the same visual time.
+float random01(uint seed){
+ seed ^= seed >> 16u;
+ seed *= 0x7feb352du;
+ seed ^= seed >> 15u;
+ seed *= 0x846ca68bu;
+ seed ^= seed >> 16u;
+ return float(seed >> 8u) / 16777216.;
+}
 void main(){
- float j=float(gl_VertexID);
+ uint id=uint(gl_VertexID)*8u+1u;
  vec2 dim=vec2(textureSize(layers,0));
- vec2 pos=mod(vec2(j*43.264+9.*sin(j*217.)+ms*.014,j*181.32+6.*sin(j*113.+ms*.001)),dim);
+ vec2 origin=vec2(random01(id),random01(id+1u))*dim;
+ vec2 drift=vec2(mix(-4.,10.,random01(id+2u)),mix(-3.,3.,random01(id+3u)));
+ float phase=random01(id+4u)*6.283185;
+ float t=ms*.001;
+ float sway=t*mix(.4,1.2,random01(id+5u))+phase;
+ vec2 pos=mod(origin+t*drift+vec2(2.*cos(sway),4.*sin(sway)),dim);
  vec2 tc=vec2(pos.x,dim.y-pos.y)/dim;
  vec2 energy=textureLod(layers,tc,0.).rg*scale;
- intensity=dot(energy,vec2(.46,.39))*(.56+.44*sin(ms*.006+j));
+ intensity=dot(energy,vec2(.46,.39))*.5*(.56+.44*sin(t*mix(2.,5.,random01(id+6u))+phase));
  gl_Position=vec4(tc*2.-1.,0.,1.);
- gl_PointSize=(1.4+mod(j,3.)*.32)*4.*density;
+ gl_PointSize=mix(2.,4.,random01(id+7u))*density;
 }`;
 const dustFS = `#version 300 es
 precision highp float;
@@ -145,13 +174,14 @@ function build(g, clean, destroy) {
     return p;
   }
   const dust = program(dustVS, dustFS),
+    dustScale = g.getUniformLocation(dust, "scale"),
     clock = g.getUniformLocation(dust, "ms"),
     density = g.getUniformLocation(dust, "density");
   g.useProgram(dust);
-  g.uniform1f(g.getUniformLocation(dust, "scale"), scale);
   g.uniform1i(g.getUniformLocation(dust, "layers"), 1);
   const draw = program(vs, fs),
-    finish = program(quad, grade);
+    finish = program(quad, grade),
+    darkness = g.getUniformLocation(finish, "darkness");
   const T = g.TEXTURE_2D;
   function texture() {
     const t = own(g.createTexture(), g.deleteTexture);
@@ -238,7 +268,7 @@ function build(g, clean, destroy) {
       const W = Math.ceil(width / 2),
         H = Math.ceil(height / 2);
       n = count = 0;
-      query = buildBlockers(r, state);
+      query = state.blockers;
       emitLights(r, state, time, W, H, emit);
       query = null;
       g.bindFramebuffer(g.FRAMEBUFFER, null);
@@ -294,12 +324,14 @@ function build(g, clean, destroy) {
       g.activeTexture(g.TEXTURE1);
       g.bindTexture(T, light);
       g.useProgram(finish);
+      g.uniform1f(darkness, state.darkness);
       g.drawArrays(g.TRIANGLES, 0, 3);
       g.enable(g.BLEND);
       g.useProgram(dust);
+      g.uniform1f(dustScale, scale * state.darkness);
       g.uniform1f(clock, time);
       g.uniform1f(density, w / width);
-      g.drawArrays(g.POINTS, 0, 780);
+      g.drawArrays(g.POINTS, 0, 300);
       g.disable(g.BLEND);
       g.bindTexture(T, null);
       g.activeTexture(g.TEXTURE0);

@@ -90,6 +90,15 @@ for (const fileName of fs.readdirSync(new URL("server/assets/maps/", repoRoot)).
   );
 }
 
+const classic = JSON.parse(fs.readFileSync(new URL("server/assets/maps/classic.json", repoRoot), "utf8"));
+const classicNight = JSON.parse(fs.readFileSync(new URL("server/assets/maps/classic-night.json", repoRoot), "utf8"));
+assert.deepEqual(classicNight, {
+  ...classic,
+  name: "Classic (Night)",
+  description: "Classic under moonlight",
+  night: true,
+}, "Classic (Night) mirrors Classic with its own name, description and night lighting");
+
 for (const [fileName, [width, height, contentDigest, authoredHash]] of bundledMapContracts) {
   const rawMap = fs.readFileSync(new URL(`server/assets/maps/${fileName}`, repoRoot));
   const map = JSON.parse(rawMap);

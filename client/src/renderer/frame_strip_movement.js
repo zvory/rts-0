@@ -22,14 +22,17 @@ export function frameStripMovementVisual(e, state, motion, now) {
   const snapshotAnchor = trackRest && !newMove ? previousMotion?.snapshotAnchor : null;
   const snapshotMotion = snapshotMovementSample(e, state, radiusSq, snapshotAnchor);
   const renderMoving = positionChanged(e, renderAnchor ?? previousMotion, radiusSq);
+  // Work orders keep their public state on the way to the job. The Engineer
+  // needs the run pose while its rendered position is still catching up.
+  const workerTravel = e.kind === KIND.WORKER && (e.state === STATE.BUILD || e.state === STATE.GATHER);
   // Automatic pursuit can displace a unit whose public order state is still idle.
-  const moveState = e?.state === STATE.MOVE || e?.state === STATE.ATTACK || e?.state === STATE.IDLE;
+  const moveState = workerTravel || e.state === STATE.MOVE || e.state === STATE.ATTACK || e.state === STATE.IDLE;
   const freshSnapshot = snapshotMotion != null &&
     authoritativeSampleChanged(snapshotMotion, previousMotion);
   const observedMovement = moveState && (
     renderMoving ||
     (freshSnapshot && snapshotMotion.moving) ||
-    (e.state !== STATE.IDLE && snapshotMotion == null && previousMotion == null &&
+    (!workerTravel && e.state !== STATE.IDLE && snapshotMotion == null && previousMotion == null &&
       !(untargetedInfantry && e.state === STATE.MOVE))
   );
   let lastMovementAt = null;

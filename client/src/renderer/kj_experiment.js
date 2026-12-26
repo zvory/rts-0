@@ -1,3 +1,4 @@
+import { poseBuildingInterior } from "./building_interior.js";
 import { buildingFinishes } from "./building_finishes.js";
 import { barracksPaint, depotPaint, trainingPaint, industrialPaint, worksPaint } from "./building_palettes.js";
 import { VEHICLE_HULLS } from "../config.js";
@@ -124,7 +125,7 @@ export function createKjExperiment() {
       buildingMaps.delete(map);
       gpu.initTexture(map);
     },
-    renderBuilding(renderer, entity, color, time) {
+    renderBuilding(renderer, entity, color, time, interiorLit = false) {
       const cultivator = cultivatorBuilding(entity)?.key;
       const constructing = !cultivator && isConstructionScaffold(entity);
       const modelKind = cultivator ?? (constructing ? "construction:" + entity.kind
@@ -154,15 +155,16 @@ export function createKjExperiment() {
         stage.position.y = stage.rotation.y = 0;
         stage.scale.setScalar(1);
       }
-      model.update(time, hexToInt(color), entity);
+      model.update(time, hexToInt(color), entity, interiorLit);
       model.assemble?.(entity.buildProgress);
-      const fits = lighting.sync(renderer._map?.sun, renderer._map?.night);
+      poseBuildingInterior(renderer._night, instance, entity, interiorLit);
+      const fits = lighting.sync(renderer._map?.sun, renderer._map?.darkness ?? renderer._map?.night);
       sun.castShadow = groups.selfShadow =
         renderer._castShadowsEnabled && fits;
       groups.push(renderer, extractor ? model.root : stage, modelKind, instance, false, null);
     },
     render(renderer, entity, options) {
-      const selfShadow = lighting.sync(renderer._map?.sun, renderer._map?.night);
+      const selfShadow = lighting.sync(renderer._map?.sun, renderer._map?.darkness ?? renderer._map?.night);
       const { kind } = entity;
       const pool = renderer._liveRigPools[options.poolName];
       let instance = pool.get(entity.id);
@@ -228,6 +230,8 @@ export function createKjExperiment() {
       instance.container.visible = true;
       applyWorldYDepth(instance.container, entity);
       instance.radiant = !!itemRadianceTier;
+      const nightBody = options.poolName === "liveUnitRigs" ? renderer._night?.bodies.get(entity.id) : null;
+      if (nightBody) nightBody.receiver = instance;
       groups.push(renderer, stage, kind, instance, false, shadow);
       // The same rig can also be drawn as a fog reveal or an outline.
       // Collect only the visible, live body once.

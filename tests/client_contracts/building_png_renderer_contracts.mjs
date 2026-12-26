@@ -1,3 +1,4 @@
+import { poseBuildingInterior } from "../../client/src/renderer/building_interior.js";
 import { buildingFinishes } from "../../client/src/renderer/building_finishes.js";
 import { mergeGeometries } from "../../client/assets/experiments/rifleman-live-3d/three/utils/BufferGeometryUtils.js";
 import { VehicleBatches } from "../../client/src/renderer/vehicle_batches.js";
@@ -419,6 +420,25 @@ try {
   renderer._drawBuilding(nexus, colorByOwner, state);
   renderer._drawBuilding({ ...nexus, buildProgress: 0.3 }, colorByOwner, state);
   strictAssert.deepEqual(models, [false, true, false, false, false], "both factions route completed and unfinished depots to models");
+
+  const lab = { ...nexus, kind: KIND.ENGINEERING_COMPLEX, factionId: "kriegsia" };
+  const live = { live: true };
+  const interiorLighting = [];
+  renderer._kjExperiment.renderBuilding = (_, _building, _tint, _time, enabled) => interiorLighting.push(enabled);
+  renderer._night = { interiorSpills: [] };
+  renderer._drawBuilding(lab, colorByOwner, state);
+  renderer._drawBuilding({ ...lab, visionOnly: true }, colorByOwner, state, undefined, live);
+  renderer._drawBuilding({ ...lab, buildProgress: 0.5 }, colorByOwner, state, undefined, live);
+  renderer._drawBuilding({ ...lab, hp: 0 }, colorByOwner, state, undefined, live);
+  renderer._drawBuilding(nexus, colorByOwner, state, undefined, live);
+  strictAssert.deepEqual(interiorLighting, [false, false, false, false, false],
+    "remembered, intel-only, unfinished, destroyed and Cultivator buildings stay dark");
+  renderer._drawBuilding(lab, colorByOwner, state, undefined, live);
+  strictAssert.equal(interiorLighting.at(-1), true, "a completed live Kriegsia lab lights its interior at night");
+  renderer._night = null;
+  renderer._drawBuilding(lab, colorByOwner, state, undefined, live);
+  strictAssert.equal(interiorLighting.at(-1), false, "daylight keeps the interior unlit");
+
   const modelKinds = [KIND.PORTAL, KIND.SHOP, KIND.TECHNIQUE_LIBRARY, KIND.BARRACKS, KIND.TRAINING_CENTRE, KIND.FACTORY, KIND.STEELWORKS, KIND.ENGINEERING_COMPLEX];
   const directModels = [];
   renderer._kjExperiment.renderBuilding = (_, e, tint) => directModels.push([e.kind, tint, e.buildProgress]);
@@ -569,6 +589,18 @@ try {
     const model = build(THREE);
     const count = triangles(model);
     strictAssert.ok(count > 0 && count <= limit, `${build.name} has ${count} triangles`);
+  }
+  for (const model of [depot(THREE), depot(THREE, true), trainingCentre(THREE)]) {
+    const scene = { interiorSpills: [] };
+    const entity = { x: 200, y: 300 };
+    strictAssert.equal(model.interior.group.visible, false);
+    poseBuildingInterior(scene, { model }, entity, true);
+    strictAssert.equal(model.interior.group.visible, true);
+    strictAssert.ok(scene.interiorSpills.length > 0);
+    scene.interiorSpills.length = 0;
+    poseBuildingInterior(scene, { model }, entity, false);
+    strictAssert.equal(model.interior.group.visible, false);
+    strictAssert.equal(scene.interiorSpills.length, 0);
   }
   for (const build of [trainingCentre, depot, factory, steelworks]) {
     const model = build(THREE);

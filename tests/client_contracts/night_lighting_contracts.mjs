@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { buildBlockers } from "../../client/src/renderer/night_blockers.js";
+import { lightModels } from "../../client/src/renderer/night_receivers.js";
 import { emitLights } from "../../client/src/renderer/night_emit.js";
 import { rendererMapLighting } from "../../client/src/renderer/terrain.js";
 import { supportsUnifiedGpuShadowPass } from "../../client/src/renderer/unified_gpu_shadows.js";
@@ -19,7 +20,9 @@ const renderer = {
   app: { renderer: { screen: { width: 800, height: 600 } } },
 };
 const soldier = { id: 7, x: 152, y: 105, kind: "panzerfaust", angle: 0 };
-const scene = { lamps: [], flashes: [], rockets: [], bodies: new Map([[7, soldier]]) };
+const scene = {
+  lamps: [], flashes: [], rockets: [], smokes: [], modelHeadlights: new Map(), bodies: new Map([[7, soldier]]),
+};
 function shadows(ux, owner = 1) {
   const hits = [];
   buildBlockers(renderer, scene)(80, 100, 200, owner, ux, 0, .32, 9, (...hit) => hits.push(hit));
@@ -31,6 +34,46 @@ assert.ok(hits[0].every(Number.isFinite));
 assert.ok(hits[0][4] < 0 && hits[0][5] > 0 && hits[0][6] > 0, "shadow has two edges and a penumbra");
 assert.deepEqual(shadows(-1), [], "a body behind a lamp casts no shadow into the beam");
 assert.deepEqual(shadows(1, 7), [], "a lamp does not occlude itself");
+scene.bodies.set(7, { ...soldier, kind: "command_car", y: 108 });
+const [carShadow] = shadows(1);
+assert.ok(carShadow[2] < 70 && carShadow[5] - carShadow[4] > hits[0][5] - hits[0][4],
+  "a Command Car casts a shadow across the length and width of its hull");
+scene.bodies.set(7, soldier);
+
+scene.lamps.push({ id: 1, x: 80, y: 100, facing: 0, kind: "tank" });
+const model = {};
+soldier.receiver = model;
+function sampleModelLight() {
+  scene.modelHeadlights.clear();
+  lightModels(renderer, scene, buildBlockers(renderer, scene));
+  return scene.modelHeadlights.get(model)?.[3] ?? 0;
+}
+const clearLight = sampleModelLight();
+assert.ok(clearLight > 0 && scene.modelHeadlights.get(model)[0] < 0,
+  "the model receives light from the side facing the source");
+scene.bodies.set(8, { id: 8, x: 114, y: 108, kind: "tank", angle: 0 });
+assert.ok(sampleModelLight() < clearLight * 0.2, "another hull occludes the receiver");
+scene.bodies.delete(8);
+scene.smokes.push({ x: 109, y: 100, radius: 20 });
+assert.equal(shadows(1).filter(blocker => blocker[2] < 0).length, 1, "smoke enters the terrain light pass");
+assert.ok(sampleModelLight() < clearLight * 0.1, "smoke dims the beam before it reaches the model");
+scene.smokes[0].x = 80;
+assert.equal(shadows(1).filter(blocker => blocker[2] < 0).length, 1, "a beam that starts inside smoke is attenuated");
+assert.ok(sampleModelLight() < clearLight, "smoke attenuates the segment starting at the lamp");
+scene.smokes[0].x = 185;
+assert.equal(sampleModelLight(), clearLight, "smoke behind the receiver leaves its lighting unchanged");
+scene.smokes.length = 0;
+scene.lamps[0].facing = Math.PI;
+assert.equal(sampleModelLight(), 0, "the model is unlit outside the beam");
+scene.lamps.length = 0;
+renderer._mapTiltDegrees = 45;
+const { height } = renderer.app.renderer.screen;
+const horizon = height + (3 * height) / Math.sin(Math.PI / 4);
+scene.bodies.set(8, { id: 8, kind: "tank", x: 400, y: (horizon - 0.001) / 2 + 10 });
+let writes = 0;
+buildBlockers(renderer, scene)(0, 0, 200, 1, 0, 0, 0, 9, () => { writes++; return false; });
+assert.equal(writes, 1, "a near-horizon silhouette keeps the search bounded and honors the write limit");
+delete renderer._mapTiltDegrees;
 scene.bodies.clear();
 assert.deepEqual(shadows(1), [], "removed or unseen units leave no shadow");
 
@@ -47,13 +90,21 @@ scene.rockets.length = 0;
 scene.lamps.push({ id: 1, x: 80, y: 100, facing: Math.PI, kind: "tank" });
 const beam = lights().find(([type]) => type === 0);
 assert.ok(beam[5] < 0 && beam[9] === 1, "opposing tanks cast beams toward the left");
-for (const kind of ["tank", "scout_car", "rocket_launcher"]) {
+for (const [kind, reach, power, spread] of [
+  ["tank", 202, 0.79, 0.32],
+  ["scout_car", 340, 1.04, 0.465],
+  ["rocket_launcher", 325, 0.9, 0.465],
+  ["command_car", 340, 1.04, 0.465],
+]) {
   scene.lamps[0].kind = kind;
   let previous;
   for (const zoom of [1, 0.4]) {
     renderer.world.scale.x = zoom;
     const [cone, spill, bulb, ...extra] = lights();
     assert.deepEqual([cone[0], spill[0], bulb[0], ...extra], [0, 1, 3], "one beam, soft spill and bulb");
+    assert.ok(Math.abs(cone[3] - Math.hypot(reach, 9) * zoom / 2) < 1e-6, `${kind} beam reach`);
+    assert.equal(cone[4], power, `${kind} beam power`);
+    assert.equal(cone[7], spread, `${kind} beam spread`);
     assert.ok(spill[4] < cone[4] * 0.2 && spill[3] < cone[3] * 0.1, "spill stays local and dim");
     assert.ok(bulb[3] < spill[3] && bulb[4] > cone[4], "bright core stays inside the spill");
     const sizes = [cone[8], spill[3], bulb[3]];
@@ -62,6 +113,19 @@ for (const kind of ["tank", "scout_car", "rocket_launcher"]) {
   }
 }
 renderer.world.scale.x = 2;
+scene.lamps.length = 0;
+scene.interiorSpills = [{ x: 200, y: 150, radius: 30, power: 0.64 }];
+assert.deepEqual(lights(), [[1, 200, 150, 30, 0.64, 0, 0, 0, 0.7, -1, 9]],
+  "interior light spreads softly across the ground without a directional beam");
+scene.interiorSpills[0].x = -100;
+assert.deepEqual(lights(), [], "offscreen interior spill is culled");
+scene.interiorSpills.length = 0;
+renderer._mapTiltDegrees = 45;
+scene.lamps.push({ id: 9, x: 200, y: 1426, facing: Math.PI / 2, kind: "scout_car" });
+assert.deepEqual(lights(), [], "an offscreen headlight crossing the horizon cannot light the viewport");
+scene.lamps[0] = { ...scene.lamps[0], y: 1640, facing: -Math.PI / 2 };
+assert.deepEqual(lights(), [], "a source beyond the horizon cannot shine back into view");
+delete renderer._mapTiltDegrees;
 scene.lamps.length = 0;
 scene.flashes.push([140, 100, 154, 2.87, 0, 164]);
 assert.ok(lights().length);
@@ -94,10 +158,18 @@ try {
   const active = owner._night;
   active.gpu = { destroy() { freed++; } };
   active.bodies.set(7, soldier);
+  active.interiorSpills.push({ x: 100, y: 100, radius: 30, power: 0.6 });
   active.flashes.push([1, 1]);
+  active.smokes.push({ x: 80, y: 100, radius: 20 });
+  active.modelHeadlights.set(model, [1, 0, 0, 0.5]);
+  active.blockers = () => {};
   active.beginFrame();
   assert.equal(active.bodies.size, 0);
+  assert.equal(active.interiorSpills.length, 0);
   assert.equal(active.flashes.length, 0);
+  assert.equal(active.smokes.length, 0);
+  assert.equal(active.modelHeadlights.size, 0, "pooled models cannot retain their previous beam");
+  assert.equal(active.blockers, null);
   owner._map = map;
   installNight(owner);
   assert.equal(freed, 1);

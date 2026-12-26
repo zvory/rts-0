@@ -12,6 +12,7 @@ import {
   compareDecodedRgba,
   parseClientRenderParityArgs,
   readExplicitTicks,
+  retainParitySamples,
   selectDeterministicTicks,
   withIsolatedServers,
 } from "../../scripts/client-render-parity.mjs";
@@ -164,3 +165,27 @@ await assert.rejects(
 assert.deepEqual(closed.sort(), ["base", "candidate"], "both isolated local servers close after capture failure");
 
 console.log("✅ client_render_parity_contracts.mjs: CLI, ticks, framebuffer canaries, RGBA diff, failures, and cleanup passed");
+
+const retentionRoot = fs.mkdtempSync(path.join(os.tmpdir(), "rts-parity-retention-"));
+try {
+  const comparisons = [1, 2, 3].map((frameIndex) => {
+    const row = { frameIndex };
+    for (const side of ["baseline", "candidate", "diff"]) {
+      fs.mkdirSync(path.join(retentionRoot, side), { recursive: true });
+      const name = `${side}/frame-000${frameIndex}.png`;
+      row[`${side}Png`] = name;
+      fs.writeFileSync(path.join(retentionRoot, name), "sample");
+    }
+    return row;
+  });
+  retainParitySamples(retentionRoot, { status: "failed", comparisons });
+  assert.equal(fs.readdirSync(path.join(retentionRoot, "diff")).length, 3);
+  retainParitySamples(retentionRoot, { status: "passed", comparisons });
+  for (const side of ["baseline", "candidate", "diff"]) {
+    assert.equal(comparisons[1][`${side}Png`], null);
+    assert.deepEqual(fs.readdirSync(path.join(retentionRoot, side)).sort(), ["frame-0001.png", "frame-0003.png"]);
+  }
+  assert.equal(parseClientRenderParityArgs(["--keep-all-frames", "--help"]).keepAllFrames, true);
+} finally {
+  fs.rmSync(retentionRoot, { recursive: true, force: true });
+}

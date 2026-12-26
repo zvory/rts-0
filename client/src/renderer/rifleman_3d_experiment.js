@@ -4,6 +4,7 @@ import { watchPose } from "./infantry_watch.js";
 import { modelMuzzle } from "./model_perspective.js";
 import { drawInfantryPose, gunnerStances } from "./infantry_fall.js";
 import { gunnerTurn, gunnerDeploymentAnchor, infantrySoleBase, prepareGunnerDeployment } from "./gunner_deployment.js";
+import { jogPhase } from "./infantry_jog.js";
 import { bakeClips } from "./infantry_clip.js";
 import { createModelLighting, MODEL_CAMERA_ELEVATION } from "./model_lighting.js";
 import { mergeHuman } from "./merge_infantry.js";
@@ -20,7 +21,7 @@ import { applyWorldYDepth } from "./world_y_depth.js";
 
 import { rigContainerScale } from "./rigs/animation.js";
 import { hexToInt } from "./shared.js";
-import { infantryGroundAnchor } from "./rigs/infantry_ground_alignment.js";
+import { infantryGroundAnchor, infantryModelHelmetHeight } from "./rigs/infantry_ground_alignment.js";
 
 export async function createRifleman3dExperiment(panzerfaust = false) {
   const models = panzerfaust
@@ -50,7 +51,7 @@ export async function createRifleman3dExperiment(panzerfaust = false) {
   return {
     groups,
     render(renderer, entity, options) {
-      lighting.sync(renderer._map?.sun, renderer._map?.night);
+      lighting.sync(renderer._map?.sun, renderer._map?.darkness ?? renderer._map?.night);
       const observer = entity.kind === KIND.BINOCULARS;
       const focusing = entity.kind === KIND.RIFLEMAN && entity.setupState != null
         && entity.setupState !== SETUP.PACKED;
@@ -102,7 +103,10 @@ export async function createRifleman3dExperiment(panzerfaust = false) {
         : focusing ? (entity.setupFacing ?? entity.facing ?? bearing) : bearing + (watch?.yaw ?? 0);
       human.rotation.y = Math.PI / 2 - facing;
       const action = actions.get(clip);
-      const t = clip === "focus" ? scan.lift
+      const displayScale = rigContainerScale(context);
+      const scale = INFANTRY_MODEL_WORLD_PX_PER_METER * displayScale;
+      const t = clip === "run" ? jogPhase(instance, entity, now, scale) * action.duration
+        : clip === "focus" ? scan.lift
         : focusing ? (context.setupVisual?.prongFactor ?? 0)
         : watch ? watch.t : cycling ? age : heldGun ? (burst ? context.recoilPhase : 0) : mounted
         ? burst
@@ -129,7 +133,7 @@ export async function createRifleman3dExperiment(panzerfaust = false) {
         : infantryGroundAnchor(entity, context);
       instance.container.position.set(anchor.x, anchor.y);
       instance.container.rotation = 0;
-      instance.container.scale.set(rigContainerScale(context));
+      instance.container.scale.set(displayScale);
       instance.container.alpha = context.shotRevealAlpha ?? options.alpha ?? 1;
       instance.container.visible = true;
       applyWorldYDepth(instance.container, entity);
@@ -142,10 +146,11 @@ export async function createRifleman3dExperiment(panzerfaust = false) {
         : entrenched ? trenchBase : moving ? groundBase + 0.057
         : anchor.base ?? infantrySoleBase(shoeMatrices, camera, sole);
       instance.modelAnchor = base;
-      const scale = INFANTRY_MODEL_WORLD_PX_PER_METER * instance.container.scale.x;
+
       // Keep the light blocker at the animated feet or the soil line.
-      const body = renderer._night?.bodies.get(entity.id);
-      if (body && options.poolName === "liveUnitRigs") {
+      const body = options.poolName === "liveUnitRigs" ? renderer._night?.bodies.get(entity.id) : null;
+      if (body) {
+        body.receiver = instance;
         body.x = anchor.x;
         body.y = anchor.y + (entrenched ? 0 : (groundBase - base) * span * scale);
         body.angle = facing;
@@ -164,10 +169,10 @@ export async function createRifleman3dExperiment(panzerfaust = false) {
         };
       }
       groups.push(renderer, human, entity.kind, instance, entrenched, shadow);
-      // Keep the bar over the helmet even when a carried launcher sticks up.
-      instance.visualTopY = entrenched
-        ? anchor.y - (gunner ? 0.76 : 0.62) * scale
-        : undefined;
+      instance.groundAnchor = anchor;
+      const helmetHeight = infantryModelHelmetHeight(gunner, entrenched,
+        stepping ? deployment : 0, human.rotation.y);
+      instance.visualTopY = anchor.y - helmetHeight * instance.container.scale.x;
       tip.setFromMatrixPosition((kit && (windup || launch) ? kit.tip : muzzle).matrixWorld);
       instance.muzzle = modelMuzzle(tip, camera, instance);
       instance.launchMuzzle = launch || windup ? instance.muzzle : null;
@@ -264,8 +269,8 @@ function configureInfantryMaterials(resources, soilY, gunner = false) {
     const applyCloth = material.userData.cloth ? material.onBeforeCompile : null;
     // Keep the Panzerfaust camouflage at full display brightness.
     const gain = gunner
-      ? (teamPaint ? "(modelNight ? 0.44 : 0.3325)" : "(modelNight ? 0.93 : 0.85)")
-      : teamPaint && !applyCloth ? "(modelNight ? 0.78 : 0.665)" : "1.0";
+      ? (teamPaint ? "mix(0.3325, 0.44, modelDarkness)" : "mix(0.85, 0.93, modelDarkness)")
+      : teamPaint && !applyCloth ? "mix(0.665, 0.78, modelDarkness)" : "1.0";
     material.customProgramCacheKey = function () {
       return (this.userData.loadedOutline ? "loadedOutline" : applyCloth ? "camo" : gain) + (this.userData.entrenched ? "-trench" : "");
     };

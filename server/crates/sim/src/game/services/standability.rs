@@ -596,8 +596,8 @@ mod tests {
         let map = flat_map(12);
         let mut entities = EntityStore::new();
         let rect = building_rect_for_footprint(EntityKind::Depot, 4, 4).expect("depot rect");
-        let radius = config::unit_stats(EntityKind::Rifleman)
-            .expect("rifleman stats")
+        let radius = config::unit_stats(EntityKind::Worker)
+            .expect("worker stats")
             .radius;
         let building = footprint_center(&map, EntityKind::Depot, 4, 4);
         entities
@@ -608,14 +608,14 @@ mod tests {
         assert!(!unit_static_standable(
             &map,
             &occ,
-            EntityKind::Rifleman,
+            EntityKind::Worker,
             rect.min_x - radius,
             rect.min_y + 32.0,
         ));
         assert!(!unit_static_standable(
             &map,
             &occ,
-            EntityKind::Rifleman,
+            EntityKind::Worker,
             rect.min_x + 32.0,
             rect.max_y + radius,
         ));
@@ -1146,14 +1146,9 @@ mod tests {
         set_tile(&mut map, 5, 5, crate::protocol::terrain::ROCK);
         let entities = EntityStore::new();
         let occ = Occupancy::build(&map, &entities);
-        let from = (
-            3.5 * config::TILE_SIZE as f32,
-            5.0 * config::TILE_SIZE as f32 - 10.0,
-        );
-        let to = (
-            7.5 * config::TILE_SIZE as f32,
-            5.0 * config::TILE_SIZE as f32 - 10.0,
-        );
+        let y = 5.0 * config::TILE_SIZE as f32 - 13.0;
+        let from = (3.5 * config::TILE_SIZE as f32, y);
+        let to = (7.5 * config::TILE_SIZE as f32, y);
 
         assert!(unit_static_segment_standable(
             &map,

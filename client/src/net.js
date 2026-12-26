@@ -8,6 +8,7 @@ import {
   SNAPSHOT_CODEC_VERSION,
   SNAPSHOT_FRAME_KIND,
   decodeServerMessage,
+  SnapshotDelivery,
   parseServerFrame,
   msg,
   cmd as cmdBuilders,
@@ -86,6 +87,7 @@ export class Net {
     this.latencyUpdatedAt = 0;
     /** performance.now() stamp of the last ping(), used to compute latency. */
     this._lastPingSent = null;
+    this.delivery = new SnapshotDelivery();
     this.snapshotReportStats = this.createSnapshotReportStats();
   }
 
@@ -148,6 +150,7 @@ export class Net {
       this.diagnostics?.mark("ws.connect.start", { url: this.url });
       const ws = new WebSocket(this.url);
       ws.binaryType = "arraybuffer";
+      this.delivery = new SnapshotDelivery();
       this.ws = ws;
       const timeoutId = setTimeout(() => {
         if (settled) return;
@@ -408,6 +411,7 @@ export class Net {
     const decode = stats.decodeMs.summary();
     const extensions = websocketExtensions(this.ws);
     const out = {
+      ...this.delivery.consume(),
       snapshotBytesTotal: stats.bytesTotal,
       snapshotBytesMax: stats.bytesMax,
       snapshotBytesAvg: stats.messageCount > 0 ? Math.round(stats.bytesTotal / stats.messageCount) : 0,
@@ -586,7 +590,7 @@ export class Net {
       const raw = parseServerFrame(ev.data);
       parseMs = performance.now() - parseStartedAt;
       const decodeStartedAt = performance.now();
-      m = decodeServerMessage(raw);
+      m = decodeServerMessage(raw, this.delivery, parseStartedAt, rawBytes);
       decodeMs = performance.now() - decodeStartedAt;
     } catch (err) {
       if (/^unsupported (compact snapshot|MessagePack snapshot codec) version:/.test(err?.message || "")) {

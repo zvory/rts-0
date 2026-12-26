@@ -399,15 +399,15 @@ pub(crate) fn run_tick(
             events,
             firing_reveals,
             tick,
-            |x, y| {
-                ground_decals.create_mortar_impact(map, x, y);
+            |owner, x, y| {
+                ground_decals.create_mortar_impact(map, owner, x, y);
             },
         );
     });
     crate::perf::timed(perf.as_deref_mut(), "artillery_impacts", || {
         let teams = TeamRelations::from_player_teams(players.iter().map(|p| (p.id, p.team_id)));
-        artillery_shells.resolve_due(map, entities, &teams, fog, events, tick, |x, y| {
-            ground_decals.create_artillery_impact(map, x, y);
+        artillery_shells.resolve_due(map, entities, &teams, fog, events, tick, |owner, x, y| {
+            ground_decals.create_artillery_impact(map, owner, x, y);
         });
     });
     crate::perf::timed(perf.as_deref_mut(), "ability_runtime", || {

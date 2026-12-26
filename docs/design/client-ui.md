@@ -1803,7 +1803,7 @@ presentation assembly, worker rendering, HUD, and minimap remain live; fixed-cap
 unbounded worker flooding are not benchmark paths.
 
 Playable own selections and human multi-unit commands use the mirrored command-supply budget from
-`command_budget.js`: 25 base command supply. Command Cars have zero command weight and add no
+`command_budget.js`: 24 base command supply. Command Cars have zero command weight and add no
 capacity (`COMMAND_CAR_SUPPLY_CAP_BONUS = 0`); other units use mirrored supply as weight with a
 fallback weight of 1. Drag selection, shift-add, double-click same-kind selection, and control-group
 save/add/recall preserve their normal candidate ordering. Overflow candidates are ignored
@@ -2503,7 +2503,8 @@ between terrain and trenches):
   collision or expiry timer.
 - Mortar impacts stamp a compact, air-burst-style starburst with a small dark center; artillery
   impacts stamp a larger starburst scaled to their authoritative impact radius. Both are neutral
-  earth/charcoal marks, with no source owner or hidden-source recovery.
+  earth/charcoal marks, with no source owner or hidden-source recovery. A crater learned by
+  firing into fog is drawn on the ground under the existing fog shading.
 - Moving or pivoting tanks leave paired tread marks. Every currently visible tank paints precise
   client-local marks from ordinary fog-filtered entity poses, while the server retains a coarsely
   quantized and hard-capped historical approximation for refreshes and later discovery. Historical

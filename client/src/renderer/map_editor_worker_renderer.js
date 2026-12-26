@@ -66,6 +66,7 @@ export class MapEditorWorkerRenderer {
         elevation: update.elevation,
         sun: update.sun,
         night: update.night,
+        weather: update.weather,
         moonDirection: update.moonDirection,
       });
     } else {

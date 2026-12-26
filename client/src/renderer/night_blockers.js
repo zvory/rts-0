@@ -14,6 +14,7 @@ const shapes = new Map([
   ["tank", footprint(29, 18, 10, true)],
   ["rocket_launcher", footprint(25, 10, 8, true)],
   ["scout_car", footprint(20, 10, 8, true)],
+  ["command_car", footprint(18, 9, 8, true)],
   ["anti_tank_gun", footprint(12, 9, 6)],
 ]);
 const infantry = footprint(5.6, 4.2, 4.8);
@@ -33,6 +34,13 @@ export function buildBlockers(r, scene) {
   const tilt = h ? ((r._mapTiltDegrees || 0) * Math.PI) / 180 : 0;
   const shear = tilt ? Math.sin(tilt) / (3 * h) : 0;
   const cosine = Math.cos(tilt);
+  function insert(blocker) {
+    if (!Number.isFinite(blocker.radius)) return;
+    const key = Math.floor(blocker.y / CELL) * ROW + Math.floor(blocker.x / CELL);
+    padding = Math.max(padding, blocker.radius);
+    blocker.next = grid.get(key);
+    grid.set(key, blocker);
+  }
   for (const b of scene.bodies.values()) {
     const { xy, lift, hull } = shapes.get(b.kind) ?? infantry;
     const q = project(r, { x: b.x, y: b.y - lift });
@@ -55,14 +63,20 @@ export function buildBlockers(r, scene) {
       points[offset + i + 1] = py;
       radius2 = Math.max(radius2, px * px + py * py);
     }
-    const key = Math.floor(y / CELL) * ROW + Math.floor(x / CELL);
-    const radius = Math.sqrt(radius2);
-    padding = Math.max(padding, radius);
-    grid.set(key, { x, y, radius, offset, hull, id: b.id, height: b.height ?? (hull ? 23 : 16), next: grid.get(key) });
+    insert({ x, y, radius: Math.sqrt(radius2), offset, hull, id: b.id, height: b.height ?? (hull ? 23 : 16), body: b });
     offset += 12;
   }
 
-  return function shadows(x, y, range, ownerId, ux, uy, spread, height, write) {
+  for (const smoke of scene.smokes) {
+    const q = project(r, smoke);
+    // At the camera horizon the local ellipse is unbounded and outside the near crop.
+    if (q.depth < 0.5 || !(smoke.radius > 0)) continue;
+    const rx = smoke.radius * zoom / q.depth;
+    const ry = rx * cosine / q.depth;
+    insert({ x: q.x * 0.5, y: q.y * 0.5, radius: Math.max(rx, ry), rx, ry, smoke: true });
+  }
+
+  return function shadows(x, y, range, ownerId, ux, uy, spread, height, write, receive) {
     const beam = ux !== 0 || uy !== 0;
     const farX = x + ux * range,
       farY = y + uy * range;
@@ -73,57 +87,81 @@ export function buildBlockers(r, scene) {
     const right = Math.floor((Math.max(x, farX) + mx) / CELL);
     const top = Math.floor((Math.min(y, farY) - my) / CELL);
     const bottom = Math.floor((Math.max(y, farY) + my) / CELL);
-    for (let row = top; row <= bottom; row++)
-      for (let col = left; col <= right; col++) {
-        for (let b = grid.get(row * ROW + col); b; b = b.next) {
-          if (b.id === ownerId) continue;
-          const rx = b.x - x,
-            ry = b.y - y;
-          if (beam) {
-            const ahead = rx * ux + ry * uy;
-            if (
-              ahead <= 0 ||
-              ahead > range + b.radius ||
-              Math.abs(rx * uy - ry * ux) > 10 + ahead * (spread + 0.12) + 1.15 * b.radius
-            )
-              continue;
-          }
-          const d = Math.sqrt(rx * rx + ry * ry);
-          if (d < 1 || d > range + b.radius) continue;
-          const dx = rx / d,
-            dy = ry / d;
-          let low = 0,
-            high = 0,
-            depth = 0;
-          for (let i = b.offset; i < b.offset + 12; i += 2) {
-            const px = points[i],
-              py = points[i + 1];
-            const along = px * dx + py * dy,
-              side = px * dy - py * dx;
-            depth = Math.max(depth, Math.abs(along));
-            const a = side / Math.max(1, d + along),
-              z = -side / Math.max(1, d - along);
-            low = Math.min(low, a, z);
-            high = Math.max(high, a, z);
-          }
-          if (!beam && d - depth < 1) continue;
-          const start = Math.max(2, d + depth * (beam ? (b.hull ? -0.36 : 0.12) : -0.3));
-          const end = !beam && height > b.height ? Math.min(range, (d * height) / (height - b.height)) : range;
-          if (end <= start) continue;
-          if (
-            write(
-              dx,
-              dy,
-              start,
-              end,
-              low,
-              high,
-              beam ? 0.058 + Math.min(0.12, 5 / start) : 0.12,
-              beam ? (b.hull ? 0.95 : 0.87) : 0.89,
-            ) === false
-          )
-            return;
+    const rows = bottom - top + 1, columns = right - left + 1;
+    // Near the horizon a projected radius can span more empty cells than
+    // there are blockers. In that case scan only occupied buckets.
+    if (!(rows * columns <= grid.size)) {
+      for (const bucket of grid.values()) if (visit(bucket) === false) return;
+    } else {
+      for (let row = 0; row < rows; row++) {
+        for (let col = 0; col < columns; col++) {
+          if (visit(grid.get((top + row) * ROW + left + col)) === false) return;
         }
       }
+    }
+
+    function visit(first) {
+      for (let b = first; b; b = b.next) {
+        if (b.id === ownerId) continue;
+        const rx = b.x - x,
+          ry = b.y - y;
+        if (beam) {
+          const ahead = rx * ux + ry * uy;
+          if (
+            (b.smoke ? ahead < -b.radius : ahead <= 0) ||
+            ahead > range + b.radius ||
+            Math.abs(rx * uy - ry * ux) > 10 + ahead * (spread + 0.12) + 1.15 * b.radius
+          )
+            continue;
+        }
+        const d = Math.sqrt(rx * rx + ry * ry);
+        if (!beam && d > range + b.radius) continue;
+        // A negative start distance identifies a projected smoke volume.
+        if (b.smoke) {
+          if (write(rx, ry, -b.rx, b.ry, 0, 0, 0, 0) === false) return false;
+          continue;
+        }
+        if (d < 1) continue;
+        if (b.body.receiver) receive?.(b);
+        const dx = rx / d,
+          dy = ry / d;
+        let low = 0,
+          high = 0,
+          depth = 0;
+        for (let i = b.offset; i < b.offset + 12; i += 2) {
+          const px = points[i],
+            py = points[i + 1];
+          const along = px * dx + py * dy,
+            side = px * dy - py * dx;
+          depth = Math.max(depth, Math.abs(along));
+          const a = side / Math.max(1, d + along),
+            z = -side / Math.max(1, d - along);
+          low = Math.min(low, a, z);
+          high = Math.max(high, a, z);
+        }
+        if (!beam && d - depth < 1) continue;
+        const start = Math.max(2, d + depth * (beam ? (b.hull ? -0.36 : 0.12) : -0.3));
+        // The beam ends at a plane perpendicular to its axis. Shadow depth
+        // is measured along the ray to the blocker.
+        let end = range;
+        if (beam) end /= dx * ux + dy * uy;
+        else if (height > b.height) end = Math.min(range, (d * height) / (height - b.height));
+        if (end <= start) continue;
+        if (
+          write(
+            dx,
+            dy,
+            start,
+            end,
+            low,
+            high,
+            beam ? 0.058 + Math.min(0.12, 5 / start) : 0.12,
+            beam ? (b.hull ? 0.95 : 0.87) : 0.89,
+            b.id,
+          ) === false
+        )
+          return false;
+      }
+    }
   };
 }

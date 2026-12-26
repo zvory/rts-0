@@ -8,7 +8,7 @@ import {DIRECTIONAL_INFANTRY_VISUAL_SCALE} from './rigs/infantry_visual_scale.js
 import {infantryShadowVolumes} from "./infantry_shadow_pose.js";
 import {vehicleShadowVolumes} from "./tank_shadow_pose.js";
 import { KIND } from "../protocol.js";
-import { directionalInfantryGroundOffset, infantrySpriteTuning } from '../config.js';
+import { directionalInfantryGroundOffset, infantrySpriteTuning, kriegsiaInfantryScale } from '../config.js';
 import { createWorkerSafeCanvas } from "./raster_primitives.js";
 import { projectedUnitShadowCandidate } from "./projected_unit_shadow_model_candidates.js";
 
@@ -369,8 +369,10 @@ export class UnifiedGpuShadowLayer {
         || infantryShadowVolumes(entity, viewport?.proneMachineGunnerIds?.has(entity.id))
         || proxyVolumesFor(entity, viewport);
       if (!volumes || entity?.visionOnly) continue;
-      if (!frameStripShadow && [KIND.BINOCULARS,KIND.RIFLEMAN,KIND.MACHINE_GUNNER,KIND.PANZERFAUST].includes(entity.kind)) {
-        const scale = DIRECTIONAL_INFANTRY_VISUAL_SCALE * infantrySpriteTuning(entity.kind, Number(entity.occupiedTrenchId) > 0).size;
+      const infantryScale = kriegsiaInfantryScale(entity.kind);
+      if (!frameStripShadow && infantryScale > 1) {
+        const scale = DIRECTIONAL_INFANTRY_VISUAL_SCALE * infantryScale
+          * infantrySpriteTuning(entity.kind, Number(entity.occupiedTrenchId) > 0).size;
         volumes = volumes.map(part => ({
           ...part,
           center: part.center.map(v => v * scale),

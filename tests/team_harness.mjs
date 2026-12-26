@@ -1,4 +1,4 @@
-import { decodeServerMessage, parseServerFrame } from "../client/src/protocol.js";
+import { SnapshotDelivery, decodeServerMessage, parseServerFrame } from "../client/src/protocol.js";
 
 export const URL = process.env.RTS_WS || "ws://127.0.0.1:8081/ws";
 
@@ -39,6 +39,7 @@ export function createAssertions({ verbose = !!process.env.RTS_VERBOSE } = {}) {
 export class Client {
   constructor(tag, { url = URL } = {}) {
     this.tag = tag;
+    this.delivery = new SnapshotDelivery();
     this.ws = new WebSocket(url);
     this.ws.binaryType = "arraybuffer";
     this.playerId = null;
@@ -50,7 +51,7 @@ export class Client {
     this.ws.onmessage = (event) => {
       const raw = parseServerFrame(event.data);
       if (raw.t === "snapshot") this.rawSnapshots.push(raw);
-      const msg = decodeServerMessage(raw);
+      const msg = decodeServerMessage(raw, this.delivery);
       this.msgs.push(msg);
       if (msg.t === "welcome") this.playerId = msg.playerId;
       if (msg.t === "snapshot") this.lastSnapshot = msg;

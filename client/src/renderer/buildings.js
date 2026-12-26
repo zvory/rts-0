@@ -24,7 +24,7 @@ import {
 import { isConstructionScaffold, isExtractorKind } from "./entity_state.js";
 import { renderPngUnitRig } from "./rigs/png_runtime.js";
 import { renderLiveUnitRig } from "./rigs/runtime.js";
-import { KIND, SETUP, STATE, isBuilding, isResource } from "../protocol.js";
+import { DEFAULT_FACTION_ID, KIND, SETUP, STATE, isBuilding, isResource } from "../protocol.js";
 import {
   DEPLOYED_WEAPON_ANIM_MS,
   SWEEP_EVICT_FRAMES,
@@ -70,7 +70,7 @@ export function isModeledProductionBuilding(kind) {
     || kind === KIND.STEELWORKS || kind === KIND.ENGINEERING_COMPLEX;
 }
 
-export function _drawBuilding(e, colorByOwner, state, resourceBounds) {
+export function _drawBuilding(e, colorByOwner, state, resourceBounds, { live = false } = {}) {
   if (e.kind === KIND.HEALING_SEAL) {
     const g = this._slot("buildingShadows", e.id);
     g.position.set(e.x, e.y);
@@ -106,7 +106,9 @@ export function _drawBuilding(e, colorByOwner, state, resourceBounds) {
     if (!cultivator && e.kind === KIND.RESOURCE_DEPOT && !underConstruction) {
       drawResourceDepotGrounding(this, e, bodyAlpha);
     }
-    this._kjExperiment.renderBuilding(this, e, this._tintFor(e.owner, colorByOwner), rendererVisualNow(this) / 1000);
+    const interiorLit = live && !!this._night && !underConstruction &&
+      (e.factionId ?? DEFAULT_FACTION_ID) === DEFAULT_FACTION_ID && !e.visionOnly && !e.dead && e.hp !== 0;
+    this._kjExperiment.renderBuilding(this, e, this._tintFor(e.owner, colorByOwner), rendererVisualNow(this) / 1000, interiorLit);
   } else if (e.kind === KIND.PUMP_JACK && this._resourceModels?.sheet) {
     this._resourceModels.extractor(this, e, this._tintFor(e.owner, colorByOwner), rendererVisualNow(this), underConstruction);
   } else if (e.kind === KIND.PUMP_JACK && !underConstruction && this._kjExperiment) {

@@ -955,6 +955,8 @@ fn open_analysis() -> AiMapAnalysis {
             elevation: vec![0; tiles],
             sun: None,
             night: false,
+            weather: Default::default(),
+            weather_cycle: None,
             moon_direction: rts_contract::default_moon_direction(),
             terrain: vec![terrain::GRASS; tiles],
             resources: Vec::new(),

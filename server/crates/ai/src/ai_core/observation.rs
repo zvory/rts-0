@@ -716,6 +716,8 @@ mod tests {
                 elevation: vec![0; 64 * 64],
                 sun: None,
                 night: false,
+                weather: Default::default(),
+                weather_cycle: None,
                 moon_direction: rts_contract::default_moon_direction(),
                 resources: Vec::new(),
                 doodads: Vec::new(),

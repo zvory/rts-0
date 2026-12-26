@@ -16,6 +16,7 @@ import { presentBattlefield } from "./map_tilt.js";
 import { destroyTeamPaintTextures } from "./rigs/team_paint.js";
 import { drawChargeStreaks } from "./charge_streaks.js";
 import { reconcileShorelineLayer } from "./shoreline.js";
+import { beginWeatherFrame } from "./weather_cycle.js";
 import { reconcileGrassLayer, updateTerrainMaterials } from "./grass.js";
 import { drawTankPointPreview } from "./tank_point_preview.js";
 import { ThrowSwordVisuals } from "./throw_sword_visuals.js";
@@ -34,7 +35,6 @@ import { gfxNoFill, gfxRect, gfxReset, gfxFill, gfxStroke } from "./native_graph
 //   → shot-reveal-shadows → shot-reveals → above-fog-hp-bars
 //   → feedback/miss-toasts → placement-ghost → drag-box
 //
-// Terrain is drawn once into a cached RenderTexture (it never changes mid-match).
 // Snapshot-backed ground decals and classic trenches stamp into persistent textures.
 // Each frame marks pooled graphics by entity ID, then hides unseen objects.
 //
@@ -433,6 +433,7 @@ export class Renderer {
     if (this._night) this._night.now = nowMs;
     updateTerrainMaterials(this, nowMs);
     this._sandLayer?.update(nowMs);
+    this._rain?.update(nowMs);
     const present = () => presentBattlefield(this);
     if (this._gpuShadowTimer) {
       this._gpuShadowTimer.measure("renderer.present.total", present);
@@ -627,7 +628,7 @@ export class Renderer {
     onGroundDecalsStaged = null,
   } = {}) {
     this._beginRenderFrame();
-    this._night?.beginFrame();
+    beginWeatherFrame(this, state.tick);
     reconcileGrassLayer(this, visualGrassTechnique);
     reconcileShorelineLayer(this, visualShorelineTechnique);
     this._profiler = profiler || null;
@@ -682,6 +683,7 @@ export class Renderer {
         now: this.visualNow(),
       }),
     );
+    if (this._rain) this._rain.cursor = feedbackView.weatherCursor;
     collectPintleShots(this._pintleShots ??= new Map(), feedbackView, this.visualNow());
     time("renderer.groundDecals", () => {
       let stagedGroundDecals = false;
@@ -762,7 +764,7 @@ export class Renderer {
           this._drawEntitySafely("resource", e, "resources", () => this._drawResource(e, fog, resourceBounds));
         } else if (isBuilding(e.kind)) {
           if (e.kind === KIND.OBSERVATION_POST) posts.push(e);
-          this._drawEntitySafely("building", e, "buildings", () => this._drawBuilding(e, colorByOwner, state, resourceBounds));
+          this._drawEntitySafely("building", e, "buildings", () => this._drawBuilding(e, colorByOwner, state, resourceBounds, { live: true }));
         }
       }
       for (const e of state.rememberedBuildings || []) {
@@ -839,7 +841,6 @@ export class Renderer {
         });
       }
     });
-    // Hide pooled objects whose id was not touched this frame.
     time("renderer.sweeps", () => {
       this._sweep();
       this._sweepSetupVisuals(liveIds);
@@ -847,7 +848,6 @@ export class Renderer {
       this._sweepFrameStripMotion(liveIds);
     });
 
-    time("renderer.directModels", () => this._directModels?.prepare());
     time("renderer.effectsOverlays", () => {
       this._recordRenderDiagnostic("renderer.graphics.clear.abilityObjects");
       gfxReset(this._abilityObjectGfx.clear());
@@ -857,6 +857,8 @@ export class Renderer {
       this._drawSafely("smokes", () => this._drawSmokes(feedbackView));
       this._smokeGfx.finish?.();
     });
+    if (this._night) this._drawSafely("nightPrepare", () => this._night.prepare());
+    time("renderer.directModels", () => this._directModels?.prepare());
     time("renderer.fogDraw", () => this._drawSafely("fog", () => this._drawFog(fog)));
     time("renderer.feedbackOverlays", () => {
       this._recordRenderDiagnostic("renderer.graphics.clear.groundFeedback");
@@ -902,7 +904,6 @@ export class Renderer {
       }));
     });
   }
-
   _beginRenderFrame() {
     resetUnitModels(this);
     // Capture readiness is a property of the current rendered frame. A texture can
@@ -911,7 +912,6 @@ export class Renderer {
     this._renderAttemptHadError = false;
     this._missingTextureEntityIds.clear();
   }
-
   _drawSafely(label, draw) {
     const safeLabel = this._profiler && diagnosticSegment(label);
     if (safeLabel) this._recordRenderDiagnostic(`renderer.redraw.attempt.${safeLabel}`);
@@ -1360,8 +1360,8 @@ export class Renderer {
     this._trenchDecals = null;
     this._visualSamples?.destroy();
     this._visualSamples = null;
-    this._night?.destroy();
-    this._night = null;
+    (this._cycleNight ?? this._night)?.destroy();
+    this._night = this._cycleNight = null;
     this._projectedUnitShadows?.destroy();
     this._projectedUnitShadows = null;
     this._gpuShadowTimer?.destroy?.();

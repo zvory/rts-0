@@ -58,6 +58,7 @@ export function _drawSelectedUnitRanges(state) {
   const g = this._groundFeedbackGfx;
   const tileSize = (this._map && this._map.tileSize) || 32;
 
+  const coverage = [];
   for (const e of rangeEntities) {
     if (!finiteNumber(e.x) || !finiteNumber(e.y)) continue;
     if ((!drawEveryVisibleRange && !feedbackOwner(state, e.owner)) || !isUnit(e.kind)) continue;
@@ -91,6 +92,8 @@ export function _drawSelectedUnitRanges(state) {
         UNIT_FIELD_OF_FIRE_LINE_ALPHA,
         profile.minRadius,
       );
+    } else if (drawAllRanges && !drawEveryVisibleRange && !profile.minRadius) {
+      coverage.push({ x: e.x, y: e.y, radius: profile.maxRadius, owner: e.owner });
     } else {
       dottedCircle(g, e.x, e.y, profile.maxRadius, UNIT_RANGE_DOT_SPACING_PX,
         UNIT_RANGE_COLOR, UNIT_RANGE_LINE_ALPHA);
@@ -99,6 +102,14 @@ export function _drawSelectedUnitRanges(state) {
           UNIT_RANGE_MIN_COLOR, UNIT_RANGE_MIN_LINE_ALPHA);
       }
     }
+  }
+  // Only ordinary selected weapon ranges share an outline. Keep minimum
+  // ranges, firing arcs and spectator overlays independently readable.
+  for (const circle of coverage) {
+    const neighbors = coverage.filter(other => other !== circle && other.owner === circle.owner &&
+      Math.hypot(other.x - circle.x, other.y - circle.y) < other.radius + circle.radius);
+    dottedCircle(g, circle.x, circle.y, circle.radius, UNIT_RANGE_DOT_SPACING_PX,
+      UNIT_RANGE_COLOR, UNIT_RANGE_LINE_ALPHA, neighbors);
   }
 }
 
@@ -411,7 +422,7 @@ function fieldOfFireProfile(kind, tileSize) {
   return null;
 }
 
-function dottedCircle(g, cx, cy, radius, dotSpacing, color, alpha) {
+function dottedCircle(g, cx, cy, radius, dotSpacing, color, alpha, neighbors = null) {
   if (!(radius > 0)) return;
   const circumference = Math.PI * 2 * radius;
   const count = Math.max(18, Math.ceil(circumference / Math.max(6, dotSpacing)));
@@ -419,6 +430,11 @@ function dottedCircle(g, cx, cy, radius, dotSpacing, color, alpha) {
   const paths = [];
   for (let i = 0; i < count; i += 1) {
     const a = (i / count) * Math.PI * 2;
+    if (neighbors?.length) {
+      const x = cx + Math.cos(a) * radius;
+      const y = cy + Math.sin(a) * radius;
+      if (neighbors.some(other => (x - other.x) ** 2 + (y - other.y) ** 2 < other.radius ** 2 - 0.01)) continue;
+    }
     const a0 = a - dotArc;
     const a1 = a + dotArc;
     paths.push([

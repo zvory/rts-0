@@ -22,6 +22,18 @@ export function createMapEditorSunSettings(session, viewport) {
     session.mutate("Changed map lighting", (draft) => { draft.night = mode.value === "Night"; });
   });
   section.appendChild(field("Lighting", mode));
+  const weather = document.createElement("select");
+  for (const name of ["Clear", "Rain", "Storm"]) {
+    const option = document.createElement("option");
+    option.value = name.toLowerCase();
+    option.textContent = name;
+    weather.appendChild(option);
+  }
+  weather.value = session.draft.weather ?? "clear";
+  weather.addEventListener("change", () => {
+    session.mutate("Changed map weather", (draft) => { draft.weather = weather.value; });
+  });
+  section.appendChild(field("Weather", weather));
   if (session.draft.night) {
     const direction = session.draft.moonDirection ?? DEFAULT_MOON_DIRECTION;
     section.append(

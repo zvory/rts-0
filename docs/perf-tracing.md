@@ -676,6 +676,14 @@ can see which fields triggered or argued against a diagnosis.
   send age, or latest-only snapshot slot replacement.
 - Client network/snapshot delivery pressure uses RTT, bad RTT samples, snapshot jitter, snapshot gaps,
   stale/duplicate/skipped snapshot counters, and burst counters.
+  In `client-net-rows.tsv`, locate a high `delivery_excess_max_ms` and read
+  `delivery_writer_gap_ms`, `delivery_arrival_gap_ms`, `delivery_tick`, `delivery_sequence`
+  and `delivery_bytes` on that same row. The writer samples before serializing and
+  the browser samples before parsing. A 33 ms writer gap and 250 ms arrival gap
+  imply 217 ms of extra delay across encoding, transport and browser scheduling.
+  Comparing independent column maxima would lose the pairing. Check `delivery_samples`
+  for coverage, `delivery_sequence_gaps` for discontinuities after coalescing, and
+  `trench_baseline_misses` for frames rejected pending a full terrain refresh.
 - Browser processing pressure uses payload size, packet-budget p95/rate, frame parse, compact decode,
   snapshot apply, prediction apply, frame work, 60 FPS budget misses, distinct renderer
   update/present timing, RAF dispatch, unattributed work, frame gaps, and FPS estimates.

@@ -1,6 +1,4 @@
-import fs from "node:fs";
-import os from "node:os";
-import path from "node:path";
+import { launchIsolatedChrome } from "../../../scripts/isolated-chrome.mjs";
 import puppeteer from "puppeteer-core";
 import { summarizeSnapshot, ownEntityByKind } from "../diffs.mjs";
 import { snapshotTimeoutMs } from "../snapshot_wait.mjs";
@@ -16,27 +14,25 @@ export class ClientLane {
     this.artifacts = artifacts;
     this.url = url;
     this.chrome = chrome;
-    this.browser = null;
+    this.chromeSession = null;
     this.page = null;
     this.rendererWarmupError = null;
-    this.profileDir = null;
     this.selection = [];
     this.issuedCommands = [];
     this.networkProfile = normalizeNetworkProfile(scenario.network);
   }
 
   async start() {
-    this.profileDir = fs.mkdtempSync(path.join(os.tmpdir(), "rts-tri-state-chrome-"));
-    this.browser = await puppeteer.launch({
+    this.chromeSession = await launchIsolatedChrome(puppeteer, {
       executablePath: this.chrome,
       headless: "new",
       // Browser process startup can be slow on shared CI runners; this is setup,
       // not a gameplay deadline or a retry of a failed scenario.
       timeout: 60000,
-      args: ["--no-sandbox", "--window-size=1280,800", `--user-data-dir=${this.profileDir}`],
+      args: ["--no-sandbox", "--window-size=1280,800"],
       defaultViewport: { width: 1280, height: 800 },
     });
-    this.page = await this.browser.newPage();
+    this.page = await this.chromeSession.browser.newPage();
     this.page.on("console", (message) => {
       if (message.type() === "error") {
         const text = message.text();
@@ -630,7 +626,7 @@ export class ClientLane {
   }
 
   async close() {
-    if (this.browser) await this.browser.close();
+    await this.chromeSession?.close();
   }
 }
 

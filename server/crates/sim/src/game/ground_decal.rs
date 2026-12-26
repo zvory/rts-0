@@ -139,38 +139,80 @@ impl GroundDecalStore {
         self.create(decal_class, kind, x, y, owner, facing, weapon_facing, None)
     }
 
-    pub(crate) fn create_mortar_impact(&mut self, map: &Map, x: f32, y: f32) -> Option<u32> {
-        let radius_tiles = config::MORTAR_OUTER_RADIUS_TILES;
-        if !blast_intersects_map(map, x, y, radius_tiles) {
-            return None;
-        }
-        self.create(
+    pub(crate) fn create_mortar_impact(
+        &mut self,
+        map: &Map,
+        shooter_owner: u32,
+        x: f32,
+        y: f32,
+    ) -> Option<u32> {
+        self.create_impact(
+            map,
+            shooter_owner,
+            (x, y),
             GroundDecalClass::MortarBlast,
             mortar_ground_decal_source_kind(),
-            x,
-            y,
-            0,
-            None,
-            None,
-            Some(radius_tiles),
+            config::MORTAR_OUTER_RADIUS_TILES,
         )
     }
 
-    pub(crate) fn create_artillery_impact(&mut self, map: &Map, x: f32, y: f32) -> Option<u32> {
-        let radius_tiles = config::ARTILLERY_OUTER_RADIUS_TILES;
+    pub(crate) fn create_artillery_impact(
+        &mut self,
+        map: &Map,
+        shooter_owner: u32,
+        x: f32,
+        y: f32,
+    ) -> Option<u32> {
+        self.create_impact(
+            map,
+            shooter_owner,
+            (x, y),
+            GroundDecalClass::ArtilleryBlast,
+            artillery_ground_decal_source_kind(),
+            config::ARTILLERY_OUTER_RADIUS_TILES,
+        )
+    }
+
+    fn create_impact(
+        &mut self,
+        map: &Map,
+        shooter_owner: u32,
+        (x, y): (f32, f32),
+        decal_class: GroundDecalClass,
+        source_kind: EntityKind,
+        radius_tiles: f32,
+    ) -> Option<u32> {
         if !blast_intersects_map(map, x, y, radius_tiles) {
             return None;
         }
-        self.create(
-            GroundDecalClass::ArtilleryBlast,
-            artillery_ground_decal_source_kind(),
+        // The shooter learns the impact immediately, but the mark itself stays anonymous.
+        let id = self.create(
+            decal_class,
+            source_kind,
             x,
             y,
             0,
             None,
             None,
             Some(radius_tiles),
-        )
+        )?;
+        if shooter_owner != 0 {
+            self.discover_for_player(shooter_owner, id);
+        }
+        Some(id)
+    }
+
+    fn discover_for_player(&mut self, player: u32, id: u32) -> Option<()> {
+        let revision = self.record_revision(GroundDecalRevisionEntry::Discovered {
+            player,
+            id,
+            tick: self.current_tick,
+        })?;
+        self.discovered_by_player
+            .entry(player)
+            .or_default()
+            .insert(id, revision);
+        Some(())
     }
 
     #[allow(clippy::too_many_arguments)]
@@ -228,17 +270,9 @@ impl GroundDecalStore {
             |id, _| self.spatial_index.visible(id, width, visible),
         );
         for id in newly_visible {
-            let Some(revision) = self.record_revision(GroundDecalRevisionEntry::Discovered {
-                player,
-                id,
-                tick: self.current_tick,
-            }) else {
+            if self.discover_for_player(player, id).is_none() {
                 return;
-            };
-            self.discovered_by_player
-                .entry(player)
-                .or_default()
-                .insert(id, revision);
+            }
         }
 
         let newly_visible_trails = self.tank_trails.newly_partially_visible(

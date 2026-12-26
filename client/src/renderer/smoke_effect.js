@@ -133,6 +133,7 @@ export function _drawSmokes(state) {
   for (const smoke of smokes) {
     if (!finiteNumber(smoke.x) || !finiteNumber(smoke.y)) continue;
     const r = Math.max(8, (smoke.radiusTiles || 0) * ts);
+    this._night?.smokes.push({ x: smoke.x, y: smoke.y, radius: r });
     const base = (smoke.id || 1) * 17.31;
     const phase = now + base * 83;
     if (projection) {

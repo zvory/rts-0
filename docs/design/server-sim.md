@@ -74,7 +74,7 @@ impl Game {
     /// Create a match for the given players (ids + colors + names already assigned by lobby).
     /// Loads the hardcoded handcrafted map and assigns ordered players to fixed authored start
     /// locations. A map owns flat `startLocations`, `baseSites`, movement- and sight-affecting
-    /// `elevation`, presentation-only `sun`, `night` and `moonDirection`, and static
+    /// `elevation`, presentation-only `sun`, `weather`, `night` and `moonDirection`, and static
     /// `doodads`. Start locations determine its
     /// capacity, while every base site receives its authored 0–36 Steel and 0–9 Oil patches.
     /// Maps with `teamGroup` constrain each team to its own authored group and reject rosters that do
@@ -385,7 +385,7 @@ architecture failures.
 | `firing_reveals` | `authoritative/serialized` | Serialize active firing-reveal sources with stable episode-start and expiry ticks. | Anti-Tank Gun and artillery/mortar reveal logic records temporary actionable sight. Repeated shots extend one continuous episode without changing its start; the next 15 Hz fog sample stamps active sources into viewer fog until a later sample observes expiry. |
 | `smokes` | `authoritative/serialized` | Serialize the full `SmokeCloudStore`, including next id, active clouds, pending clouds, locations, radii, spawn/due/expiry ticks. | Smoke blocks line of sight, combat projection, and the next authoritative fog sample; `tick_inner` retains active smoke and systems may resolve pending smoke. |
 | `trenches` | `authoritative/serialized` | Serialize the full `TrenchStore`, including deterministic trench ids, terrain positions, discovery/memory data, and any store allocator state. | Trenches are persistent neutral terrain outside `EntityStore`; entrenchment services create/discover/update them and snapshots project current plus remembered trench terrain. |
-| `ground_decals` | `authoritative/serialized` | Serialize compact typed append-only mark rows, checkpointed active tank trails, immutable finalized trail chunks, stable id allocators, the shared global revision and creation/discovery log, and per-player first-discovery revisions; rebuild tile coverage and per-player lists of undiscovered marks after restore. Hidden marks never become public based on age. Snapshot deltas walk the log backwards to the previous entitled revision and apply the revision cap before merging duplicate discoveries. Historical tank trails are explicitly approximate and capped at 4,096 finalized chunks so cosmetic evidence cannot grow server memory without bound. | Death and delayed mortar/artillery impacts create ordinary records. Visible tanks paint precise client-local tracks from fog-filtered entity snapshots. The server separately samples approximate historical poses at 4-world-pixel/8-bit-heading precision after material travel or rotation, finalizes spatially bounded chunks, and clients reconstruct their swept left/right tread footprint after refresh or later discovery. A trail becomes discoverable when current team fog first intersects a tile in its swept-footprint bounds. Historical tread geometry is an explicit best-effort-cosmetic exception to positional fog secrecy: disclosing that bounded immutable chunk may reveal nearby hidden tread geometry, but no live entity or command state, while client rendering clips permanent rasterization to individual currently visible map tiles. Snapshots carry only the current tick's bounded, fog-scoped revisions through the existing ground-decal delta; reliable requests repair older accepted player/observer ranges. |
+| `ground_decals` | `authoritative/serialized` | Serialize compact typed append-only mark rows, checkpointed active tank trails, immutable finalized trail chunks, stable id allocators, the shared global revision and creation/discovery log, and per-player first-discovery revisions; rebuild tile coverage and per-player lists of undiscovered marks after restore. Hidden marks never become public based on age. Snapshot deltas walk the log backwards to the previous entitled revision and apply the revision cap before merging duplicate discoveries. Historical tank trails are explicitly approximate and capped at 4,096 finalized chunks so cosmetic evidence cannot grow server memory without bound. | Death and delayed mortar, rocket, and artillery impacts create ordinary records. The firing player gets a discovery revision at impact, and the record remains anonymous. Visible tanks paint precise client-local tracks from fog-filtered entity snapshots. The server separately samples approximate historical poses at 4-world-pixel/8-bit-heading precision after material travel or rotation, finalizes spatially bounded chunks, and clients reconstruct their swept left/right tread footprint after refresh or later discovery. A trail becomes discoverable when current team fog first intersects a tile in its swept-footprint bounds. Historical tread geometry is an explicit best-effort-cosmetic exception to positional fog secrecy: disclosing that bounded immutable chunk may reveal nearby hidden tread geometry, but no live entity or command state, while client rendering clips permanent rasterization to individual currently visible map tiles. Snapshots carry only the current tick's bounded, fog-scoped revisions through the existing ground-decal delta; reliable requests repair older accepted player/observer ranges. |
 | `ability_runtime` | `authoritative/serialized` | Serialize active ability runtime state, object ids, world objects, projectiles, cooldown-linked runtime payloads, and expiry/return data. | `AbilityRuntime` owns deterministic active instances and non-entity world objects; systems and snapshots read it for Ekat return markers, line projectiles, anchors, and owner/enemy projection. |
 | `mortar_shells` | `authoritative/serialized` | Serialize all scheduled mortar impacts with owner, attacker, impact point, and impact tick. | `MortarShellStore::schedule` records delayed impacts; later ticks resolve area damage/events even if the firing mortar dies before impact. |
 | `artillery_shells` | `authoritative/serialized` | Serialize all scheduled artillery impacts with their owners, source data (including fixed launch coordinates used for shield crossing), impact points, and impact ticks. | The artillery store mirrors the delayed-shell contract used by the tick pipeline; dropping it would cancel future area damage and reveal/event output. |
@@ -564,7 +564,7 @@ Top-level shape:
     "createdBy": "server|replay|lab|debug",
     "serverBuildSha": "...",
     "simSchemaVersion": 9,
-    "rulesVersion": 1,
+    "rulesVersion": 2,
     "protocolVersion": 1,
     "requiredFeatures": [],
     "optionalFeatures": []
@@ -773,6 +773,12 @@ or unit kind, and incompatible RNG algorithm. Developer-only detail, including t
 id, dangling reference, field path, or invariant that failed, is logged or exposed only in debug
 tooling. The importer must validate all of this before constructing a live `Game`; partially
 constructed state is not allowed to escape.
+
+Rules version 2 enlarges Kriegsia infantry bodies. When restoring a rules version 1
+checkpoint, the loader retains legal positions and moves any affected infantry overlapping
+static terrain to the nearest legal landing within one tile. Relocated units discard their old
+path and trench occupation. If no landing exists within that bound, the loader rejects the
+checkpoint with a placement error.
 
 Compatibility policy is strict. Same-version readers may add optional compatibility
 metadata only when old readers can ignore it without changing authoritative state. Adding,
@@ -1665,7 +1671,7 @@ contract begins when a `SimCommand` reaches `services::commands`: the command se
 dedupes and caps unit-id lists, rejects over-budget human unit-list commands, builds issue-time
 facts for the referenced units/targets, and must produce unit-local actions that match the policy
 below. The budget scalars live in the sim-owned `command_budget` helper so parity checks can dump
-them without moving ownership into rules. Human command budget is supply-based: 25 base command
+them without moving ownership into rules. Human command budget is supply-based: 24 base command
 supply. Command Cars have zero command weight and add no capacity
 (`COMMAND_CAR_SUPPLY_CAP_BONUS = 0`); other units use mirrored supply as command weight.
 AI-owned players are exempt from this budget because live AI

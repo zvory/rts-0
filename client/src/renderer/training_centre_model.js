@@ -1,8 +1,10 @@
+import { createBuildingInterior } from "./building_interior.js";
 import { trainingPaint } from "./building_palettes.js";
 import { productionActive } from "./production_activity.js";
 import { fieldBuilding } from "./field_building.js";
 export function build(T, stage, surfaces) {
   const school = new T.Group();
+  const interior = stage ? null : createBuildingInterior(T, school);
   const { mats, mesh, box, rod, combine, rand, texture, finish } =
     fieldBuilding(T, school, trainingPaint.seed, surfaces);
   for (const args of trainingPaint.finishes) finish(...args);
@@ -83,6 +85,13 @@ export function build(T, stage, surfaces) {
     for (const z of [-3, -1, 1, 3]) {
       box(x + 0.15, 0.99, z, 0.052, 1.21, 1.21, "dark");
       box(x + 0.19, 1.15, z, 0.042, 0.85, 0.98, "glass");
+      if (interior) {
+        box(x + 0.211, 1.15, z, 0.014, 0.84, 0.97, interior.softGlass, interior.group);
+        if (x > 1) {
+          interior.fan(x + 0.211, 1.57, z, 0.97, 4.1, -z * 0.32, true).rotation.y = Math.PI / 2;
+          interior.spills.push([6.1, z, 3.1, 0.42]);
+        }
+      }
       box(x + 0.22, 1.15, z, 0.046, 0.88, 0.067, "dark");
       box(x + 0.22, 1.15, z, 0.046, 0.067, 1.09, "dark");
       box(x + 0.22, 0.69, z, 0.18, 0.085, 1.21, "trim");
@@ -141,12 +150,26 @@ export function build(T, stage, surfaces) {
   box(3.12, 2.1, 4.61, 4.68, 0.09, 0.56, "steel");
   box(3.12, 1.02, 4.6, 1.23, 1.72, 0.21, "dark");
   box(3.12, 0.14, 4.98, 1.44, 0.26, 0.5, "wall");
+  if (interior) {
+    // The open classroom exposes the floor between the desks.
+    const floorGlow = new T.MeshBasicMaterial({ color: 0xffad4d, transparent: true, opacity: 0.53, depthWrite: false });
+    mesh(new T.PlaneGeometry(3.93, 8.85), floorGlow, 3.12, 0.328, 0, interior.group).rotation.x = -Math.PI / 2;
+    for (const z of [-2.1, 1.9]) {
+      interior.pool(3.12, 0.33, z, 5.1, 6.5, 0.32);
+      interior.spills.push([3.12, z, 4.3, 0.52]);
+    }
+    for (const dx of [-0.24, 0.24])
+      box(3.12 + dx, 1.29, 4.71, 0.42, 0.72, 0.024, interior.warmGlass, interior.group);
+    interior.fan(3.12, 1.65, 4.71, 0.9, 4.4, 0, true);
+    interior.spills.push([3.12, 5.4, 3.3, 0.52]);
+  }
   if (!stage) combine(school);
   const assemble = stage?.(school, combine);
   school.scale.setScalar(6.18);
   return {
     root: school,
     assemble,
+    interior,
     update(time, color, entity) {
       mats.blue.color.setHex(color);
       // Counterweighted targets fold down and spring back one at a time.

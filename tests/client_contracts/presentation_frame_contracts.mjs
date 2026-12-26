@@ -53,7 +53,7 @@ const map = {
   terrain: new Uint8Array([0, 1, 2, 3]),
   elevation: new Uint8Array([0, 2, 4, 1]),
   sun: { azimuthDegrees: 315, elevationDegrees: 12, warmth: 75 },
-  night: true, moonDirection: 0,
+  night: true, moonDirection: 0, weather: "storm",
   resources: [{ id: 90, kind: "steel", x: 16, y: 16, remaining: 1200 }],
   concealmentTiles: [{ x: 1, y: 1 }, { x: 1, y: 1 }, { x: 3, y: 3 }],
 };
@@ -136,7 +136,9 @@ const feedback = {
     },
   ],
 };
+assert(assembler.staticMap.weather === "storm", "static map retains weather");
 const frame = assembler.assemble({
+  weatherCursor: { x: 17, y: 31 },
   map,
   frameContext: {
     version: 1,
@@ -265,6 +267,8 @@ assert(
   )),
   "always-show health-bar preference crosses the backend-neutral feedback boundary",
 );
+assert(frame.layers.tacticalFeedback.some(record => record.type === "feedbackContext"
+  && record.weatherCursor?.x === 17 && record.weatherCursor?.y === 31), "weather follows the local cursor");
 assert(frame.layers.screenOverlay[0]?.type === "marquee", "screen marquee crosses through the screen overlay layer");
 assert(frame.layers.fogGatedWorld[0].selected === true, "visual selected state is resolved before the backend boundary");
 assert(frame.layers.fogGatedWorld[0].relationship === "own", "viewer relationship is resolved before the backend boundary");

@@ -21,6 +21,8 @@ mod lab_scenario;
 mod messagepack_frame;
 mod observer_analysis;
 mod server_message;
+mod snapshot_delivery;
+pub use snapshot_delivery::SnapshotDelivery;
 /// Maximum retained game-chat rows in live and offline replay artifacts.
 pub const MAX_REPLAY_CHAT_ENTRIES: usize = 10_000;
 
@@ -605,10 +607,7 @@ pub fn encode_snapshot_frame_with_diagnostics(
             Ok((SnapshotFrame::Text(text), diagnostics))
         }
         SnapshotCodec::MessagePackCompact => {
-            let (bytes, diagnostics) =
-                compact_snapshot::serialize_messagepack_compact_snapshot_with_diagnostics(
-                    snapshot,
-                )?;
+            let (bytes, diagnostics) = compact_snapshot::encode_delivery(snapshot, None)?;
             Ok((SnapshotFrame::Binary(bytes), diagnostics))
         }
     }

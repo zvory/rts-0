@@ -184,6 +184,15 @@ in a match:
   rttMaxMs: u16,            // max round-trip sample in this report window
   badRttSamples: u32,       // samples at/above the client's latency warning threshold
   snapshotJitterMs: u16,    // current max receive jitter over the client's short jitter window
+  deliverySamples: u32,
+  deliveryExcessMaxMs: u32,
+  deliveryWriterGapMs: u32,
+  deliveryArrivalGapMs: u32,
+  deliveryTick: u32,
+  deliverySequence: u32,
+  deliveryBytes: u32,
+  deliverySequenceGaps: u32,
+  trenchBaselineMisses: u32,
   snapshotGapMaxMs: u16,    // largest observed interval between received snapshots
   jitterSamples: u32,       // jitter incidents in this report window
   snapshots: u32,           // snapshots received in this report window
@@ -620,6 +629,8 @@ Sent when a live match begins and when replay playback is rebuilt, including aft
     // Required for daytime relief. Optional on flat maps and at night. Azimuth is compass degrees in map space
     // (0=north/-Y, 90=east); elevation is degrees above the horizon; warmth is 0-100.
     sun?: { azimuthDegrees: u16, elevationDegrees: u8, warmth: u8 },
+    weather?: "clear" | "rain" | "storm", // defaults to clear
+    weatherCycle?: { daySeconds: u16, nightSeconds: u16, rainChancePercent: u8, rainSeed: u32 },
     night?: bool,         // defaults to false
     moonDirection?: u16,  // compass degrees from north, clockwise, 0–359, default 315
     // All neutral resource nodes (static, never move). Sent so the client can
@@ -833,10 +844,11 @@ expose all active player rows. Each row carries that owner's completed research 
 observer views do not depend on the single-recipient top-level `upgrades` field.
 
 Durable death, mortar-impact, and artillery-impact decals live in an authoritative append-only
-store with compact typed rows and a derived spatial discovery index. A mark becomes known to a
-player only when its point or blast footprint is physically visible in that player's current team
-fog; firing ownership and transient event delivery do not by themselves reveal an impact hidden
-in fog. `groundDecalRevision` is the latest discovery revision for the projected player union (or
+store with compact typed rows and a derived spatial discovery index. The firing player learns
+the anonymous crater immediately when their mortar shell, rocket, or artillery shell lands.
+Other players learn the mark when the point or blast footprint intersects their current team
+vision. Death marks always use physical discovery. Learning a crater leaves tile visibility and
+exploration as they were. `groundDecalRevision` is the latest discovery revision for the projected player union (or
 the global cursor for omniscient views). Ordinary snapshots also repeat a bounded
 `groundDecalDelta` covering every entitled row in `(afterRevision, groundDecalRevision]`, where the
 rolling cursor spans at most 64 global creation/discovery revisions. The server builds that tail
@@ -960,7 +972,7 @@ safe for the recipient or the recipient is an owner/spectator/full-world viewer.
 MessagePack compact binary snapshot frames are the live WebSocket snapshot path. Each binary frame
 starts with the ASCII magic `RTSM`, a one-byte snapshot codec version (`1`), then a MessagePack map
 containing the same compact snapshot object shape shown below. The active snapshot codec is
-`messagepack-compact`, codec version 1, compact snapshot version 81. Version 81 appends owner/allied
+`messagepack-compact`, codec version 1, compact snapshot version 82. Version 82 adds socket delivery timing and baseline-relative trench rows. Version 81 appends owner/allied
 slot 57 for the expanding binocular cone during setup. Version 80 remains decodable.
 The client also accepts compact
 snapshot versions 51 through 62: version 52 only appends a kind code, version 53 appends the
@@ -1000,7 +1012,7 @@ adds an explicit application compression envelope.
 ```
 {
   "t": "snapshot",
-  "v": 81,
+  "v": 82,
   "gr": groundDecalRevision, // omitted when zero
   "gd": [afterRevision, [    // omitted when this tick has no discovered/created revision
     [id, decalClass, sourceKindCode, x, y, owner, seed, facing, weaponFacing, radiusTiles]
@@ -1024,7 +1036,8 @@ adds an explicit application compression envelope.
   "r": [[id, remaining]],         // omitted when empty
   "sm": [[id, x, y, radiusTiles, expiresIn]], // omitted when empty
   "ao": [[id, owner, ability, kind, x, y, expiresIn?, sourceCasterId?, ownerState?, vector?, fieldSize?]], // abilityObjects; omitted when empty
-  "tr": [[id, x, y, radiusTiles]], // trenches; omitted when empty
+  "sd": [sequence, writerMs, baseSequence, prefix, suffix], // socket frames only
+  "tr": [[id, x, y, radiusTiles]], // complete rows or replacement middle, omitted when empty
   "fg": [firstValue, runLen, ...], // RLE visibleTiles; omitted when empty/no-fog
   "eg": [firstValue, runLen, ...], // RLE exploredTiles; omitted when empty/no-fog
   "wc": [1024, 2048],             // worldCombatPosition; omitted when inactive
@@ -1175,6 +1188,34 @@ optional compact slots for compatibility.
 Normal enemy snapshots receive only the public object fields needed to render a marker at a visible
 position.
 
+**Socket delivery and trench synchronization (v82).** The writer takes a complete recipient
+projection after latest-only coalescing. Each socket owns an independent `sd` sequence
+(u32 starting at 1, wrapping to 1) and monotonic milliseconds since writer startup
+(modulo 2^32, sampled before encoding). A zero base requires zero prefix and suffix and
+replaces the entire trench baseline with `tr` or an empty array. Otherwise reconstruct
+the current list from the named full baseline's first prefix rows, the replacement
+`tr` rows (possibly empty), then its last suffix rows. The retained ends cannot overlap.
+All counts are u32 and the result is bounded by the compact trench limit. The projection
+is ordered by id. Neither a delta nor subscriber-side filtering advances the baseline.
+Static recordings and standalone snapshots without `sd` retain complete rows.
+
+Start, reconnect, seek, perspective/resource generation reset, non-increasing ticks
+and sequence wrap force full rows. A full set is sent at least every 30 written
+snapshots. WebSocket delivers ordered messages or disconnects. A skipped queued tick
+never becomes a dependency. Missing an intermediate patch does not affect the next
+patch. A decoder missing a named baseline rejects the affected frame until the next
+full replacement. Never apply a patch to terrain from a different perspective.
+
+For adjacent writer sequences compare the interval between browser message callbacks
+(before parsing) with the interval between writer timestamps. Each report counts valid
+pairs in `deliverySamples` and keeps the largest positive difference (zero floor) in
+`deliveryExcessMaxMs` with that pair's writer and arrival gaps and the second frame's
+tick, sequence and application bytes. Report boundaries retain the previous sample.
+Sequence discontinuities and missing baselines count separately. This measures changes
+in delay including encoding, network buffering and browser scheduling. It does not
+measure one-way latency or prove packet loss. Simulation tick gaps alone can reflect
+coalescing or replay speed.
+
 `Trench`: `{ id, x, y, radiusTiles }`. Trenches are neutral persistent battlefield terrain, not
 buildable entities, and do not carry an owner field. The `id` is stable for the trench lifetime,
 `x`/`y` are the world-pixel center, and `radiusTiles` is the footprint/render radius used by later
@@ -1183,7 +1224,7 @@ that recipient's current living-team fog, plus trench terrain the recipient has 
 Spectator, replay, and lab selected-perspective snapshots use the selected real players' current
 fog and discovered terrain memory; full-world dev snapshots include every trench. Remembered
 trench terrain is terrain-only: it exposes no creator, owner, occupant, or current hidden unit
-state. Clients treat each snapshot's `trenches` field as the complete current trench-terrain set
+state. After transport decoding, clients treat each snapshot's `trenches` field as the complete current trench-terrain set
 for that recipient; a missing or empty field clears prior client trench terrain. Rendering uses the
 snapshot data below fog, so reconnects, replay seeks, and fog-memory refreshes restore trench ground
 from the server instead of from local visual history.
@@ -1669,6 +1710,8 @@ POST /api/map-handoffs
     terrain: u8[],
     elevation: u8[],
     sun?: { azimuthDegrees: u16, elevationDegrees: u8, warmth: u8 },
+    weather?: "clear" | "rain" | "storm", // defaults to clear
+    weatherCycle?: { daySeconds: u16, nightSeconds: u16, rainChancePercent: u8 },
     night?: bool,         // defaults to false
     moonDirection?: u16,  // compass degrees from north, clockwise, 0–359, default 315
     starts: LabMapTile[],
@@ -1695,6 +1738,17 @@ shape. Daytime maps with varying elevation require a `sun` record (`azimuthDegre
 `elevationDegrees` 1–89, `warmth` 0–100). Night maps can omit `sun` even with varying elevation. Flat maps may include `sun` to opt into authored
 atmosphere and directional unit shadows. The optional top-level fields `"night": true` and
 `"moonDirection": 90` select a night scene with the moon to the east. Night defaults to false.
+The optional authored `weather` uses the same values as the map draft and start payload.
+It is independent of night and affects presentation only. Omitted and explicit `clear`
+share the legacy materialized hash. Rain and storm are distinct checkpoint identities.
+
+Authored maps, Lab drafts and checkpoint map data may include `weatherCycle`. Both
+durations are whole seconds. A zero night duration skips night. The rain chance
+is an integer from 0 to 100 per ten-minute block. The three settings contribute
+to the materialized map hash when present. Start payloads add a stable
+match-derived `rainSeed` for presentation. The editor strips that seed on import.
+Fixed night, rain and storm presets take precedence over the entire schedule.
+See [Weather](client-rendering.md#weather) for timing.
 Moon direction must be an integer from 0 to 359 degrees clockwise from map north and defaults to
 315 (northwest). The editor can preserve a moon direction while a map is set to daytime. These
 fields round-trip through Lab drafts and checkpoints, participate in map identity, and must match

@@ -82,7 +82,7 @@ fn cone_geometry_has_expected_single_target_and_dense_coverage() {
     }
     let single_dps = single as f32 / 30000.0 * 5.0;
     let dense_dps = dense as f32 / 30000.0 * 5.0;
-    assert!((7.0..8.0).contains(&single_dps), "single DPS {single_dps}");
+    assert!((8.0..9.0).contains(&single_dps), "single DPS {single_dps}");
     assert!(dense_dps > 12.0, "dense DPS {dense_dps}");
 }
 

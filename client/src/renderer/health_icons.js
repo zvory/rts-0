@@ -68,7 +68,7 @@ export class HealthIcons {
       // The dark edge keeps the tinted silhouette readable against its own bar fill.
       ctx.strokeStyle = "black";
       // The diagonal sword needs a wider outline where it meets the bar.
-      ctx.lineWidth = kind === KIND.WARRIOR ? 4.5 : 2.2;
+      ctx.lineWidth = kind === KIND.WARRIOR ? 5.5 : 3.2;
       ctx.stroke(path);
       ctx.fillStyle = ctx.strokeStyle = "white";
       ctx.lineWidth = 1.2;

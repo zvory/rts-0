@@ -102,6 +102,7 @@ await import("./client_contracts/ground_decal_asset_contracts.mjs");
 await import("./client_contracts/ground_decal_stress_contracts.mjs");
 await import("./client_contracts/client_boundary_contracts.mjs");
 await import("./client_contracts/renderer_feedback_contracts.mjs");
+await import("./client_contracts/spectator_order_feedback_contracts.mjs");
 await import("./client_contracts/feedback_mesh.mjs");
 await import("./client_contracts/cannon_flare_contracts.mjs");
 await import("./client_contracts/at_cone_firing_reveal_contracts.mjs");
@@ -243,3 +244,4 @@ await import("./client_contracts/cliff_ground_contracts.mjs");
 await import("./client_contracts/cliff_rendering_contracts.mjs");
 
 await import('./client_contracts/building_soil_contracts.mjs');
+await import("./client_contracts/weather_contracts.mjs");

@@ -18,6 +18,14 @@ export const VEHICLE_HULLS = Object.freeze({
 // Approved readability enlargement; physical radii are mirrored separately in STATS.
 export const DIRECTIONAL_INFANTRY_SIZE_MULTIPLIER = 1.1;
 
+const KRIEGSIA_INFANTRY_KINDS = new Set([
+  KIND.BINOCULARS, KIND.RIFLEMAN, KIND.PANZERFAUST, KIND.MACHINE_GUNNER,
+]);
+
+export function kriegsiaInfantryScale(kind) {
+  return KRIEGSIA_INFANTRY_KINDS.has(kind) ? 1.2 : 1;
+}
+
 // Multipliers relative to the base infantry art. Extra sink is measured in
 // upright world pixels before the common occupied rig scale.
 const RIFLEMAN_SPRITE_TUNING = Object.freeze({ size: 1.15, sink: 7 });
@@ -75,8 +83,9 @@ export function infantryTrenchScaleRatio(kind, tuning) {
 }
 
 export function unitSelectionPadding(entity) {
-  return 6 * ([KIND.BINOCULARS, KIND.RIFLEMAN, KIND.PANZERFAUST, KIND.MACHINE_GUNNER].includes(entity?.kind)
-    ? DIRECTIONAL_INFANTRY_SIZE_MULTIPLIER : 1);
+  return KRIEGSIA_INFANTRY_KINDS.has(entity?.kind)
+    ? 6 * DIRECTIONAL_INFANTRY_SIZE_MULTIPLIER * kriegsiaInfantryScale(entity.kind)
+    : 6;
 }
 
 export const INFANTRY_SELECTION_OVAL_FLATTENING = 0.68;
@@ -193,7 +202,18 @@ export const DEFAULT_MAP_SUN = Object.freeze({
 // Compass degrees clockwise from map north. Keep in sync with rts_contract.
 export const DEFAULT_MOON_DIRECTION = 315;
 
-export function validateMapNight({ night, moonDirection }) {
+export function validateMapNight({ night, moonDirection, weather, weatherCycle }) {
+  if (weatherCycle !== undefined) {
+    const { daySeconds, nightSeconds, rainChancePercent, rainSeed = 0 } = weatherCycle ?? {};
+    const valid = (value, max) => Number.isInteger(value) && value >= 0 && value <= max;
+    if (!valid(daySeconds, 65535) || !valid(nightSeconds, 65535)
+        || !valid(rainChancePercent, 100) || !valid(rainSeed, 0xffffffff)) {
+      throw new RangeError("Invalid weatherCycle durations, rain chance or seed");
+    }
+  }
+  if (weather !== undefined && !["clear", "rain", "storm"].includes(weather)) {
+    throw new RangeError("weather must be clear, rain or storm");
+  }
   if (night !== undefined && typeof night !== "boolean") throw new TypeError("night must be boolean");
   if (moonDirection !== undefined &&
       (!Number.isInteger(moonDirection) || moonDirection < 0 || moonDirection > 359)) {

@@ -1,5 +1,15 @@
 import { projectRendererWorldPoint as project } from "./upright_unit_sprite.js";
 
+const tankHeadlight = { reach: 202, power: 0.79, spread: 0.32 };
+const carHeadlight = { reach: 340, power: 1.04, spread: 0.465 };
+const truckHeadlight = { reach: 325, power: 0.9, spread: 0.465 };
+
+function headlightProfile(kind) {
+  if (kind === "tank") return tankHeadlight;
+  if (kind === "scout_car" || kind === "command_car") return carHeadlight;
+  return truckHeadlight;
+}
+
 // Geometry uses the half-resolution light buffer, with the origin at the upper left.
 export function emitLights(r, scene, time, W, H, emit) {
   function spot(type, x, y, radius, power, aspect = 0.86) {
@@ -8,37 +18,13 @@ export function emitLights(r, scene, time, W, H, emit) {
     emit(type, x, y, radius, power, 0, 0, 0, aspect, -1, 9);
   }
 
-  for (const lamp of scene.lamps) {
-    const tank = lamp.kind === "tank",
-      scout = lamp.kind === "scout_car";
-    const dist = tank ? 202 : scout ? 340 : 325;
-    const from = project(r, lamp);
-    const to = project(r, {
-      x: lamp.x + Math.cos(lamp.facing) * dist,
-      y: lamp.y + Math.sin(lamp.facing) * dist + 9,
-    });
-    const x = from.x * 0.5,
-      y = from.y * 0.5,
-      dx = to.x * 0.5 - x,
-      dy = to.y * 0.5 - y;
-    const length = Math.sqrt(dx * dx + dy * dy);
-    const power = tank ? 0.79 : scout ? 1.04 : 0.9,
-      spread = tank ? 0.32 : 0.31;
-    // Use projected reach so both the cone and bulb shrink with the hull.
-    // The blocker search conservatively allows a 10px half-width at the source.
-    const width = Math.min(10, Math.max(1, length * 0.05));
-    const padding = length * spread + width;
-    if (
-      length > 0 &&
-      x + Math.max(0, dx) + padding >= 0 &&
-      x + Math.min(0, dx) - padding < W &&
-      y + Math.max(0, dy) + padding >= 0 &&
-      y + Math.min(0, dy) - padding < H
-    ) {
-      emit(0, x, y, length, power, dx / length, dy / length, spread, width, lamp.id, 9);
-    }
-    spot(1, x, y, width * 1.6, power * 0.16, 1);
-    spot(3, x, y, Math.max(1, width * 0.48), 1.6, 1);
+  emitHeadlights(r, scene, W, H, emit, spot);
+
+  for (const spill of scene.interiorSpills || []) {
+    const pos = project(r, spill);
+    if (!(pos.depth > 0)) continue;
+    const scale = (r.world?.scale?.x || 1) * 0.5 / pos.depth;
+    spot(1, pos.x * 0.5, pos.y * 0.5, spill.radius * scale, spill.power, 0.7);
   }
 
   for (const rocket of scene.rockets || []) {
@@ -82,6 +68,42 @@ export function emitLights(r, scene, time, W, H, emit) {
     spot(2, x, y, scale * 55, coal * 0.49);
     spot(3, x, y, scale * 48, shock * 1.8 + coal * 0.09);
     spot(3, x, y - 10, scale * 95, shock * 0.75, 0.15);
+  }
+}
+
+export function emitHeadlights(r, scene, W, H, emit, spot) {
+  for (const lamp of scene.lamps) {
+    const { reach, power, spread } = headlightProfile(lamp.kind);
+    const from = project(r, lamp);
+    if (!(from.depth > 0)) continue;
+    const to = project(r, {
+      x: lamp.x + Math.cos(lamp.facing) * reach,
+      y: lamp.y + Math.sin(lamp.facing) * reach + 9,
+    });
+    const x = from.x * 0.5,
+      y = from.y * 0.5,
+      dx = to.x * 0.5 - x,
+      dy = to.y * 0.5 - y;
+    const length = Math.sqrt(dx * dx + dy * dy);
+    // Project the reach so the beam width scales with the scene.
+    const width = Math.min(10, Math.max(1, length * 0.05));
+    const ux = dx / length, uy = dy / length;
+    const endWidth = width + length * spread;
+    const startX = width * Math.abs(uy), startY = width * Math.abs(ux);
+    const endX = endWidth * Math.abs(uy), endY = endWidth * Math.abs(ux);
+    // Bound the same trapezoid the shader draws, especially near the horizon.
+    if (
+      // An endpoint past the horizon projects back across the viewport.
+      to.depth > 0 && length > 0 &&
+      x + Math.max(startX, dx + endX) + 0.5 >= 0 &&
+      x + Math.min(-startX, dx - endX) + 0.5 < W &&
+      y + Math.max(startY, dy + endY) + 0.5 >= 0 &&
+      y + Math.min(-startY, dy - endY) + 0.5 < H
+    ) {
+      emit(0, x, y, length, power, ux, uy, spread, width, lamp.id, 9, lamp);
+    }
+    spot?.(1, x, y, width * 1.6, power * 0.16, 1);
+    spot?.(3, x, y, Math.max(1, width * 0.48), 1.6, 1);
   }
 }
 

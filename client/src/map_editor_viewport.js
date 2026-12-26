@@ -382,6 +382,7 @@ export class MapEditorViewport {
       elevation: materialized.elevation,
       sun: materialized.sun,
       ...(materialized.night && { night: true }),
+      ...(materialized.weather && { weather: materialized.weather }),
       ...(materialized.moonDirection !== undefined && { moonDirection: materialized.moonDirection }),
     };
     const worldWidth = materialized.width * TILE_SIZE;

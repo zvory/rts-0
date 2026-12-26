@@ -15,7 +15,7 @@ use super::{
     supported_map_version, validate_map_lighting, AuthoredMapData, BaseResourceCounts, Map,
     StartAssignmentPlayer, CURRENT_MAP_VERSION,
 };
-use crate::protocol::terrain;
+use crate::protocol::{terrain, MapTile as AuthoredLocation};
 use rts_protocol::{MapSun, MAX_OIL_PATCHES_PER_BASE, MAX_STEEL_PATCHES_PER_BASE};
 
 /// Bound authored locations before any game entities are allocated from them. The game currently
@@ -88,6 +88,8 @@ pub(super) fn load_for_players(
         elevation: materialized.elevation,
         sun: materialized.sun,
         night: materialized.night,
+        weather: materialized.weather,
+        weather_cycle: materialized.weather_cycle,
         moon_direction: materialized.moon_direction,
         starts,
         base_sites: materialized.base_sites,
@@ -226,6 +228,8 @@ pub(super) fn materialize(player_count: usize, json: &str) -> Result<AuthoredMap
         elevation,
         sun,
         night,
+        weather: authored.weather,
+        weather_cycle: authored.weather_cycle,
         moon_direction,
         starts: start_locations,
         start_team_groups,
@@ -261,6 +265,9 @@ struct AuthoredMap {
     sun: Option<MapSun>,
     #[serde(default)]
     night: bool,
+    #[serde(default)]
+    weather: rts_contract::MapWeather,
+    weather_cycle: Option<rts_contract::WeatherCycle>,
     #[serde(default = "rts_contract::default_moon_direction")]
     moon_direction: u16,
     start_locations: Vec<AuthoredStartLocation>,
@@ -280,13 +287,6 @@ struct AuthoredMap {
     slow_movement_tiles: Vec<AuthoredLocation>,
     #[serde(default)]
     unwalkable_tiles: Vec<AuthoredLocation>,
-}
-
-#[derive(Debug, Clone, Copy, Deserialize)]
-#[serde(deny_unknown_fields)]
-struct AuthoredLocation {
-    x: u32,
-    y: u32,
 }
 
 #[derive(Debug, Clone, Copy, Deserialize)]

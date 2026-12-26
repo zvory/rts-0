@@ -12,7 +12,8 @@ import { installFakePixi } from "./pixi_fakes.mjs";
 import {renderFrameStripUnit} from '../../client/src/renderer/rigs/frame_strip_runtime.js';
 import {STRIP as mortarPrototype} from '../../client/src/renderer/rigs/mortar_prototype_metadata.js';
 import {createInspectionPngPixiFactory,FakeContainer} from '../helpers/rig_inspection_pixi.mjs';
-import { uprightWorldPoint } from '../../client/src/renderer/upright_unit_sprite.js';
+import { projectRendererWorldPoint, uprightWorldPoint } from '../../client/src/renderer/upright_unit_sprite.js';
+import { infantryModelHelmetHeight } from "../../client/src/renderer/rigs/infantry_ground_alignment.js";
 import { _infantryFrameStrip } from '../../client/src/renderer/directional_strips.js';
 
 const restorePixi = installFakePixi();
@@ -58,7 +59,7 @@ try {
     const rows = batch.buffer.upload;
     assert(!first.renderable && batch.mesh.geometry.instanceCount === 130 * 9,
       "ordinary bars upload a background, a fill and all dividers, growing as needed");
-    assert(rows[8] === 120 - first.rtsHalfWidth && rows[10] === first.rtsHalfWidth && rows[12] === 255,
+    assert(rows[8] === Math.fround(120 - first.rtsHalfWidth) && rows[10] === Math.fround(first.rtsHalfWidth) && rows[12] === 255,
       "half health fills half the width with the owner tint");
     assert(rows[7] === 229.5 && rows[15] === 255 && rows[23] === 242.25,
       "alpha bytes retain fractional precision until the shader applies local tint");
@@ -67,7 +68,7 @@ try {
     draw(2, 90);
     draw(1, 170);
     batch.flush(pool, seen);
-    assert(batch.mesh.geometry.instanceCount === 18 && batch.buffer.upload[8] === 170 - first.rtsHalfWidth,
+    assert(batch.mesh.geometry.instanceCount === 18 && batch.buffer.upload[8] === Math.fround(170 - first.rtsHalfWidth),
       "only visible bars upload, retaining pool order across moves");
     const normalScale = healthBarWorldScale(1);
     assert(normalScale === 1.25, "health bars are 25% larger at standard zoom");
@@ -115,6 +116,41 @@ try {
   const uprightTop = uprightWorldPoint(tiltedRenderer, tower, { x: tower.x, y: flatTop });
   assert(towerBar.y === uprightTop.y && towerBar.y !== flatTop,
     "the renderer prewarps the tower bar with its upright sprite");
+  const rifleman = { id: 42, kind: KIND.RIFLEMAN, x: 85, y: 120, hp: 20, maxHp: 40 };
+  const groundAnchor = { x: rifleman.x, y: rifleman.y + 10 };
+  const helmet = { x: groundAnchor.x, y: groundAnchor.y - infantryModelHelmetHeight(false, false, 0, 0) };
+  const soldier = { rawRifleman3d: true, modelSize: 80, visualTopY: helmet.y, groundAnchor };
+  const infantryBar = makeBar();
+  for (const zoom of [0.4, 1, 2, 8]) {
+    for (const tilt of [0, 35]) {
+      const renderer = {
+        ...tiltedRenderer, _mapTiltDegrees: tilt,
+        _liveRigPools: { liveUnitRigs: new Map([[rifleman.id, soldier]]) },
+        _infantryFrameStrip,
+        _healthBarScale: healthBarWorldScale(zoom),
+        world: { ...tiltedRenderer.world, scale: { x: zoom } },
+      };
+      _hpBar.call(renderer, infantryBar, rifleman);
+      const uprightHelmet = uprightWorldPoint(renderer, groundAnchor, helmet);
+      const head = projectRendererWorldPoint(renderer, uprightHelmet);
+      const bottom = projectRendererWorldPoint(renderer, {
+        x: infantryBar.x, y: infantryBar.y + 5 * infantryBar.scaleY,
+      });
+      assert(Math.abs(bottom.x - head.x) < 1e-8 && Math.abs(head.y - bottom.y - 3) < 1e-8,
+        "the infantry bar's lower edge stays three screen pixels above the model helmet");
+      const idleY = infantryBar.y;
+      _hpBar.call(renderer, infantryBar, { ...rifleman, state: "move", facing: 2 });
+      assert(infantryBar.y === idleY, "the 3D rifleman bar ignores sprite-frame selection");
+    }
+  }
+  const packedHeight = infantryModelHelmetHeight(true, false, 0, Math.PI);
+  const setupHeight = infantryModelHelmetHeight(true, false, 0.5, Math.PI);
+  const deployedHeight = infantryModelHelmetHeight(true, false, 1, Math.PI);
+  assert(packedHeight > setupHeight && setupHeight > deployedHeight,
+    "the machine gunner's helmet anchor lowers through deployment");
+  assert(infantryModelHelmetHeight(true, true, 0, 0) === infantryModelHelmetHeight(true, true, 1, Math.PI),
+    "the trench anchor stays steady through deployment and turning");
+
   // A static Lab override has no infantry/setup animation flags, but its bar
   // must still clear the authored tube rather than use the legacy body radius.
   const mortar={id:77,kind:KIND.MORTAR_TEAM,x:100,y:120,hp:75,maxHp:75,facing:Math.PI/2,weaponFacing:Math.PI/3};
@@ -220,9 +256,10 @@ try {
     highHpDividers.length === 16 && majorDividers.length === 2,
     "250 HP health bar thickens two existing dividers without adding marks",
   );
+  const halfWidth = -highHpBar.rtsFill.position.x;
   assert(
-    Math.abs((majorDividers[0][1] + majorDividers[0][3] / 2) - (-10 + 20 * 7 / 17)) < 0.001
-      && Math.abs((majorDividers[1][1] + majorDividers[1][3] / 2) - (-10 + 20 * 14 / 17)) < 0.001,
+    Math.abs((majorDividers[0][1] + majorDividers[0][3] / 2) - (-halfWidth + 2 * halfWidth * 7 / 17)) < 0.001
+      && Math.abs((majorDividers[1][1] + majorDividers[1][3] / 2) - (-halfWidth + 2 * halfWidth * 14 / 17)) < 0.001,
     "every seventh health-cell divider is heavier",
   );
 

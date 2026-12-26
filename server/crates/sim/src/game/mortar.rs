@@ -212,7 +212,7 @@ impl MortarShellStore {
         events: &mut HashMap<u32, Vec<Event>>,
         firing_reveals: &mut Vec<FiringRevealSource>,
         tick: u32,
-        mut on_impact: impl FnMut(f32, f32),
+        mut on_impact: impl FnMut(u32, f32, f32),
     ) {
         let mut pending = Vec::new();
         let due = std::mem::take(&mut self.shells);
@@ -276,7 +276,7 @@ impl MortarShellStore {
                 shell.launched = true;
             }
             if shell.launched && shell.impact_tick <= tick {
-                on_impact(shell.x.to_world(), shell.y.to_world());
+                on_impact(shell.owner, shell.x.to_world(), shell.y.to_world());
                 resolve(
                     MortarResolutionContext {
                         entities,

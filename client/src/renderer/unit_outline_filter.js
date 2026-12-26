@@ -123,6 +123,8 @@ function createHoverFilter() {
     }),
     padding: 3,
     resolution: "inherit",
+    // The tilted battlefield can show unit pixels outside the flat viewport.
+    clipToViewport: false,
   });
 }
 

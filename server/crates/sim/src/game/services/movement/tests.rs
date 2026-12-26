@@ -3175,7 +3175,7 @@ fn steering_candidate_rejected_when_body_would_clip_building() {
     let radius_scale = config::unit_stats(EntityKind::Rifleman).unwrap().radius / 9.0;
     let start = (
         rect.min_x - 5.5 * radius_scale,
-        rect.min_y - 8.5 * radius_scale,
+        rect.min_y - 8.5 * radius_scale + 0.25,
     );
     let mover = entities
         .spawn_unit(1, EntityKind::Rifleman, start.0, start.1)
@@ -4744,10 +4744,10 @@ fn unit_pressed_against_building_wall_reaches_goal() {
         .spawn_building(1, EntityKind::Depot, 352.0, 288.0, true)
         .expect("building spawn");
 
-    // Unit pressed against the building's west wall at body clearance: the rifleman radius
-    // is 9 px, so x=310.5 leaves a narrow legal gap before the west wall at x=320.
+    // Start a half pixel clear of the building's west wall so the body can slide north.
+    let radius = config::unit_stats(EntityKind::Rifleman).unwrap().radius;
     let unit = entities
-        .spawn_unit(1, EntityKind::Rifleman, 310.5, 272.0)
+        .spawn_unit(1, EntityKind::Rifleman, 320.0 - radius - 0.5, 272.0)
         .expect("unit spawn");
 
     // Path along the building's north side to a goal well past it.  The arrival-radius

@@ -848,6 +848,12 @@ fn artillery_target_is_owner_only_and_enemy_events_require_current_vision() {
         "enemy with current target-point vision should receive sanitized incoming audio timing"
     );
     assert!(enemy_saw_artillery_reveal);
+    let (_, decals, _) = game.ground_decals_for_player(1, 0);
+    let crater = decals
+        .iter()
+        .find(|decal| decal.decal_class == "artilleryBlast")
+        .expect("the firing player remembers the crater");
+    assert!(!game.state.fog.is_visible_world(1, crater.x, crater.y));
     assert!(owner_saw_impact, "owner should see delayed impact");
     assert!(
         enemy_saw_impact,
@@ -1249,7 +1255,7 @@ fn resolve_test_artillery_shell(game: &mut Game, x: f32, y: f32) {
         &game.state.fog,
         &mut events,
         game.state.tick + config::ARTILLERY_SHELL_DELAY_TICKS,
-        |_, _| {},
+        |_, _, _| {},
     );
 }
 

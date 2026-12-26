@@ -33,7 +33,7 @@ inside a trench. Use the standard infantry death treatment. No weapon effects or
 | Property | Rule |
 | --- | --- |
 | Availability | Lab spawning and stored setups. |
-| Body | Rifleman selection and render dimensions, 9.9 px collision radius, 45 HP, Small armor class, unarmored infantry. Same terrain, damage and status rules. |
+| Body | Rifleman selection and render dimensions, 11.88 px collision radius, 45 HP, Small armor class, unarmored infantry. Same terrain, damage and status rules. |
 | Movement | Normal ground pathing and collisions at 1.6 px/tick, 2.0 with Methamphetamines for existing and future units. |
 | Combat | No weapon, damage, attack range, windup, cooldown, target lock, pursuit, retaliation or projectile. Ignore direct attack orders. No work, repair or harvesting actions. |
 | Entrenchment | Use Rifleman eligibility, 90 stationary ticks to dig after research, normal vacant trench occupation, protections and exit rules. Scanning and focusing in place preserve digging and occupation. No sight bonus. |

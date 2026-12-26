@@ -9,6 +9,7 @@ use crate::lobby::{
 };
 use crate::protocol::ClientNetReport;
 
+mod delivery;
 mod performance_summary;
 mod render_worker;
 
@@ -140,6 +141,7 @@ pub fn log_client_net_report(
     field!("rtt_max_ms", report.rtt_max_ms);
     field!("bad_rtt_samples", report.bad_rtt_samples);
     field!("snapshot_jitter_ms", report.snapshot_jitter_ms);
+    delivery::append(&mut line, &report);
     field!("snapshot_gap_max_ms", report.snapshot_gap_max_ms);
     field!("jitter_samples", report.jitter_samples);
     field!("snapshots", report.snapshots);
@@ -711,6 +713,9 @@ pub fn is_notable_net_report(report: &ClientNetReport, outbound: &ConnectionRepo
         || report.bad_rtt_samples > 0
         || report.snapshot_jitter_ms >= NET_REPORT_JITTER_ISSUE_MS
         || report.jitter_samples > 0
+        || report.delivery_excess_max_ms >= u32::from(NET_REPORT_SNAPSHOT_GAP_ISSUE_MS)
+        || report.delivery_sequence_gaps > 0
+        || report.trench_baseline_misses > 0
         || report.snapshot_gap_max_ms >= NET_REPORT_SNAPSHOT_GAP_ISSUE_MS
         || report.snapshot_late_frame_count > 0
         || has_packet_budget_pressure(report)
@@ -1072,12 +1077,7 @@ mod tests {
             bad_rtt_samples: 0,
             snapshot_jitter_ms: 3,
             snapshot_gap_max_ms: 45,
-            jitter_samples: 0,
             snapshots: 300,
-            snapshot_late_frame_count: 0,
-            predicted_snapshot_late_frame_count: 0,
-            predicted_snapshot_late_frame_pct_x100: 0,
-            prediction_active_late_frame_count: 0,
             snapshot_bytes_total: 1_200_000,
             snapshot_bytes_max: 5_000,
             snapshot_bytes_avg: 4_000,

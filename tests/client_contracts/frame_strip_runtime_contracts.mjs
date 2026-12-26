@@ -474,6 +474,38 @@ assert(
   "renderer does not resurrect stale movement after the unit returns to move state",
 );
 
+for (const workState of [STATE.BUILD, STATE.GATHER]) {
+  const engineer = { id: 21, kind: KIND.WORKER, state: workState, x: 40, y: 50 };
+  const approach = { ...engineer, x: 36 };
+  const motion = new Map();
+
+  assert(
+    !frameStripMovementFor(engineer, undefined, undefined).moving,
+    "a work order alone does not start the Engineer's run pose",
+  );
+  assert(
+    frameStripMovementFor(approach, approach, engineer, motion, 1, 0).moving,
+    "an Engineer with a work order runs as soon as its snapshot moves",
+  );
+  assert(
+    frameStripMovementFor({ ...engineer, x: 38 }, engineer, engineer, motion, 2, 100).moving,
+    "an Engineer keeps running while its displayed position catches up to the work site",
+  );
+  assert(
+    frameStripMovementFor(engineer, engineer, engineer, motion, 3, 117).moving,
+    "the final rendered step still uses the run pose",
+  );
+  assert(
+    !frameStripMovementFor(engineer, engineer, engineer, motion, 7, 250).moving,
+    "a settled Engineer is free to shovel while the same work order is active",
+  );
+  const repositioned = { ...engineer, x: 41 };
+  assert(
+    frameStripMovementFor(repositioned, engineer, repositioned, motion, 8, 283).moving,
+    "an Engineer stops shoveling if it moves again on the same order",
+  );
+}
+
 function frameStripMovementFor(entity, previous, current, motion = new Map(), tick = null, now = 0) {
   return _frameStripMovementVisual.call(
     { _frameStripMotion: motion, visualNow: () => now },

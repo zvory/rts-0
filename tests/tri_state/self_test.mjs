@@ -3,6 +3,8 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import assert from "node:assert/strict";
+import { EventEmitter } from "node:events";
+import { launchIsolatedChrome } from "../../scripts/isolated-chrome.mjs";
 import { ArtifactWriter } from "./artifacts.mjs";
 import { forceFailure, scenario, selectOwn } from "./dsl.mjs";
 import { executeStep } from "./run.mjs";
@@ -12,6 +14,47 @@ import { snapshotTimeoutMs } from "./snapshot_wait.mjs";
 import { WasmLocalLane } from "./lanes/local_lane.mjs";
 
 const root = fs.mkdtempSync(path.join(os.tmpdir(), "rts-tri-state-test-"));
+
+// Launch rejection has no browser handle. A failed close may still have a live
+// process. In both cases cleanup must be local to the individual profile.
+{
+  let profile;
+  const child = Object.assign(new EventEmitter(), { exitCode: null, signalCode: null });
+  const session = await launchIsolatedChrome({
+    async launch({ userDataDir }) {
+      profile = userDataDir;
+      return {
+        process: () => child,
+        async close() { throw new Error("close failed"); },
+      };
+    },
+  }, {});
+  let completedProfile;
+  const completed = await launchIsolatedChrome({
+    async launch({ userDataDir }) {
+      completedProfile = userDataDir;
+      return {
+        process: () => ({ exitCode: 0 }),
+        async close() { assert.ok(fs.existsSync(userDataDir)); },
+      };
+    },
+  }, {});
+  await completed.close();
+  assert.ok(!fs.existsSync(completedProfile));
+  let rejectedProfile;
+  await assert.rejects(launchIsolatedChrome({
+    async launch({ userDataDir }) {
+      rejectedProfile = userDataDir;
+      fs.writeFileSync(path.join(userDataDir, "Preferences"), "{}");
+      throw new Error("launch failed");
+    },
+  }, {}), /launch failed/);
+  assert.ok(rejectedProfile && !fs.existsSync(rejectedProfile));
+  await assert.rejects(session.close(), /close failed/);
+  assert.ok(fs.existsSync(profile));
+  child.emit("exit");
+  assert.ok(!fs.existsSync(profile));
+}
 
 // Check the actual deadlines each lane forwards without sleeping or opening a browser.
 // Long waits must cover normal 30 Hz simulation time; explicit deadlines stay exact.

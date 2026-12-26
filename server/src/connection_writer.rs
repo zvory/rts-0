@@ -7,7 +7,7 @@ use tokio::task::JoinHandle;
 
 use rts_server::lobby::{self, ConnectionWriter};
 use rts_server::protocol::{
-    default_snapshot_codec, encode_snapshot_frame_with_diagnostics, ServerMessage, SnapshotFrame,
+    default_snapshot_codec, ServerMessage, SnapshotDelivery, SnapshotFrame,
     SNAPSHOT_FRAME_KIND_TEXT,
 };
 use rts_sim::perf;
@@ -31,6 +31,8 @@ async fn run(
     let (mut reliable_rx, room_time_state, snapshots, observer_analysis, mut writer_stats) =
         writer_rx.into_parts();
     let mut reliable_closed = false;
+    let mut delivery = SnapshotDelivery::default();
+    let origin = Instant::now();
 
     'write_loop: loop {
         let snapshot_waiting = snapshots.has_pending();
@@ -46,7 +48,8 @@ async fn run(
                         writer_stats.reset_resource_baseline();
                     }
                     let command_receipt = matches!(msg, ServerMessage::CommandReceipt { .. });
-                    let (keep_writing, _) = send_server_message(player_id, sink, msg).await;
+                    let (keep_writing, _) =
+                        send_server_message(player_id, sink, &mut delivery, origin, msg).await;
                     if !keep_writing {
                         break 'write_loop;
                     }
@@ -69,8 +72,14 @@ async fn run(
         // re-check the FIFO because that send may have landed after `reliable_batch_len` was read.
         if let Some(state) = room_time_state.take() {
             if reliable_rx.is_empty() {
-                let (keep_writing, _) =
-                    send_server_message(player_id, sink, ServerMessage::RoomTimeState(state)).await;
+                let (keep_writing, _) = send_server_message(
+                    player_id,
+                    sink,
+                    &mut delivery,
+                    origin,
+                    ServerMessage::RoomTimeState(state),
+                )
+                .await;
                 if !keep_writing {
                     break 'write_loop;
                 }
@@ -81,8 +90,14 @@ async fn run(
 
         if let Some(snapshot_send) = snapshots.take_for_send(&mut writer_stats) {
             let (snapshot, snapshot_stats) = snapshot_send.into_parts();
-            let (keep_writing, writer_send_stats) =
-                send_server_message(player_id, sink, ServerMessage::Snapshot(snapshot)).await;
+            let (keep_writing, writer_send_stats) = send_server_message(
+                player_id,
+                sink,
+                &mut delivery,
+                origin,
+                ServerMessage::Snapshot(snapshot),
+            )
+            .await;
             if !keep_writing {
                 break 'write_loop;
             }
@@ -93,9 +108,14 @@ async fn run(
         }
 
         if let Some(payload) = observer_analysis.take() {
-            let (keep_writing, _) =
-                send_server_message(player_id, sink, ServerMessage::ObserverAnalysis(payload))
-                    .await;
+            let (keep_writing, _) = send_server_message(
+                player_id,
+                sink,
+                &mut delivery,
+                origin,
+                ServerMessage::ObserverAnalysis(payload),
+            )
+            .await;
             if !keep_writing {
                 break 'write_loop;
             }
@@ -112,8 +132,8 @@ async fn run(
                     Some(msg) => {
                         writer_stats.note_reliable_message(snapshots.has_pending());
                         if matches!(msg, ServerMessage::Start(_)) { writer_stats.reset_resource_baseline(); }
-                    let command_receipt = matches!(msg, ServerMessage::CommandReceipt { .. });
-                        let (keep_writing, _) = send_server_message(player_id, sink, msg).await;
+                        let command_receipt = matches!(msg, ServerMessage::CommandReceipt { .. });
+                        let (keep_writing, _) = send_server_message(player_id, sink, &mut delivery, origin, msg).await;
                         if !keep_writing {
                             break 'write_loop;
                         }
@@ -132,8 +152,16 @@ async fn run(
 async fn send_server_message(
     player_id: u32,
     sink: &mut SplitSink<WebSocket, Message>,
+    delivery: &mut SnapshotDelivery,
+    origin: Instant,
     msg: ServerMessage,
 ) -> (bool, Option<lobby::SnapshotWriterSendStats>) {
+    if matches!(
+        msg,
+        ServerMessage::Start(_) | ServerMessage::RoomTimeSeekStarted { .. }
+    ) {
+        delivery.reset();
+    }
     let message_kind = match &msg {
         ServerMessage::Snapshot(_) => "snapshot",
         ServerMessage::Lobby { .. } => "lobby",
@@ -162,7 +190,7 @@ async fn send_server_message(
             let codec = default_snapshot_codec();
             snapshot_codec = codec.name();
             snapshot_codec_version = codec.version();
-            match encode_snapshot_frame_with_diagnostics(&snapshot, codec) {
+            match delivery.encode(snapshot, origin.elapsed().as_millis() as u32) {
                 Ok((frame, payload)) => {
                     (Ok(ServerFrame::from_snapshot_frame(frame)), Some(payload))
                 }

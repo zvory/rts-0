@@ -19,12 +19,13 @@ fn friendly_push_chain_stops_at_enemy_tank() {
         let mut friends = Vec::new();
         // The tank's broadphase hull boundary gives the infantry a legal starting gap.
         let hull = unit_body_with_facing(EntityKind::Tank, 600.0, 600.0, 0.0).unwrap();
+        let radius = config::unit_stats(EntityKind::Rifleman).unwrap().radius;
         for i in 0..5 {
             let id = entities
                 .spawn_unit(
                     1,
                     EntityKind::Rifleman,
-                    hull.aabb().min_x - 10.0 - i as f32 * 12.0,
+                    hull.aabb().min_x - radius - 0.1 - i as f32 * 12.0,
                     600.0,
                 )
                 .unwrap();

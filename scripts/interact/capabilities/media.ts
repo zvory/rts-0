@@ -69,7 +69,7 @@ export async function presentRecordingResult(
   artifactPreview: InteractTailnetPreview | null,
 ) {
   if (!artifactPreview) return result;
-  const artifact = new MediaStore().register(result.videoPath, result.manifestPath);
+  const artifact = await new MediaStore().register(result.videoPath, result.manifestPath);
   const { videoPath, framePaths, contactSheetPath, manifestPath: _manifestPath, ...visible } = result;
   const [preview, poster] = await Promise.all([
     publishPreview(artifactPreview, videoPath, "video/mp4"),
@@ -89,7 +89,7 @@ export async function presentFixedCaptureResult(
   artifactPreview: InteractTailnetPreview | null,
 ) {
   if (!artifactPreview) return result;
-  const artifact = new MediaStore().register(result.videoPath, result.manifestPath, result.losslessPath);
+  const artifact = await new MediaStore().register(result.videoPath, result.manifestPath, result.losslessPath);
   const { videoPath, losslessPath: _losslessPath, contactSheetPath, manifestPath: _manifestPath, frameSummary, ...visible } = result;
   const [preview, poster] = await Promise.all([
     publishPreview(artifactPreview, videoPath, "video/mp4"),

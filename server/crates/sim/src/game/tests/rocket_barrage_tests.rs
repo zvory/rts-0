@@ -627,6 +627,11 @@ fn one_manual_barrage_stops_after_eighteen_rockets_and_leaves_mortar_decals() {
     assert!(decals
         .iter()
         .all(|decal| decal.decal_class == "mortarBlast"));
+    assert!(decals
+        .iter()
+        .any(|decal| !game.state.fog.is_visible_world(1, decal.x, decal.y)));
+    assert_eq!(game.ground_decals_for_player(1, 0).1, decals);
+    assert_eq!(game.ground_decals_for_player(2, 0).0, 0);
     assert!(trails.is_empty());
 }
 

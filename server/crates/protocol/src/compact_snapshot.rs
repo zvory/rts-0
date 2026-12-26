@@ -41,10 +41,14 @@ pub(crate) fn serialize_messagepack_compact_snapshot(
     messagepack_frame::serialize_compact_snapshot_value(&compact)
 }
 
-pub(crate) fn serialize_messagepack_compact_snapshot_with_diagnostics(
+pub(crate) fn encode_delivery(
     snapshot: &Snapshot,
+    delivery: Option<[u32; 5]>,
 ) -> Result<(Vec<u8>, SnapshotPayloadDiagnostics), SnapshotEncodeError> {
-    let compact = compact_snapshot_value(snapshot)?;
+    let mut compact = compact_snapshot_value(snapshot)?;
+    if let (Some(fields), Some(map)) = (delivery, compact.as_object_mut()) {
+        map.insert("sd".into(), serde_json::to_value(fields)?);
+    }
     let encoded = messagepack_frame::serialize_compact_snapshot_value_with_entry_bytes(&compact)?;
     let diagnostics =
         payload_diagnostics_from_entry_bytes(snapshot, encoded.bytes.len(), encoded.entry_bytes);

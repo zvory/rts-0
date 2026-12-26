@@ -225,6 +225,24 @@ pub struct ClientNetReport {
     pub rtt_max_ms: u16,
     pub bad_rtt_samples: u32,
     pub snapshot_jitter_ms: u16,
+    #[serde(default)]
+    pub delivery_samples: u32,
+    #[serde(default)]
+    pub delivery_excess_max_ms: u32,
+    #[serde(default)]
+    pub delivery_writer_gap_ms: u32,
+    #[serde(default)]
+    pub delivery_arrival_gap_ms: u32,
+    #[serde(default)]
+    pub delivery_tick: u32,
+    #[serde(default)]
+    pub delivery_sequence: u32,
+    #[serde(default)]
+    pub delivery_bytes: u32,
+    #[serde(default)]
+    pub delivery_sequence_gaps: u32,
+    #[serde(default)]
+    pub trench_baseline_misses: u32,
     pub snapshot_gap_max_ms: u16,
     pub jitter_samples: u32,
     pub snapshots: u32,

@@ -76,6 +76,8 @@ fn map_editor_handoff_materializes_before_the_first_lab_start_payload() {
         elevation: Vec::new(),
         sun: None,
         night: false,
+        weather: Default::default(),
+        weather_cycle: None,
         moon_direction: rts_contract::default_moon_direction(),
         starts: vec![
             crate::protocol::LabMapTile { x: 8, y: 8 },

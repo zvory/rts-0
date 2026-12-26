@@ -30,6 +30,7 @@ export function parseClientRenderParityArgs(argv) {
     visualTimeMs: DEFAULT_VISUAL_TIME_MS,
     chrome: process.env.CHROME || "",
     outputRoot: DEFAULT_OUTPUT_ROOT,
+    keepAllFrames: false,
     help: false,
   };
   for (let index = 0; index < argv.length; index += 1) {
@@ -61,6 +62,7 @@ export function parseClientRenderParityArgs(argv) {
     else if (arg.startsWith("--visual-time-ms=")) options.visualTimeMs = nonnegativeNumber(arg.slice(17), "--visual-time-ms");
     else if (arg === "--chrome") options.chrome = value();
     else if (arg.startsWith("--chrome=")) options.chrome = arg.slice(9);
+    else if (arg === "--keep-all-frames") options.keepAllFrames = true;
     else if (arg === "--output-root") options.outputRoot = path.resolve(value());
     else if (arg.startsWith("--output-root=")) options.outputRoot = path.resolve(arg.slice(14));
     else if (arg === "--help" || arg === "-h") options.help = true;
@@ -302,9 +304,25 @@ export async function runClientRenderParity(options, dependencies = {}) {
         };
       },
     );
+  if (!options.keepAllFrames && !dependencies.captureRevision) retainParitySamples(outputRoot, result);
   const summaryPath = path.join(outputRoot, "summary.json");
   fs.writeFileSync(summaryPath, `${JSON.stringify(result, null, 2)}\n`);
   return { ...result, summaryPath };
+}
+
+// Only discard this run's redundant intermediate PNGs after all checks succeed.
+// Never walk the output directory or use paths from an existing summary.
+export function retainParitySamples(root, result) {
+  if (result.status !== "passed") return;
+  for (const comparison of result.comparisons.slice(1, -1)) {
+    for (const side of ["baseline", "candidate", "diff"]) {
+      const key = `${side}Png`;
+      const expected = `${side}/${tickFileName(comparison.frameIndex)}`;
+      if (comparison[key] !== expected || !Number.isSafeInteger(comparison.frameIndex)) continue;
+      fs.unlinkSync(path.join(root, expected));
+      comparison[key] = null;
+    }
+  }
 }
 
 async function captureWorktree({ browser, server, side, ticks, workload, options, stream }) {
@@ -748,6 +766,7 @@ Options:
   --visual-time-ms <n>         Fixed visual timestamp (default ${DEFAULT_VISUAL_TIME_MS}).
   --chrome <path>              Chrome/Chromium executable.
   --output-root <path>         Baseline/candidate/diff PNGs and summary.json.
+  --keep-all-frames            Keep all PNGs on success (default first and last).
 
 PNG files are read back in the render task, rejected when visually empty, decoded with pngjs, and
 compared byte-for-byte. Baseline and candidate each run in a fresh browser process.

@@ -1,6 +1,6 @@
 import { MORTAR_VISUAL_SCALE } from "../mortar_geometry.js";
 import { unitRecoilProgress } from "./unit_animation_timing.js";
-import { VEHICLE_HULLS, HARVEST_TICKS, STATS, TICK_HZ, INFANTRY_TRENCH } from "../../config.js";
+import { VEHICLE_HULLS, HARVEST_TICKS, STATS, TICK_HZ, INFANTRY_TRENCH, kriegsiaInfantryScale } from "../../config.js";
 import { ABILITY, KIND, SETUP, STATE, WEAPON_KIND } from "../../protocol.js";
 import { weaponRecoilDurationMs } from "../../weapon_recoil_cycle.js";
 import { angleLerp, clamp01, hexToInt, polar, recoilVector, smoothstep01, tankBodyVisual, weaponRecoilOffset } from "../shared.js";
@@ -115,7 +115,7 @@ export function createRigRenderContext(entity, {
     occupiedTrench: Boolean(occupiedTrench),
     visualScale: entity.kind === KIND.ARTILLERY
       ? ARTILLERY_VISUAL_SCALE
-      : entity.kind === KIND.MORTAR_TEAM ? MORTAR_VISUAL_SCALE : 1,
+      : entity.kind === KIND.MORTAR_TEAM ? MORTAR_VISUAL_SCALE : kriegsiaInfantryScale(entity.kind),
     mapTileSize: finite(map?.tileSize, 32),
     facing,
     commanderFacing,

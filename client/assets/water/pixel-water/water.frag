@@ -40,6 +40,7 @@ const float FoamQuantizeAmount = 3.5;
 
 
 
+// RAIN_FUNCTIONS
 void main() {
   vec2 pixelWorld = floor(vWorld / 2.0) * 2.0;
   float shore = texture(uShore, pixelWorld / uMapSize).r * 128.0;
@@ -463,6 +464,7 @@ void main() {
 
 // Output:0
 	finalColor.rgb = vec3(n_out136p0.xyz) * uTint;
+	// RAIN_LIGHT
 	finalColor.a = 1.0;
 
 

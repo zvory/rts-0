@@ -27,7 +27,7 @@ import { decodeCompactEvent } from "./protocol_snapshot_events.js";
 import { decodeCompactTrenches } from "./protocol_snapshot_trenches.js";
 
 const snapshotVersions = new Set([
-  COMPACT_SNAPSHOT_VERSION, 80, 79, 75, 72, 65, 64, 63, 62, 61, 60, 59, 58, 57, 56, 55, 54, 53, 52, 51,
+  COMPACT_SNAPSHOT_VERSION, 81, 80, 79, 75, 72, 65, 64, 63, 62, 61, 60, 59, 58, 57, 56, 55, 54, 53, 52, 51,
 ]);
 
 export function decodeCompactSnapshot(raw) {
