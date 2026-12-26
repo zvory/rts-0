@@ -199,9 +199,6 @@ where
     )
 }
 
-/// `recallwarn`: how far past a building enemy Tanks bring the push home.
-const RECALL_WARN_TILES: f32 = 26.0;
-
 fn decide_profile_inner<F>(
     observation: &AiObservation,
     profile: &'static AiProfile,
@@ -698,38 +695,16 @@ where
                 map_analysis,
             )
         });
-    if profile
+    // Jeff's AI V1.1's home AT gun battery (`atbat`) puts up its Steelworks on a Steel float.
+    if (profile
         .home_anti_tank
         .is_some_and(|policy| policy.target_guns > 0)
         && home_defensive_tank_ready
+        || jeff_v1_1::at_guns::wants_works(profile.id, observation, &facts, memory))
         && facts.building_count(EntityKind::Steelworks)
             + planned_in_intents(&intents, EntityKind::Steelworks)
             == 0
         && !save_for_unplanned_expansion
-        && try_build_production(
-            observation,
-            &facts,
-            &mut actions,
-            &production_builders,
-            profile,
-            EntityKind::Steelworks,
-            build_search,
-            (map_analysis, &memory.tank_micro),
-            &mut placeable,
-        )
-        .is_some()
-    {
-        intents.push(AiIntent::Build {
-            kind: EntityKind::Steelworks,
-        });
-    }
-
-    // Jeff's AI V1.1's home AT gun battery (`atbat`) puts up its Steelworks on a Steel float.
-    if facts.building_count(EntityKind::Steelworks)
-        + planned_in_intents(&intents, EntityKind::Steelworks)
-        == 0
-        && !save_for_unplanned_expansion
-        && jeff_v1_1::at_guns::wants_works(profile.id, observation, &facts, memory)
         && try_build_production(
             observation,
             &facts,
@@ -921,16 +896,8 @@ where
         &mut effective_unit_priorities,
         &production_max_counts,
     );
-    // The Rifleman opening's Barracks always train Riflemen, the Steel allowing (`riflenat`), from
-    // the Training Centre's placing (`opening4` keeps them back until then).
-    let rifle_opening = jeff_v1_1::rifle_opening(profile.id);
-    if rifle_opening
-        && facts.building_count(EntityKind::TrainingCentre) > 0
-        && (facts.building_count(EntityKind::Barracks) >= 2 || !jeff_v1_1::off("tcrifles"))
-        && !effective_unit_priorities.contains(&EntityKind::Rifleman)
-    {
-        effective_unit_priorities.push(EntityKind::Rifleman);
-    }
+    let rifle_opening =
+        jeff_v1_1::opening_riflemen(profile.id, &facts, &mut effective_unit_priorities);
     let production_unit_counts =
         unit_counts_for_priorities(observation, &facts, profile, &effective_unit_priorities);
     let emergency_rifle_target = emergency_rifle_target.and_then(|_| {
@@ -996,24 +963,10 @@ where
     frontal_exclusions.extend(expansion_footprint_blockers.iter().copied());
     // New-base guards stay out of the push until the base is covered.
     frontal_exclusions.extend(memory.later_bases.guards.iter().copied());
-    frontal_exclusions.extend(memory.jeff_v1_1.natural.support.keys().copied());
-    frontal_exclusions.extend(memory.jeff_v1_1.natclear.units());
-    frontal_exclusions.extend(memory.jeff_v1_1.breakout.units());
-    frontal_exclusions.extend(memory.jeff_v1_1.counter.units());
-    frontal_exclusions.extend(memory.jeff_v1_1.nest_crush.units());
-    frontal_exclusions.extend(memory.jeff_v1_1.front_line.units());
-    frontal_exclusions.extend(memory.jeff_v1_1.home_guard.units());
-    frontal_exclusions.extend(memory.jeff_v1_1.rovers.units());
+    frontal_exclusions.extend(jeff_v1_1::recall::frontal_held(profile.id, memory));
     frontal_exclusions.extend(route_line_reserved.iter().copied());
     // Raid responders, sentries and units stepping out of reach are home defense's.
     frontal_exclusions.extend(memory.raid_defense.reserved());
-    // Jeff's AI V1.1 (`scoutmeet`): its scout's Scout Car scouts while the push waits.
-    if is_jeff_v1_1(profile.id)
-        && jeff_v1_1::scout::meet_on()
-        && !jeff_v1_1::scout::meet_only()
-    {
-        frontal_exclusions.extend(memory.jeff_v1_1.scout.unit);
-    }
     // Jeff's AI V1.1 (`tankgroup`) sends its spare Tanks to the launched push together.
     let keep_home = frontal::push_keep_home(observation, memory);
     actions.mark("production");
@@ -1072,8 +1025,7 @@ where
     {
         let mut handled_local_defense = false;
         let mut local_defense_assigned = BTreeSet::new();
-        // Jeff's AI V1.1's battery (`atbat`) places its own guns: the shared line re-issues setup
-        // every decision, which tears a deployed gun down again.
+        // Jeff's AI V1.1's battery (`atbat`) places its own guns: the shared line tears them down.
         if profile.home_anti_tank.is_some() && !jeff_v1_1::at_guns::active(profile.id) {
             if let Some(enemy_base) = facts.nearest_public_enemy_base {
                 if let Some(units) = stage_home_anti_tank_line(
@@ -1141,13 +1093,7 @@ where
         local_defenders.retain(|id| !memory.stays_out_of_home_defense(*id));
         let natural_guards = jeff_v1_1::natural_guards_kept(profile.id, observation, memory);
         local_defenders.retain(|id| !natural_guards.contains(id));
-        // `routeown` (testing, off): Jeff's AI V1.1's home defense leaves the route line's, the trap
-        // breach's and the third-base party's units to them. It took route-line sealers that the
-        // route line ordered back every decision (10 traced games, 2026-12-05: 20 commands a
-        // minute between the two after 7:00, 80-97% replaced within 3 s).
-        if is_jeff_v1_1(profile.id) && !jeff_v1_1::off("routeown") {
-            local_defenders.retain(|id| !route_line_reserved.contains(id));
-        }
+        jeff_v1_1::recall::route_units_out(profile.id, &route_line_reserved, &mut local_defenders);
         local_defenders.sort_unstable();
         local_defenders.dedup();
         jeff_v1_1::keep_guns_on_posts(profile.id, observation, &mut local_defenders);
@@ -1172,46 +1118,14 @@ where
             if uses_current_jeffs_ai_policy(profile.id) {
                 memory.home_outgunned = defense::tank_siege(observation, &local_defenders)
                     .is_some_and(|siege| !siege.matched());
-                // `recallwarn` (Jeff's AI V1.1, testing): the push comes home once enemy Tanks that
-                // outnumber the home Tanks are within `rwreach` tiles of a building, before they
-                // can shell it. On Classic against Pressure AI (s80 p2) five Tanks walked past the
-                // push to the natural; it was recalled once they shelled it, 30 s before it fell. A
-                // Depot fell with a push out in 26 of 49 games not won and 28 of 671 won.
-                let warned = is_jeff_v1_1(profile.id)
-                    && !memory.home_outgunned
-                    && !jeff_v1_1::off("recallwarn")
-                    && defense::tank_siege_warning(
-                        observation,
-                        &local_defenders,
-                        jeff_v1_1::param("rwreach", RECALL_WARN_TILES),
-                    )
-                    .is_some_and(|siege| {
-                        // `rwfar` (default 0): only a push at least this many tiles from the
-                        // Tanks comes home; nearer, it can take them on where it is. On The River
-                        // against Pressure AI (s80 p1) a push 25 tiles out was called back from
-                        // three parked Tanks and the game it had won was lost.
-                        let far = jeff_v1_1::param("rwfar", 0.0);
-                        !siege.matched()
-                            && (far <= 0.0
-                                || frontal::push_center(observation, memory).is_none_or(|at| {
-                                    let ts = observation.map.tile_size as f32;
-                                    geometry::dist2(
-                                        at.0,
-                                        at.1,
-                                        siege.contact.centroid.0,
-                                        siege.contact.centroid.1,
-                                    ) >= (far * ts) * (far * ts)
-                                }))
-                    });
-                if memory.home_outgunned || warned {
-                    let big = is_jeff_v1_1(profile.id)
-                        && !jeff_v1_1::off("bigrecall")
-                        && jeff_v1_1::push::big_recall_due(
-                            observation,
-                            memory,
-                            facts.nearest_public_enemy_base.map(|base| (base.x, base.y)),
-                        );
-                    let max_tanks = if big { usize::MAX } else { frontal::SMALL_PUSH_TANKS };
+                let enemy_base = facts.nearest_public_enemy_base.map(|base| (base.x, base.y));
+                if let Some(max_tanks) = jeff_v1_1::recall::push_recall(
+                    profile.id,
+                    observation,
+                    memory,
+                    &local_defenders,
+                    enemy_base,
+                ) {
                     if let Some(units) =
                         frontal::recall_push_home(&mut actions, observation, memory, max_tanks)
                     {

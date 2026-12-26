@@ -1019,8 +1019,7 @@ pub(in crate::ai_core::decision) fn place_riflemen(
     } else {
         MAIN_MIN_RIFLES
     };
-    let main_need =
-        main_min.max((THREAT_SHARE * main_threat as f32 / rifle_value).ceil() as usize);
+    let main_need = main_min.max((THREAT_SHARE * main_threat as f32 / rifle_value).ceil() as usize);
     let n = pool.len();
     let natural_quota = super::natural::support_wanted(memory, profile_id).min(n);
     let main_floor = main_need.min(n - natural_quota);

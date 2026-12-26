@@ -9,6 +9,7 @@ pub(super) mod at_guns;
 pub(super) mod base_line;
 pub(super) mod breakout;
 pub(super) mod charge;
+pub(super) mod counter;
 pub(super) mod deny;
 pub(super) mod faust_pack;
 pub(super) mod fb_face;
@@ -18,23 +19,23 @@ pub(super) mod home_duel;
 pub(super) mod home_guard;
 pub(super) mod hunt;
 pub(super) mod later_intel;
-pub(crate) mod matchup;
 pub(super) mod mass_push;
+pub(crate) mod matchup;
 pub(super) mod meth_strike;
 pub(super) mod nat_guns;
 pub(super) mod natclear;
-pub(super) mod nest_crush;
 pub(super) mod natsiege;
 pub(super) mod natural;
+pub(super) mod nest_crush;
 pub(super) mod order_keep;
 pub(super) mod paid_pump;
 pub(super) mod pf_hold;
-pub(super) mod counter;
 pub(super) mod push;
+pub(super) mod recall;
 pub(super) mod resume;
-pub(super) mod roll;
 pub(super) mod reveal;
 pub(super) mod rifle_raid;
+pub(super) mod roll;
 pub(super) mod rovers;
 pub(super) mod scout;
 pub(super) mod screen;
@@ -44,10 +45,10 @@ pub(super) mod spotters;
 pub(super) mod squad;
 pub(super) mod squad_keep;
 pub(super) mod stations;
-pub(super) mod sweep;
 pub(super) mod strike;
-pub(super) mod tank_pause;
+pub(super) mod sweep;
 pub(super) mod tank_exit;
+pub(super) mod tank_pause;
 pub(super) mod tank_raid;
 pub(super) mod third_base;
 pub(super) mod tree_fire;
@@ -780,6 +781,25 @@ pub(super) fn factory_alongside_natural(profile_id: &str, facts: &AiFacts) -> bo
         && !off("factoryfirst")
         && !rifle_opening(profile_id)
         && facts.building_count(EntityKind::ResourceDepot) < 2
+}
+
+/// Whether the Rifleman opening runs (`rifle_opening`); its Barracks then always train Riflemen,
+/// the Steel allowing (`riflenat`), from the Training Centre's placing (`opening4` keeps them
+/// back until then).
+pub(super) fn opening_riflemen(
+    profile_id: &str,
+    facts: &AiFacts,
+    priorities: &mut Vec<EntityKind>,
+) -> bool {
+    let rifle_opening = rifle_opening(profile_id);
+    if rifle_opening
+        && facts.building_count(EntityKind::TrainingCentre) > 0
+        && (facts.building_count(EntityKind::Barracks) >= 2 || !off("tcrifles"))
+        && !priorities.contains(&EntityKind::Rifleman)
+    {
+        priorities.push(EntityKind::Rifleman);
+    }
+    rifle_opening
 }
 
 /// `riflenat`, the user's Rifleman opening (2026-11-03): Barracks, Training Centre, a second

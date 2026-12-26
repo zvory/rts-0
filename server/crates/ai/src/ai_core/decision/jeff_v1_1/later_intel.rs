@@ -193,7 +193,12 @@ fn count_dark(
     enemy_fields(observation, analysis, enemy_main)
         .into_iter()
         .map(|(_, at)| at)
-        .filter(|at| !view.depots.iter().any(|depot| near(*depot, *at, DEPOT_TILES, ts)))
+        .filter(|at| {
+            !view
+                .depots
+                .iter()
+                .any(|depot| near(*depot, *at, DEPOT_TILES, ts))
+        })
         .filter(|at| {
             !observation
                 .owned

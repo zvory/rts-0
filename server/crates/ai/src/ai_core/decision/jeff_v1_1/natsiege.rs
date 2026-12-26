@@ -51,7 +51,9 @@ fn natfirst_on(memory: &AiDecisionMemory) -> bool {
 /// `natfirst`: the most Tanks sent to clear the natural, or `None` for the usual count.
 pub(in crate::ai_core::decision) fn first_clear_tanks(memory: &AiDecisionMemory) -> Option<usize> {
     natfirst_on(memory).then(|| {
-        crate::ai_core::profiles::jeff_v1_1_param("nfn").unwrap_or(4.0).max(1.0) as usize
+        crate::ai_core::profiles::jeff_v1_1_param("nfn")
+            .unwrap_or(4.0)
+            .max(1.0) as usize
     })
 }
 

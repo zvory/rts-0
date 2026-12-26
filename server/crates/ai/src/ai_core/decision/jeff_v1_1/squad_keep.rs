@@ -136,8 +136,11 @@ pub(in crate::ai_core::decision) fn filter(
     let params = params();
     let ts = observation.map.tile_size.max(1) as f32;
     let tick = observation.tick;
-    let units: BTreeMap<u32, &AiEntitySummary> =
-        observation.owned.iter().map(|unit| (unit.id, unit)).collect();
+    let units: BTreeMap<u32, &AiEntitySummary> = observation
+        .owned
+        .iter()
+        .map(|unit| (unit.id, unit))
+        .collect();
     // Units with a queued order this decision keep their whole chain.
     let chained: BTreeSet<u32> = decision
         .commands
@@ -305,7 +308,9 @@ pub(in crate::ai_core::decision) fn note(
                 units,
                 queued: false,
                 ..
-            } => units.iter().for_each(|id| put(*id, 2, (0.0, 0.0), (0.0, 0.0))),
+            } => units
+                .iter()
+                .for_each(|id| put(*id, 2, (0.0, 0.0), (0.0, 0.0))),
             _ => {}
         }
     }

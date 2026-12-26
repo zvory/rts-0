@@ -277,7 +277,11 @@ pub(in crate::ai_core::decision) fn wants_works(
 /// 5-8 came 25-50 s later and the main fell at 8:46 instead of 12:03 (The River).
 fn float_covers(observation: &AiObservation, steel: u32, oil: u32) -> bool {
     let (tank_steel, tank_oil) = rts_rules::economy::cost(EntityKind::Tank);
-    let (tank_steel, tank_oil) = if float_only() { (tank_steel, tank_oil) } else { (0, 0) };
+    let (tank_steel, tank_oil) = if float_only() {
+        (tank_steel, tank_oil)
+    } else {
+        (0, 0)
+    };
     observation.economy.steel >= steel + tank_steel && observation.economy.oil >= oil + tank_oil
 }
 
@@ -319,7 +323,10 @@ pub(in crate::ai_core::decision) fn train(
         .filter(|u| u.kind == EntityKind::AntiTankGun && u.is_complete && u.hp > 0)
         .map(|u| u.id)
         .collect();
-    let unlisted = alive.iter().filter(|id| !state.guns.contains_key(id)).count() as u32;
+    let unlisted = alive
+        .iter()
+        .filter(|id| !state.guns.contains_key(id))
+        .count() as u32;
     let have = alive.len() + queued;
     let target = guns().min(own_tanks(observation));
     let (gun_steel, gun_oil) = rts_rules::economy::cost(EntityKind::AntiTankGun);
@@ -477,9 +484,7 @@ pub(in crate::ai_core::decision) fn finish(
         let at = (depot.x, depot.y);
         let tile = ((at.0 / ts) as u32, (at.1 / ts) as u32);
         let walk = descend(&state.field, width, height, tile, WALK_STEPS, 0)
-            .map(|t| {
-                crate::ai_core::decision::geometry::tile_center(t, observation.map.tile_size)
-            })
+            .map(|t| crate::ai_core::decision::geometry::tile_center(t, observation.map.tile_size))
             .and_then(|p| normalized_direction(at, p))
             .or_else(|| normalized_direction(main, at))
             .unwrap_or((1.0, 0.0));
@@ -526,10 +531,7 @@ pub(in crate::ai_core::decision) fn finish(
                     observation.map,
                 );
                 let face = clamp_to_map(
-                    (
-                        at.0 - home.0 * 12.0 * ts,
-                        at.1 - home.1 * 12.0 * ts,
-                    ),
+                    (at.0 - home.0 * 12.0 * ts, at.1 - home.1 * 12.0 * ts),
                     observation.map,
                 );
                 state.centre = Some((centre.0 as i32, centre.1 as i32));
@@ -617,14 +619,10 @@ pub(in crate::ai_core::decision) fn finish(
             } else {
                 (unit.x, unit.y)
             };
-            if let Some(slot) = slots
-                .iter()
-                .filter(|s| !taken.contains(*s))
-                .min_by(|a, b| {
-                    dist2(from.0, from.1, a.0 as f32, a.1 as f32)
-                        .total_cmp(&dist2(from.0, from.1, b.0 as f32, b.1 as f32))
-                })
-            {
+            if let Some(slot) = slots.iter().filter(|s| !taken.contains(*s)).min_by(|a, b| {
+                dist2(from.0, from.1, a.0 as f32, a.1 as f32)
+                    .total_cmp(&dist2(from.0, from.1, b.0 as f32, b.1 as f32))
+            }) {
                 taken.insert(*slot);
                 wanted.insert(*id, *slot);
             }
@@ -640,7 +638,16 @@ pub(in crate::ai_core::decision) fn finish(
                 .map(|(u, g)| {
                     (
                         u.id,
-                        judge(u, g, tick, observation, &tanks_seen, &battery, &state.last_seen, ts),
+                        judge(
+                            u,
+                            g,
+                            tick,
+                            observation,
+                            &tanks_seen,
+                            &battery,
+                            &state.last_seen,
+                            ts,
+                        ),
                     )
                 })
                 .collect()
@@ -661,7 +668,8 @@ pub(in crate::ai_core::decision) fn finish(
                 || dist2(gun.post.0 as f32, gun.post.1 as f32, slot_f.0, slot_f.1)
                     > squared(NEW_POST_TILES * ts);
             if !verdict.mobile {
-                let walking = gun.set_at.is_none() || (unit.state == AiEntityState::Move && !gun.stand);
+                let walking =
+                    gun.set_at.is_none() || (unit.state == AiEntityState::Move && !gun.stand);
                 let on_post = gun.ordered_at > 0
                     && dist2(at.0, at.1, gun.post.0 as f32, gun.post.1 as f32)
                         <= squared(ON_SLOT_TILES * ts);
@@ -965,7 +973,8 @@ fn judge(
         } else {
             0
         };
-        let leave = teardown + ((tank_reach + 2.0 * ts - d).max(0.0) / stats.speed.max(0.01)) as u32;
+        let leave =
+            teardown + ((tank_reach + 2.0 * ts - d).max(0.0) / stats.speed.max(0.01)) as u32;
         if leave + config::TICK_HZ >= busy + drive {
             return stay;
         }

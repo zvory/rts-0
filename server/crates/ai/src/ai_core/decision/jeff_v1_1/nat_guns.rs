@@ -569,8 +569,7 @@ pub(in crate::ai_core::decision) fn finish(
             observation.owned.iter().any(|b| {
                 b.kind == EntityKind::ResourceDepot
                     && b.hp > 0
-                    && dist2(b.x, b.y, nat.0 as f32, nat.1 as f32)
-                        <= squared(FALL_DEPOT_TILES * ts)
+                    && dist2(b.x, b.y, nat.0 as f32, nat.1 as f32) <= squared(FALL_DEPOT_TILES * ts)
             })
         });
         if !depot_down {
@@ -683,9 +682,10 @@ pub(in crate::ai_core::decision) fn finish(
                 .iter()
                 .copied()
                 .filter(|id| {
-                    own_guns
-                        .get(id)
-                        .is_some_and(|g| g.state != AiEntityState::Attack && (moved || due || g.state == AiEntityState::Idle))
+                    own_guns.get(id).is_some_and(|g| {
+                        g.state != AiEntityState::Attack
+                            && (moved || due || g.state == AiEntityState::Idle)
+                    })
                 })
                 .collect();
             if !ids.is_empty() && (moved || due) {
@@ -937,11 +937,9 @@ fn main_raid(
     // Something coming at the line keeps it there.
     if let Some(n) = nat {
         let reach = squared((post_out() + FIGHT_TILES) * ts);
-        if observation
-            .visible_enemies
-            .iter()
-            .any(|e| armed(e) && dist2(e.x, e.y, n.0, n.1) <= reach && !raiders.iter().any(|r| r.id == e.id))
-        {
+        if observation.visible_enemies.iter().any(|e| {
+            armed(e) && dist2(e.x, e.y, n.0, n.1) <= reach && !raiders.iter().any(|r| r.id == e.id)
+        }) {
             return None;
         }
     }
@@ -950,21 +948,25 @@ fn main_raid(
             .upgrades
             .contains(&UpgradeKind::Methamphetamines);
         let ours: Vec<_> = observation
-        .owned
-        .iter()
-        .filter(|u| {
-            armed(u)
-                && u.is_complete
-                && !state.guns.contains(&u.id)
-                && dist2(u.x, u.y, main.0, main.1) <= squared(MAIN_DEFENDER_TILES * ts)
-        })
-        .filter_map(|u| fighter(u, meth, false))
-        .collect();
+            .owned
+            .iter()
+            .filter(|u| {
+                armed(u)
+                    && u.is_complete
+                    && !state.guns.contains(&u.id)
+                    && dist2(u.x, u.y, main.0, main.1) <= squared(MAIN_DEFENDER_TILES * ts)
+            })
+            .filter_map(|u| fighter(u, meth, false))
+            .collect();
         let dug_from = crate::ai_core::decision::opening_rush::EARLIEST_ENTRENCHMENT_TICK;
         let theirs: Vec<_> = raiders
             .iter()
             .filter_map(|e| {
-                fighter(e, false, observation.tick >= dug_from && e.state != AiEntityState::Move)
+                fighter(
+                    e,
+                    false,
+                    observation.tick >= dug_from && e.state != AiEntityState::Move,
+                )
             })
             .collect();
         let trade = estimate_trade(&ours, &theirs, 0);

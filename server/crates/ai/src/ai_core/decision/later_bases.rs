@@ -515,7 +515,9 @@ where
                 .any(|unit| unit.id == *id && unit.kind == EntityKind::Rifleman && unit.hp > 0)
         });
         if has_rifles {
-            if let Some(tanks) = jeff_v1_1::third_base::nest_escort(observation, memory, site_center) {
+            if let Some(tanks) =
+                jeff_v1_1::third_base::nest_escort(observation, memory, site_center)
+            {
                 let state = &mut memory.later_bases;
                 state.guards_start = tanks.len();
                 state.guards_dead = 0;

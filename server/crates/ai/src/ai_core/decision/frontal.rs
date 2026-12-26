@@ -483,7 +483,10 @@ pub(super) fn sync_containment_recovery(
 }
 
 /// The centre of the launched push's Tanks (`recallwarn`'s `rwfar`).
-pub(super) fn push_center(observation: &AiObservation, memory: &AiDecisionMemory) -> Option<(f32, f32)> {
+pub(super) fn push_center(
+    observation: &AiObservation,
+    memory: &AiDecisionMemory,
+) -> Option<(f32, f32)> {
     let tanks: Vec<u32> = memory.containment.active_tanks.iter().copied().collect();
     group_center(observation, &tanks)
 }
@@ -1373,7 +1376,11 @@ pub(super) fn push_keep_home(observation: &AiObservation, memory: &AiDecisionMem
         memory.home_tank_reserve()
     };
     // Jeff's AI V1.1 (`masspush`, `pushclock`) keeps only the home Tank back.
-    jeff_v1_1::mass_push::keep_home(observation, memory, reserve.saturating_sub(usize::from(home_tank_alive)))
+    jeff_v1_1::mass_push::keep_home(
+        observation,
+        memory,
+        reserve.saturating_sub(usize::from(home_tank_alive)),
+    )
 }
 
 /// The most Tanks Jeff's AI V1.1's push leaves at home, the home Tank included.

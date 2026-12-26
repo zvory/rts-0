@@ -599,7 +599,8 @@ pub(super) fn prepare<F: FnMut(EntityKind, u32, u32) -> bool>(
     if is_jeff_v1_1(profile.id)
         && !jeff_v1_1::off("natmove")
         && (jeff_v1_1::off("nmstood") || !memory.expansion_security.natural_stood)
-        && (jeff_v1_1::off("nmschone") || jeff_v1_1::south_route::way(profile.id, observation).is_some())
+        && (jeff_v1_1::off("nmschone")
+            || jeff_v1_1::south_route::way(profile.id, observation).is_some())
     {
         let due = expansion_is_next(observation, facts, profile)
             && facts.building_count(EntityKind::ResourceDepot) < 2;
@@ -1394,7 +1395,9 @@ pub(super) fn natural_clearers(
         .filter(|_| held)
         .map(|point| (point.0 as f32, point.1 as f32));
     let nest = point.is_none() && depots >= 2;
-    let point = point.or_else(|| nest.then(|| nest_point(observation, memory)).flatten());
+    let sites = &memory.expansion_security.rejected_sites;
+    let nest_point = || jeff_v1_1::nest_crush::nest_point(observation, memory, sites);
+    let point = point.or_else(|| nest.then(nest_point).flatten());
     let Some(point) = point else {
         memory.expansion_security.clearers.clear();
         return None;
@@ -1452,43 +1455,6 @@ pub(super) fn natural_clearers(
     memory.expansion_security.clearers = clearers.clone();
     (!clearers.is_empty()).then_some((clearers, point))
 }
-
-/// `nestclear` (testing): enemy infantry camped on a natural site Jeff gave up, with no enemy armor
-/// seen near it lately, is cleared by the natural's Tank siege once Jeff stands on two Depots, with
-/// `ncn` (4) Tanks once `ncmin` (4) are free. On Schone Tage as player 2 against Rush AI 11-15
-/// Machine Gunners sat on the near natural from 3:12 to the tick cap; `natmove` moved the natural
-/// south, the third's Rifleman escorts were driven off the old site at 5:00, and 7-16 Jeff Tanks
-/// stood at the south base while Rush took four bases: 6 of 20 games drawn or lost. A Machine
-/// Gunner barely scratches a Tank, and the siege stands out of every infantry reach. Returns the
-/// camped unit nearest Jeff's main.
-fn nest_point(observation: &AiObservation, memory: &AiDecisionMemory) -> Option<(f32, f32)> {
-    if !memory.profile_id().is_some_and(is_jeff_v1_1) || jeff_v1_1::off("nestclear") {
-        return None;
-    }
-    let ts = observation.map.tile_size as f32;
-    let since = observation.tick.saturating_sub(NEST_SEEN_TICKS);
-    let main = tile_center(observation.own_start_tile, observation.map.tile_size);
-    memory
-        .expansion_security
-        .rejected_sites
-        .iter()
-        .filter_map(|site| building_center(*site, EntityKind::ResourceDepot, observation.map.tile_size))
-        .filter(|center| {
-            !jeff_v1_1::push::armor_seen_near(memory, *center, NEST_ARMOR_TILES * ts, since)
-        })
-        .flat_map(|center| {
-            jeff_v1_1::push::infantry_seen_near(memory, center, NEST_SITE_TILES * ts, since)
-        })
-        .min_by(|a, b| {
-            dist2(a.0, a.1, main.0, main.1).total_cmp(&dist2(b.0, b.1, main.0, main.1))
-        })
-}
-
-/// `nestclear`: enemy infantry seen this close to a given-up natural lately is camped on it...
-const NEST_SITE_TILES: f32 = 15.0;
-const NEST_SEEN_TICKS: u32 = config::TICK_HZ * 45;
-/// ... unless an enemy Tank, anti-Tank Gun, artillery or rocket launcher was seen this close.
-const NEST_ARMOR_TILES: f32 = 18.0;
 
 /// Whether enemies stand on the live Jeff's natural site before its Depot is up.
 pub(super) fn natural_held(observation: &AiObservation, memory: &AiDecisionMemory) -> bool {

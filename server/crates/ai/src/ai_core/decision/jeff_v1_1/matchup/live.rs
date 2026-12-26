@@ -366,7 +366,10 @@ fn far_ahead(observation: &AiObservation, params: &Params, memory: &MatchupMemor
         .owned
         .iter()
         .filter(|unit| {
-            unit.hp > 0 && unit.is_complete && unit.kind.is_unit() && unit.kind != EntityKind::Worker
+            unit.hp > 0
+                && unit.is_complete
+                && unit.kind.is_unit()
+                && unit.kind != EntityKind::Worker
         })
         .map(|unit| {
             let (steel, oil) = rts_rules::economy::cost(unit.kind);

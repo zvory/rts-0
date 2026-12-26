@@ -94,36 +94,70 @@ fn river_main() -> AiObservation {
 fn refuses_the_barracks_that_boxed_in_the_river_corner_factory() {
     let analysis = river();
     let observation = river_main();
-    assert!(!keeps_exit(&observation, &analysis, EntityKind::Barracks, 114, 122));
+    assert!(!keeps_exit(
+        &observation,
+        &analysis,
+        EntityKind::Barracks,
+        114,
+        122
+    ));
 }
 
 #[test]
 fn allows_sites_that_leave_a_two_tile_way_out() {
     let analysis = river();
     let observation = river_main();
-    assert!(keeps_exit(&observation, &analysis, EntityKind::Barracks, 104, 110));
-    assert!(keeps_exit(&observation, &analysis, EntityKind::Barracks, 113, 125 - 2));
+    assert!(keeps_exit(
+        &observation,
+        &analysis,
+        EntityKind::Barracks,
+        104,
+        110
+    ));
+    assert!(keeps_exit(
+        &observation,
+        &analysis,
+        EntityKind::Barracks,
+        113,
+        125 - 2
+    ));
 }
 
 #[test]
 fn an_ordered_building_counts_like_a_standing_one() {
     let analysis = river();
     let mut observation = river_main();
-    observation.pending_builds.push(crate::ai_core::observation::AiBuildIntent::to_site(
-        99,
-        EntityKind::Barracks,
-        114,
-        122,
-    ));
+    observation
+        .pending_builds
+        .push(crate::ai_core::observation::AiBuildIntent::to_site(
+            99,
+            EntityKind::Barracks,
+            114,
+            122,
+        ));
     // The corner is already shut by the ordered Barracks, so a site elsewhere is not to blame.
-    assert!(keeps_exit(&observation, &analysis, EntityKind::Barracks, 104, 110));
+    assert!(keeps_exit(
+        &observation,
+        &analysis,
+        EntityKind::Barracks,
+        104,
+        110
+    ));
 }
 
 #[test]
 fn refuses_a_factory_with_no_way_out_of_its_own() {
     let analysis = river();
     let mut observation = river_main();
-    observation.owned.push(building(9, EntityKind::Barracks, (114, 122)));
+    observation
+        .owned
+        .push(building(9, EntityKind::Barracks, (114, 122)));
     // The pocket the Barracks closed: a new Factory there could never send a Tank out.
-    assert!(!keeps_exit(&observation, &analysis, EntityKind::Factory, 120, 120));
+    assert!(!keeps_exit(
+        &observation,
+        &analysis,
+        EntityKind::Factory,
+        120,
+        120
+    ));
 }

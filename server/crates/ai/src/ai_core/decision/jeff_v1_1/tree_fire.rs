@@ -149,10 +149,30 @@ impl Ground<'_> {
         }
         let (x0, y0) = (from.0 / ts, from.1 / ts);
         let (dx, dy) = (to.0 / ts - x0, to.1 / ts - y0);
-        let step_x = if dx > 0.0 { 1 } else if dx < 0.0 { -1 } else { 0 };
-        let step_y = if dy > 0.0 { 1 } else if dy < 0.0 { -1 } else { 0 };
-        let t_delta_x = if step_x == 0 { f32::INFINITY } else { 1.0 / dx.abs() };
-        let t_delta_y = if step_y == 0 { f32::INFINITY } else { 1.0 / dy.abs() };
+        let step_x = if dx > 0.0 {
+            1
+        } else if dx < 0.0 {
+            -1
+        } else {
+            0
+        };
+        let step_y = if dy > 0.0 {
+            1
+        } else if dy < 0.0 {
+            -1
+        } else {
+            0
+        };
+        let t_delta_x = if step_x == 0 {
+            f32::INFINITY
+        } else {
+            1.0 / dx.abs()
+        };
+        let t_delta_y = if step_y == 0 {
+            f32::INFINITY
+        } else {
+            1.0 / dy.abs()
+        };
         let first = |origin: f32, tile: i32, step: i32, delta: f32| match step {
             1 => (tile as f32 + 1.0 - origin) * delta,
             -1 => (origin - tile as f32) * delta,
@@ -242,7 +262,16 @@ impl Ground<'_> {
             if steps >= MAX_PATH_TILES {
                 continue;
             }
-            for (dx, dy) in [(1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (1, -1), (-1, 1), (-1, -1)] {
+            for (dx, dy) in [
+                (1, 0),
+                (-1, 0),
+                (0, 1),
+                (0, -1),
+                (1, 1),
+                (1, -1),
+                (-1, 1),
+                (-1, -1),
+            ] {
                 let next = (tile.0 + dx, tile.1 + dy);
                 // The start may sit at a forest edge; beyond it only drivable ground, and no
                 // diagonal squeeze between two blocked tiles.
@@ -290,7 +319,9 @@ fn footprint(map: AiMapSummary, entity: &AiEntitySummary, into: &mut BTreeSet<(u
 }
 
 /// Every building footprint in sight, Jeff's and the enemy's: they block shots as stone does.
-pub(in crate::ai_core::decision) fn building_tiles(observation: &AiObservation) -> BTreeSet<(u32, u32)> {
+pub(in crate::ai_core::decision) fn building_tiles(
+    observation: &AiObservation,
+) -> BTreeSet<(u32, u32)> {
     let mut buildings = BTreeSet::new();
     for entity in observation
         .owned
@@ -371,7 +402,11 @@ pub(in crate::ai_core::decision) fn finish(
     let raiders: Vec<&AiEntitySummary> = enemy_tanks
         .iter()
         .copied()
-        .filter(|tank| own_buildings.iter().any(|b| within(*b, at(tank), RAID_TILES)))
+        .filter(|tank| {
+            own_buildings
+                .iter()
+                .any(|b| within(*b, at(tank), RAID_TILES))
+        })
         .collect();
     let tank_hp = rts_rules::defs::unit_def(EntityKind::Tank).map_or(292, |def| def.stats.hp);
     let healthy = |unit: &AiEntitySummary| unit.hp as f32 >= MIN_HP_SHARE * tank_hp as f32;
@@ -386,9 +421,9 @@ pub(in crate::ai_core::decision) fn finish(
         })
     };
     let has_shot = |unit: &AiEntitySummary| {
-        enemy_tanks
-            .iter()
-            .any(|enemy| within(at(enemy), at(unit), REACH_TILES) && ground.clear_shot(at(unit), at(enemy)))
+        enemy_tanks.iter().any(|enemy| {
+            within(at(enemy), at(unit), REACH_TILES) && ground.clear_shot(at(unit), at(enemy))
+        })
     };
     let reserved: BTreeSet<u32> = memory
         .jeff_v1_1
@@ -443,7 +478,9 @@ pub(in crate::ai_core::decision) fn finish(
     }) {
         if !healthy(unit)
             || infantry_near(unit)
-            || !depots.iter().any(|depot| within(*depot, at(unit), HOME_TILES))
+            || !depots
+                .iter()
+                .any(|depot| within(*depot, at(unit), HOME_TILES))
         {
             continue;
         }
@@ -462,7 +499,8 @@ pub(in crate::ai_core::decision) fn finish(
             continue;
         }
         if trees_only
-            && !(within(at(raider), at(unit), TREE_TILES) && ground.tree_blocked(at(unit), at(raider)))
+            && !(within(at(raider), at(unit), TREE_TILES)
+                && ground.tree_blocked(at(unit), at(raider)))
         {
             continue;
         }
@@ -519,7 +557,9 @@ pub(in crate::ai_core::decision) fn finish(
         let stale = taken.spot.is_none()
             || !within(fl(taken.picked_at), at(raider), RESPOT_TILES)
             || tick.saturating_sub(taken.picked) >= RESPOT_TICKS
-                && taken.spot.is_some_and(|spot| within(fl(spot), at(unit), ARRIVED_TILES));
+                && taken
+                    .spot
+                    .is_some_and(|spot| within(fl(spot), at(unit), ARRIVED_TILES));
         if stale {
             let spot = ground.spot(at(unit), at(raider)).map(px);
             if spot != taken.spot {
@@ -648,7 +688,9 @@ mod tests {
 
     /// A wall of forest three tiles thick at x = 30..=32, y = 10..=50.
     fn wall() -> Vec<(u32, u32)> {
-        (10..=50).flat_map(|y| (30..=32).map(move |x| (x, y))).collect()
+        (10..=50)
+            .flat_map(|y| (30..=32).map(move |x| (x, y)))
+            .collect()
     }
 
     #[test]
@@ -671,7 +713,9 @@ mod tests {
         // From the wall's far edge: one more forest tile, then open ground.
         assert!(ground(&walled).clear_shot(at(31.5, 30.5), at(40.5, 30.5)));
         // A forest six tiles deep stops it.
-        let deep: Vec<(u32, u32)> = (10..=50).flat_map(|y| (30..=36).map(move |x| (x, y))).collect();
+        let deep: Vec<(u32, u32)> = (10..=50)
+            .flat_map(|y| (30..=36).map(move |x| (x, y)))
+            .collect();
         let deep = analysis_with_forest(&deep);
         assert!(!ground(&deep).clear_shot(at(30.5, 30.5), at(42.5, 30.5)));
     }
@@ -681,10 +725,15 @@ mod tests {
         let walled = analysis_with_forest(&wall());
         let g = ground(&walled);
         let raider = at(37.5, 30.5);
-        let spot = g.spot(at(25.5, 30.5), raider).expect("a spot round the wall");
+        let spot = g
+            .spot(at(25.5, 30.5), raider)
+            .expect("a spot round the wall");
         assert!(g.clear_shot(spot, raider));
         let range = dist2(spot.0, spot.1, raider.0, raider.1).sqrt() / TS;
-        assert!((SPOT_MIN_TILES..=SPOT_MAX_TILES).contains(&range), "{range}");
+        assert!(
+            (SPOT_MIN_TILES..=SPOT_MAX_TILES).contains(&range),
+            "{range}"
+        );
         // Not behind the wall: east of it, or past either end.
         let tile = g.tile(spot);
         assert!(tile.0 > 33 || tile.1 < 9 || tile.1 > 51, "{tile:?}");

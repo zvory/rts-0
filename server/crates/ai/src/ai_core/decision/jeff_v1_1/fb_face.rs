@@ -75,12 +75,15 @@ fn keeping(memory: &AiDecisionMemory) -> bool {
 }
 
 fn keep_ticks() -> u32 {
-    let secs = crate::ai_core::profiles::jeff_v1_1_param("fbkeeps").map_or(KEEP_SECS, |s| s.max(0.0));
+    let secs =
+        crate::ai_core::profiles::jeff_v1_1_param("fbkeeps").map_or(KEEP_SECS, |s| s.max(0.0));
     (secs * config::TICK_HZ as f32) as u32
 }
 
 /// `fbkeep`: the fallen push's units the matchup micro leaves alone this decision.
-pub(in crate::ai_core::decision) fn kept(memory: &AiDecisionMemory) -> impl Iterator<Item = u32> + '_ {
+pub(in crate::ai_core::decision) fn kept(
+    memory: &AiDecisionMemory,
+) -> impl Iterator<Item = u32> + '_ {
     memory.jeff_v1_1.fb_face.keep.iter().copied()
 }
 
@@ -99,7 +102,11 @@ pub(in crate::ai_core::decision) fn trace(memory: &AiDecisionMemory) -> String {
 fn center(observation: &AiObservation, ids: &[u32]) -> Option<(f32, f32)> {
     let mut n = 0.0;
     let (mut x, mut y) = (0.0, 0.0);
-    for unit in observation.owned.iter().filter(|u| ids.contains(&u.id) && u.hp > 0) {
+    for unit in observation
+        .owned
+        .iter()
+        .filter(|u| ids.contains(&u.id) && u.hp > 0)
+    {
         x += unit.x;
         y += unit.y;
         n += 1.0;
@@ -196,9 +203,8 @@ pub(in crate::ai_core::decision) fn face(
     // home would stand there.
     let regroup = memory.jeff_v1_1.fb_face.regroup;
     let near = squared(ARRIVE_TILES * observation.map.tile_size as f32);
-    let arrived = |x: f32, y: f32| {
-        regroup.map_or(true, |(rx, ry)| dist2(x, y, rx as f32, ry as f32) <= near)
-    };
+    let arrived =
+        |x: f32, y: f32| regroup.map_or(true, |(rx, ry)| dist2(x, y, rx as f32, ry as f32) <= near);
     let idle: Vec<u32> = observation
         .owned
         .iter()
@@ -254,8 +260,7 @@ pub(in crate::ai_core::decision) fn face(
     let bearing = (threat.1 - here.1).det_atan2(threat.0 - here.0);
     let mrad = (bearing * 1000.0) as i32;
     let f = &memory.jeff_v1_1.fb_face;
-    if f
-        .last
+    if f.last
         .is_some_and(|last| observation.tick < last + REPOINT_TICKS)
     {
         return;

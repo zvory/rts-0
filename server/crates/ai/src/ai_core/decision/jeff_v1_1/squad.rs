@@ -68,10 +68,9 @@ pub(in crate::ai_core::decision) fn line(
     }
     let (points, chain) = padded(posts, spacing, bounds)?;
     let slots = slots_on(&points, n);
-    let lands = slots
-        .iter()
-        .zip(&chain)
-        .all(|(slot, post)| d2(*slot, *post) <= SLOT_PX * SLOT_PX && inside_tile(*slot, *post, tile));
+    let lands = slots.iter().zip(&chain).all(|(slot, post)| {
+        d2(*slot, *post) <= SLOT_PX * SLOT_PX && inside_tile(*slot, *post, tile)
+    });
     if !lands {
         return None;
     }
@@ -125,9 +124,11 @@ fn padded(
     })?;
     let mut chain = vec![left.remove(first)];
     while let Some(last) = chain.last().copied() {
-        let Some(next) = (0..left.len())
-            .min_by(|a, b| d2(left[*a], last).total_cmp(&d2(left[*b], last)).then(a.cmp(b)))
-        else {
+        let Some(next) = (0..left.len()).min_by(|a, b| {
+            d2(left[*a], last)
+                .total_cmp(&d2(left[*b], last))
+                .then(a.cmp(b))
+        }) else {
             break;
         };
         chain.push(left.remove(next));
@@ -143,7 +144,9 @@ fn padded(
         let (a, b) = (w[0], w[1]);
         let gap = d2(a, b).det_sqrt();
         if step - gap > 0.5 {
-            let rise = ((step * 0.5).powi(2) - (gap * 0.5).powi(2)).max(0.0).det_sqrt();
+            let rise = ((step * 0.5).powi(2) - (gap * 0.5).powi(2))
+                .max(0.0)
+                .det_sqrt();
             let middle = ((a.0 + b.0) * 0.5, (a.1 + b.1) * 0.5);
             let across = if gap > 1e-3 {
                 (-(b.1 - a.1) / gap, (b.0 - a.0) / gap)
@@ -152,7 +155,12 @@ fn padded(
             };
             let bend = [1.0, -1.0]
                 .into_iter()
-                .map(|side| (middle.0 + across.0 * rise * side, middle.1 + across.1 * rise * side))
+                .map(|side| {
+                    (
+                        middle.0 + across.0 * rise * side,
+                        middle.1 + across.1 * rise * side,
+                    )
+                })
                 .find(|p| inside(*p))?;
             points.push(bend);
         }

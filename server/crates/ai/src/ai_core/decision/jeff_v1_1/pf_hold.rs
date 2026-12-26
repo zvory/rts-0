@@ -244,7 +244,10 @@ pub(in crate::ai_core::decision) fn finish(
         let place = match anchor {
             Some(anchor) => {
                 let away = unit_vector(center, anchor).unwrap_or((0.0, 1.0));
-                (anchor.0 + away.0 * BEHIND_TILES * ts, anchor.1 + away.1 * BEHIND_TILES * ts)
+                (
+                    anchor.0 + away.0 * BEHIND_TILES * ts,
+                    anchor.1 + away.1 * BEHIND_TILES * ts,
+                )
             }
             None => {
                 let away = unit_vector(center, at(tank)).unwrap_or((0.0, 1.0));
@@ -299,7 +302,13 @@ pub(in crate::ai_core::decision) fn finish(
     }
     decision.commands.extend(orders);
     // On the matchup line, near the top of the capped trace.
-    let token = format!(" pfh={}r{}s{}{}", held.len(), hold.retreats, hold.stands, note);
+    let token = format!(
+        " pfh={}r{}s{}{}",
+        held.len(),
+        hold.retreats,
+        hold.stands,
+        note
+    );
     match decision.trace.matchup.as_mut() {
         Some(line) => line.push_str(&token),
         None => decision.trace.matchup = Some(format!("v1_1_mm{token}")),

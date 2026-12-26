@@ -202,7 +202,8 @@ fn canonical_prepared_driver_keeps_retreats_on_non_decision_ticks() {
         .iter()
         .find(|entity| {
             entity.owner == 1
-                && rts_sim::protocol::kind_from_wire(&entity.kind).is_some_and(|kind| kind.is_unit())
+                && rts_sim::protocol::kind_from_wire(&entity.kind)
+                    .is_some_and(|kind| kind.is_unit())
         })
         .map(|entity| entity.id)
         .expect("player 1 starts with a unit");

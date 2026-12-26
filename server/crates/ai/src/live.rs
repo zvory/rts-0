@@ -33,8 +33,8 @@ use rts_sim::protocol::{Snapshot, StartPayload};
 
 mod apm_queue;
 mod chat;
-mod factions;
 mod dedupe;
+mod factions;
 mod jeff_apm;
 mod mirror;
 mod opening;
@@ -500,13 +500,9 @@ impl AiController {
             && !crate::ai_core::profiles::jeff_v1_1_feature_off("dedupe")
             && !commands.is_empty()
         {
-            commands = self.order_dedupe.filter(
-                self.player,
-                snapshot.tick,
-                tile_size,
-                snapshot,
-                commands,
-            );
+            commands =
+                self.order_dedupe
+                    .filter(self.player, snapshot.tick, tile_size, snapshot, commands);
         }
         if jeff && !crate::ai_core::profiles::jeff_v1_1_feature_off("apmcap") {
             return self

@@ -230,7 +230,11 @@ pub(in crate::ai_core::decision) fn tank_siege(
     observation: &AiObservation,
     local_defenders: &[u32],
 ) -> Option<TankSiege> {
-    siege_at(observation, local_defenders, super::envelope::tank_siege_contact(observation)?)
+    siege_at(
+        observation,
+        local_defenders,
+        super::envelope::tank_siege_contact(observation)?,
+    )
 }
 
 /// `recallwarn`: the same odds for enemy Tanks within `reach_tiles` of a building, before they

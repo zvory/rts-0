@@ -118,7 +118,11 @@ fn enemies(
         .filter(|(_, _, _, _, seen)| tick.saturating_sub(*seen) <= max_age)
         .map(|(id, kind, _, at, seen)| (id, (kind, at, seen)))
         .collect();
-    for enemy in observation.visible_enemies.iter().filter(|enemy| enemy.hp > 0) {
+    for enemy in observation
+        .visible_enemies
+        .iter()
+        .filter(|enemy| enemy.hp > 0)
+    {
         out.insert(enemy.id, (enemy.kind, (enemy.x, enemy.y), tick));
     }
     out
@@ -194,11 +198,9 @@ pub(in crate::ai_core::decision) fn clear(
     {
         let state = &mut memory.jeff_v1_1.nest_crush;
         state.hot.retain(|(_, until)| tick < *until);
-        state.tanks.retain(|id| {
-            by_id
-                .get(id)
-                .is_some_and(|unit| hp_share(unit) >= LOW_HP)
-        });
+        state
+            .tanks
+            .retain(|id| by_id.get(id).is_some_and(|unit| hp_share(unit) >= LOW_HP));
         if state.nest.is_some() && state.tanks.is_empty() {
             state.stop(tick, HOT_TICKS, "lost");
         }
@@ -222,7 +224,10 @@ pub(in crate::ai_core::decision) fn clear(
         tanks.iter().map(|unit| unit.y).sum::<f32>() / n,
     );
     // Armour near the party, in sight now.
-    let near_party = observation.visible_enemies.iter().filter(|enemy| enemy.hp > 0);
+    let near_party = observation
+        .visible_enemies
+        .iter()
+        .filter(|enemy| enemy.hp > 0);
     let tank_near = near_party.clone().any(|enemy| {
         matches!(enemy.kind, EntityKind::Tank | EntityKind::AntiTankGun)
             && tanks
@@ -245,7 +250,8 @@ pub(in crate::ai_core::decision) fn clear(
     let infantry: Vec<(f32, f32)> = seen
         .values()
         .filter(|(kind, pos, _)| {
-            is_nest_kind(*kind) && dist2(pos.0, pos.1, nest.0, nest.1) <= squared(CLEARED_TILES * ts)
+            is_nest_kind(*kind)
+                && dist2(pos.0, pos.1, nest.0, nest.1) <= squared(CLEARED_TILES * ts)
         })
         .map(|(_, pos, _)| *pos)
         .collect();
@@ -374,7 +380,9 @@ mod tests {
 
     #[test]
     fn densest_finds_the_knot_not_the_stragglers() {
-        let mut points: Vec<(f32, f32)> = (0..9).map(|i| at(30.0 + (i % 3) as f32, 32.0 + (i / 3) as f32)).collect();
+        let mut points: Vec<(f32, f32)> = (0..9)
+            .map(|i| at(30.0 + (i % 3) as f32, 32.0 + (i / 3) as f32))
+            .collect();
         points.push(at(60.0, 60.0));
         points.push(at(70.0, 10.0));
         let (centre, size) = densest(&points, TS).unwrap();
@@ -392,12 +400,70 @@ mod tests {
         seen.insert(2, (EntityKind::Panzerfaust, at(30.0, 36.0), tick));
         assert!(armored(&seen, tick, nest, TS));
         seen.clear();
-        seen.insert(3, (EntityKind::Tank, at(44.0, 30.0), tick - config::TICK_HZ * 10));
+        seen.insert(
+            3,
+            (
+                EntityKind::Tank,
+                at(44.0, 30.0),
+                tick - config::TICK_HZ * 10,
+            ),
+        );
         assert!(armored(&seen, tick, nest, TS));
         // Seen too long ago, or too far off, it does not count.
-        seen.insert(3, (EntityKind::Tank, at(44.0, 30.0), tick - config::TICK_HZ * 40));
+        seen.insert(
+            3,
+            (
+                EntityKind::Tank,
+                at(44.0, 30.0),
+                tick - config::TICK_HZ * 40,
+            ),
+        );
         assert!(!armored(&seen, tick, nest, TS));
         seen.insert(3, (EntityKind::Tank, at(50.0, 30.0), tick));
         assert!(!armored(&seen, tick, nest, TS));
     }
 }
+
+/// `nestclear` (testing, in `expansion_security`, over its given-up `rejected_sites`): enemy
+/// infantry camped on a natural site Jeff gave up, with no enemy armor
+/// seen near it lately, is cleared by the natural's Tank siege once Jeff stands on two Depots, with
+/// `ncn` (4) Tanks once `ncmin` (4) are free. On Schone Tage as player 2 against Rush AI 11-15
+/// Machine Gunners sat on the near natural from 3:12 to the tick cap; `natmove` moved the natural
+/// south, the third's Rifleman escorts were driven off the old site at 5:00, and 7-16 Jeff Tanks
+/// stood at the south base while Rush took four bases: 6 of 20 games drawn or lost. A Machine
+/// Gunner barely scratches a Tank, and the siege stands out of every infantry reach. Returns the
+/// camped unit nearest Jeff's main.
+pub(in crate::ai_core::decision) fn nest_point(
+    observation: &AiObservation,
+    memory: &AiDecisionMemory,
+    rejected_sites: &BTreeSet<(u32, u32)>,
+) -> Option<(f32, f32)> {
+    if !memory.profile_id().is_some_and(is_jeff_v1_1) || off("nestclear") {
+        return None;
+    }
+    let ts = observation.map.tile_size as f32;
+    let since = observation.tick.saturating_sub(NEST_SEEN_TICKS);
+    let main = tile_center(observation.own_start_tile, observation.map.tile_size);
+    rejected_sites
+        .iter()
+        .filter_map(|site| {
+            crate::ai_core::decision::geometry::building_center(
+                *site,
+                EntityKind::ResourceDepot,
+                observation.map.tile_size,
+            )
+        })
+        .filter(|center| {
+            !super::push::armor_seen_near(memory, *center, NEST_ARMOR_TILES * ts, since)
+        })
+        .flat_map(|center| {
+            super::push::infantry_seen_near(memory, center, NEST_SITE_TILES * ts, since)
+        })
+        .min_by(|a, b| dist2(a.0, a.1, main.0, main.1).total_cmp(&dist2(b.0, b.1, main.0, main.1)))
+}
+
+/// `nestclear`: enemy infantry seen this close to a given-up natural lately is camped on it...
+const NEST_SITE_TILES: f32 = 15.0;
+const NEST_SEEN_TICKS: u32 = config::TICK_HZ * 45;
+/// ... unless an enemy Tank, anti-Tank Gun, artillery or rocket launcher was seen this close.
+const NEST_ARMOR_TILES: f32 = 18.0;

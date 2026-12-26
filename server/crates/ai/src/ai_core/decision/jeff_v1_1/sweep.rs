@@ -206,7 +206,10 @@ pub(in crate::ai_core::decision) fn finish(
         .owned
         .iter()
         .filter(|unit| {
-            unit.hp > 0 && unit.is_complete && unit.kind.is_unit() && unit.kind != EntityKind::Worker
+            unit.hp > 0
+                && unit.is_complete
+                && unit.kind.is_unit()
+                && unit.kind != EntityKind::Worker
         })
         .map(|unit| push::unit_value(unit.kind) as f32)
         .sum();
@@ -220,7 +223,8 @@ pub(in crate::ai_core::decision) fn finish(
         sweep.active = false;
         sweep.goals.clear();
     }
-    let held_long = |since: Option<u32>| since.is_some_and(|since| tick.saturating_sub(since) >= QUIET_TICKS);
+    let held_long =
+        |since: Option<u32>| since.is_some_and(|since| tick.saturating_sub(since) >= QUIET_TICKS);
     if !sweep.active
         && sweep.main_gone
         && (held_long(sweep.quiet_since) || held_long(sweep.strong_since))
@@ -345,16 +349,20 @@ pub(in crate::ai_core::decision) fn finish(
     // With an enemy army about, one group: every Tank to the place nearest the Tanks' centre.
     if enemy > QUIET_VALUE && !tanks.is_empty() {
         let n = tanks.len() as f32;
-        let mid = tanks
-            .iter()
-            .fold((0.0, 0.0), |acc, unit| (acc.0 + unit.x / n, acc.1 + unit.y / n));
+        let mid = tanks.iter().fold((0.0, 0.0), |acc, unit| {
+            (acc.0 + unit.x / n, acc.1 + unit.y / n)
+        });
         let near = |targets: &[(i32, i32)]| {
             targets.iter().copied().min_by(|a, b| {
                 let (pa, pb) = (centre(*a, ts), centre(*b, ts));
                 dist2(pa.0, pa.1, mid.0, mid.1).total_cmp(&dist2(pb.0, pb.1, mid.0, mid.1))
             })
         };
-        let kept = sweep.goals.values().next().map(|goal| (goal.place, goal.since));
+        let kept = sweep
+            .goals
+            .values()
+            .next()
+            .map(|goal| (goal.place, goal.since));
         let place = kept
             .or_else(|| near(&buildings).map(|place| (place, tick)))
             .or_else(|| near(&open).map(|place| (place, tick)));

@@ -441,8 +441,8 @@ fn follow_point(
 ) -> (f32, f32) {
     let ts = observation.map.tile_size as f32;
     let front = center(rifles);
-    let back = crate::ai_core::decision::geometry::normalized_direction(front, at)
-        .unwrap_or((0.0, 0.0));
+    let back =
+        crate::ai_core::decision::geometry::normalized_direction(front, at).unwrap_or((0.0, 0.0));
     clamp_to_map(
         (
             front.0 - back.0 * FOLLOW_TILES * ts,
@@ -481,8 +481,13 @@ pub(in crate::ai_core::decision) fn strike(
         .map(|unit| (unit.x, unit.y))
         .collect();
     // The last enemy wave near Jeff's bases.
-    if near_bases(observation, memory, &depots, WAVE_TILES, tick.saturating_sub(config::TICK_HZ * 5))
-        >= WAVE_VALUE
+    if near_bases(
+        observation,
+        memory,
+        &depots,
+        WAVE_TILES,
+        tick.saturating_sub(config::TICK_HZ * 5),
+    ) >= WAVE_VALUE
     {
         memory.jeff_v1_1.counter.wave = Some(tick);
     }
@@ -613,7 +618,10 @@ pub(in crate::ai_core::decision) fn strike(
                 } else {
                     let dir = crate::ai_core::decision::geometry::normalized_direction(front, at)
                         .unwrap_or((0.0, 0.0));
-                    clamp_to_map((front.0 + dir.0 * step, front.1 + dir.1 * step), observation.map)
+                    clamp_to_map(
+                        (front.0 + dir.0 * step, front.1 + dir.1 * step),
+                        observation.map,
+                    )
                 };
                 for unit in rifles.iter().filter(|unit| !fighting(unit)) {
                     aim(actions, intents, state, observation, unit, ahead, true);
@@ -682,7 +690,11 @@ fn hit(
     let ts = observation.map.tile_size as f32;
     let near = |x: f32, y: f32, tiles: f32| dist2(x, y, at.0, at.1) <= squared(tiles * ts);
     let rifle_ids: Vec<u32> = rifles.iter().map(|unit| unit.id).collect();
-    let all_ids: Vec<u32> = rifles.iter().chain(tanks.iter()).map(|unit| unit.id).collect();
+    let all_ids: Vec<u32> = rifles
+        .iter()
+        .chain(tanks.iter())
+        .map(|unit| unit.id)
+        .collect();
     let guards = observation
         .visible_enemies
         .iter()
@@ -696,8 +708,7 @@ fn hit(
     let state = &mut memory.jeff_v1_1.counter;
     state.depot_seen |= depot.is_some();
     let reorder = tick.saturating_sub(state.ordered) >= REORDER_TICKS;
-    if guards || (depot.is_none() && !rifles.iter().any(|unit| near(unit.x, unit.y, SIGHT_TILES)))
-    {
+    if guards || (depot.is_none() && !rifles.iter().any(|unit| near(unit.x, unit.y, SIGHT_TILES))) {
         // The guards first, or on until the site is in sight: the Riflemen in front.
         if reorder {
             if let Some(units) = actions::attack_move_units(actions, rifle_ids, at.0, at.1) {
@@ -913,10 +924,7 @@ fn launch(
 }
 
 /// Puts the strike's token on the matchup line, near the top of the capped trace.
-pub(in crate::ai_core::decision) fn finish(
-    decision: &mut AiDecision,
-    memory: &AiDecisionMemory,
-) {
+pub(in crate::ai_core::decision) fn finish(decision: &mut AiDecision, memory: &AiDecisionMemory) {
     if !active(memory) {
         return;
     }

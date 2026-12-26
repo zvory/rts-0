@@ -441,9 +441,10 @@ pub(super) fn plan_live(
             && breach
                 .car_lost_at
                 .is_some_and(|at| tick.saturating_sub(at) < BLIND_BAN_TICKS)
-            && !observation.owned.iter().any(|unit| {
-                unit.kind == EntityKind::ScoutCar && unit.is_complete && unit.hp > 0
-            })
+            && !observation
+                .owned
+                .iter()
+                .any(|unit| unit.kind == EntityKind::ScoutCar && unit.is_complete && unit.hp > 0)
         {
             let b: &TrapBreach = breach;
             let home_line = lines.iter().flatten().any(|id| {
@@ -973,9 +974,9 @@ fn clear_step(
                     trap,
                 )
             {
-                breach
-                    .notes
-                    .push(format!("trap {target}: no room to work it, passed over unmoved"));
+                breach.notes.push(format!(
+                    "trap {target}: no room to work it, passed over unmoved"
+                ));
                 breach.skipped.insert(target, tick);
                 breach.target = None;
                 return;
@@ -1311,50 +1312,6 @@ fn pick_target(
             .max_by(|a, b| a.1.total_cmp(&b.1).then_with(|| b.0.cmp(&a.0)))
             .map(|(id, _)| id)
     })
-}
-
-/// How far volley posts keep from known enemy Tanks: out of every charged Tank's reach, unless
-/// Jeff is ahead.
-/// `brroom`: whether `trap` can be worked now: on Jeff's half from posts out of every known enemy
-/// Tank's reach, or by a volley (a concave reachable from `from`, and firing posts). Without one
-/// the Look stage parked every Tank 21 tiles before the line (in front of Pressure's natural on
-/// Doppelganger) and left it there.
-fn has_room(
-    observation: &AiObservation,
-    map_analysis: Option<&AiMapAnalysis>,
-    breach: &TrapBreach,
-    (_, route, enemy_tanks, zones): Field<'_>,
-    from: Option<(f32, f32)>,
-    trap: (f32, f32),
-) -> bool {
-    let ts = observation.map.tile_size as f32;
-    let standing: Vec<(f32, f32)> = breach.traps.values().map(|t| world(*t)).collect();
-    if !on_enemy_half(route, trap)
-        && !safe_posts(
-            observation,
-            map_analysis,
-            route,
-            enemy_tanks,
-            zones,
-            &standing,
-            trap,
-        )
-        .is_empty()
-    {
-        return true;
-    }
-    let back = back_direction(route, trap, ts);
-    !concave_posts(observation, map_analysis, trap, back, &standing, enemy_tanks, from).is_empty()
-        && !fire_posts(
-            observation,
-            map_analysis,
-            trap,
-            back,
-            &standing,
-            (enemy_tanks, volley_clearance(breach)),
-            ts,
-        )
-        .is_empty()
 }
 
 fn volley_clearance(breach: &TrapBreach) -> f32 {

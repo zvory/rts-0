@@ -190,7 +190,8 @@ impl Window {
         if dx < 0 || dy < 0 || dx >= self.side || dy >= self.side {
             return true;
         }
-        self.blocked[(dy * self.side + dx) as usize] || extra.is_some_and(|rect| rect.contains(x, y))
+        self.blocked[(dy * self.side + dx) as usize]
+            || extra.is_some_and(|rect| rect.contains(x, y))
     }
 
     /// A free 2x2 block with its top-left tile at (`x`, `y`).

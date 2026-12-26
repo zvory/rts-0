@@ -263,9 +263,7 @@ pub(in crate::ai_core::decision) fn scout(
                     && !matches!(enemy.kind, EntityKind::Worker | EntityKind::Golem)
                     && enemy.hp > 0
             })
-            .min_by(|a, b| {
-                dist2(a.x, a.y, at.0, at.1).total_cmp(&dist2(b.x, b.y, at.0, at.1))
-            })
+            .min_by(|a, b| dist2(a.x, a.y, at.0, at.1).total_cmp(&dist2(b.x, b.y, at.0, at.1)))
             .map(|enemy| (enemy.x, enemy.y));
         let away = from
             .and_then(|from| normalized_direction(from, at))

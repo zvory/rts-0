@@ -172,8 +172,8 @@ pub(in crate::ai_core::decision) fn base_due(
         .iter()
         .filter(|unit| unit.kind == EntityKind::ResourceDepot && unit.hp > 0)
         .count();
-    let matched = !super::off("basematch")
-        && enemy_bases as f32 >= own_bases as f32 + param("bmlead", 1.0);
+    let matched =
+        !super::off("basematch") && enemy_bases as f32 >= own_bases as f32 + param("bmlead", 1.0);
     let gated = short && trading && (strong || matched) && quiet;
     // `drainbase` (testing): keep `dbbases` (3) bases mining. A base is due whenever fewer of Jeff's
     // complete Depots than that still hold `dbleft` (6) full patches, the home is quiet and his

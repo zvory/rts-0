@@ -170,14 +170,22 @@ pub(in crate::ai_core::decision) fn note_natural_route(
     else {
         return;
     };
-    let Some(route) = map_analysis.and_then(|analysis| analysis.base_route_tiles(observation.player_id))
+    let Some(route) =
+        map_analysis.and_then(|analysis| analysis.base_route_tiles(observation.player_id))
     else {
         return;
     };
     let reach = super::param("e2rt", 16.0) * ts;
     let nearest = route
         .iter()
-        .map(|step| dist2((step.x as f32 + 0.5) * ts, (step.y as f32 + 0.5) * ts, natural.x, natural.y))
+        .map(|step| {
+            dist2(
+                (step.x as f32 + 0.5) * ts,
+                (step.y as f32 + 0.5) * ts,
+                natural.x,
+                natural.y,
+            )
+        })
         .reduce(f32::min);
     memory.jeff_v1_1.natural_route_tiles = nearest.map(|d2| (d2.sqrt() / ts).min(999.0) as u16);
     memory.jeff_v1_1.natural_on_route = Some(nearest.is_some_and(|d2| d2 <= reach * reach));
@@ -199,7 +207,10 @@ pub(in crate::ai_core::decision) fn nest_escort(
     let ts = observation.map.tile_size as f32;
     let reach = super::param("ennt", 14.0) * ts;
     let infantry = |kind: EntityKind| {
-        matches!(kind, EntityKind::Rifleman | EntityKind::MachineGunner | EntityKind::Panzerfaust)
+        matches!(
+            kind,
+            EntityKind::Rifleman | EntityKind::MachineGunner | EntityKind::Panzerfaust
+        )
     };
     let near = |at: (f32, f32)| dist2(at.0, at.1, site.0, site.1) <= reach * reach;
     let seen: BTreeSet<u32> = observation
@@ -448,13 +459,18 @@ const ESCORT_TANK_SPACING_TILES: f32 = 2.0;
 /// `escarmor` (testing): enemy Tanks are this close to the new base, so its escort Tanks stand
 /// in the Rifle line instead of behind it. Eco Chokes s84 p1 and Classic s80 p1: Eco's Tank push
 /// reached the third with Jeff's Tanks parked at the Depot; the line died first, then the Tanks.
-pub(in crate::ai_core::decision) fn enemy_armor_near(observation: &AiObservation, site: (f32, f32)) -> bool {
+pub(in crate::ai_core::decision) fn enemy_armor_near(
+    observation: &AiObservation,
+    site: (f32, f32),
+) -> bool {
     if super::off("escarmor") {
         return false;
     }
     let reach = super::param("eat", 20.0) * observation.map.tile_size as f32;
     observation.visible_enemies.iter().any(|enemy| {
-        enemy.kind == EntityKind::Tank && enemy.hp > 0 && dist2(enemy.x, enemy.y, site.0, site.1) <= reach * reach
+        enemy.kind == EntityKind::Tank
+            && enemy.hp > 0
+            && dist2(enemy.x, enemy.y, site.0, site.1) <= reach * reach
     })
 }
 
@@ -505,7 +521,10 @@ pub(in crate::ai_core::decision) fn tank_behind_rifles(
         index += 1;
         if follow {
             *slot = clamp_to_map(
-                (centre.0 + across.0 * side * ts, centre.1 + across.1 * side * ts),
+                (
+                    centre.0 + across.0 * side * ts,
+                    centre.1 + across.1 * side * ts,
+                ),
                 observation.map,
             );
             continue;

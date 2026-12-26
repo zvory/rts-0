@@ -398,9 +398,9 @@ pub(in crate::ai_core::decision) fn support(
         }
         // `natkeep` (testing, off): a supporter still walking to the same seat is left walking for
         // `WALK_KEEP_TICKS`; re-sent every 3 s, a third of the support's orders repeated the last.
-        let same_seat = previous_seats.get(id).is_some_and(|seat| {
-            dist2(seat.0 as f32, seat.1 as f32, post.0, post.1) <= squared(ts)
-        });
+        let same_seat = previous_seats
+            .get(id)
+            .is_some_and(|seat| dist2(seat.0 as f32, seat.1 as f32, post.0, post.1) <= squared(ts));
         let kept = !super::off("natkeep")
             && previous.contains_key(id)
             && same_seat

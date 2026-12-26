@@ -222,7 +222,10 @@ pub(in crate::ai_core::decision) fn note_march(
     for (id, point) in sent {
         march.insert(
             id,
-            (observation.tick, (point.0.round() as i32, point.1.round() as i32)),
+            (
+                observation.tick,
+                (point.0.round() as i32, point.1.round() as i32),
+            ),
         );
     }
     march.retain(|id, _| observation.owned.iter().any(|unit| unit.id == *id));

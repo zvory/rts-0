@@ -822,7 +822,18 @@ pub fn run_from_env() {
     }
     println!(
         "{:<18} {:<14} {:>3} {:>5} {:>5} {:>7} {:>7} {:>6} {:>7} {:>9} {:>6} {:>6}",
-        "scenario", "cand", "n", "win", "loss", "ourLost", "thrLost", "trade", "net", "dead o/t", "cmds", "micro"
+        "scenario",
+        "cand",
+        "n",
+        "win",
+        "loss",
+        "ourLost",
+        "thrLost",
+        "trade",
+        "net",
+        "dead o/t",
+        "cmds",
+        "micro"
     );
     for (si, scenario) in scenarios.iter().enumerate() {
         for (ci, cand) in cands.iter().enumerate() {

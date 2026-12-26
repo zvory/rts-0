@@ -52,7 +52,11 @@ pub(in crate::ai_core::decision) fn convoy(
     // 95 times in 4 minutes).
     if !super::off("convoyown") {
         let reserved = memory.squad_reserved();
-        memory.jeff_v1_1.push.convoy.retain(|id| !reserved.contains(id));
+        memory
+            .jeff_v1_1
+            .push
+            .convoy
+            .retain(|id| !reserved.contains(id));
     }
     // Those that reached the push join it.
     let arrived: Vec<u32> = observation
