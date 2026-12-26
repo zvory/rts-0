@@ -482,7 +482,14 @@ viewport CSS pixels in feedback context and are omitted during fixed capture. We
 never changes movement, vision, combat or fog. The night composite precedes
 rain streaks, while units and health bars draw over them.
 
-Mortar and artillery depressions fill over 12 seconds of rain and recede over
+Mortar and artillery impacts are cosmetic ground marks. A mostly circular,
+shallow bowl with a broken lip is shaded into the decal texture at impact.
+Each strike cuts into the remaining soil, removing intersecting rims while
+limiting depth to that of a single impact. Translucent patches of soil and
+scattered clods accumulate around the disturbed area. This relief has no
+effect on elevation, movement, cover, line of sight or unit placement.
+
+Depressions fill over 12 seconds of rain and recede over
 20 seconds after a shower. The worker stamps floor depth and the first observed
 tick into sparse 16-pixel blocks alongside the dry crater surface. Overlaps share
 the same field and skip water tiles. Each impact has a seeded orientation and

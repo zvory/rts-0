@@ -150,6 +150,10 @@ class RecordingCanvasContext {
     const rebuilt = craters.craters.get("0,0").field;
     assert(first.every((value, index) => value === rebuilt[index]),
       "rehydrating the same impact reproduces its entire uneven contour");
+    const floor = rebuilt[origin];
+    craters.stampBatch(Array.from({ length: 32 }, () => pair[0]));
+    assert(floor === 1 && rebuilt[origin] === floor && rebuilt.every(f => f >= 0 && f <= 1),
+      "repeated hits widen the disturbed patch but keep the single-impact depth limit");
     craters.destroy();
     assert(craters.craters.size === 0, "teardown releases crater fields");
 

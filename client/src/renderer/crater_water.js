@@ -2,6 +2,9 @@ import { waterRain } from "./weather.js";
 import { FILL_SECONDS, lastRainTick } from "./weather_cycle.js";
 import { TICK_HZ } from "../config.js";
 
+// Limit standing water to the lower half of the bowl.
+export const WATERLINE = 0.5;
+
 // Pack only occupied 16px squares. One instanced draw per 256 squares,
 // with no per-crater traversal or texture updates as the water rises.
 const BLOCK = 16, SIDE = 256, CAPACITY = (SIDE / BLOCK) ** 2;
@@ -30,7 +33,7 @@ void main(){
   if(data.r==0.) discard;
   float born=dot(round(data.gba*255.),vec3(1.,256.,65536.));
   float fill=min(uLevel,clamp((uTick-born)/${FILL_SECONDS * TICK_HZ}.,0.,1.));
-  float depth=data.r-1.+.64*fill;
+  float depth=data.r-1.+${WATERLINE}*fill;
   if(depth<=0.) discard;
   vec2 p=floor(world);
   float grain=rainHash(p).z;
@@ -40,14 +43,14 @@ void main(){
   float sky=mix(mix(rainHash(cell).x,rainHash(cell+vec2(1.,0.)).x,t.x),
                 mix(rainHash(cell+vec2(0.,1.)).x,rainHash(cell+1.).x,t.x),t.y);
   float glint=rainHash(floor(p*vec2(.26,1.))).y;
-  float reflection=smoothstep(.085,.38,depth)*(.18+.82*sky);
-  vec3 water=mix(vec3(.237,.188,.124),vec3(.485,.485,.442),reflection);
+  float reflection=smoothstep(0.,.105,depth)*(.18+.74*sky);
+  vec3 water=mix(vec3(.31,.255,.19),vec3(.475,.49,.464),reflection);
   water+=.034*(grain-.5)+.14*smoothstep(.74,1.,glint)*reflection*(.45+.8*grain);
   if(uRain>0.) {
     // Fine secondary drops also reach small mortar pools between the main streaks.
     water+=uRain*(rainLight(world,depth*64.)+.85*rainLight(world*2.25,depth*64.));
   }
-  float alpha=.94*smoothstep(0.,.055,depth);
+  float alpha=.86*smoothstep(0.,.083,depth);
   finalColor=vec4(water*alpha,alpha);
 }`;
 }
