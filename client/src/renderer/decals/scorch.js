@@ -1,6 +1,7 @@
 import { STATS } from "../../config.js";
 import { KIND } from "../../protocol.js";
 import { mulberry32, normalizeColorNumber, rgba } from "./selection.js";
+import { stampWreckage } from "./wreckage.js";
 
 const SOOT_CELL = 4;
 const TURN = 6.28; // Preserve the seeded angles of the reviewed marks.
@@ -91,6 +92,7 @@ export function stampScorch(ctx, decal, downsample) {
       const shape = CHIPS[Math.floor(random() * CHIPS.length)];
       stampChip(ctx, shape, color, px, py, random() < 0.5 ? 1 : -1);
     }
+    stampWreckage(ctx, decal, downsample);
   } finally {
     ctx.restore();
   }

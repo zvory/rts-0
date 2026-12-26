@@ -114,6 +114,21 @@ function authoritativeRecord(id, overrides = {}) {
     assert(other.filter(([, , , , color]) => color === "rgba(0,255,0,1)").length === paint.length,
       "a second owner's fragments use its projected color");
   }
+  const parts = record => recordedMark(record).filter(pixel => pixel[5] === "source-over"
+    && /^#[0-9a-f]{6}$/.test(pixel[4]));
+  const layout = record => JSON.stringify(parts(record));
+  for (const record of [tank, decal]) {
+    const pixels = parts(record);
+    assert(pixels.length > 100 && pixels.length < 500, "large wrecks stamp a bounded set of metal pixels");
+    assert(layout(record) === layout({ ...record, deathEntityId: 42, quietWreck: true }),
+      "live death metadata cannot change permanent wreckage");
+    assert(layout(record) !== layout({ ...record, seed: 99 }), "part placement varies independently of soot");
+  }
+  assert(layout(tank) !== layout({ ...tank, weaponFacing: 2 }), "gun direction changes the tank wreck");
+  assert(layout(decal) !== layout({ ...decal, kind: KIND.FACTORY }), "industrial ruins differ from masonry");
+  const vehicles = [KIND.TANK, KIND.SCOUT_CAR, KIND.ANTI_TANK_GUN, KIND.ROCKET_LAUNCHER];
+  assert(new Set(vehicles.map(kind => layout({ ...tank, kind }))).size === vehicles.length,
+    "tracks, wheels, cannons and rocket racks leave distinct silhouettes");
   const sizes = new Set();
   for (let seed = 0; seed < 32; seed++) {
     sizes.add(recordedMark({ ...tank, seed }).filter(pixel => pixel[4] === "rgba(255,0,0,1)").length);
