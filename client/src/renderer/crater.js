@@ -10,6 +10,17 @@ function noise(x, y) {
   return ((n ^ (n >>> 16)) >>> 0) / 4294967296;
 }
 
+// Soil varies over several pixels. Sample in world space so adjoining
+// chunks and overlapping strikes follow the same ridges and hollows.
+function soil(x, y) {
+  const aX = (0.8 * x + 0.6 * y) / 7, aY = (0.8 * y - 0.6 * x) / 7;
+  const i = Math.floor(aX), j = Math.floor(aY);
+  const u = aX - i, v = aY - j;
+  const a = noise(i, j), b = noise(i, j + 1);
+  return (1 - v) * (a + u * (noise(i + 1, j) - a)) +
+    v * (b + u * (noise(i + 1, j + 1) - b)) - 0.5;
+}
+
 function height(f) {
   const edge = (f - 0.2) / 0.09;
   return (
@@ -18,7 +29,8 @@ function height(f) {
   );
 }
 
-function carve(chunk, cx, cy, radius, span, map, tile, x, y, water, tick) {
+function carve(chunk, cx, cy, shape, span, map, tile, x, y, water, tick) {
+  const { radius, axisX, axisY, skew } = shape;
   const { field, surface } = chunk;
   const stride = span + 2;
   const i0 = Math.max(-1, Math.floor(cx - 1.9 * radius)),
@@ -28,10 +40,17 @@ function carve(chunk, cx, cy, radius, span, map, tile, x, y, water, tick) {
   // One-cell halo for identical normals on either side of a texture seam.
   for (let j = j0; j <= j1; j++)
     for (let i = i0; i <= i1; i++) {
-      const r2 = ((i - cx) ** 2 + (j - cy) ** 2) / (radius * radius);
+      const dx = (i - cx) / radius, dy = (j - cy) / radius;
+      const along = dx * axisX + dy * axisY;
+      const across = dy * axisX - dx * axisY;
+      const r2 = along * along * (1 - skew) + across * across * (1 + skew);
+      const roughness = soil(x + i, y + j);
       const n = noise((x + i) >> 1, (y + j) >> 1);
       const k = (j + 1) * stride + i + 1;
-      field[k] = Math.min(1, field[k] + Math.exp(-2 * r2 * (0.82 + 0.36 * n)));
+      const falloff = Math.max(0.55, 0.86 + 0.28 * n + 1.18 * roughness);
+      // Taper elongated tails to zero before the stamp boundary.
+      const taper = Math.max(0, Math.min(1, (1.9 ** 2 - dx * dx - dy * dy) / 1.5));
+      field[k] = Math.min(1, field[k] + taper * Math.exp(-2 * r2 * falloff));
     }
   const left = Math.max(0, i0 - 1),
     top = Math.max(0, j0 - 1);
@@ -54,7 +73,11 @@ function carve(chunk, cx, cy, radius, span, map, tile, x, y, water, tick) {
       const k = (j + 1) * stride + i + 1,
         f = field[k];
       if (f < 0.014) continue;
-      if (water && f >= 0.36) water.stamp(X, Y, f, tick);
+      if (water && f >= 0.36) {
+        // Leave exposed clumps of mud on the sloping banks.
+        const depth = f - (1 - f) * (0.4 + 1.18 * soil(X + 31, Y - 17));
+        if (depth >= 0.36) water.stamp(X, Y, depth, tick);
+      }
       const n = noise(X, Y);
       const dx = (height(field[k + 1]) - height(field[k - 1])) * 0.5;
       const dy = (height(field[k + stride]) - height(field[k - stride])) * 0.5;
@@ -84,6 +107,8 @@ export function stampCrater(layer, decal, dirty) {
   const rng = mulberry32(decal.seed || decal.id || 1);
   const radius =
     (decal.decalClass === "artilleryBlast" ? 17 : 10.5) * (0.88 + 0.24 * rng());
+  const angle = rng() * Math.PI;
+  const shape = { radius, axisX: Math.cos(angle), axisY: Math.sin(angle), skew: 0.12 + 0.22 * rng() };
   const size = modelPixels(2 * (Math.ceil(radius * 1.9) + 2));
   const left = Math.round(decal.x) - size / 2,
     top = Math.round(decal.y) - size / 2;
@@ -117,7 +142,7 @@ export function stampCrater(layer, decal, dirty) {
         chunk = { sprite, surface, field: new Float32Array((span + 2) ** 2) };
         layer.craters.set(key, chunk);
       }
-      carve(chunk, decal.x - x, decal.y - y, radius, span, map, tile, x, y, layer.water, layer.tick);
+      carve(chunk, decal.x - x, decal.y - y, shape, span, map, tile, x, y, layer.water, layer.tick);
       dirty.add(chunk.sprite.texture);
     }
   }

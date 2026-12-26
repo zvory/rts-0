@@ -141,6 +141,15 @@ class RecordingCanvasContext {
     craters.stampBatch([pair[0]]);
     assert(craters.craters.get("256,0").field[center] < merged,
       "perspective repair replaces the previous crater field");
+    const first = craters.craters.get("0,0").field;
+    const origin = 31 * 258 + 250;
+    assert(first[origin + 6] !== first[origin - 6],
+      "opposite banks can differ at equal distances from the impact");
+    craters.beginPerspectiveTransition(shore);
+    craters.stampBatch([pair[0]]);
+    const rebuilt = craters.craters.get("0,0").field;
+    assert(first.every((value, index) => value === rebuilt[index]),
+      "rehydrating the same impact reproduces its entire uneven contour");
     craters.destroy();
     assert(craters.craters.size === 0, "teardown releases crater fields");
 

@@ -34,10 +34,15 @@ void main(){
   if(depth<=0.) discard;
   vec2 p=floor(world);
   float grain=rainHash(p).z;
-  float sky=rainHash(floor(p*vec2(.22,.8))).x;
-  vec3 water=mix(vec3(.18,.16,.115),vec3(.275,.374,.405),smoothstep(0.,.24,depth));
-  water+=.042*(grain-.5)+.072*(sky-.5);
-  water+=.09*(1.-smoothstep(0.,.045,depth));
+  // Soft broken reflections over brown silt. Keep the thin edges translucent.
+  vec2 q=p*vec2(.095,.19);
+  vec2 cell=floor(q), t=smoothstep(vec2(0.),vec2(1.),fract(q));
+  float sky=mix(mix(rainHash(cell).x,rainHash(cell+vec2(1.,0.)).x,t.x),
+                mix(rainHash(cell+vec2(0.,1.)).x,rainHash(cell+1.).x,t.x),t.y);
+  float glint=rainHash(floor(p*vec2(.26,1.))).y;
+  float reflection=smoothstep(.085,.38,depth)*(.18+.82*sky);
+  vec3 water=mix(vec3(.237,.188,.124),vec3(.485,.485,.442),reflection);
+  water+=.034*(grain-.5)+.14*smoothstep(.74,1.,glint)*reflection*(.45+.8*grain);
   if(uRain>0.) {
     // Fine secondary drops also reach small mortar pools between the main streaks.
     water+=uRain*(rainLight(world,depth*64.)+.85*rainLight(world*2.25,depth*64.));
