@@ -355,8 +355,6 @@ fn let_go_stalled(
     freed
 }
 
-/// `unjam`: a Tank wedged in move state (no half tile in `unjam` ticks) steps 3 tiles away from
-/// the own units around it, and two seconds later gets its last move order back.
 /// `stallr`: Jeff's army worth that many times the enemy army the push remembers (always true
 /// at 0). Gates `stall` and `unjam`: ungated, both changed even games from 5:51 on (Schone
 /// Tage against Rush AI s93 p1 turned from a win into a loss).
@@ -378,6 +376,8 @@ fn far_ahead(observation: &AiObservation, params: &Params, memory: &MatchupMemor
     ours >= params.stall_min && ours >= params.stall_ratio * memory.foe_value.max(1.0)
 }
 
+/// `unjam`: a Tank wedged in move state (no half tile in `unjam` ticks) steps 3 tiles away from
+/// the own units around it, and two seconds later gets its last move order back.
 fn unjam(
     decision: &mut crate::ai_core::decision::AiDecision,
     observation: &AiObservation,
