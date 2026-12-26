@@ -291,11 +291,13 @@ pub(in crate::ai_core::decision) fn finish(
             open = all_places.clone();
         }
     }
-    // The sweep's Tanks: every Tank but the home guards.
+    // The sweep's Tanks: every Tank but the home guards and the Tanks answering a home raid.
     let guards: BTreeSet<u32> = memory
         .home_defensive_tank
         .into_iter()
         .chain(memory.later_bases.guards.iter().copied())
+        .chain(memory.jeff_v1_1.home_duel.units())
+        .chain(memory.jeff_v1_1.tree_fire.units())
         .collect();
     let tanks: Vec<&AiEntitySummary> = observation
         .owned
