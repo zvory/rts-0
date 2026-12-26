@@ -11,6 +11,12 @@
 //! `CELL_TILES` cells. A place is looked at once a Jeff unit comes within `CHECK_TILES`; with none
 //! left the sweep starts over. It stops when an enemy army of `RESUME_VALUE` is remembered again.
 //! The sweep's Tanks lose every other movement order.
+//!
+//! `swratio` (testing, `JEFF_V11_LINE`, 0 = off): it also starts, the main gone, once Jeff's army
+//! has been worth this many times the enemy army remembered for `QUIET_TICKS`, and does not stop
+//! while that holds. With an enemy army about it goes as one group to the place nearest its
+//! Tanks. Under the normal match rule 11 of 31 games with the enemy main dead ended drawn with the
+//! enemy keeping 1,700-24,000 of army against Jeff's 16,000-28,000 (seed 90, 2026-12-26).
 
 use super::*;
 use crate::ai_core::decision::geometry::dist2;
@@ -34,6 +40,7 @@ pub(in crate::ai_core::decision) struct SweepMemory {
     /// The enemy main seen gone (its start in view with no Depot there), or the push's own word.
     main_gone: bool,
     quiet_since: Option<u32>,
+    strong_since: Option<u32>,
     active: bool,
     started: u32,
     /// Places looked at since the sweep began, in tiles.
@@ -162,15 +169,29 @@ pub(in crate::ai_core::decision) fn finish(
     } else {
         sweep.quiet_since = None;
     }
-    if sweep.active && enemy > RESUME_VALUE {
+    let ratio = super::param("swratio", 0.0);
+    let ours: f32 = observation
+        .owned
+        .iter()
+        .filter(|unit| {
+            unit.hp > 0 && unit.is_complete && unit.kind.is_unit() && unit.kind != EntityKind::Worker
+        })
+        .map(|unit| push::unit_value(unit.kind) as f32)
+        .sum();
+    let dominant = ratio > 0.0 && ours >= ratio * enemy.max(1.0);
+    if dominant {
+        sweep.strong_since.get_or_insert(tick);
+    } else {
+        sweep.strong_since = None;
+    }
+    if sweep.active && enemy > RESUME_VALUE && !dominant {
         sweep.active = false;
         sweep.goals.clear();
     }
+    let held_long = |since: Option<u32>| since.is_some_and(|since| tick.saturating_sub(since) >= QUIET_TICKS);
     if !sweep.active
         && sweep.main_gone
-        && sweep
-            .quiet_since
-            .is_some_and(|since| tick.saturating_sub(since) >= QUIET_TICKS)
+        && (held_long(sweep.quiet_since) || held_long(sweep.strong_since))
     {
         sweep.active = true;
         sweep.started = tick;
@@ -247,6 +268,28 @@ pub(in crate::ai_core::decision) fn finish(
     let live = |place: &(i32, i32)| buildings.contains(place) || open.contains(place);
     sweep.goals.retain(|_, (place, _)| live(place));
     let group = super::param("swgroup", 3.0).max(1.0) as usize;
+    // With an enemy army about, one group: every Tank to the place nearest the Tanks' centre.
+    if enemy > QUIET_VALUE && !tanks.is_empty() {
+        let n = tanks.len() as f32;
+        let mid = tanks
+            .iter()
+            .fold((0.0, 0.0), |acc, unit| (acc.0 + unit.x / n, acc.1 + unit.y / n));
+        let near = |targets: &[(i32, i32)]| {
+            targets.iter().copied().min_by(|a, b| {
+                let (pa, pb) = (centre(*a, ts), centre(*b, ts));
+                dist2(pa.0, pa.1, mid.0, mid.1).total_cmp(&dist2(pb.0, pb.1, mid.0, mid.1))
+            })
+        };
+        let kept = sweep.goals.values().next().map(|(place, _)| *place);
+        if let Some(place) = kept.or_else(|| near(&buildings)).or_else(|| near(&open)) {
+            for tank in &tanks {
+                let goal = sweep.goals.entry(tank.id).or_insert((place, 0));
+                if goal.0 != place {
+                    *goal = (place, 0);
+                }
+            }
+        }
+    }
     let mut taken: BTreeMap<(i32, i32), usize> = BTreeMap::new();
     for (place, _) in sweep.goals.values() {
         *taken.entry(*place).or_default() += 1;
