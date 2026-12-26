@@ -403,17 +403,6 @@ pub(super) fn issue_expansion_containment_wave(
                 && !natural_held
                 && mass_gathered
         };
-        memory.containment.gate_note = format!(
-            "r{}e{}a{}o{}h{}n{}m{}g{}",
-            u8::from(memory.containment.recovery_active),
-            assembly_elapsed / config::TICK_HZ,
-            u8::from(assembled),
-            u8::from(launch_outnumbered),
-            u8::from(home_outgunned),
-            u8::from(natural_held),
-            u8::from(mass_gathered),
-            u8::from(river_opening_guard),
-        );
         if !assembly_ready {
             // `fbhold` (Jeff's AI V1.1, testing, off): a push re-forming after it fell back sends
             // no slot move to a Tank with an enemy unit in sight within `fbtiles` (14) of it: 1
