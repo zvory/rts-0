@@ -1286,6 +1286,13 @@ Each vehicle kind has a distinct key in the bounded live coverage cache. A match
 chunk can then skip already painted travel without erasing a different kind's tracks. Reconnects
 and replay seeks restore sparse finalized chunks through the same correlated repair path.
 
+On grass and dirt A/B, the worker uses accumulated track opacity to reveal wet soil. It samples
+the same 1.25-world-pixel grid and zoom curve as baked grass. The 512-world-pixel track tiles
+use one texel per world pixel and a 16-pixel gutter for filtering across tile boundaries.
+Roads stay clear and other terrain, including sandy dirt C, keeps ordinary tracks. The renderer
+shares one wet-soil texture across perspective changes. If it fails to load, the layer uses
+the original half-resolution sprites. This effect changes neither gameplay nor saved trails.
+
 The production `PixiWorkerPresentationAdapter` transfers the sole visible canvas during
 construction. Before a match owns that adapter, App's exclusive renderer-preparation slot owns its
 canvas and worker. Every match start must either transfer that preparation to one compatible live
