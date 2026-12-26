@@ -13,6 +13,7 @@ import {
   validateAtlasCoverage,
 } from "../../client/src/renderer/decals/asset_loader.js";
 import { createGroundDecalStampPlan } from "../../client/src/renderer/decals/selection.js";
+import { cell, margins, poses, wreckageRows } from "../../client/src/renderer/decals/wreckage.js";
 import { KIND } from "../../client/src/protocol.js";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
@@ -194,4 +195,22 @@ for (const asset of allAssets) {
   );
   assert(mortarPlan.charScale < 0.83, "mortar blast keeps its smaller air-burst center compact");
   assert(artilleryPlan.charScale > mortarPlan.charScale, "artillery retains the broader central crater treatment");
+}
+
+{
+  const png = PNG.sync.read(fs.readFileSync(path.join(repoRoot, "client/assets/decals/wreckage.png")));
+  assert(png.width === poses * cell && png.height === wreckageRows.length * cell,
+    "wreckage atlas matches its projection grid");
+  for (const [row, name] of wreckageRows.entries()) {
+    for (let pose = 0; pose < poses; pose++) {
+      let padding = cell;
+      for (let y = 0; y < cell; y++) {
+        for (let x = 0; x < cell; x++) {
+          const index = (row * cell + y) * png.width + pose * cell + x;
+          if (png.data[index * 4 + 3]) padding = Math.min(padding, x, y, cell - x - 1, cell - y - 1);
+        }
+      }
+      assert(padding < cell && padding >= margins[name], name + " pose " + pose + " fits its patch bounds");
+    }
+  }
 }

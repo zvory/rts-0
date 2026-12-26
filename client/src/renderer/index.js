@@ -1352,6 +1352,7 @@ export class Renderer {
     this._placementGfx.destroy();
     this._labRulerOverlay.destroy();
     this._dragGfx.destroy();
+    this._groundDecals?.wreckageAtlas?.close();
     this._groundDecals?.destroy();
     this._groundDecals = null;
     this._trenchSprites?.destroy();

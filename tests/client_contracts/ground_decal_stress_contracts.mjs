@@ -8,6 +8,7 @@ import {
   GroundDecalLayer, GROUND_DECAL_TEXTURE_WORLD_SCALE, stampGroundDecal,
 } from "../../client/src/renderer/decals.js";
 import { craterRadius } from "../../client/src/renderer/crater.js";
+import { cell, wreckageRows } from "../../client/src/renderer/decals/wreckage.js";
 import { Renderer } from "../../client/src/renderer/index.js";
 
 const STRESS_DECAL_COUNT = 1200;
@@ -198,6 +199,33 @@ class RecordingCanvasContext {
       "the next impact retries the missing chunk at full resolution");
     recovering.destroy();
 
+    let closed = 0;
+    const atlas = { close() { closed++; } };
+    // At the patch center each part is fully contained, so every mark
+    // produces exactly one draw. Replay metadata cannot change the pose.
+    const sample = new GroundDecalLayer({ layer: new PIXI.Container() });
+    sample.resetForMap(map);
+    sample.wreckageAtlas = atlas;
+    const capture = record => {
+      sample.stampBatch([{ x: 64, y: 64, decalClass: "scorch", ...record }]);
+      const ctx = sample.wreckage.get("0,0").ctx;
+      const draws = ctx.calls.splice(0).filter(call => call[0] === "drawImage");
+      assert(draws.length === 1 && draws[0][1] === atlas, "one component per destruction");
+      return draws[0].slice(2);
+    };
+    const tankParts = new Set();
+    for (let seed = 0; seed < 48; seed++) {
+      const tank = { kind: KIND.TANK, seed };
+      const live = capture({ ...tank, deathEntityId: 19 });
+      assert(live.join() === capture(tank).join(), "history restores the same part and location");
+      tankParts.add(wreckageRows[live[1] / cell]);
+    }
+    assert([...tankParts].sort().join() === "barrel,track,turret", "tank wrecks vary by seed");
+    for (const [kind, name] of [[KIND.SCOUT_CAR, "machineGun"], [KIND.COMMAND_CAR, "radio"]]) {
+      assert(wreckageRows[capture({ kind, seed: 0 })[1] / cell] === name, "car uses its own model");
+    }
+    sample.destroy();
+    renderer._groundDecals.wreckageAtlas = atlas;
     const firstBatch = makeDecalBatch(20000, STRESS_DECAL_COUNT);
     const pendingBatches = [firstBatch];
     const state = makeRenderState(map, pendingBatches);
@@ -215,11 +243,18 @@ class RecordingCanvasContext {
 
     const decalCtx = renderer._groundDecals.ctx;
     assert(canvasContexts.includes(decalCtx), "decal assertions use the decal surface rather than an unrelated terrain atlas");
+    const patches = [...renderer._groundDecals.wreckage.values()];
+    assert(patches.length && patches.every(({ texture }) => texture.sourceUpdateCount === 1),
+      "each occupied wreckage patch uploads once for a mixed death batch");
+    const stampCount = () => patches.reduce((sum, patch) => sum + patch.ctx.calls.length, 0);
+    const beforeIdle = stampCount();
     const callsAfterStamp = decalCtx.calls.length;
     for (let i = 0; i < 10; i += 1) {
       renderer.render(state, { x: 0, y: 0, zoom: 1 }, null, 1);
     }
     diagnostics = renderer.groundDecalDiagnostics();
+    assert(stampCount() === beforeIdle && patches.every(({ texture }) => texture.sourceUpdateCount === 1),
+      "settled wreckage has no idle canvas writes or texture uploads");
     assert(decalCtx.calls.length === callsAfterStamp, "normal render frames do not redraw old decal pixels");
     assert(diagnostics.textureUpdateCount === 1, "normal render frames do not update the decal texture without new deaths");
     assert(diagnostics.layerChildCount === 1,
@@ -252,6 +287,8 @@ class RecordingCanvasContext {
       && replacementSprite.visible !== false,
       "the completed replacement atomically replaces and destroys the old surface");
 
+    assert(renderer._groundDecals.wreckage.size && closed === 0,
+      "perspective hydration reuses the shared atlas and replaces the old wreckage patches");
     const growingBatchOldSprite = renderer._groundDecals.sprite;
     const initialGrowingBatch = makeDecalBatch(60000, 49);
     const expandedGrowingBatch = initialGrowingBatch.concat(makeDecalBatch(70000, 2));
@@ -277,6 +314,7 @@ class RecordingCanvasContext {
     "new deaths stamp immediately after an empty perspective repair");
 
     renderer.destroy();
+    assert(closed === 1, "the renderer closes the wreckage bitmap once");
     assert(renderer.layers.decals.children.length === 0,
       "renderer teardown removes permanent decals");
     renderer.destroy();
