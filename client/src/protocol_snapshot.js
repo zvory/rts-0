@@ -1,3 +1,4 @@
+import { decodeCompactTankTrail } from "./protocol_snapshot_trails.js";
 import { decodeCompactAbilityObjectOwnerState } from "./protocol_snapshot_ability_state.js";
 import {
   ABILITY_BY_CODE,
@@ -117,25 +118,6 @@ function decodeCompactGroundDecalDelta(record, revision) {
       .map(decodeCompactTankTrail)
     : [];
   return { afterRevision, decals, tankTrails };
-}
-
-function decodeCompactTankTrail(record, index) {
-  const fields = readArray(record, `tank trail ${index}`, 2);
-  if (fields.length !== 2) throw new Error(`tank trail ${index} field count mismatch`);
-  const poses = readArray(fields[1], `tank trail ${index}.poses`, 64).map((pose, poseIndex) => {
-    const values = readArray(pose, `tank trail ${index}.pose ${poseIndex}`, 3);
-    if (values.length !== 3) throw new Error(`tank trail ${index}.pose field count mismatch`);
-    const x = readU32(values[0], "tankTrail.pose.x");
-    const y = readU32(values[1], "tankTrail.pose.y");
-    const facing = readNumber(values[2], "tankTrail.pose.facing");
-    if (x > 0xffff || y > 0xffff || !Number.isInteger(facing) ||
-        facing < -0x8000 || facing > 0x7fff) {
-      throw new Error(`tank trail ${index}.pose is out of range`);
-    }
-    return [x, y, facing];
-  });
-  if (poses.length < 2) throw new Error(`tank trail ${index} requires two poses`);
-  return { id: readU32(fields[0], "tankTrail.id"), poses };
 }
 
 function decodeCompactGroundDecal(record, index) {

@@ -33,6 +33,18 @@ pub use super::projection_visibility::{
     event_visible_to_with_smoke, team_visible_world,
 };
 
+/// Project only the running gear needed to draw historical ground marks.
+pub(crate) fn vehicle_trail_kind(kind: EntityKind) -> Option<protocol::TrailKind> {
+    use protocol::TrailKind;
+    match kind {
+        EntityKind::ScoutCar => Some(TrailKind::ScoutCar),
+        EntityKind::CommandCar => Some(TrailKind::CommandCar),
+        EntityKind::RocketLauncher => Some(TrailKind::RocketLauncher),
+        kind if super::leaves_tank_treads(kind) => Some(TrailKind::Tank),
+        _ => None,
+    }
+}
+
 const MAX_DEBUG_PATH_WAYPOINTS: usize = 128;
 const TANK_STATIONARY_RANGE_MAX_TILES: f32 = 14.0;
 const TANK_STATIONARY_RANGE_RAMP_TICKS: u16 = config::TICK_HZ as u16 * 3;

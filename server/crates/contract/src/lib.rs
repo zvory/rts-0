@@ -823,12 +823,25 @@ pub struct GroundDecalView {
     pub radius_tiles: Option<f32>,
 }
 
-/// One immutable, spatially bounded tank-trail chunk. Coordinates are absolute quarter-pixels;
+/// Historical running gear, independent of any live entity ID.
+#[derive(Debug, Default, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum TrailKind {
+    #[default]
+    Tank,
+    ScoutCar,
+    CommandCar,
+    RocketLauncher,
+}
+
+/// One immutable, spatially bounded vehicle trail chunk. Coordinates are absolute quarter-pixels;
 /// the third component is a signed i16 heading encoded in an i32 protocol slot, mapping
 /// `[-32767, 32767]` to `[-pi, pi]`.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
 pub struct TankTrailView {
+    #[serde(default)]
+    pub source_kind: TrailKind,
     pub id: u32,
     pub poses: Vec<[i32; 3]>,
 }

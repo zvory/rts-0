@@ -564,3 +564,63 @@ fn incremental_discovery_matches_direct_visibility_in_id_order() {
         assert_eq!(store.discovered_by_player.get(&2), Some(&expected));
     }
 }
+
+#[test]
+fn tire_history_survives_mid_move_restore_reconnect_and_observer_rewind() {
+    use crate::protocol::TrailKind;
+    for (kind, expected) in [
+        (EntityKind::ScoutCar, TrailKind::ScoutCar),
+        (EntityKind::CommandCar, TrailKind::CommandCar),
+        (EntityKind::RocketLauncher, TrailKind::RocketLauncher),
+    ] {
+        let mut game = one_player_game();
+        let id = game.state.entities.spawn_unit(1, kind, 96.0, 96.0).unwrap();
+        crate::game::services::supply::recompute_supply(
+            &mut game.state.players,
+            &game.state.entities,
+        );
+        let advance = |game: &mut Game, tick| {
+            game.state.tick = tick;
+            game.state.ground_decals.begin_tick(tick);
+            game.state.ground_decals.update_tank_trails(
+                &game.state.entities,
+                &game.state.map,
+                tick,
+            );
+        };
+        advance(&mut game, 1);
+        game.state
+            .entities
+            .get_mut(id)
+            .unwrap()
+            .set_position(176.0, 96.0);
+        advance(&mut game, 2);
+        let moving = game.checkpoint_payload_text_for_test().unwrap();
+        let restore = |payload: &str| {
+            Game::restore_checkpoint_payload_text_for_test(
+                payload,
+                game.state.map.clone(),
+                game.map_metadata().clone(),
+            )
+            .unwrap()
+        };
+        let view = ObserverView::Players(vec![1]);
+        let mut replay = restore(&moving);
+        assert!(replay.ground_decals_for_observer(&view, 0).2.is_empty());
+        advance(&mut replay, 3);
+        advance(&mut replay, 4);
+        let (rev, _, trails) = replay.ground_decals_for_player(1, 0);
+        assert_eq!(trails.len(), 1);
+        assert_eq!(trails[0].source_kind, expected);
+        assert_eq!(trails[0].poses[0][0], 96 * 4);
+        assert_eq!(trails[0].poses[1][0], 176 * 4);
+        assert!(replay.ground_decals_for_player(1, rev).2.is_empty());
+        let restored = restore(&replay.checkpoint_payload_text_for_test().unwrap());
+        assert_eq!(restored.ground_decals_for_player(1, 0).2, trails);
+        assert_eq!(restored.ground_decals_for_observer(&view, 0).2, trails);
+        assert!(restore(&moving)
+            .ground_decals_for_observer(&view, 0)
+            .2
+            .is_empty());
+    }
+}

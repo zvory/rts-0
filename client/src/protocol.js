@@ -10,6 +10,7 @@
 // See docs/design/protocol.md.
 // Change both files together. Builders construct the exact JSON the server expects.
 
+export { normalizeVehicleTrail } from "./protocol_snapshot_trails.js";
 export { SnapshotDelivery } from "./protocol_snapshot_delivery.js";
 import { parseProtocolFrame } from "./protocol_frame.js";
 import { decodeCompactSnapshot } from "./protocol_snapshot.js";

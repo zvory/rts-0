@@ -1,4 +1,4 @@
-import { isDiscipleKind, KIND } from "./protocol.js";
+import { isDiscipleKind, KIND, normalizeVehicleTrail } from "./protocol.js";
 import { ARTILLERY_OUTER_RADIUS_TILES, CULTIVATORS_FACTION_ID, STATS } from "./config.js";
 
 export const GROUND_DECAL_CLASS = Object.freeze({
@@ -154,19 +154,8 @@ export class GroundDecalBuffer {
 }
 
 export function normalizeAuthoritativeTankTrail(record) {
-  if (!record || !Number.isSafeInteger(record.id) || record.id <= 0 ||
-      !Array.isArray(record.poses) || record.poses.length < 2 || record.poses.length > 64) {
-    return null;
-  }
-  const poses = [];
-  for (const pose of record.poses) {
-    if (!Array.isArray(pose) || pose.length !== 3 ||
-        !Number.isInteger(pose[0]) || pose[0] < 0 || pose[0] > 0xffff ||
-        !Number.isInteger(pose[1]) || pose[1] < 0 || pose[1] > 0xffff ||
-        !Number.isInteger(pose[2]) || pose[2] < -0x8000 || pose[2] > 0x7fff) return null;
-    poses.push([pose[0], pose[1], pose[2]]);
-  }
-  return { id: record.id, decalClass: GROUND_DECAL_CLASS.TANK_TREADS, poses };
+  const trail = normalizeVehicleTrail(record);
+  return trail && { ...trail, decalClass: GROUND_DECAL_CLASS.TANK_TREADS };
 }
 
 export function normalizeAuthoritativeGroundDecal(record, {
