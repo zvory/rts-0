@@ -102,7 +102,7 @@ export class GroundDecalLayer {
     if (weather === "rain" || weather === "storm") {
       this.water = new CraterWater(this.pixi, this.sprite, weather);
     }
-    this.tankTreads.resetForMap(map);
+    this.tankTreads.resetForMap(map, this.wetSoil?.texture);
     this.recordDiagnostic?.("renderer.groundDecals.displayObjects", this.displayObjectCount());
     return true;
   }
@@ -118,6 +118,7 @@ export class GroundDecalLayer {
       downsample: this.downsample,
       recordDiagnostic: this.recordDiagnostic,
     });
+    replacement.wetSoil = this.wetSoil;
     replacement.wreckageAtlas = this.wreckageAtlas;
     if (!replacement.resetForMap(map)) {
       replacement.destroy();

@@ -1,3 +1,4 @@
+import { loadWetSoil } from "./churned_ground.js";
 import { fetchImageBitmap } from "./raster_primitives.js";
 
 export async function ensureGraphicsAssets() {
@@ -11,6 +12,17 @@ export async function ensureGraphicsAssets() {
       return image;
     });
     this._trackVisualAsset("wreckage", bitmap, { source: "groundDecal", required: false });
+  }
+  if (this._groundDecals && !this._assetReadiness.has("wet-soil")) {
+    const asset = loadWetSoil(this._groundDecals.pixi).then(soil => {
+      if (this._destroyed) {
+        soil.destroy();
+        return null;
+      }
+      this._groundDecals.wetSoil = soil;
+      return soil;
+    });
+    this._trackVisualAsset("wet-soil", asset, { source: "groundDecal", required: false });
   }
   this._loadLiveFrameStrips();
   this._loadBuildingPngRigAtlases();

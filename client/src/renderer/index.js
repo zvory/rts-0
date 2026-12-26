@@ -1353,6 +1353,7 @@ export class Renderer {
     this._dragGfx.destroy();
     this._groundDecals?.wreckageAtlas?.close();
     this._groundDecals?.destroy();
+    this._groundDecals?.wetSoil?.destroy();
     this._groundDecals = null;
     this._trenchSprites?.destroy();
     this._trenchDecals?.destroy();

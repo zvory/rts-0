@@ -1,3 +1,4 @@
+import { soilMaskPixels } from "../../client/src/renderer/churned_ground.js";
 import { decodeCompactEvent } from "../../client/src/protocol_snapshot_events.js";
 import { KIND_CODE } from "../../client/src/protocol_constants.js";
 import { assert } from "./assertions.mjs";
@@ -443,6 +444,39 @@ assert(
       terrain: Array(16).fill(TERRAIN.GRASS),
     };
     roadMap.terrain.splice(8, 4, ...Array(4).fill(TERRAIN.ROAD_HORIZONTAL));
+    const terrain = [TERRAIN.GRASS, TERRAIN.DIRT_A, TERRAIN.DIRT_B, TERRAIN.DIRT_C,
+      TERRAIN.ROAD_HORIZONTAL, TERRAIN.WATER, TERRAIN.GRAVEL_A];
+    const mask = soilMaskPixels({ terrain, width: terrain.length, height: 1 });
+    assert(terrain.map((_, i) => mask[i * 4]).join() === "255,255,255,0,0,0,0" &&
+      terrain.map((_, i) => mask[i * 4 + 1]).join() === "0,0,0,0,255,0,0",
+    "only grass and unsanded dirt churn, and road pixels suppress filtered track edges");
+
+    const muddy = new GroundDecalLayer({ layer: new PIXI.Container() });
+    const wetTexture = PIXI.Texture.from(new OffscreenCanvas(1, 1));
+    muddy.wetSoil = { texture: wetTexture };
+    muddy.resetForMap({ width: 32, height: 32, tileSize: 32, terrain: Array(1024).fill(TERRAIN.GRASS) });
+    const tireTrail = { id: 91, decalClass: "tankTreads", sourceKind: KIND.ROCKET_LAUNCHER,
+      poses: [[2048, 2048, 0], [2112, 2048, 0]] };
+    muddy.stampBatch([tireTrail], { fog: { isVisible: () => false } });
+    assert(!muddy.tankTreads.tiles.size, "unseen history cannot populate the mud mask");
+    muddy.stampLiveTankTreads([], { isVisible: (x, y) => x === 16 && y === 16 });
+    const surfaces = [...muddy.tankTreads.tiles.values()];
+    const soil = muddy.tankTreads.soil;
+    assert(surfaces.length === 4 && surfaces.every(({ canvas, ctx, texture, sprite }) =>
+      canvas.width === 544 && canvas.height === 544 && texture.source.autoGenerateMipmaps &&
+      ctx.clipRects.at(-1).join() === "512,512,32,32" &&
+      sprite.shader.options.resources.uMud === wetTexture.source &&
+      sprite.shader.options.resources.uSoil === soil.source),
+    "all four backing tiles share the material and duplicate the visible clip into filter gutters");
+    muddy.beginPerspectiveTransition();
+    muddy.completePerspectiveTransition();
+    assert(soil.destroyed && surfaces.every(({ sprite, texture }) => sprite.destroyed &&
+      sprite.shader.destroyed && sprite.geometry.destroyed && texture.destroyed) &&
+      muddy.tankTreads.wetSoil === wetTexture && !wetTexture.destroyed,
+    "perspective changes retire the old tile resources and retain the renderer-owned soil");
+    muddy.destroy();
+    wetTexture.destroy(true);
+
     const roadLayer = new GroundDecalLayer({ layer: new PIXI.Container() });
     roadLayer.resetForMap(roadMap);
     roadLayer.stampLiveTankTreads([tank]);

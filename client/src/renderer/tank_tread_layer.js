@@ -1,8 +1,8 @@
+import { soilMask, churnMesh } from "./churned_ground.js";
 import { KIND, isRoadTerrain } from "../protocol.js";
 import { mulberry32, rgba } from "./decals/selection.js";
 import { createWorkerSafeCanvas } from "./raster_primitives.js";
 
-const DOWNSAMPLE = 2;
 const TILE_WORLD_SIZE = 512;
 const SEGMENT_PADDING = 40;
 const MIN_CONTACT_MOTION = 3;
@@ -37,6 +37,8 @@ export class TankTreadLayer {
     recordDiagnostic = null,
   } = {}) {
     this.layer = layer;
+    this.sampleSize = 2;
+    this.gutter = 0;
     this.pixi = pixi;
     this.createCanvas = createCanvas;
     this.recordDiagnostic = recordDiagnostic;
@@ -64,12 +66,19 @@ export class TankTreadLayer {
     for (const tile of this.tiles.values()) tile.sprite.visible = this.visible;
   }
 
-  resetForMap(map) {
+  resetForMap(map, wetSoil = null) {
     this.destroy();
     if (!this.pixi?.Texture || !this.pixi?.Sprite || !this.layer) return false;
     const tileSize = Number.isFinite(map?.tileSize) ? map.tileSize : 32;
     this.worldWidth = Math.max(1, (map?.width || 1) * tileSize);
     this.worldHeight = Math.max(1, (map?.height || 1) * tileSize);
+    if (wetSoil && map?.terrain) {
+      this.wetSoil = wetSoil;
+      this.soil = soilMask(this.pixi, map);
+    }
+    this.sampleSize = this.soil ? 1 : 2;
+    // Duplicate one level-four mip texel across each backing tile boundary.
+    this.gutter = this.soil ? 16 : 0;
     this.mapTileSize = tileSize;
     this.mapWidthTiles = Math.max(1, map?.width || 1);
     this.mapHeightTiles = Math.max(1, map?.height || 1);
@@ -227,7 +236,7 @@ export class TankTreadLayer {
   diagnostics() {
     return {
       tileCount: this.tiles.size,
-      tileTextureSize: TILE_WORLD_SIZE / DOWNSAMPLE,
+      tileTextureSize: (TILE_WORLD_SIZE + 2 * this.gutter) / this.sampleSize,
       totalSegments: this.totalSegments,
       textureUpdateCount: this.textureUpdateCount,
     };
@@ -245,12 +254,20 @@ export class TankTreadLayer {
       if (tile.sprite?.parent && typeof tile.sprite.parent.removeChild === "function") {
         tile.sprite.parent.removeChild(tile.sprite);
       }
-      tile.sprite?.destroy?.({ children: true, texture: false, baseTexture: false });
+      const { shader, geometry } = tile.sprite;
+      tile.sprite.destroy({ children: true, texture: false, baseTexture: false });
+      if (this.soil) {
+        shader.destroy();
+        geometry.destroy(true);
+      }
       tile.texture?.destroy?.(true);
       tile.canvas.width = 0;
       tile.canvas.height = 0;
     }
     this.tiles.clear();
+    this.soil?.destroy(true);
+    this.soil = null;
+    this.wetSoil = null;
     this.worldWidth = 0;
     this.worldHeight = 0;
     this.mapTileSize = 32;
@@ -286,10 +303,10 @@ export class TankTreadLayer {
   }
 
   _stampSegment(segment, dirty, clip = null) {
-    const minX = Math.max(0, Math.min(segment.previousX, segment.x) - SEGMENT_PADDING);
-    const minY = Math.max(0, Math.min(segment.previousY, segment.y) - SEGMENT_PADDING);
-    const maxX = Math.min(this.worldWidth, Math.max(segment.previousX, segment.x) + SEGMENT_PADDING);
-    const maxY = Math.min(this.worldHeight, Math.max(segment.previousY, segment.y) + SEGMENT_PADDING);
+    const minX = Math.max(0, Math.min(segment.previousX, segment.x) - SEGMENT_PADDING - this.gutter);
+    const minY = Math.max(0, Math.min(segment.previousY, segment.y) - SEGMENT_PADDING - this.gutter);
+    const maxX = Math.min(this.worldWidth, Math.max(segment.previousX, segment.x) + SEGMENT_PADDING + this.gutter);
+    const maxY = Math.min(this.worldHeight, Math.max(segment.previousY, segment.y) + SEGMENT_PADDING + this.gutter);
     const firstTx = Math.floor(minX / TILE_WORLD_SIZE);
     const firstTy = Math.floor(minY / TILE_WORLD_SIZE);
     const lastTx = Math.floor(Math.max(minX, maxX - 0.001) / TILE_WORLD_SIZE);
@@ -303,22 +320,22 @@ export class TankTreadLayer {
         painted = true;
         // Retain tile allocation and upload order even when this map-cell
         // clip belongs entirely to another backing canvas.
-        if (clip && (clip.x >= (tx + 1) * TILE_WORLD_SIZE || clip.x + clip.width <= tx * TILE_WORLD_SIZE ||
-            clip.y >= (ty + 1) * TILE_WORLD_SIZE || clip.y + clip.height <= ty * TILE_WORLD_SIZE)) continue;
+        if (clip && (clip.x >= (tx + 1) * TILE_WORLD_SIZE + this.gutter || clip.x + clip.width <= tx * TILE_WORLD_SIZE - this.gutter ||
+            clip.y >= (ty + 1) * TILE_WORLD_SIZE + this.gutter || clip.y + clip.height <= ty * TILE_WORLD_SIZE - this.gutter)) continue;
         tile.ctx.save();
-        tile.ctx.translate(-(tx * TILE_WORLD_SIZE) / DOWNSAMPLE, -(ty * TILE_WORLD_SIZE) / DOWNSAMPLE);
+        tile.ctx.translate(-(tx * TILE_WORLD_SIZE - this.gutter) / this.sampleSize, -(ty * TILE_WORLD_SIZE - this.gutter) / this.sampleSize);
         if (clip) {
           tile.ctx.beginPath();
           tile.ctx.rect(
-            clip.x / DOWNSAMPLE,
-            clip.y / DOWNSAMPLE,
-            clip.width / DOWNSAMPLE,
-            clip.height / DOWNSAMPLE,
+            clip.x / this.sampleSize,
+            clip.y / this.sampleSize,
+            clip.width / this.sampleSize,
+            clip.height / this.sampleSize,
           );
           tile.ctx.clip();
         }
-        if (segment.tires) stampTires(tile.ctx, segment);
-        else stampTankTreads(tile.ctx, segment, DOWNSAMPLE, clip);
+        if (segment.tires) stampTires(tile.ctx, segment, this.sampleSize);
+        else stampTankTreads(tile.ctx, segment, this.sampleSize, clip);
         this._clearRoadPixels(tile.ctx, tx, ty, minX, minY, maxX, maxY, clip);
         tile.ctx.restore();
       }
@@ -328,10 +345,10 @@ export class TankTreadLayer {
 
   _clearRoadPixels(ctx, textureTx, textureTy, minX, minY, maxX, maxY, clip) {
     if (this.roadTiles.size === 0) return;
-    const textureMinX = textureTx * TILE_WORLD_SIZE;
-    const textureMinY = textureTy * TILE_WORLD_SIZE;
-    const textureMaxX = textureMinX + TILE_WORLD_SIZE;
-    const textureMaxY = textureMinY + TILE_WORLD_SIZE;
+    const textureMinX = textureTx * TILE_WORLD_SIZE - this.gutter;
+    const textureMinY = textureTy * TILE_WORLD_SIZE - this.gutter;
+    const textureMaxX = textureMinX + TILE_WORLD_SIZE + 2 * this.gutter;
+    const textureMaxY = textureMinY + TILE_WORLD_SIZE + 2 * this.gutter;
     const clearMinX = Math.max(minX, textureMinX, clip?.x ?? minX);
     const clearMinY = Math.max(minY, textureMinY, clip?.y ?? minY);
     const clearMaxX = Math.min(maxX, textureMaxX, clip ? clip.x + clip.width : maxX);
@@ -352,9 +369,9 @@ export class TankTreadLayer {
         const roadClearY = Math.max(roadY, clearMinY);
         const roadClearMaxX = Math.min(roadX + this.mapTileSize, clearMaxX);
         const roadClearMaxY = Math.min(roadY + this.mapTileSize, clearMaxY);
-        ctx.clearRect(roadClearX / DOWNSAMPLE, roadClearY / DOWNSAMPLE,
-          (roadClearMaxX - roadClearX) / DOWNSAMPLE,
-          (roadClearMaxY - roadClearY) / DOWNSAMPLE);
+        ctx.clearRect(roadClearX / this.sampleSize, roadClearY / this.sampleSize,
+          (roadClearMaxX - roadClearX) / this.sampleSize,
+          (roadClearMaxY - roadClearY) / this.sampleSize);
       }
     }
   }
@@ -385,16 +402,24 @@ export class TankTreadLayer {
     const existing = this.tiles.get(key);
     if (existing) return existing;
     const canvas = this.createCanvas();
-    canvas.width = TILE_WORLD_SIZE / DOWNSAMPLE;
-    canvas.height = TILE_WORLD_SIZE / DOWNSAMPLE;
+    canvas.width = (TILE_WORLD_SIZE + 2 * this.gutter) / this.sampleSize;
+    canvas.height = (TILE_WORLD_SIZE + 2 * this.gutter) / this.sampleSize;
     const ctx = canvas.getContext("2d", { alpha: true });
     if (!ctx) return null;
     ctx.imageSmoothingEnabled = false;
     const texture = this.pixi.Texture.from(canvas);
-    const sprite = new this.pixi.Sprite(texture);
+    const sprite = this.soil
+      ? churnMesh(this.pixi, texture, {
+        mask: this.soil, mud: this.wetSoil,
+        x: tx * TILE_WORLD_SIZE, y: ty * TILE_WORLD_SIZE, size: TILE_WORLD_SIZE,
+        width: this.worldWidth, height: this.worldHeight, gutter: this.gutter,
+      })
+      : new this.pixi.Sprite(texture);
     sprite.visible = this.visible;
-    sprite.position.set(tx * TILE_WORLD_SIZE, ty * TILE_WORLD_SIZE);
-    sprite.scale.set(DOWNSAMPLE);
+    if (!this.soil) {
+      sprite.position.set(tx * TILE_WORLD_SIZE, ty * TILE_WORLD_SIZE);
+      sprite.scale.set(this.sampleSize);
+    }
     this.layer.addChild(sprite);
     const tile = { canvas, ctx, texture, sprite };
     this.tiles.set(key, tile);
@@ -531,7 +556,7 @@ function normalizedHeadingBin(facing) {
   return Math.round(normalized * COVERAGE_HEADING_BINS / (Math.PI * 2)) % COVERAGE_HEADING_BINS;
 }
 
-function stampTires(ctx, segment) {
+function stampTires(ctx, segment, sampleSize) {
   const { rear, offset, width, strength } = segment.tires;
   const before = { x: segment.previousX, y: segment.previousY, facing: segment.previousFacing };
   ctx.fillStyle = rgba(0x544828, strength);
@@ -539,8 +564,8 @@ function stampTires(ctx, segment) {
     const from = treadPoint(before, rear, lateral);
     const to = treadPoint(segment, rear, lateral);
     // Overlap by one texel to avoid hairline gaps between successive sweeps.
-    const length = Math.hypot(to.x - from.x, to.y - from.y) + DOWNSAMPLE;
-    stampSweptRect(ctx, from, to, length, width, DOWNSAMPLE);
+    const length = Math.hypot(to.x - from.x, to.y - from.y) + sampleSize;
+    stampSweptRect(ctx, from, to, length, width, sampleSize);
   }
 }
 
