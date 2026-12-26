@@ -482,6 +482,14 @@ viewport CSS pixels in feedback context and are omitted during fixed capture. We
 never changes movement, vision, combat or fog. The night composite precedes
 rain streaks, while units and health bars draw over them.
 
+Mortar and artillery depressions fill over 12 seconds of rain and recede over
+20 seconds after a shower. The worker stamps floor depth and the first observed
+tick into sparse 16-pixel blocks alongside the dry crater surface. Overlaps share
+the same field and skip water tiles. Durable decals carry no impact time, so
+history rebuilt after reconnecting or switching perspective starts filling on
+receipt. The water shader reuses the rain impact pattern and adds smaller
+ripples for shallow pools. Only new blasts dirty the block textures.
+
 ### Night maps
 
 A map opts in with `night: true`. The optional `moonDirection` is the direction

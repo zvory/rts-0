@@ -1,3 +1,4 @@
+import { CraterWater } from "./crater_water.js";
 import { stampCrater } from "./crater.js";
 import { stampScorch } from "./decals/scorch.js";
 import { TERRAIN } from "../protocol.js";
@@ -22,6 +23,7 @@ const BLAST_CHAR = 0x1d170e;
 const MORTAR_BLAST_RADIUS_WORLD = 48;
 const ARTILLERY_BLAST_RADIUS_WORLD = 64;
 export class GroundDecalLayer {
+  tick = 0;
   craters = new Map();
   constructor({
     layer,
@@ -90,6 +92,11 @@ export class GroundDecalLayer {
     this.sprite = new this.pixi.Container();
     this.sprite.addChild(soot);
     this.layer.addChild(this.sprite);
+    const weather = map.weatherCycle && !map.night && (!map.weather || map.weather === "clear")
+      ? "rain" : map.weather;
+    if (weather === "rain" || weather === "storm") {
+      this.water = new CraterWater(this.pixi, this.sprite, weather);
+    }
     this.tankTreads.resetForMap(map);
     this.recordDiagnostic?.("renderer.groundDecals.displayObjects", this.displayObjectCount());
     return true;
@@ -132,6 +139,7 @@ export class GroundDecalLayer {
 
   stampBatch(decals, { onError = null, fog = null } = {}) {
     if (this._replacement) {
+      this._replacement.tick = this.tick;
       return this._hydrateReplacement(decals, { onError, fog });
     }
     return this._stampBatchNow(decals, { onError, fog });
@@ -205,6 +213,7 @@ export class GroundDecalLayer {
       }
     }
     if (stamped > 0) {
+      this.water?.flush();
       for (const texture of dirtyCraters) updateTexture(texture);
       updateTexture(this.texture);
       this.textureUpdateCount += 1;
@@ -255,6 +264,8 @@ export class GroundDecalLayer {
   }
 
   _destroySurface() {
+    this.water?.destroy();
+    this.water = null;
     this.craters.clear();
     this.tankTreads.destroy();
     if (this.sprite) {
@@ -296,7 +307,7 @@ export class GroundDecalLayer {
     this._replacementExpectedCount = 0;
     this._destroySurface();
     for (const key of [
-      "canvas", "ctx", "texture", "sprite", "craters",
+      "canvas", "ctx", "texture", "sprite", "craters", "water",
       "tankTreads", "totalStamped", "textureUpdateCount", "_map",
     ]) {
       this[key] = replacement[key];

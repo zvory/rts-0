@@ -1,4 +1,5 @@
-import { beginWeatherFrame, weatherAtTick } from "../../client/src/renderer/weather_cycle.js";
+import { CraterWater } from "../../client/src/renderer/crater_water.js";
+import { beginWeatherFrame, craterLevel, lastRainTick, weatherAtTick } from "../../client/src/renderer/weather_cycle.js";
 import { TICK_HZ } from "../../client/src/config.js";
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
@@ -89,3 +90,38 @@ for (const seconds of [555, 100, 555, 600]) {
   assert.equal(night.value, at(seconds).darkness);
   assert.equal(renderer._map.rainIntensity, at(seconds).rainIntensity);
 }
+
+// This seed starts its first shower at second 540, right before a block boundary.
+const lateShower = { ...schedule, rainChancePercent: 100, rainSeed: 1268 };
+for (const [seconds, level] of [[539,0],[540,0],[546,.5],[552,1],[600,1],[610,.5],[620,0]]) {
+  assert.equal(craterLevel(lateShower, seconds * TICK_HZ), level);
+}
+assert.equal(craterLevel(custom, 610 * TICK_HZ), 0);
+assert.equal(craterLevel(null, 0), 1);
+assert.equal(lastRainTick(610 * TICK_HZ, 0, .5), 600 * TICK_HZ);
+assert.equal(lastRainTick(546 * TICK_HZ, 1, .5), 546 * TICK_HZ);
+
+class Upload extends Resource {
+  uploads = 0;
+  update() { this.uploads++; }
+}
+const pools = new CraterWater({
+  ...P, Buffer: Upload, BufferImageSource: Upload, BufferUsage: { VERTEX: 1, COPY_DST: 2 },
+  Container: class extends Resource { addChild() {} },
+}, { addChild() {} }, "rain");
+for (let x = 0; x < 257; x++) pools.stamp(x * 16, 0, .6, 300);
+pools.stamp(0, 0, 1, 700);
+pools.flush();
+assert.equal(pools.pages.length, 2);
+const [full, tail] = pools.pages;
+assert.deepEqual([...full.pixels.slice(0, 4)], [255, 44, 1, 0], "overlap keeps original wetting time");
+assert.equal(full.geometry.instanceCount, 256);
+assert.equal(tail.geometry.instanceCount, 1);
+for (let i = 0; i < 360; i++) pools.update(i * 1000 / 30, 300 + i, 1, 1);
+pools.flush();
+assert.equal(full.source.uploads, 1);
+assert.equal(full.buffer.uploads, 1);
+pools.update(20000, 900, 0, 0);
+assert.equal(pools.container.visible, false);
+pools.destroy();
+assert(pools.pages.every(page => [page.source, page.geometry, page.shader, page.mesh].every(r => r.destroyed)));

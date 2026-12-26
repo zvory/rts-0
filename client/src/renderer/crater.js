@@ -18,7 +18,7 @@ function height(f) {
   );
 }
 
-function carve(chunk, cx, cy, radius, span, map, tile, x, y) {
+function carve(chunk, cx, cy, radius, span, map, tile, x, y, water, tick) {
   const { field, surface } = chunk;
   const stride = span + 2;
   const i0 = Math.max(-1, Math.floor(cx - 1.9 * radius)),
@@ -54,6 +54,7 @@ function carve(chunk, cx, cy, radius, span, map, tile, x, y) {
       const k = (j + 1) * stride + i + 1,
         f = field[k];
       if (f < 0.014) continue;
+      if (water && f >= 0.36) water.stamp(X, Y, f, tick);
       const n = noise(X, Y);
       const dx = (height(field[k + 1]) - height(field[k - 1])) * 0.5;
       const dy = (height(field[k + stride]) - height(field[k - stride])) * 0.5;
@@ -111,11 +112,12 @@ export function stampCrater(layer, decal, dirty) {
         texture.source.scaleMode = "nearest";
         const sprite = new layer.pixi.Sprite(texture);
         sprite.position.set(x, y);
-        layer.sprite.addChild(sprite);
+        if (layer.water) layer.sprite.addChildAt(sprite, layer.sprite.children.length - 1);
+        else layer.sprite.addChild(sprite);
         chunk = { sprite, surface, field: new Float32Array((span + 2) ** 2) };
         layer.craters.set(key, chunk);
       }
-      carve(chunk, decal.x - x, decal.y - y, radius, span, map, tile, x, y);
+      carve(chunk, decal.x - x, decal.y - y, radius, span, map, tile, x, y, layer.water, layer.tick);
       dirty.add(chunk.sprite.texture);
     }
   }

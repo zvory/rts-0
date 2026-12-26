@@ -17,7 +17,7 @@ import { presentBattlefield } from "./map_tilt.js";
 import { destroyTeamPaintTextures } from "./rigs/team_paint.js";
 import { drawChargeStreaks } from "./charge_streaks.js";
 import { reconcileShorelineLayer } from "./shoreline.js";
-import { beginWeatherFrame } from "./weather_cycle.js";
+import { beginWeatherFrame, craterLevel } from "./weather_cycle.js";
 import { reconcileGrassLayer, updateTerrainMaterials } from "./grass.js";
 import { drawTankPointPreview } from "./tank_point_preview.js";
 import { ThrowSwordVisuals } from "./throw_sword_visuals.js";
@@ -436,6 +436,9 @@ export class Renderer {
     updateTerrainMaterials(this, nowMs);
     this._sandLayer?.update(nowMs);
     this._rain?.update(nowMs);
+    const ground = this._groundDecals;
+    ground?.water?.update(nowMs, ground.tick, this._map.rainIntensity ?? 1,
+      craterLevel(this._map.weatherCycle, ground.tick));
     const present = () => presentBattlefield(this);
     if (this._gpuShadowTimer) {
       this._gpuShadowTimer.measure("renderer.present.total", present);
