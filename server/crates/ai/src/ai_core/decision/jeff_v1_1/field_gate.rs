@@ -35,6 +35,8 @@ const HOME_QUIET_TICKS: u32 = config::TICK_HZ * 60;
 pub(in crate::ai_core::decision) struct FieldGateMemory {
     /// The most live nodes Jeff's Depots have had.
     peak: u32,
+    /// `latesave`: the live nodes at Jeff's Depots at the last evaluation.
+    fields: u32,
     /// (tick, value killed, value lost), one every `MARK_TICKS`.
     marks: Vec<(u32, u32, u32)>,
     /// Diagnostic: the last evaluation of A and B, and what later bases waited on.
@@ -47,6 +49,12 @@ pub(in crate::ai_core::decision) struct FieldGateMemory {
 }
 
 impl FieldGateMemory {
+    /// `latesave`: Jeff's fields have fallen under `share` of the most they held, so his income is
+    /// shrinking (the main dry from ~7:00, the natural from ~9:30), whatever the clock says.
+    pub(in crate::ai_core::decision) fn declining(&self, share: f32) -> bool {
+        self.peak > 0 && (self.fields as f32) < share * self.peak as f32
+    }
+
     /// Trace tokens for the strike line.
     pub(in crate::ai_core::decision) fn trace(&self) -> String {
         let recent = &self.abandons[self.abandons.len().saturating_sub(3)..];
@@ -104,6 +112,7 @@ pub(in crate::ai_core::decision) fn base_due(
     }
     let state = &mut memory.jeff_v1_1.field_gate;
     state.peak = state.peak.max(now);
+    state.fields = now;
     let short = state.peak > 0 && (later as f32) < param("fgkeep", KEEP_SHARE) * state.peak as f32;
     // B: the trade over the window.
     let (killed, lost) = (memory.jeff_v1_1.value_killed, memory.jeff_v1_1.value_lost);

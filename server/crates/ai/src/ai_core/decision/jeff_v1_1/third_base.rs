@@ -409,10 +409,27 @@ pub(in crate::ai_core::decision) fn escort(
             // no base followed, the gate waiting on 2-5 free Riflemen of 12 with 5-6 Tanks free
             // from 10:00 to the cap while the extractors ran down 25 -> 0. The same wait stood 2+
             // minutes after 10:00 in 16 of 49 games not won (10 of 19 draws) and 57 of 671 won.
-            if !super::off("lateesc")
+            // `lsesc` (testing): the same escort once Jeff's fields are shrinking instead of by the
+            // clock: three bases down and the fields under `lsfrac` (0.8) of their peak. Late in
+            // fresh-seed games a base was due with 5-6 free Tanks and 8-10 free Riflemen of the 12
+            // the escort waited for (Schone Tage vs Eco AI, 12:00-14:00).
+            let late_clock = !super::off("lateesc")
                 && observation.tick
-                    >= (super::param("lesct", 600.0) * config::TICK_HZ as f32) as u32
-            {
+                    >= (super::param("lesct", 600.0) * config::TICK_HZ as f32) as u32;
+            let complete_depots = observation
+                .owned
+                .iter()
+                .filter(|unit| {
+                    unit.kind == EntityKind::ResourceDepot && unit.is_complete && unit.hp > 0
+                })
+                .count();
+            let late_fields = !super::off("lsesc")
+                && complete_depots >= 3
+                && memory
+                    .jeff_v1_1
+                    .field_gate
+                    .declining(super::param("lsfrac", 0.8));
+            if late_clock || late_fields {
                 let tanks = nearest(EntityKind::Tank, ESCORT_TANKS)?;
                 return Some(
                     tanks

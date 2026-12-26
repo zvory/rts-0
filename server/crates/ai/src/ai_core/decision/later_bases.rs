@@ -351,6 +351,26 @@ where
             let steel_kept = if save && quiet { steel } else { 0 };
             actions.holdback_resources(steel_kept, oil);
         }
+        // `latesave` (testing): with three bases down and Jeff's fields under `lsfrac` (0.8) of their
+        // peak, a due base keeps its Depot's cost aside before an escort is free. Late on the Depot's
+        // cost was short in 99% of the samples with a base due and none taken (games past 14:00,
+        // fresh seeds and the 720-game baseline): the cost was only kept once an escort was free, so
+        // the Riflemen and Tanks the escort waited on spent it first, and Jeff's extractors ran from
+        // ~29 at 10:00 to 0 by 18:00 while the AIs still mined 14-16.
+        if v1_1
+            && !jeff_v1_1::off("latesave")
+            && !escort_ready
+            && !ready
+            && depots >= 3
+            && memory
+                .jeff_v1_1
+                .field_gate
+                .declining(jeff_v1_1::param("lsfrac", 0.8))
+            && defense::local_defense_contact(observation).is_none()
+        {
+            actions.holdback_resources(steel, oil);
+            memory.jeff_v1_1.field_gate.wait.push_str("/LS");
+        }
         if ready {
             let resources = expansion::expansion_candidate_resources(observation);
             let rejected = memory.later_bases.rejected_sites.clone();
