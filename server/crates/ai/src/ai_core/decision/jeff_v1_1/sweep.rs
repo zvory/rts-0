@@ -1,4 +1,4 @@
-//! `sweep` (Jeff's AI V1.1, testing, off): finishing a beaten enemy. Against a human the game ends
+//! `sweep` (Jeff's AI V1.1, on by default): finishing a beaten enemy. Against a human the game ends
 //! only with the enemy's last building, and nothing else in Jeff looks for one: once the main
 //! falls the push circles the dead main 8-16 tiles out, and a push still re-forming never takes
 //! the main for dead at all. On The River against Pressure AI (s90 p1, the normal match rule) the
@@ -12,7 +12,7 @@
 //! left the sweep starts over. It stops when an enemy army of `RESUME_VALUE` is remembered again.
 //! The sweep's Tanks lose every other movement order.
 //!
-//! `swratio` (testing, `JEFF_V11_LINE`, 0 = off): it also starts, the main gone, once Jeff's army
+//! `swratio` (`JEFF_V1_1_LINE` plays 4; 0 = off): it also starts, the main gone, once Jeff's army
 //! has been worth this many times the enemy army remembered for `QUIET_TICKS`, and does not stop
 //! while that holds. With an enemy army about it goes as one group to the place nearest its
 //! Tanks. Under the normal match rule 11 of 31 games with the enemy main dead ended drawn with the

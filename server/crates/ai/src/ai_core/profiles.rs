@@ -598,6 +598,11 @@ pub(crate) fn is_live_jeff(id: &str) -> bool {
 /// Riflemen walk in on a target they have no clear shot at (`fightlos`, `meth_strike`): Wald des
 /// Todes vs Pressure AI, the raid kills 4 Riflemen instead of 2. Together on the 28 games they changed
 /// over 720 (beta dc7a1f19c): +0.196 +- 0.074, 6 better, none worse.
+/// Once every living enemy's main is gone and the enemy army is spent (or Jeff is 4x ahead), every
+/// Tank but the home guards hunts the remaining buildings across the map (`sweep`,
+/// `jeff_v1_1::sweep`; `swratio=4` in `JEFF_V1_1_LINE`). With the match rule a human plays by (every
+/// building must fall), 144 games on the aa3780f94 beta: 124-14-6 -> 136-2-6 (W-D-L), only draws
+/// turned to wins; with the first-main rule the bench plays by, 72 games, the same results.
 /// Every other V1.1 switch stays off.
 const JEFF_V1_1_FEATURES: &str = "meth,earlyrifles,factoryfirst,natforward,natsupport,tankcharge,\
 surplus,committed,tankraid,scout,smokecover,raidcar,raidwindow,deny,tankplus,base3,tug,tug2,mghome,\
@@ -609,14 +614,18 @@ breakout,mainfront,rebuild,ncbreak,siteretry,mirror,skipmid,raidcamp,raidfight,f
 standfire,pumpfirst,entafter,pfpack,pfscreen,pflate,pfready,pffill,pfsafe,pfwave,pfpush,natguns,\
 dedupe,masspush,scoutmeet,scoutcare,meetonly,escort2,e2new,trapdrive,fbkeep,fbface,\
 mainsee,squiet,spassive,mainvis,ngfall,mpschone,e2route,ngmain,rdmain,nghome,natmove,nmschone,\
-esctank,raidrear,rdlast,natquiet,pushclose,fightlos,chargeesc,chargekeep,tankexit";
-/// The Tank line's numbers Jeff's AI plays with (`jeff_v1_1::front_line`).
-const JEFF_V1_1_LINE: &str = "shape=2,spacing=8";
+esctank,raidrear,rdlast,natquiet,pushclose,fightlos,chargeesc,chargekeep,tankexit,sweep";
+/// The Tank line's numbers Jeff's AI plays with (`jeff_v1_1::front_line`), and `swratio=4`: the
+/// `sweep` also starts, the enemy main gone, while Jeff's army is worth 4x the enemy army it remembers.
+const JEFF_V1_1_LINE: &str = "shape=2,spacing=8,swratio=4";
 /// The matchup micro's tuning Jeff's AI plays with (`jeff_v1_1::matchup`, the `mm` feature), over
 /// its defaults. Local testing may replace it with `JEFF_V11_MM`. `atblind=4`: a parked Tank hit hard
-/// by something it cannot answer (an AT gun or a Tank out of sight) backs off.
+/// by something it cannot answer (an AT gun or a Tank out of sight) backs off. While Jeff's army is
+/// worth 12,000 and 3x the enemy army it remembers (`stallmin`, `stallr`), a unit the micro has held
+/// 15 s with no fight about it is let go (`stall=450`) and a Tank wedged 20 s steps aside
+/// (`unjam=600`): 22 push Tanks had stood across a lake from Machine Gunners in forest to the cap.
 pub(crate) const JEFF_V1_1_MM: &str =
-    "sm=0,fmin=0,fst=0,siege=12,gather=8,join=12,tb=16,jh=8,atblind=4";
+    "sm=0,fmin=0,fst=0,siege=12,gather=8,join=12,tb=16,jh=8,atblind=4,stall=450,stallr=3,stallmin=12000,unjam=600";
 
 /// Whether a V1.1 feature is off: not in `JEFF_V1_1_FEATURES`. Local ablation testing may replace
 /// that set with `JEFF_V11_ONLY` and turn features off with `JEFF_V11_OFF`. Unit tests check each
