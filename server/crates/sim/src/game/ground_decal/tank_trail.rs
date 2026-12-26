@@ -7,8 +7,7 @@ use super::PendingDiscovery;
 use crate::game::entity::EntityStore;
 use crate::game::map::Map;
 use crate::protocol::{TankTrailView, TrailKind};
-use crate::rules::leaves_tank_treads;
-use rts_rules::EntityKind;
+use crate::rules::projection::vehicle_trail_kind;
 
 mod checkpoint;
 mod geometry;
@@ -162,13 +161,7 @@ impl TankTrailStore {
             .iter()
             .filter(|entity| entity.hp > 0)
             .filter_map(|entity| {
-                let kind = match entity.kind {
-                    EntityKind::ScoutCar => TrailKind::ScoutCar,
-                    EntityKind::CommandCar => TrailKind::CommandCar,
-                    EntityKind::RocketLauncher => TrailKind::RocketLauncher,
-                    kind if leaves_tank_treads(kind) => TrailKind::Tank,
-                    _ => return None,
-                };
+                let kind = vehicle_trail_kind(entity.kind)?;
                 TankTrailPose::from_world(entity.pos_x(), entity.pos_y(), entity.facing(), map).map(
                     |pose| {
                         let (dx, dy) = entity.movement_delta();
