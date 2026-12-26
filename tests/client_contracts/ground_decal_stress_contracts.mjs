@@ -7,6 +7,7 @@ import { GroundDecalBuffer } from "../../client/src/state_ground_decals.js";
 import {
   GroundDecalLayer, GROUND_DECAL_TEXTURE_WORLD_SCALE, stampGroundDecal,
 } from "../../client/src/renderer/decals.js";
+import { craterLighting } from "../../client/src/renderer/crater_lighting.js";
 import { craterRadius } from "../../client/src/renderer/crater.js";
 import { cell, wreckageRows } from "../../client/src/renderer/decals/wreckage.js";
 import { Renderer } from "../../client/src/renderer/index.js";
@@ -138,6 +139,15 @@ class RecordingCanvasContext {
 
     // Two neighbouring strikes cross a chunk boundary. The midpoint must be
     // deeper than either individual contribution and both sides must agree.
+    const low = craterLighting(PIXI, {
+      sun: { azimuthDegrees: 90, elevationDegrees: 15 }, moonDirection: 270,
+    });
+    const high = craterLighting(PIXI, {
+      sun: { azimuthDegrees: 90, elevationDegrees: 85 },
+    });
+    assert(low.day.x < 0 && low.night.x > 0 && Math.abs(low.day.y) < 1e-6,
+      "east sun and west moon light opposite walls");
+    assert(Math.abs(high.day.x) < Math.abs(low.day.x), "overhead light softens relief");
     const craters = new GroundDecalLayer({ layer: new PIXI.Container() });
     const shore = { width: 16, height: 2, tileSize: 32, terrain: new Array(32).fill(0) };
     shore.terrain[24] = TERRAIN.WATER;
@@ -146,10 +156,18 @@ class RecordingCanvasContext {
     const pair = [{ ...blast, x: 249 }, { ...blast, x: 263 }];
     craters.stampBatch(pair);
     const chunks = [...craters.craters.values()];
-    assert(chunks.length === 2 && chunks.every(({ sprite }) =>
-      sprite.texture.sourceUpdateCount === 1 && sprite.texture.source.scaleMode === "nearest"),
+    assert(chunks.length === 2 && chunks.every(({ mesh }) =>
+      mesh.texture.sourceUpdateCount === 1 && mesh.texture.source.scaleMode === "nearest"),
     "a batch uploads each affected pixelated crater texture once");
     const [west, east] = chunks;
+    craters.updateCraterVisibility({ left: 257, top: 0, right: 320, bottom: 100 });
+    assert(!west.mesh.visible && east.mesh.visible, "offscreen crater chunks skip drawing");
+    craters.updateCraterVisibility({ left: 0, top: 0, right: 256, bottom: 100 });
+    assert(west.mesh.visible && east.mesh.visible, "a camera jump restores both sides of the seam");
+    craters.updateCraterVisibility({ left: 0, top: 257, right: 512, bottom: 320 });
+    assert(!west.mesh.visible && !east.mesh.visible, "chunks above the view are culled");
+    craters.updateCraterVisibility(null);
+    assert(west.mesh.visible && east.mesh.visible, "missing bounds keep every chunk visible");
     const center = 31 * 258 + 1;
     const merged = east.field[center];
     assert(merged > 0.52 && merged === west.field[center + 256],
@@ -179,6 +197,8 @@ class RecordingCanvasContext {
     assert(floor === 1 && rebuilt[origin] === floor && rebuilt.every(f => f >= 0 && f <= 1),
       "repeated hits widen the disturbed patch but keep the single-impact depth limit");
     craters.destroy();
+    assert(west.mesh.geometry.destroyed && west.mesh.shader.destroyed,
+      "perspective repair releases old lighting meshes");
     assert(craters.craters.size === 0, "teardown releases crater fields");
 
     // A missing context on one side must not poison the cache or abort the other side.
@@ -194,7 +214,7 @@ class RecordingCanvasContext {
     assert(recovering.craters.size === 1 && recovering.craters.has("256,0"),
       "a failed west canvas leaves the east crater intact");
     recovering.stampBatch([pair[1]]);
-    const recovered = recovering.craters.get("0,0")?.sprite.texture.resource;
+    const recovered = recovering.craters.get("0,0")?.mesh.texture.resource;
     assert(recovered?.width === 256 && recovered.height === 256,
       "the next impact retries the missing chunk at full resolution");
     recovering.destroy();

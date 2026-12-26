@@ -744,13 +744,12 @@ export class Renderer {
       }
     });
 
-    // Two passes so silhouettes layer correctly: resources + buildings first
-    // (footprints sit under units), then units. Selection rings / hp bars are
-    // their own layers and are filled inline.
+    // Draw resources and buildings beneath units. Rings and HP bars use separate layers.
     // Reuse the admitted unit and tower lists for the outline passes.
     // Remembered buildings are drawn separately and must never occlude.
     const units = [], visionOnlyUnits = [], posts = [];
     const resourceBounds = resourceViewBounds(this);
+    this._groundDecals?.updateCraterVisibility(resourceBounds);
     time("renderer.resourcesBuildings", () => {
       for (const e of regularEntities) {
         liveIds.add(e.id);

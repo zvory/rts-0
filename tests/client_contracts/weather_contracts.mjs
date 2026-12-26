@@ -83,10 +83,13 @@ assert(starts.size > 1);
 const custom = { daySeconds: 20, nightSeconds: 40, rainChancePercent: 0 };
 assert.deepEqual(weatherAtTick(custom, 85 * TICK_HZ), { darkness: .5, raining: false, rainIntensity: 0 });
 const night = { setDarkness(value) { this.value = value; }, beginFrame() {} };
-const renderer = { _map: { weatherCycle: schedule }, _cycleNight: night };
-for (const seconds of [555, 100, 555, 600]) {
+const blend = { uniforms: {} };
+const renderer = { _map: { weatherCycle: schedule }, _cycleNight: night,
+  _groundDecals: { craterLight: { blend } } };
+for (const seconds of [555, 100, 545, 555, 600]) {
   beginWeatherFrame(renderer, seconds * TICK_HZ);
-  assert.equal(renderer._night, seconds === 555 ? night : null);
+  assert.equal(renderer._night, at(seconds).darkness > 0 ? night : null);
+  assert.equal(blend.uniforms.uDarkness, at(seconds).darkness);
   assert.equal(night.value, at(seconds).darkness);
   assert.equal(renderer._map.rainIntensity, at(seconds).rainIntensity);
 }

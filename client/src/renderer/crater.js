@@ -1,3 +1,4 @@
+import { craterMesh } from "./crater_lighting.js";
 import { mulberry32 } from "./decals/selection.js";
 import { WATERLINE } from "./crater_water.js";
 import { modelPixels } from "./model_pixels.js";
@@ -28,7 +29,7 @@ function bank(f) {
 }
 
 function height(f) {
-  return 0.23 * bank(f) - 0.82 * Math.max(0, (f - 0.22) / 0.78);
+  return 0.15 * bank(f) - 0.82 * Math.max(0, (f - 0.22) / 0.78);
 }
 
 export function craterRadius(decal) {
@@ -36,7 +37,8 @@ export function craterRadius(decal) {
   return (decal.decalClass === "artilleryBlast" ? 17 : 10.5) * (0.88 + 0.24 * rng());
 }
 
-function carve(chunk, cx, cy, shape, span, map, tile, x, y, water, tick) {
+function carve(chunk, cx, cy, shape, span, map, tile, x, y, water, tick, lighting) {
+  const { day, night } = lighting;
   const { radius, axisX, axisY, skew } = shape;
   const { field, surface } = chunk;
   const stride = span + 2;
@@ -55,7 +57,7 @@ function carve(chunk, cx, cy, shape, span, map, tile, x, y, water, tick) {
       const roughness = soil(x + i, y + j);
       const n = noise((x + i) >> 1, (y + j) >> 1);
       const k = (j + 1) * stride + i + 1;
-      const r = r2 * (1 + 0.32 * roughness + 0.16 * (n - 0.5));
+      const r = r2 * (1 + 0.58 * roughness + 0.24 * (n - 0.5));
       const cut = Math.max(0, 1 - 0.79 * r);
       // Smooth union keeps individual low points and erases intersecting rims.
       field[k] += (1 - field[k]) * cut * (0.62 + 0.38 * cut);
@@ -90,19 +92,20 @@ function carve(chunk, cx, cy, shape, span, map, tile, x, y, water, tick) {
       const n = noise(X, Y);
       const dx = height(field[k + 1]) - height(field[k - 1]);
       const dy = height(field[k + stride]) - height(field[k - stride]);
-      const light = Math.max(-21, Math.min(21, 76 * (0.58 * dx + 0.78 * dy)));
+      const exposure = Math.min(1, Math.max(0.15, 0.79 + clods * 1.55));
+      const sunlight = exposure * Math.max(-38, Math.min(44, day.x * dx + day.y * dy));
+      const moonlight = exposure * Math.max(-19, Math.min(19, night.x * dx + night.y * dy));
       const lip = bank(f);
       const rubble = noise(X >> 1, Y >> 1);
       const chip = rubble > 0.76 && n > 0.24 ? 24 : 0;
       const grit = 17 * (n - 0.5) + 24 * clods + 11 * (rubble - 0.5);
-      const tone = 94 - 27 * f + lip * (19 + 40 * clods) + light + grit + chip * (1 - f);
+      const tone = 91 - 51 * f + lip * (7 + 58 * clods) + grit + chip * (1 - f);
       const offset = ((j - top) * w + i - left) * 4;
-      patch.data[offset] = tone + 8;
-      patch.data[offset + 1] = tone * 0.84 + 4;
-      patch.data[offset + 2] = tone * 0.6 + 5;
+      patch.data[offset] = tone + sunlight;
+      patch.data[offset + 1] = tone + moonlight;
       // Let the persistent scorch show through the floor, leaving the lip intact.
-      const opacity = 245 - 88 * Math.max(0, (f - 0.32) / 0.68);
-      patch.data[offset + 3] = opacity * Math.min(1, f * (4.8 + 3.6 * clods + n));
+      const opacity = 209 - 64 * Math.max(0, (f - 0.32) / 0.68);
+      patch.data[offset + 3] = opacity * Math.min(1, f * (2.6 + 3.3 * clods + n));
     }
   surface.putImageData(patch, left, top);
 }
@@ -113,7 +116,7 @@ export function stampCrater(layer, decal, dirty) {
   const rng = mulberry32((decal.seed || decal.id || 1) ^ 0x528da31);
   const radius = craterRadius(decal);
   const angle = rng() * Math.PI;
-  const shape = { radius, axisX: Math.cos(angle), axisY: Math.sin(angle), skew: 0.14 * rng() ** 3 };
+  const shape = { radius, axisX: Math.cos(angle), axisY: Math.sin(angle), skew: 0.06 + 0.19 * rng() ** 2 };
   const size = modelPixels(2 * (Math.ceil(radius * 1.6) + 2));
   const left = Math.round(decal.x) - size / 2,
     top = Math.round(decal.y) - size / 2;
@@ -140,15 +143,14 @@ export function stampCrater(layer, decal, dirty) {
         if (!surface) continue;
         const texture = layer.pixi.Texture.from(canvas);
         texture.source.scaleMode = "nearest";
-        const sprite = new layer.pixi.Sprite(texture);
-        sprite.position.set(x, y);
-        if (layer.water) layer.sprite.addChildAt(sprite, layer.sprite.children.length - 1);
-        else layer.sprite.addChild(sprite);
-        chunk = { sprite, surface, field: new Float32Array((span + 2) ** 2) };
+        const mesh = craterMesh(layer.pixi, texture, layer.craterLight.blend, x, y, span);
+        if (layer.water) layer.sprite.addChildAt(mesh, layer.sprite.children.length - 1);
+        else layer.sprite.addChild(mesh);
+        chunk = { x, y, right: x + span, bottom: y + span, mesh, surface, field: new Float32Array((span + 2) ** 2) };
         layer.craters.set(key, chunk);
       }
-      carve(chunk, decal.x - x, decal.y - y, shape, span, map, tile, x, y, layer.water, layer.tick);
-      dirty.add(chunk.sprite.texture);
+      carve(chunk, decal.x - x, decal.y - y, shape, span, map, tile, x, y, layer.water, layer.tick, layer.craterLight);
+      dirty.add(chunk.mesh.texture);
     }
   }
 }
