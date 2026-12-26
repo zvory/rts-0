@@ -231,12 +231,12 @@ pub(crate) struct Params {
     /// `ptkeep`: a standing Tank the micro already has on Hold or turning (Point) gets no fresh
     /// Hold from the Stand rule (a Hold replaces the turn order and stops the turn).
     pub(crate) point_keep: bool,
-    /// `stall` (ticks, 0 = off; `JEFF_V1_1_MM` plays 450): a held unit with no fight about it for this long (no
-    /// visible enemy within `contact` + 4 tiles loses hit points, it loses none and does not move
-    /// half a tile) is let go for `stallfree` ticks, back on its other orders. On Crossroads
-    /// against Eco AI (s90 p2) 22 push Tanks stood held from 17:00 to the 40:00 cap across a lake
-    /// from Machine Gunners in a forest they could see but not shoot, and the micro stripped the
-    /// push's order to drive round to the enemy main.
+    /// `stall` (ticks, 0 = off; `JEFF_V1_1_MM` plays 450): a held unit with no fight about it for
+    /// this long (no visible enemy within `contact` + 4 tiles loses hit points, it loses none and
+    /// does not move half a tile) is let go for `stallfree` ticks, back on its other orders. On
+    /// Crossroads against Eco AI (s90 p2) 22 push Tanks stood held from 17:00 to the 40:00 cap
+    /// across a lake from Machine Gunners in a forest they could see but not shoot, and the micro
+    /// stripped the push's order to drive round to the enemy main.
     pub(crate) stall: u32,
     /// `stallfree`: ticks a unit let go by `stall` stays out of the micro.
     pub(crate) stall_free: u32,
