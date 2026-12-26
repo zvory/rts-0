@@ -160,6 +160,14 @@ class RecordingCanvasContext {
       mesh.texture.sourceUpdateCount === 1 && mesh.texture.source.scaleMode === "nearest"),
     "a batch uploads each affected pixelated crater texture once");
     const [west, east] = chunks;
+    craters.updateCraterVisibility({ left: 257, top: 0, right: 320, bottom: 100 });
+    assert(!west.mesh.visible && east.mesh.visible, "offscreen crater chunks skip drawing");
+    craters.updateCraterVisibility({ left: 0, top: 0, right: 256, bottom: 100 });
+    assert(west.mesh.visible && east.mesh.visible, "a camera jump restores both sides of the seam");
+    craters.updateCraterVisibility({ left: 0, top: 257, right: 512, bottom: 320 });
+    assert(!west.mesh.visible && !east.mesh.visible, "chunks above the view are culled");
+    craters.updateCraterVisibility(null);
+    assert(west.mesh.visible && east.mesh.visible, "missing bounds keep every chunk visible");
     const center = 31 * 258 + 1;
     const merged = east.field[center];
     assert(merged > 0.52 && merged === west.field[center + 256],

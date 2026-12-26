@@ -258,6 +258,15 @@ export class GroundDecalLayer {
     };
   }
 
+  updateCraterVisibility(bounds) {
+    // Keep stamping offscreen impacts. Only skip drawing whole chunks outside
+    // the padded ground sheet so a camera jump reveals their complete history.
+    for (const chunk of this.craters.values()) {
+      chunk.mesh.visible = !bounds || !(chunk.right < bounds.left || chunk.x > bounds.right ||
+        chunk.bottom < bounds.top || chunk.y > bounds.bottom);
+    }
+  }
+
   stampLiveTankTreads(entities, fog = null) {
     if (this._replacement) {
       return this._replacement.tankTreads.stampVisibleTankPoses(entities);

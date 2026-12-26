@@ -146,7 +146,7 @@ export function stampCrater(layer, decal, dirty) {
         const mesh = craterMesh(layer.pixi, texture, layer.craterLight.blend, x, y, span);
         if (layer.water) layer.sprite.addChildAt(mesh, layer.sprite.children.length - 1);
         else layer.sprite.addChild(mesh);
-        chunk = { mesh, surface, field: new Float32Array((span + 2) ** 2) };
+        chunk = { x, y, right: x + span, bottom: y + span, mesh, surface, field: new Float32Array((span + 2) ** 2) };
         layer.craters.set(key, chunk);
       }
       carve(chunk, decal.x - x, decal.y - y, shape, span, map, tile, x, y, layer.water, layer.tick, layer.craterLight);
