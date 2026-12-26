@@ -1,3 +1,4 @@
+import { GrassFires } from "./grass_fires.js";
 import { feedbackMesh } from "./feedback_mesh.js";
 import { installWorldProjection } from "./world_projection.js";
 import { resetUnitModels, destroyUnitModels } from "./unit_model_loader.js";
@@ -279,6 +280,7 @@ export class Renderer {
     this._terrainSprite = null; // PIXI.Sprite of the cached terrain RenderTexture
     this._fogGfx = new PIXI.Graphics();
     this.layers.fog.addChild(this._fogGfx);
+    this._grassFires = new GrassFires(PIXI, this.layers.groundFeedback);
     this._groundFeedbackGfx = new PIXI.Graphics();
     this.layers.groundFeedback.addChild(this._groundFeedbackGfx);
     this._feedbackGfx = feedbackMesh(PIXI);
@@ -602,12 +604,6 @@ export class Renderer {
   }
 
   /**
-   * Draw the terrain ONCE into a cached RenderTexture and mount it as the terrain
-   * layer's only child. Cheap to call again (it rebuilds the texture); the per-frame
-   * `render` never redraws terrain.
-   * @param {{width:number,height:number,tileSize:number,terrain:number[]}} map
-   */
-  /**
    * Per-frame draw. Positions the world container from the camera, then draws all
    * interpolated entities, fog, selection state and the placement ghost.
    * @param {import("./state.js").GameState} state
@@ -754,8 +750,8 @@ export class Renderer {
     // Reuse the admitted unit and tower lists for the outline passes.
     // Remembered buildings are drawn separately and must never occlude.
     const units = [], visionOnlyUnits = [], posts = [];
+    const resourceBounds = resourceViewBounds(this);
     time("renderer.resourcesBuildings", () => {
-      const resourceBounds = resourceViewBounds(this);
       for (const e of regularEntities) {
         liveIds.add(e.id);
         if (isUnit(e.kind)) {
@@ -873,6 +869,9 @@ export class Renderer {
       this._drawSafely("mortarShells", () => this._drawMortarShells(feedbackView));
       const projectPoint = (anchor, point) => rocketUprightWorldPoint(this, anchor, point);
       const shells = feedbackView.liveMortarShells();
+      this._drawSafely("grassFires", () => this._grassFires?.update(
+        this._map, shells, reconciledGroundDecals, this.visualNow(), fog, resourceBounds, this._groundFeedbackGfx,
+      ));
       this._drawSafely("vehicleExhaust", () => this._vehicleExhaust.update(regularEntities, shells, this.visualNow(), projectPoint));
       this._drawSafely("rocketTruckVisuals", () => this._rocketTruckVisuals.update(
         [], shells, colorByOwner, this.visualNow(), this._feedbackGfx, { directionalRacks: true, projectPoint, night: this._night },

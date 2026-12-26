@@ -209,6 +209,21 @@ the shared battlefield framebuffer. Each instance snapshots its own transforms,
 visibility and paint. Procedural models share a scratch rig per kind.
 On a live `quietWreck` death the Tank settles on its tracks, dips its barrel and fades without particles. Entity ID varies the suspension failure. Other Tank deaths retain the explosive breakups. Historical decals never trigger either animation.
 
+Grass fires are cosmetic worker effects below fog. Each distinct visible Rocket Truck
+launch deepens a patch 46 world pixels behind the truck. Rockets 4, 9 and 15 light
+one tuft each. A live explosive Scout Car death lights one tuft and a Tank, Command Car
+or Rocket Truck lights two. Only a matching live death ID on a scorch decal can
+start wreck flames. History, quiet wrecks and gun emplacements can mark burned
+ground without igniting it. Within 24 world pixels of a prior mark the same ground
+cannot ignite again. Only grass can catch, and rain suppresses and extinguishes flames.
+Each tuft flickers independently for 11.5–14.5 seconds on the visual clock.
+
+The renderer retains visible soot geometry between changes and regenerates it from
+a position seed after camera culling. Flames follow current visibility. Map and
+perspective resets discard local burns along with the fall animations. Durable
+vehicle decals still come from the server. Backblast marks belong to the viewing
+session and are not reconstructed from history. No simulation, damage or pathing changes.
+
 Ground vehicle damage is cosmetic and local to the viewer. The shared
 `VEHICLE_HULLS` table supplies visual contact bounds for the seven ground vehicle
 bodies. The Scout Plane and infantry are excluded. The display-only

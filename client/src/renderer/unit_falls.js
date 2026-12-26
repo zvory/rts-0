@@ -31,6 +31,7 @@ export function unitFallsFor(renderer) {
       return true;
     },
     reset() {
+      renderer._grassFires?.reset();
       renderer.coals?.destroy();
       renderer.coals = null;
       renderer.nightBurns?.clear();
