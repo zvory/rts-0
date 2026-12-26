@@ -12,7 +12,7 @@ source resolve to a few percent on 24 games, so demand is the inner loop.
 
 - **Move the bench tooling to a durable folder.** It lives in the session scratchpad today, which a
   reboot can clear. Move it to
-  `D:\Bewegungskrieg Bot\local-test-artifacts\fight-bench-fourth\tools\`:
+  the local fight bench's `tools/` folder:
   - the `pool14.sh`/`poolsrc.sh` runners and queue files;
   - the analysis scripts `srcovw.mjs`, `apmmin.mjs`, `sendmix.mjs`, `cmdkind.mjs`,
     `flipkind.mjs`, `reaim.mjs`, `tankover.mjs`, `byseed.mjs`, `pairopp.mjs`, `lossmin.mjs`.
