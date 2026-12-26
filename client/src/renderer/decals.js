@@ -19,6 +19,10 @@ const DECAL_CLASS_BUILDING_SCORCH = "buildingScorch";
 const DECAL_CLASS_MORTAR_BLAST = "mortarBlast";
 const DECAL_CLASS_ARTILLERY_BLAST = "artilleryBlast";
 
+const BLAST_SOIL = 0x5a4024;
+const BLAST_CHAR = 0x1d170e;
+const MORTAR_BLAST_RADIUS_WORLD = 48;
+const ARTILLERY_BLAST_RADIUS_WORLD = 64;
 export class GroundDecalLayer {
   tick = 0;
   craters = new Map();
@@ -348,6 +352,7 @@ export function stampGroundDecal(ctx, decal, downsample = GROUND_DECAL_TEXTURE_W
   if (decal.decalClass === DECAL_CLASS_INFANTRY) {
     stampInfantry(ctx, decal, rng, downsample);
   } else {
+    stampDisturbedSoil(ctx, decal, downsample);
     stampBlast(ctx, decal, rng, downsample);
   }
   ctx.restore();
@@ -369,9 +374,10 @@ function stampInfantry(ctx, decal, rng, downsample) {
   drawEllipse(ctx, 0, 0, 6 / downsample, 3 / downsample, seededAngle(rng), rgba(0x120908, 0.22));
 }
 
-function stampBlast(ctx, decal, rng, downsample) {
+function stampDisturbedSoil(ctx, decal, downsample) {
   // Broad, translucent disturbed soil accumulates between nearby impacts.
-  // A few groups of thrown clods break the edge without a radial starburst.
+  // Keep the original fragmentation pattern independent of the extra clods.
+  const rng = mulberry32((decal.seed || decal.id || 1) ^ 0x36b81c2);
   const radius = craterRadius(decal) / downsample;
   const groups = decal.decalClass === DECAL_CLASS_ARTILLERY_BLAST ? 12 : 8;
   drawEllipse(ctx, 0, 0, radius * 1.42, radius * 1.36, 0, rgba(0x735536, 0.19));
@@ -390,6 +396,89 @@ function stampBlast(ctx, decal, rng, downsample) {
         angle, rgba(j === 0 ? 0xb29563 : 0x513a25, 0.36 + 0.42 * rng()));
     }
   }
+}
+
+function stampBlast(ctx, decal, rng, downsample) {
+  const artillery = decal.decalClass === DECAL_CLASS_ARTILLERY_BLAST;
+  const defaultRadius = artillery ? ARTILLERY_BLAST_RADIUS_WORLD : MORTAR_BLAST_RADIUS_WORLD;
+  const worldRadius = Number.isFinite(decal.radiusWorld) && decal.radiusWorld > 0
+    ? decal.radiusWorld
+    : defaultRadius;
+  const radius = worldRadius / downsample;
+  const coreRadius = radius * (artillery ? 0.32 : 0.2);
+  const rayCount = artillery ? 14 : 9;
+  const maxRay = radius * (artillery ? 1 : 1.02);
+
+  for (let i = 0; i < rayCount; i += 1) {
+    const angle = (i / rayCount) * Math.PI * 2 + (rng() - 0.5) * 0.26;
+    const length = maxRay * (0.6 + rng() * 0.4);
+    const start = coreRadius * (0.62 + rng() * 0.28);
+    const rootWidth = coreRadius * (0.32 + rng() * 0.22);
+    const tipWidth = Math.max(0.4, rootWidth * (0.16 + rng() * 0.16));
+    const axisX = Math.cos(angle);
+    const axisY = Math.sin(angle);
+    const normalX = -axisY;
+    const normalY = axisX;
+    ctx.fillStyle = rgba(BLAST_SOIL, artillery ? 0.32 : 0.3);
+    fillPolygon(ctx, [
+      [axisX * start + normalX * rootWidth, axisY * start + normalY * rootWidth],
+      [axisX * length + normalX * tipWidth, axisY * length + normalY * tipWidth],
+      [axisX * length * (0.88 + rng() * 0.08), axisY * length * (0.88 + rng() * 0.08)],
+      [axisX * start - normalX * rootWidth, axisY * start - normalY * rootWidth],
+    ]);
+    if (i % 3 !== 1) {
+      const charLength = length * (0.48 + rng() * 0.24);
+      ctx.fillStyle = rgba(BLAST_CHAR, artillery ? 0.5 : 0.46);
+      fillPolygon(ctx, [
+        [axisX * (start * 0.45) + normalX * rootWidth * 0.42, axisY * (start * 0.45) + normalY * rootWidth * 0.42],
+        [axisX * charLength + normalX * tipWidth * 0.45, axisY * charLength + normalY * tipWidth * 0.45],
+        [axisX * charLength - normalX * tipWidth * 0.45, axisY * charLength - normalY * tipWidth * 0.45],
+        [axisX * (start * 0.45) - normalX * rootWidth * 0.42, axisY * (start * 0.45) - normalY * rootWidth * 0.42],
+      ]);
+    }
+  }
+
+  ctx.fillStyle = rgba(BLAST_SOIL, 0.4);
+  fillIrregularBlast(ctx, coreRadius * 1.12, artillery ? 15 : 12, rng, 0.77, 1.11);
+  ctx.fillStyle = rgba(BLAST_CHAR, artillery ? 0.54 : 0.5);
+  fillIrregularBlast(ctx, coreRadius * 0.8, artillery ? 13 : 10, rng, 0.74, 1.08);
+  ctx.fillStyle = rgba(0x0a0a08, 0.42);
+  fillIrregularBlast(ctx, coreRadius * 0.42, artillery ? 10 : 8, rng, 0.73, 1.06);
+
+  const flecks = artillery ? 19 : 11;
+  for (let i = 0; i < flecks; i += 1) {
+    const angle = rng() * Math.PI * 2;
+    const distance = coreRadius * (1.12 + rng() * (artillery ? 1.85 : 1.3));
+    ctx.fillStyle = i % 3 === 0 ? rgba(BLAST_CHAR, 0.46) : rgba(BLAST_SOIL, 0.3);
+    ctx.beginPath();
+    ctx.arc(
+      Math.cos(angle) * distance,
+      Math.sin(angle) * distance,
+      0.25 + rng() * (artillery ? 0.62 : 0.42),
+      0,
+      Math.PI * 2,
+    );
+    ctx.fill();
+  }
+}
+
+function fillIrregularBlast(ctx, radius, points, rng, minScale, maxScale) {
+  const vertices = [];
+  for (let i = 0; i < points; i += 1) {
+    const angle = (i / points) * Math.PI * 2;
+    const distance = radius * (minScale + rng() * (maxScale - minScale));
+    vertices.push([Math.cos(angle) * distance, Math.sin(angle) * distance]);
+  }
+  fillPolygon(ctx, vertices);
+}
+
+function fillPolygon(ctx, points) {
+  if (!Array.isArray(points) || points.length === 0) return;
+  ctx.beginPath();
+  ctx.moveTo(points[0][0], points[0][1]);
+  for (let i = 1; i < points.length; i += 1) ctx.lineTo(points[i][0], points[i][1]);
+  ctx.closePath();
+  ctx.fill();
 }
 
 function drawEllipse(ctx, x, y, rx, ry, rotation, fillStyle) {

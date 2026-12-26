@@ -489,7 +489,10 @@ mortars and rockets, or 17 for artillery. These are cosmetic size classes.
 Actual damage to nearby units never influences the mark.
 Each strike cuts into the remaining soil, removing intersecting rims while
 limiting depth to that of a single impact. Translucent patches of soil and
-scattered clods accumulate around the disturbed area. This relief has no
+scattered clods accumulate around the disturbed area. A separate random
+sequence for the clods preserves the original blast rays, char streaks and
+flecks on the permanent ground surface. The shallow floor lets the blackened
+center show through, and water covers only the flooded area. This relief has no
 effect on elevation, movement, cover, line of sight or unit placement.
 
 Brown silt and olive mud show through the shallows, with weaker sky

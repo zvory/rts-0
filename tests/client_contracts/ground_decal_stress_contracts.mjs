@@ -5,7 +5,7 @@ import { installFakePixi } from "./pixi_fakes.mjs";
 import { KIND, TERRAIN } from "../../client/src/protocol.js";
 import { GroundDecalBuffer } from "../../client/src/state_ground_decals.js";
 import {
-  GroundDecalLayer, GROUND_DECAL_TEXTURE_WORLD_SCALE,
+  GroundDecalLayer, GROUND_DECAL_TEXTURE_WORLD_SCALE, stampGroundDecal,
 } from "../../client/src/renderer/decals.js";
 import { craterRadius } from "../../client/src/renderer/crater.js";
 import { Renderer } from "../../client/src/renderer/index.js";
@@ -53,7 +53,20 @@ class RecordingCanvasContext {
   closePath() { this.calls.push(["closePath"]); }
   ellipse(x, y, rx, ry, rotation) { this.calls.push(["ellipse", x, y, rx, ry, rotation]); }
   arc(x, y, radius, start, end) { this.calls.push(["arc", x, y, radius, start, end]); }
-  fill() { this.calls.push(["fill"]); }
+  fill() { this.calls.push(["fill", this.fillStyle]); }
+}
+
+{
+  for (const [decalClass, rays, flecks] of [["mortarBlast", 9, 11], ["artilleryBlast", 14, 19]]) {
+    const ctx = new RecordingCanvasContext();
+    stampGroundDecal(ctx, { decalClass, seed: 33, x: 64, y: 80, radiusWorld: 64 });
+    const fills = ctx.calls.filter(([op]) => op === "fill").map(([, color]) => color);
+    const polygons = ctx.calls.filter(([op]) => op === "closePath").length;
+    const charRays = rays - Math.floor((rays + 1) / 3);
+    assert(polygons === rays + charRays + 3, "blast keeps soil rays, char streaks and three core layers");
+    assert(fills.includes("rgba(10,10,8,0.42)"), "blackened core remains beneath the crater");
+    assert(ctx.calls.filter(([op]) => op === "arc").length === flecks, "blast flecks survive the soil pass");
+  }
 }
 
 {

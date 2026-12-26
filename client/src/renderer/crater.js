@@ -100,7 +100,9 @@ function carve(chunk, cx, cy, shape, span, map, tile, x, y, water, tick) {
       patch.data[offset] = tone + 8;
       patch.data[offset + 1] = tone * 0.84 + 4;
       patch.data[offset + 2] = tone * 0.6 + 5;
-      patch.data[offset + 3] = 245 * Math.min(1, f * (4.8 + 3.6 * clods + n));
+      // Let the persistent scorch show through the floor, leaving the lip intact.
+      const opacity = 245 - 88 * Math.max(0, (f - 0.32) / 0.68);
+      patch.data[offset + 3] = opacity * Math.min(1, f * (4.8 + 3.6 * clods + n));
     }
   surface.putImageData(patch, left, top);
 }
