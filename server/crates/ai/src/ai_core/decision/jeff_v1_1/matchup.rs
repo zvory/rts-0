@@ -231,6 +231,19 @@ pub(crate) struct Params {
     /// `ptkeep`: a standing Tank the micro already has on Hold or turning (Point) gets no fresh
     /// Hold from the Stand rule (a Hold replaces the turn order and stops the turn).
     pub(crate) point_keep: bool,
+    /// `stall` (testing, ticks, 0 = off): a held unit with no fight about it for this long (no
+    /// visible enemy within `contact` + 4 tiles loses hit points, it loses none and does not move
+    /// half a tile) is let go for `stallfree` ticks, back on its other orders. On Crossroads
+    /// against Eco AI (s90 p2) 22 push Tanks stood held from 17:00 to the 40:00 cap across a lake
+    /// from Machine Gunners in a forest they could see but not shoot, and the micro stripped the
+    /// push's order to drive round to the enemy main.
+    pub(crate) stall: u32,
+    /// `stallfree`: ticks a unit let go by `stall` stays out of the micro.
+    pub(crate) stall_free: u32,
+    /// `unjam` (testing, ticks, 0 = off): a Tank in move state that has not moved half a tile for
+    /// this long steps 3 tiles away from the own units around it, then gets its order back. On
+    /// Schone Tage against Eco AI (s92 p2) 12 Tanks stood wedged in move state from 15:00 to the cap.
+    pub(crate) unjam: u32,
 }
 
 impl Default for Params {
@@ -303,6 +316,9 @@ impl Default for Params {
             refresh: 0,
             face_deg: 0.0,
             point_keep: false,
+            stall: 0,
+            stall_free: 450,
+            unjam: 0,
         }
     }
 }
@@ -409,6 +425,9 @@ impl Params {
                 "refresh" => params.refresh = number as u32,
                 "facedeg" => params.face_deg = number,
                 "ptkeep" => params.point_keep = flag,
+                "stall" => params.stall = number as u32,
+                "stallfree" => params.stall_free = number as u32,
+                "unjam" => params.unjam = number as u32,
                 other => return Err(format!("unknown matchup key {other:?}")),
             }
         }
@@ -520,6 +539,17 @@ pub(crate) struct MatchupMemory {
     blind: BTreeMap<u32, u32>,
     /// AT gun counter orders over the game: backing out, blind backing, shells at guns, hunts.
     at_counts: [u32; 4],
+    /// `stall`: visible enemies' hit points last decision; each held unit's last sign of a fight
+    /// (tick, spot, own hit points); units let go, until which tick; how many were let go.
+    pub(crate) foe_hp: BTreeMap<u32, u32>,
+    pub(crate) quiet: BTreeMap<u32, (u32, (f32, f32), u32)>,
+    pub(crate) freed: BTreeMap<u32, u32>,
+    pub(crate) stalls: u32,
+    /// `unjam`: each moving Tank's spot and since when; Tanks stepping aside, until which tick;
+    /// how many stepped aside.
+    pub(crate) moving: BTreeMap<u32, ((f32, f32), u32)>,
+    pub(crate) unjamming: BTreeMap<u32, u32>,
+    pub(crate) unjams: u32,
 }
 
 // Positions are never NaN, so equality is total.
@@ -551,7 +581,11 @@ impl MatchupMemory {
             self.at_counts[1],
             self.at_counts[2],
             self.at_counts[3]
-        )
+        ) + &if self.stalls + self.unjams > 0 {
+            format!(" sf{} uj{}", self.stalls, self.unjams)
+        } else {
+            String::new()
+        }
     }
 }
 

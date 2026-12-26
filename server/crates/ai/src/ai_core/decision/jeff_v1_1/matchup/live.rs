@@ -249,8 +249,11 @@ pub(in crate::ai_core::decision) fn finish(
     } else {
         BTreeSet::new()
     };
+    let newly_freed = let_go_stalled(observation, &params, memory, ts);
+    let freed: BTreeSet<u32> = memory.freed.keys().copied().collect();
     let eligible = |id: u32| {
         kinds.get(&id).is_some_and(|kind| params.steers_kind(*kind))
+            && !freed.contains(&id)
             && (broken.contains(&id) || (!reserved.contains(&id) && !directed.contains(&id)))
     };
     let plan = plan(observation, &params, memory, &eligible, home);
@@ -267,7 +270,7 @@ pub(in crate::ai_core::decision) fn finish(
         .iter()
         .flat_map(|command| units_of(command).iter().copied())
         .collect();
-    for unit in &plan.released {
+    for unit in plan.released.iter().chain(&newly_freed) {
         if ordered.contains(unit) {
             continue;
         }
@@ -289,5 +292,177 @@ pub(in crate::ai_core::decision) fn finish(
             });
         }
     }
+    unjam(decision, observation, &params, memory, ts);
     decision.trace.matchup = Some(memory.trace());
+}
+
+/// `stall`: lets go of held units with no fight about them for `stall` ticks (see `Params`), for
+/// `stallfree` ticks. Returns the units let go now, which get their other orders back.
+fn let_go_stalled(
+    observation: &AiObservation,
+    params: &Params,
+    memory: &mut MatchupMemory,
+    ts: f32,
+) -> Vec<u32> {
+    let tick = observation.tick;
+    memory.freed.retain(|_, until| *until > tick);
+    if params.stall == 0 {
+        return Vec::new();
+    }
+    let hit: Vec<(f32, f32)> = observation
+        .visible_enemies
+        .iter()
+        .filter(|enemy| {
+            memory
+                .foe_hp
+                .get(&enemy.id)
+                .is_some_and(|before| enemy.hp < *before)
+        })
+        .map(|enemy| (enemy.x, enemy.y))
+        .collect();
+    memory.foe_hp = observation
+        .visible_enemies
+        .iter()
+        .map(|enemy| (enemy.id, enemy.hp))
+        .collect();
+    let ring = (params.contact + 4.0) * ts;
+    let mut freed = Vec::new();
+    for unit in observation
+        .owned
+        .iter()
+        .filter(|unit| unit.hp > 0 && memory.held.contains_key(&unit.id))
+    {
+        let pos = (unit.x, unit.y);
+        let fight = hit.iter().any(|at| dist(*at, pos) <= ring);
+        let entry = memory.quiet.entry(unit.id).or_insert((tick, pos, unit.hp));
+        if fight || unit.hp != entry.2 || dist(entry.1, pos) > 0.5 * ts {
+            *entry = (tick, pos, unit.hp);
+        } else if tick.saturating_sub(entry.0) >= params.stall {
+            freed.push(unit.id);
+        }
+    }
+    for id in &freed {
+        memory.held.remove(id);
+        memory.freed.insert(*id, tick + params.stall_free);
+        memory.stalls += 1;
+    }
+    let held: BTreeSet<u32> = memory.held.keys().copied().collect();
+    memory.quiet.retain(|id, _| held.contains(id));
+    freed
+}
+
+/// `unjam`: a Tank wedged in move state (no half tile in `unjam` ticks) steps 3 tiles away from
+/// the own units around it, and two seconds later gets its last move order back.
+fn unjam(
+    decision: &mut crate::ai_core::decision::AiDecision,
+    observation: &AiObservation,
+    params: &Params,
+    memory: &mut MatchupMemory,
+    ts: f32,
+) {
+    if params.unjam == 0 {
+        return;
+    }
+    let tick = observation.tick;
+    let alive: BTreeSet<u32> = observation.owned.iter().map(|unit| unit.id).collect();
+    memory.moving.retain(|id, _| alive.contains(id));
+    memory.unjamming.retain(|id, _| alive.contains(id));
+    let ordered: BTreeSet<u32> = decision
+        .commands
+        .iter()
+        .flat_map(|command| units_of(command).iter().copied())
+        .collect();
+    let map = (
+        observation.map.width as f32 * ts,
+        observation.map.height as f32 * ts,
+    );
+    let mut steps: Vec<Command> = Vec::new();
+    for unit in observation
+        .owned
+        .iter()
+        .filter(|unit| unit.kind == EntityKind::Tank && unit.hp > 0 && unit.is_complete)
+    {
+        let pos = (unit.x, unit.y);
+        if let Some(until) = memory.unjamming.get(&unit.id).copied() {
+            if tick >= until {
+                memory.unjamming.remove(&unit.id);
+                memory.moving.remove(&unit.id);
+                if !ordered.contains(&unit.id) && !memory.held.contains_key(&unit.id) {
+                    if let Some(goal) = memory.goals.get(&unit.id) {
+                        steps.push(if goal.attack {
+                            Command::AttackMove {
+                                units: vec![unit.id],
+                                x: goal.x,
+                                y: goal.y,
+                                queued: false,
+                            }
+                        } else {
+                            Command::Move {
+                                units: vec![unit.id],
+                                x: goal.x,
+                                y: goal.y,
+                                queued: false,
+                            }
+                        });
+                    }
+                }
+            }
+            continue;
+        }
+        if unit.state != AiEntityState::Move || memory.held.contains_key(&unit.id) {
+            memory.moving.remove(&unit.id);
+            continue;
+        }
+        let entry = memory.moving.entry(unit.id).or_insert((pos, tick));
+        if dist(entry.0, pos) > 0.5 * ts {
+            *entry = (pos, tick);
+            continue;
+        }
+        if tick.saturating_sub(entry.1) < params.unjam || ordered.contains(&unit.id) {
+            continue;
+        }
+        let near: Vec<(f32, f32)> = observation
+            .owned
+            .iter()
+            .filter(|own| {
+                own.id != unit.id
+                    && own.hp > 0
+                    && !own.kind.is_building()
+                    && dist((own.x, own.y), pos) <= 4.0 * ts
+            })
+            .map(|own| (own.x, own.y))
+            .collect();
+        let spread = {
+            // A fixed direction per Tank when nothing is around or the crowd is centred on it.
+            let angle = (unit.id % 8) as f32 * std::f32::consts::FRAC_PI_4;
+            (angle.det_cos(), angle.det_sin())
+        };
+        let dir = if near.is_empty() {
+            spread
+        } else {
+            let n = near.len() as f32;
+            let centre = near
+                .iter()
+                .fold((0.0, 0.0), |acc, at| (acc.0 + at.0 / n, acc.1 + at.1 / n));
+            let away = unit_dir(centre, pos);
+            if away == (0.0, 0.0) {
+                spread
+            } else {
+                away
+            }
+        };
+        let to = (
+            (pos.0 + dir.0 * 3.0 * ts).clamp(ts, map.0 - ts),
+            (pos.1 + dir.1 * 3.0 * ts).clamp(ts, map.1 - ts),
+        );
+        steps.push(Command::Move {
+            units: vec![unit.id],
+            x: to.0,
+            y: to.1,
+            queued: false,
+        });
+        memory.unjamming.insert(unit.id, tick + 60);
+        memory.unjams += 1;
+    }
+    decision.commands.extend(steps);
 }
