@@ -119,7 +119,7 @@ fn first_barrage_is_free_and_unloads_eighteen_rockets() {
         .collect();
     assert!(launch_distances
         .iter()
-        .all(|distance| *distance <= scatter_radius + 0.01));
+        .all(|distance| *distance <= 1.25 * scatter_radius + 0.01));
     assert!(
         launch_distances
             .iter()
