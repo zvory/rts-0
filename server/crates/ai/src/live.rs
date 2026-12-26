@@ -189,28 +189,6 @@ impl CanonicalAiTickDriver {
         Self::run_inner(game, controllers, alive_policy, false);
     }
 
-    /// Bench hook (local only, drop before ship): `run`, handing `log` every emitted command.
-    pub fn run_logged(
-        game: &mut Game,
-        controllers: &mut [AiController],
-        alive_policy: AiAlivePolicy,
-        log: &mut dyn FnMut(u32, &SimCommand),
-    ) {
-        let Some(report) = Self::run_inner(game, controllers, alive_policy, true) else {
-            return;
-        };
-        for controller in &report.controllers {
-            if let AiControllerTickInvocation::Invoked {
-                emitted_commands, ..
-            } = &controller.invocation
-            {
-                for command in emitted_commands {
-                    log(controller.player_id, command);
-                }
-            }
-        }
-    }
-
     /// Runs the canonical tick path and retains its pre-tick inputs and controller outputs.
     ///
     /// Normal hosts should use [`Self::run`]. Reports retain full per-player snapshots and clone
@@ -1050,15 +1028,7 @@ fn legacy_fallback_profile() -> &'static AiProfile {
 fn bounded_decision_trace_lines(lines: Vec<String>) -> Vec<String> {
     let mut iter = lines.into_iter();
     let mut bounded = Vec::new();
-    // Local bench hook (drop before ship): `RTS_AI_TRACE_LINES` raises the line cap.
-    static MAX_LINES: std::sync::OnceLock<usize> = std::sync::OnceLock::new();
-    let max_lines = *MAX_LINES.get_or_init(|| {
-        std::env::var("RTS_AI_TRACE_LINES")
-            .ok()
-            .and_then(|value| value.parse().ok())
-            .unwrap_or(LIVE_DECISION_TRACE_MAX_LINES)
-    });
-    for _ in 0..max_lines {
+    for _ in 0..LIVE_DECISION_TRACE_MAX_LINES {
         let Some(line) = iter.next() else {
             return bounded;
         };
@@ -1073,15 +1043,7 @@ fn bounded_decision_trace_lines(lines: Vec<String>) -> Vec<String> {
 }
 
 fn truncate_decision_trace_line(mut line: String) -> String {
-    // Local bench hook (drop before ship): `RTS_AI_TRACE_CHARS` raises the per-line cap.
-    static MAX_CHARS: std::sync::OnceLock<usize> = std::sync::OnceLock::new();
-    let max_chars = *MAX_CHARS.get_or_init(|| {
-        std::env::var("RTS_AI_TRACE_CHARS")
-            .ok()
-            .and_then(|value| value.parse().ok())
-            .unwrap_or(LIVE_DECISION_TRACE_MAX_LINE_CHARS)
-    });
-    if let Some((index, _)) = line.char_indices().nth(max_chars) {
+    if let Some((index, _)) = line.char_indices().nth(LIVE_DECISION_TRACE_MAX_LINE_CHARS) {
         line.truncate(index);
     }
     line
