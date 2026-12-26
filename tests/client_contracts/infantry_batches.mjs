@@ -1,3 +1,4 @@
+import { jogPhase } from "../../client/src/renderer/infantry_jog.js";
 import { frameStripMovementVisual } from "../../client/src/renderer/frame_strip_movement.js";
 import { prepareGunnerDeployment } from "../../client/src/renderer/gunner_deployment.js";
 import { watchPose, stepProgress, strideAngle, strideTicks } from "../../client/src/renderer/infantry_watch.js";
@@ -57,6 +58,37 @@ for (const [name, [budget, min, max]] of Object.entries(rigLimits)) {
     kit, name === "machine-gunner", props);
   assert.ok(baked.texture.image.height <= 8192);
   const { actions } = baked;
+  const run = actions.get("run");
+  assert.equal(run.steps, 52);
+  assert.ok([...actions.values()].every(a => a.steps <= Math.round(a.duration * 60)));
+  // Follow each planted shoe through fractional samples and speed changes.
+  for (const scale of [18, 22.4]) {
+    const rig = {}, unit = { id: 0, x: 0, y: 0 };
+    let now = 0;
+    const phase = () => jogPhase(rig, unit, now, scale);
+    assert.equal(phase(), 0);
+    for (const foot of [0, 1]) {
+      let planted;
+      for (let i = 0; i < 13; i++) {
+        const t = phase();
+        assert.equal(phase(), t, "repeated draw");
+        baked.pose(run, t * run.duration);
+        const shoe = new T.Vector3().setFromMatrixPosition(attachments[foot].matrixWorld);
+        shoe.z += unit.y / scale;
+        planted ??= shoe;
+        assert.ok(shoe.distanceTo(planted) < 1e-5, name + " planted jog foot");
+        now += 20;
+        unit.y += i % 2 ? .8 : .6;
+      }
+      unit.y = (foot + 1) * .81 * scale;
+    }
+    unit.y += 100;
+    assert.equal(phase(), 0, "teleport resets travel");
+    unit.x += 2;
+    assert.ok(phase() > 0);
+    now += 300;
+    assert.equal(phase(), 0, "visibility gap resets travel");
+  }
   const idle = actions.get("idle");
   const side = kit ? "l" : "r";
   const arm = scene.getObjectByName("arm_" + side), sleeve = scene.getObjectByName("sleeve_" + side);

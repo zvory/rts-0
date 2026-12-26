@@ -1,3 +1,4 @@
+import { installJog } from "./infantry_jog.js";
 import { writeColor } from "./resident_stream.js";
 import { addGestures } from "./infantry_gestures.js";
 import { gunnerShiftSampler } from "./gunner_deployment.js";
@@ -28,6 +29,7 @@ export function bakeClips(T, human, clips, shoes, muzzle, kit, gunner, gestures,
     once: gunner && ["setup", "shoot", "trench"].includes(clip.name),
     sample: sampleClip(human, clip),
   }]));
+  installJog(T, human, actions.get("run"));
   if (glasses) {
     const idle = actions.get("idle").sample;
     const run = actions.get("run");
@@ -94,7 +96,7 @@ export function bakeClips(T, human, clips, shoes, muzzle, kit, gunner, gestures,
   let rows = 0;
   for (const action of actions.values()) {
     action.start = rows;
-    action.steps ??= Math.max(1, Math.round(action.duration * 60)) * 8;
+    action.steps = Math.min(action.steps ?? Infinity, Math.max(1, Math.round(action.duration * 60)));
     rows += action.steps + 1;
   }
   const plantedRow = rows + 1;
