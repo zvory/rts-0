@@ -209,6 +209,12 @@ the shared battlefield framebuffer. Each instance snapshots its own transforms,
 visibility and paint. Procedural models share a scratch rig per kind.
 On a live `quietWreck` death the Tank settles on its tracks, dips its barrel and fades without particles. Entity ID varies the suspension failure. Other Tank deaths retain the explosive breakups. Historical decals never trigger either animation.
 
+Vehicle and building scorch marks include permanent pixel wreckage. The worker
+uses the mark seed, hull and weapon facings, kind and footprint to scatter parts
+on the same clipped ground texture as soot and paint chips. A fixed set of part
+shapes shares up to 32 rotations each. Live deaths and history rebuilds stamp
+the same pixels, with no per-wreck display object or frame update.
+
 Grass fires are cosmetic worker effects below fog. Each distinct visible Rocket Truck
 launch deepens a patch 46 world pixels behind the truck. Rockets 4, 9 and 15 light
 one tuft each. A live explosive Scout Car death lights one tuft and a Tank, Command Car
