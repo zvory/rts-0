@@ -54,8 +54,12 @@ struct Goal {
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(in crate::ai_core::decision) struct SweepMemory {
-    /// The enemy main seen gone (its start in view with no Depot there), or the push's own word.
+    /// The enemy mains seen gone: every living enemy's start seen with no Depot there, or the
+    /// push's own word with one enemy left. Counting one empty start among several enemies sent
+    /// every Tank sweeping in team and free-for-all games while another enemy still stood.
     main_gone: bool,
+    /// Enemy starts seen with no Depot by them.
+    empty_starts: BTreeSet<(u32, u32)>,
     quiet_since: Option<u32>,
     strong_since: Option<u32>,
     active: bool,
@@ -163,30 +167,34 @@ pub(in crate::ai_core::decision) fn finish(
     }
     let tick = observation.tick;
     let ts = observation.map.tile_size as f32;
-    // The enemy main gone: the push's word, or its start in view with no enemy Depot by it.
+    // The enemy mains gone: every living enemy's start seen with no enemy Depot by it, or the
+    // push's word with one enemy left.
     let enemy_starts: Vec<(u32, u32)> = observation
         .players
         .iter()
-        .filter(|player| observation.is_enemy_player(player.id))
+        .filter(|player| observation.is_enemy_player(player.id) && player.is_alive)
         .map(|player| player.start_tile)
         .collect();
-    let start_seen_empty = memory
-        .jeff_v1_1
-        .start_views
-        .as_ref()
-        .is_some_and(|views| {
-            enemy_starts.iter().any(|start| {
-                let at = centre((start.0 as i32, start.1 as i32), ts);
-                views.contains(start)
-                    && !observation.visible_enemies.iter().any(|enemy| {
-                        enemy.kind == EntityKind::ResourceDepot
-                            && enemy.hp > 0
-                            && dist2(enemy.x, enemy.y, at.0, at.1) <= sq(4.0 * ts)
-                    })
-            })
-        });
     let mut sweep = std::mem::take(&mut memory.jeff_v1_1.sweep);
-    sweep.main_gone |= memory.enemy_main_destroyed || start_seen_empty;
+    if let Some(views) = memory.jeff_v1_1.start_views.as_ref() {
+        for start in &enemy_starts {
+            let at = centre((start.0 as i32, start.1 as i32), ts);
+            if views.contains(start)
+                && !observation.visible_enemies.iter().any(|enemy| {
+                    enemy.kind == EntityKind::ResourceDepot
+                        && enemy.hp > 0
+                        && dist2(enemy.x, enemy.y, at.0, at.1) <= sq(4.0 * ts)
+                })
+            {
+                sweep.empty_starts.insert(*start);
+            }
+        }
+    }
+    let all_empty = !enemy_starts.is_empty()
+        && enemy_starts
+            .iter()
+            .all(|start| sweep.empty_starts.contains(start));
+    sweep.main_gone |= (memory.enemy_main_destroyed && enemy_starts.len() <= 1) || all_empty;
     let enemy = push::remembered_enemy_value(memory);
     if enemy <= QUIET_VALUE {
         sweep.quiet_since.get_or_insert(tick);
