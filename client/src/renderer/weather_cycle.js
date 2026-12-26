@@ -65,3 +65,10 @@ export function beginWeatherFrame(renderer, tick) {
   }
   renderer._night?.beginFrame();
 }
+
+export function updateRain(renderer, nowMs) {
+  renderer._rain?.update(nowMs);
+  const ground = renderer._groundDecals;
+  ground?.water?.update(nowMs, ground.tick, renderer._map.rainIntensity ?? 1,
+    craterLevel(renderer._map.weatherCycle, ground.tick));
+}
