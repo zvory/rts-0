@@ -309,6 +309,21 @@ fn let_go_stalled(
     if params.stall == 0 {
         return Vec::new();
     }
+    let ours: f32 = observation
+        .owned
+        .iter()
+        .filter(|unit| {
+            unit.hp > 0 && unit.is_complete && unit.kind.is_unit() && unit.kind != EntityKind::Worker
+        })
+        .map(|unit| {
+            let (steel, oil) = rts_rules::economy::cost(unit.kind);
+            (steel + oil * 2) as f32
+        })
+        .sum();
+    if params.stall_ratio > 0.0 && ours < params.stall_ratio * memory.foe_value.max(1.0) {
+        memory.quiet.clear();
+        return Vec::new();
+    }
     let hit: Vec<(f32, f32)> = observation
         .visible_enemies
         .iter()

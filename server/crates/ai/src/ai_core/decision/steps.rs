@@ -706,6 +706,9 @@ pub(super) fn finish_trace(
         // `fbkeep` (live): the push falling back leaves instead of fighting.
         .chain(jeff_v1_1::fb_face::kept(memory))
         .collect();
+    if crate::ai_core::profiles::is_jeff_v1_1(decision.profile_id) {
+        memory.jeff_v1_1.matchup.foe_value = jeff_v1_1::push::remembered_enemy_value(memory);
+    }
     let before = final_labels(decision);
     jeff_v1_1::matchup::finish(
         decision,

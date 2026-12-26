@@ -244,6 +244,10 @@ pub(crate) struct Params {
     /// this long steps 3 tiles away from the own units around it, then gets its order back. On
     /// Schone Tage against Eco AI (s92 p2) 12 Tanks stood wedged in move state from 15:00 to the cap.
     pub(crate) unjam: u32,
+    /// `stallr` (0 = always): a stalled unit is let go only while Jeff's army is worth this many
+    /// times the enemy army remembered. Ungated, `stall` turned an even game on Schone Tage
+    /// against Rush AI (s93 p1) into a loss by letting units go at 5:51.
+    pub(crate) stall_ratio: f32,
 }
 
 impl Default for Params {
@@ -319,6 +323,7 @@ impl Default for Params {
             stall: 0,
             stall_free: 450,
             unjam: 0,
+            stall_ratio: 0.0,
         }
     }
 }
@@ -428,6 +433,7 @@ impl Params {
                 "stall" => params.stall = number as u32,
                 "stallfree" => params.stall_free = number as u32,
                 "unjam" => params.unjam = number as u32,
+                "stallr" => params.stall_ratio = number,
                 other => return Err(format!("unknown matchup key {other:?}")),
             }
         }
@@ -550,6 +556,8 @@ pub(crate) struct MatchupMemory {
     pub(crate) moving: BTreeMap<u32, ((f32, f32), u32)>,
     pub(crate) unjamming: BTreeMap<u32, u32>,
     pub(crate) unjams: u32,
+    /// The enemy army remembered by the push, set before each pass (for `stallr`).
+    pub(crate) foe_value: f32,
 }
 
 // Positions are never NaN, so equality is total.
