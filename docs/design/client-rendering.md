@@ -209,6 +209,19 @@ the shared battlefield framebuffer. Each instance snapshots its own transforms,
 visibility and paint. Procedural models share a scratch rig per kind.
 On a live `quietWreck` death the Tank settles on its tracks, dips its barrel and fades without particles. Entity ID varies the suspension failure. Other Tank deaths retain the explosive breakups. Historical decals never trigger either animation.
 
+For supported vehicle and building deaths the worker selects one wreckage
+component from the authoritative kind, facing and seed. Tank marks choose a
+turret, track or barrel. Missing models or an unavailable atlas leave the
+usual soot and paint chips. The worker stamps into land-clipped four-tile
+patches at one pixel per world pixel. Each batch uploads only dirty patches.
+Perspective repairs share the bitmap and rebuild their own patches.
+
+Run `node scripts/art/bake-wreckage.mjs` with Chrome to rebuild the candidate
+atlas. The script isolates geometry from the game rigs and the Observation
+Post reference model, applies damage and renders eight resting angles with
+the game’s 55° model camera and default daylight. The shadows are baked.
+The live ground projection supplies the final foreshortening.
+
 Grass fires are cosmetic worker effects below fog. Each distinct visible Rocket Truck
 launch deepens a patch 46 world pixels behind the truck. Rockets 4, 9 and 15 light
 one tuft each. A live explosive Scout Car death lights one tuft and a Tank, Command Car

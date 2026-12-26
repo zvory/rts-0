@@ -1,4 +1,17 @@
+import { fetchImageBitmap } from "./raster_primitives.js";
+
 export async function ensureGraphicsAssets() {
+  if (this._groundDecals && !this._assetReadiness.has("wreckage")) {
+    const bitmap = fetchImageBitmap("/assets/decals/wreckage.png").then(image => {
+      if (this._destroyed) {
+        image.close();
+        return null;
+      }
+      this._groundDecals.wreckageAtlas = image;
+      return image;
+    });
+    this._trackVisualAsset("wreckage", bitmap, { source: "groundDecal", required: false });
+  }
   this._loadLiveFrameStrips();
   this._loadBuildingPngRigAtlases();
   // A completed load may register another texture. Drain all pending assets
