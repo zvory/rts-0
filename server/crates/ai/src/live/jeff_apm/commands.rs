@@ -334,6 +334,9 @@ pub(super) fn line_slots(line: &[(f32, f32)]) -> Vec<(f32, f32)> {
         .collect()
 }
 
+/// A bent line's path points and the game's slots on it.
+pub(super) type Line = (Vec<(f32, f32)>, Vec<(f32, f32)>);
+
 /// `apmpad`: a line through every point of `set` (nearest-neighbour order, from the point farthest
 /// from their middle), each gap bent out at its middle to one path length (the longest gap, at least
 /// `spacing`), and the game's slots on it: evenly spaced by path length, so one on every point.
@@ -345,7 +348,7 @@ pub(super) fn padded_line(
     bounds: (f32, f32),
     dev: f32,
     tile: f32,
-) -> Option<(Vec<(f32, f32)>, Vec<(f32, f32)>)> {
+) -> Option<Line> {
     let n = set.len();
     if !(2..=PAD_UNITS).contains(&n) {
         return None;

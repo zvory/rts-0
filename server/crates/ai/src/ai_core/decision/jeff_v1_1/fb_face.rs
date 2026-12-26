@@ -204,7 +204,7 @@ pub(in crate::ai_core::decision) fn face(
     let regroup = memory.jeff_v1_1.fb_face.regroup;
     let near = squared(ARRIVE_TILES * observation.map.tile_size as f32);
     let arrived =
-        |x: f32, y: f32| regroup.map_or(true, |(rx, ry)| dist2(x, y, rx as f32, ry as f32) <= near);
+        |x: f32, y: f32| regroup.is_none_or(|(rx, ry)| dist2(x, y, rx as f32, ry as f32) <= near);
     let idle: Vec<u32> = observation
         .owned
         .iter()
@@ -276,7 +276,7 @@ pub(in crate::ai_core::decision) fn face(
     let due: Vec<u32> = idle
         .iter()
         .copied()
-        .filter(|id| f.pointed.get(id).map_or(true, |was| swung(*was)))
+        .filter(|id| f.pointed.get(id).is_none_or(|was| swung(*was)))
         .collect();
     if due.is_empty() {
         return;

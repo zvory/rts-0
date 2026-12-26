@@ -53,7 +53,7 @@ const MAX_GROUP_UNITS: usize = 128;
 /// The game takes up to this many points in a formation line.
 const MAX_LINE_POINTS: usize = 128;
 /// `apmpad`: a padded line needs up to two points a unit, less one.
-const PAD_UNITS: usize = (MAX_LINE_POINTS + 1) / 2;
+const PAD_UNITS: usize = MAX_LINE_POINTS.div_ceil(2);
 /// `apmpad`: a padded line's slot lands within this of its point (float error, 0.7 px seen).
 const PAD_SLOT_PX: f32 = 1.0;
 /// `apmpad`: a slot at least this far inside its tile lands in the same tile in the game's sums.

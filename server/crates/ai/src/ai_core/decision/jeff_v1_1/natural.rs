@@ -435,11 +435,14 @@ const STOPPED_TILES: f32 = 1.75;
 /// natural's orders came to about 175 a minute, almost all naming one Rifleman: an attack-move at
 /// the nearest enemy every 2 s for each Rifleman not shooting, a move to its post every 3-8 s for
 /// each one off it, and a Hold for each one on it.
+/// The nearest enemy's position, the idle Riflemen due an attack-move at it, and those half due.
+type Fight = ((f32, f32), Vec<u32>, Vec<u32>);
+
 #[derive(Default)]
 struct SupportOrders {
     /// The nearest enemy -> its position, the idle Riflemen due an attack-move at it, and those half
     /// due (they go along, so the line's Riflemen fall in step).
-    fights: BTreeMap<u32, ((f32, f32), Vec<u32>, Vec<u32>)>,
+    fights: BTreeMap<u32, Fight>,
     /// Riflemen on their posts to hold there.
     holds: Vec<u32>,
     /// Supporters off their posts: id, kind, position, post, and whether it is due an order.

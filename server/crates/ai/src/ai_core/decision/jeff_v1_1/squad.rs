@@ -18,7 +18,7 @@ use rts_rules::math::GameplayMath as _;
 /// The most points a FormationMove takes.
 const MAX_LINE_POINTS: usize = 128;
 /// The most units one line seats: one point per post and one bend per gap.
-pub(in crate::ai_core::decision) const MAX_LINE_UNITS: usize = (MAX_LINE_POINTS + 1) / 2;
+pub(in crate::ai_core::decision) const MAX_LINE_UNITS: usize = MAX_LINE_POINTS.div_ceil(2);
 /// A slot must land this close to its post.
 const SLOT_PX: f32 = 1.0;
 /// And this far inside the post's tile, so the game's own float sums put it in that tile too.
@@ -104,14 +104,13 @@ pub(in crate::ai_core::decision) fn game_picks(
     picks
 }
 
+/// A bent line's path points and the posts on it.
+type Padded = (Vec<(f32, f32)>, Vec<(f32, f32)>);
+
 /// A line through every post (nearest-neighbour order from the post farthest from their middle),
 /// each gap bent out at its middle to one path length (the longest gap, and a little over the
 /// game's spacing so it never folds into a second rank), and the posts in that order.
-fn padded(
-    posts: &[(f32, f32)],
-    spacing: f32,
-    bounds: (f32, f32),
-) -> Option<(Vec<(f32, f32)>, Vec<(f32, f32)>)> {
+fn padded(posts: &[(f32, f32)], spacing: f32, bounds: (f32, f32)) -> Option<Padded> {
     let n = posts.len() as f32;
     let mid = posts
         .iter()

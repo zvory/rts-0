@@ -849,6 +849,7 @@ pub(in crate::ai_core::decision) fn finish(
 ///    them and could drive up, stop 3 s and fire.
 /// 3. the battery has nothing it can kill now or soon: an enemy Tank in range, or closing from up to
 ///    `atsoon` tiles past it, whose HP the guns that reach it can take in `athor` s.
+///
 /// Otherwise it stays, facing the Tank to kill, or else the Tank it can't get away from.
 #[allow(clippy::too_many_arguments)]
 fn judge(

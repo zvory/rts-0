@@ -1387,19 +1387,17 @@ pub(in crate::ai_core::decision) fn plan_home_infantry(
         .copied()
         .chain(memory.containment.active_riflemen.iter().copied())
         .chain(memory.route_line.picket())
-        .chain(
-            charging
-                .then(|| {
-                    memory
-                        .jeff_v1_1
-                        .charge
-                        .riflemen
-                        .iter()
-                        .copied()
-                        .collect::<Vec<_>>()
-                })
-                .unwrap_or_default(),
-        )
+        .chain(if charging {
+            memory
+                .jeff_v1_1
+                .charge
+                .riflemen
+                .iter()
+                .copied()
+                .collect::<Vec<_>>()
+        } else {
+            Vec::new()
+        })
         .collect();
     let infantry: Vec<u32> = observation
         .owned

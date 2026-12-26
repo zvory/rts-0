@@ -487,6 +487,9 @@ pub(in crate::ai_core::decision) fn scout(
     memory.jeff_v1_1.scout.ordered = tick;
 }
 
+/// A way's side (0 straight, 1 or 2 swung out), its route points, and its swing point.
+type Way = (usize, Vec<(f32, f32)>, Option<(f32, f32)>);
+
 /// The way from `from` to `to` past the least remembered enemy strength: straight (side 0), or
 /// swung out to either side (1, 2) by `DETOUR_SHARE` of the way at its middle, as route points
 /// about `PATH_STRIDE_TILES` apart, and the swing point of a swung way.
@@ -496,7 +499,7 @@ fn safe_way(
     memory: &AiDecisionMemory,
     from: (f32, f32),
     to: (f32, f32),
-) -> (usize, Vec<(f32, f32)>, Option<(f32, f32)>) {
+) -> Way {
     let ts = observation.map.tile_size as f32;
     let distance = dist2(from.0, from.1, to.0, to.1).det_sqrt();
     let mut options = vec![analysis.compact_group_route(from, to, 4)];
