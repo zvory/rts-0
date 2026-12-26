@@ -508,6 +508,12 @@ flecks on the permanent ground surface. The shallow floor lets the blackened
 center show through, and water covers only the flooded area. This relief has no
 effect on elevation, movement, cover, line of sight or unit placement.
 
+The crater surface stores two brightness values per texel. The slope of the
+merged soil field faces the map sun by day and the configured moon by night.
+A shared darkness uniform blends the two across existing and new impacts,
+including on replay seeks. The night pass still handles ambient light and
+local flashes. A broken band of soot shades the grass beyond the fading lip.
+
 Brown silt and olive mud show through the shallows, with weaker sky
 reflections than open water. Depressions fill over 12 seconds of rain and recede over
 20 seconds after a shower. The worker stamps floor depth and the first observed

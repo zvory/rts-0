@@ -58,6 +58,8 @@ export function beginWeatherFrame(renderer, tick) {
   if (map?.weatherCycle) {
     const { darkness, rainIntensity } = weatherAtTick(map.weatherCycle, tick);
     map.darkness = darkness;
+    const light = renderer._groundDecals?.craterLight;
+    if (light) light.blend.uniforms.uDarkness = darkness;
     map.rainIntensity = rainIntensity;
     renderer._night = darkness > 0 ? renderer._cycleNight : null;
     renderer._cycleNight?.setDarkness(darkness);
