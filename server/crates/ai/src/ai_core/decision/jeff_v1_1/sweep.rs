@@ -21,6 +21,7 @@
 use super::*;
 use crate::ai_core::decision::geometry::dist2;
 use crate::ai_core::map_analysis::AiTile;
+use rts_rules::math::GameplayMath as _;
 use rts_sim::game::command::SimCommand as Command;
 
 /// No enemy army (at most this much remembered) for this long, with the main gone, starts it.
@@ -34,6 +35,22 @@ const CHECK_TILES: f32 = 5.0;
 const CELL_TILES: u32 = 16;
 /// An unchanged order is sent again this often (or at once when the Tank stands idle).
 const ORDER_TICKS: u32 = config::TICK_HZ * 4;
+/// A place not reached in this long is passed over for `SKIP_TICKS`. On Doppelganger against
+/// Pressure AI (s90 p2) 16 sweeping Tanks stood wedged on their way from 20:00 to the cap.
+const PLACE_TICKS: u32 = config::TICK_HZ * 90;
+const SKIP_TICKS: u32 = config::TICK_HZ * 180;
+/// A sweeping Tank in move state that has not moved a tile in this long steps 3 tiles aside from
+/// the own units about it, for `ASIDE_TICKS`.
+const STUCK_TICKS: u32 = config::TICK_HZ * 10;
+const ASIDE_TICKS: u32 = config::TICK_HZ * 2;
+
+/// A sweeping Tank's place (tiles), when it was last ordered there and since when it has gone.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+struct Goal {
+    place: (i32, i32),
+    ordered: u32,
+    since: u32,
+}
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(in crate::ai_core::decision) struct SweepMemory {
@@ -45,8 +62,15 @@ pub(in crate::ai_core::decision) struct SweepMemory {
     started: u32,
     /// Places looked at since the sweep began, in tiles.
     checked: BTreeSet<(i32, i32)>,
-    /// Each sweeping Tank's place (tiles) and when it was last ordered there.
-    goals: BTreeMap<u32, ((i32, i32), u32)>,
+    /// Each sweeping Tank's place.
+    goals: BTreeMap<u32, Goal>,
+    /// Places passed over, until which tick.
+    skipped: BTreeMap<(i32, i32), u32>,
+    /// Each sweeping Tank's last spot (tenths of tiles) and since when; Tanks stepping aside.
+    moved: BTreeMap<u32, ((i32, i32), u32)>,
+    aside: BTreeMap<u32, u32>,
+    passed: u32,
+    asides: u32,
     /// Sweeps begun, places looked at, for the trace.
     sweeps: u32,
     looked: u32,
@@ -236,15 +260,28 @@ pub(in crate::ai_core::decision) fn finish(
         })
         .map(|(_, at)| tile_of(at, ts))
         .collect();
+    sweep.skipped.retain(|_, until| *until > tick);
+    let skipped = sweep.skipped.clone();
+    let buildings: Vec<(i32, i32)> = buildings
+        .into_iter()
+        .filter(|place| !skipped.contains_key(place))
+        .collect();
     let mut open: Vec<(i32, i32)> = all_places
         .iter()
         .copied()
-        .filter(|place| !sweep.checked.contains(place))
+        .filter(|place| !sweep.checked.contains(place) && !skipped.contains_key(place))
         .collect();
     if open.is_empty() && buildings.is_empty() {
         // Everything looked at and nothing found: start over.
         sweep.checked.clear();
-        open = all_places.clone();
+        open = all_places
+            .iter()
+            .copied()
+            .filter(|place| !skipped.contains_key(place))
+            .collect();
+        if open.is_empty() {
+            open = all_places.clone();
+        }
     }
     // The sweep's Tanks: every Tank but the home guards.
     let guards: BTreeSet<u32> = memory
@@ -264,10 +301,37 @@ pub(in crate::ai_core::decision) fn finish(
         .collect();
     let ids: BTreeSet<u32> = tanks.iter().map(|unit| unit.id).collect();
     sweep.goals.retain(|id, _| ids.contains(id));
-    // A goal stays while its place is still to look at (or its building still remembered).
+    sweep.moved.retain(|id, _| ids.contains(id));
+    sweep.aside.retain(|id, _| ids.contains(id));
+    // A goal stays while its place is still to look at (or its building still remembered), for
+    // `PLACE_TICKS` at most: a place not reached by then is passed over for `SKIP_TICKS`.
     let live = |place: &(i32, i32)| buildings.contains(place) || open.contains(place);
-    sweep.goals.retain(|_, (place, _)| live(place));
+    let mut timed_out: BTreeSet<(i32, i32)> = BTreeSet::new();
+    sweep.goals.retain(|_, goal| {
+        let keep = live(&goal.place) && tick.saturating_sub(goal.since) < PLACE_TICKS;
+        if !keep && live(&goal.place) {
+            timed_out.insert(goal.place);
+        }
+        keep
+    });
+    for place in &timed_out {
+        sweep.skipped.insert(*place, tick + SKIP_TICKS);
+        sweep.passed += 1;
+    }
+    let buildings: Vec<(i32, i32)> = buildings
+        .into_iter()
+        .filter(|place| !timed_out.contains(place))
+        .collect();
+    let open: Vec<(i32, i32)> = open
+        .into_iter()
+        .filter(|place| !timed_out.contains(place))
+        .collect();
     let group = super::param("swgroup", 3.0).max(1.0) as usize;
+    let fresh = |place: (i32, i32)| Goal {
+        place,
+        ordered: 0,
+        since: tick,
+    };
     // With an enemy army about, one group: every Tank to the place nearest the Tanks' centre.
     if enemy > QUIET_VALUE && !tanks.is_empty() {
         let n = tanks.len() as f32;
@@ -280,19 +344,23 @@ pub(in crate::ai_core::decision) fn finish(
                 dist2(pa.0, pa.1, mid.0, mid.1).total_cmp(&dist2(pb.0, pb.1, mid.0, mid.1))
             })
         };
-        let kept = sweep.goals.values().next().map(|(place, _)| *place);
-        if let Some(place) = kept.or_else(|| near(&buildings)).or_else(|| near(&open)) {
+        let kept = sweep.goals.values().next().map(|goal| (goal.place, goal.since));
+        let place = kept
+            .or_else(|| near(&buildings).map(|place| (place, tick)))
+            .or_else(|| near(&open).map(|place| (place, tick)));
+        if let Some((place, since)) = place {
             for tank in &tanks {
-                let goal = sweep.goals.entry(tank.id).or_insert((place, 0));
-                if goal.0 != place {
-                    *goal = (place, 0);
+                let goal = sweep.goals.entry(tank.id).or_insert(fresh(place));
+                if goal.place != place {
+                    *goal = fresh(place);
                 }
+                goal.since = since;
             }
         }
     }
     let mut taken: BTreeMap<(i32, i32), usize> = BTreeMap::new();
-    for (place, _) in sweep.goals.values() {
-        *taken.entry(*place).or_default() += 1;
+    for goal in sweep.goals.values() {
+        *taken.entry(goal.place).or_default() += 1;
     }
     for tank in &tanks {
         if sweep.goals.contains_key(&tank.id) {
@@ -319,7 +387,7 @@ pub(in crate::ai_core::decision) fn finish(
             });
         if let Some(place) = place {
             *taken.entry(place).or_default() += 1;
-            sweep.goals.insert(tank.id, (place, 0));
+            sweep.goals.insert(tank.id, fresh(place));
         }
     }
     // Orders: the sweep's Tanks lose every other movement order and attack-move to their place.
@@ -327,17 +395,75 @@ pub(in crate::ai_core::decision) fn finish(
     decision
         .commands
         .retain_mut(|command| super::matchup::strip(command, &held));
+    let map_px = (
+        observation.map.width as f32 * ts,
+        observation.map.height as f32 * ts,
+    );
     let mut by_place: BTreeMap<(i32, i32), Vec<u32>> = BTreeMap::new();
     for tank in &tanks {
-        let Some((place, ordered)) = sweep.goals.get_mut(&tank.id) else {
+        let Some(goal) = sweep.goals.get_mut(&tank.id) else {
             continue;
         };
-        let due = *ordered == 0
-            || tick.saturating_sub(*ordered) >= ORDER_TICKS
+        // A Tank wedged on its way (no tile in `STUCK_TICKS`) steps aside, then goes on.
+        let spot = ((tank.x / ts * 10.0) as i32, (tank.y / ts * 10.0) as i32);
+        let mark = sweep.moved.entry(tank.id).or_insert((spot, tick));
+        let (dx, dy) = (spot.0 - mark.0 .0, spot.1 - mark.0 .1);
+        if dx * dx + dy * dy > 100 {
+            *mark = (spot, tick);
+        }
+        if let Some(until) = sweep.aside.get(&tank.id).copied() {
+            if tick < until {
+                continue;
+            }
+            sweep.aside.remove(&tank.id);
+            goal.ordered = 0;
+        } else if tank.state == AiEntityState::Move && tick.saturating_sub(mark.1) >= STUCK_TICKS {
+            let pos = (tank.x, tank.y);
+            let near: Vec<(f32, f32)> = observation
+                .owned
+                .iter()
+                .filter(|own| {
+                    own.id != tank.id
+                        && own.hp > 0
+                        && !own.kind.is_building()
+                        && dist2(own.x, own.y, pos.0, pos.1) <= sq(4.0 * ts)
+                })
+                .map(|own| (own.x, own.y))
+                .collect();
+            let angle = (tank.id % 8) as f32 * std::f32::consts::FRAC_PI_4;
+            let spread = (angle.det_cos(), angle.det_sin());
+            let dir = if near.is_empty() {
+                spread
+            } else {
+                let n = near.len() as f32;
+                let mid = near
+                    .iter()
+                    .fold((0.0, 0.0), |acc, at| (acc.0 + at.0 / n, acc.1 + at.1 / n));
+                let (ax, ay) = (pos.0 - mid.0, pos.1 - mid.1);
+                let len = (ax * ax + ay * ay).det_sqrt();
+                if len > 0.01 {
+                    (ax / len, ay / len)
+                } else {
+                    spread
+                }
+            };
+            decision.commands.push(Command::Move {
+                units: vec![tank.id],
+                x: (pos.0 + dir.0 * 3.0 * ts).clamp(ts, map_px.0 - ts),
+                y: (pos.1 + dir.1 * 3.0 * ts).clamp(ts, map_px.1 - ts),
+                queued: false,
+            });
+            sweep.aside.insert(tank.id, tick + ASIDE_TICKS);
+            *mark = (spot, tick);
+            sweep.asides += 1;
+            continue;
+        }
+        let due = goal.ordered == 0
+            || tick.saturating_sub(goal.ordered) >= ORDER_TICKS
             || tank.state == AiEntityState::Idle;
         if due {
-            *ordered = tick.max(1);
-            by_place.entry(*place).or_default().push(tank.id);
+            goal.ordered = tick.max(1);
+            by_place.entry(goal.place).or_default().push(tank.id);
         }
     }
     for (place, units) in by_place {
@@ -350,14 +476,16 @@ pub(in crate::ai_core::decision) fn finish(
         });
     }
     decision.trace.notes.push(format!(
-        "v1_1_sweep since={} tanks={} buildings={} open={} checked={} sweeps={} looked={}",
+        "v1_1_sweep since={} tanks={} buildings={} open={} checked={} sweeps={} looked={} passed={} asides={}",
         sweep.started,
         sweep.goals.len(),
         buildings.len(),
         open.len(),
         sweep.checked.len(),
         sweep.sweeps,
-        sweep.looked
+        sweep.looked,
+        sweep.passed,
+        sweep.asides
     ));
     memory.jeff_v1_1.sweep = sweep;
 }
