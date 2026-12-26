@@ -361,7 +361,7 @@ fn let_go_stalled(
 /// at 0). Gates `stall` and `unjam`: ungated, both changed even games from 5:51 on (Schone
 /// Tage against Rush AI s93 p1 turned from a win into a loss).
 fn far_ahead(observation: &AiObservation, params: &Params, memory: &MatchupMemory) -> bool {
-    if params.stall_ratio <= 0.0 {
+    if params.stall_ratio <= 0.0 && params.stall_min <= 0.0 {
         return true;
     }
     let ours: f32 = observation
@@ -375,7 +375,7 @@ fn far_ahead(observation: &AiObservation, params: &Params, memory: &MatchupMemor
             (steel + oil * 2) as f32
         })
         .sum();
-    ours >= params.stall_ratio * memory.foe_value.max(1.0)
+    ours >= params.stall_min && ours >= params.stall_ratio * memory.foe_value.max(1.0)
 }
 
 fn unjam(

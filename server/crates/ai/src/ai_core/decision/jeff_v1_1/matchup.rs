@@ -247,6 +247,10 @@ pub(crate) struct Params {
     /// `stallr` (0 = always): stalled units are let go and wedged Tanks step aside (`stall`,
     /// `unjam`) only while Jeff's army is worth this many times the enemy army remembered.
     pub(crate) stall_ratio: f32,
+    /// `stallmin`: and only while Jeff's own army is worth at least this. The push remembers only
+    /// enemy units seen lately, so a ratio alone opened at 5:51 on Schone Tage against Rush AI (s93
+    /// p1), Jeff 5,300 against an enemy 3,300, and turned a win into a loss.
+    pub(crate) stall_min: f32,
 }
 
 impl Default for Params {
@@ -323,6 +327,7 @@ impl Default for Params {
             stall_free: 450,
             unjam: 0,
             stall_ratio: 0.0,
+            stall_min: 0.0,
         }
     }
 }
@@ -433,6 +438,7 @@ impl Params {
                 "stallfree" => params.stall_free = number as u32,
                 "unjam" => params.unjam = number as u32,
                 "stallr" => params.stall_ratio = number,
+                "stallmin" => params.stall_min = number,
                 other => return Err(format!("unknown matchup key {other:?}")),
             }
         }
