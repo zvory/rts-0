@@ -244,9 +244,8 @@ pub(crate) struct Params {
     /// this long steps 3 tiles away from the own units around it, then gets its order back. On
     /// Schone Tage against Eco AI (s92 p2) 12 Tanks stood wedged in move state from 15:00 to the cap.
     pub(crate) unjam: u32,
-    /// `stallr` (0 = always): a stalled unit is let go only while Jeff's army is worth this many
-    /// times the enemy army remembered. Ungated, `stall` turned an even game on Schone Tage
-    /// against Rush AI (s93 p1) into a loss by letting units go at 5:51.
+    /// `stallr` (0 = always): stalled units are let go and wedged Tanks step aside (`stall`,
+    /// `unjam`) only while Jeff's army is worth this many times the enemy army remembered.
     pub(crate) stall_ratio: f32,
 }
 

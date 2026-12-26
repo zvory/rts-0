@@ -309,18 +309,7 @@ fn let_go_stalled(
     if params.stall == 0 {
         return Vec::new();
     }
-    let ours: f32 = observation
-        .owned
-        .iter()
-        .filter(|unit| {
-            unit.hp > 0 && unit.is_complete && unit.kind.is_unit() && unit.kind != EntityKind::Worker
-        })
-        .map(|unit| {
-            let (steel, oil) = rts_rules::economy::cost(unit.kind);
-            (steel + oil * 2) as f32
-        })
-        .sum();
-    if params.stall_ratio > 0.0 && ours < params.stall_ratio * memory.foe_value.max(1.0) {
+    if !far_ahead(observation, params, memory) {
         memory.quiet.clear();
         return Vec::new();
     }
@@ -368,6 +357,27 @@ fn let_go_stalled(
 
 /// `unjam`: a Tank wedged in move state (no half tile in `unjam` ticks) steps 3 tiles away from
 /// the own units around it, and two seconds later gets its last move order back.
+/// `stallr`: Jeff's army worth that many times the enemy army the push remembers (always true
+/// at 0). Gates `stall` and `unjam`: ungated, both changed even games from 5:51 on (Schone
+/// Tage against Rush AI s93 p1 turned from a win into a loss).
+fn far_ahead(observation: &AiObservation, params: &Params, memory: &MatchupMemory) -> bool {
+    if params.stall_ratio <= 0.0 {
+        return true;
+    }
+    let ours: f32 = observation
+        .owned
+        .iter()
+        .filter(|unit| {
+            unit.hp > 0 && unit.is_complete && unit.kind.is_unit() && unit.kind != EntityKind::Worker
+        })
+        .map(|unit| {
+            let (steel, oil) = rts_rules::economy::cost(unit.kind);
+            (steel + oil * 2) as f32
+        })
+        .sum();
+    ours >= params.stall_ratio * memory.foe_value.max(1.0)
+}
+
 fn unjam(
     decision: &mut crate::ai_core::decision::AiDecision,
     observation: &AiObservation,
@@ -391,6 +401,7 @@ fn unjam(
         observation.map.width as f32 * ts,
         observation.map.height as f32 * ts,
     );
+    let ahead = far_ahead(observation, params, memory);
     let mut steps: Vec<Command> = Vec::new();
     for unit in observation
         .owned
@@ -424,7 +435,7 @@ fn unjam(
             }
             continue;
         }
-        if unit.state != AiEntityState::Move || memory.held.contains_key(&unit.id) {
+        if unit.state != AiEntityState::Move || memory.held.contains_key(&unit.id) || !ahead {
             memory.moving.remove(&unit.id);
             continue;
         }
