@@ -79,6 +79,7 @@ await import("./client_contracts/health_bar_renderer_contracts.mjs");
 await import("./client_contracts/role_health_hover.mjs");
 await import("./client_contracts/dao_corona_contracts.mjs");
 await import("./client_contracts/renderer_contracts.mjs");
+await import("./client_contracts/grass_fires.mjs");
 await import("./client_contracts/water_contracts.mjs");
 await import("./client_contracts/grass_survey_contracts.mjs");
 await import("./client_contracts/grass_baked_carpet_contracts.mjs");
