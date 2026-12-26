@@ -9,6 +9,7 @@ import {
   formatBakeoffMarkdown,
   runSnapshotCodecBakeoff,
 } from "./snapshot-codec-bakeoff.mjs";
+import { launchIsolatedChrome } from "./isolated-chrome.mjs";
 import { initializeWorkloadSetup } from "./client-perf/workload_setup.mjs";
 import { recordShadowSetup, installShadowDiagnostics } from "./client-perf/shadow_diagnostics.mjs";
 import {
@@ -76,16 +77,17 @@ async function main() {
   const puppeteer = await loadPuppeteer();
   const chrome = findChrome(args.chrome);
   const server = await startOrReuseServer(args);
-  const browser = await launchBrowser(puppeteer, chrome, args);
-
+  let session;
   try {
+    session = await launchBrowser(puppeteer, chrome, args);
+    const { browser } = session;
     if (args.stressMatrix) {
       await runStressMatrix({ selected, server, browser, outputRoot, args, chrome });
     } else {
       await runSelectedWorkloads({ selected, server, browser, outputRoot, args, chrome });
     }
   } finally {
-    await browser.close().catch(() => {});
+    await session?.close().catch(() => {});
     await server.close();
   }
 }
@@ -1542,15 +1544,13 @@ async function startOrReuseServer(args) {
 }
 
 async function launchBrowser(puppeteer, chrome, args) {
-  const profileDir = fs.mkdtempSync(path.join(os.tmpdir(), "rts-client-perf-chrome-"));
-  return puppeteer.launch({
+  return launchIsolatedChrome(puppeteer, {
     executablePath: chrome,
     headless: process.env.RTS_CLIENT_PERF_HEADED === "1" ? false : "new",
     defaultViewport: args.viewport,
     args: [
       "--no-sandbox",
       `--window-size=${args.viewport.width},${args.viewport.height}`,
-      `--user-data-dir=${profileDir}`,
     ],
   });
 }

@@ -29,3 +29,11 @@ tick before and after with identical simulation state, viewport, DPR, render clo
 assets. Compare decoded pixels exactly. Fail on any changed pixel unless the visual change is
 intentional, reviewed and documented. See [fixed-step capture](interact-cli.md#fixed-step-capture)
 and [media comparison](interact-cli.md#media-finishing-and-artifact-recovery).
+
+### Local artifact storage
+
+Successful `scripts/client-render-parity.mjs` runs keep first and last sample PNGs and
+all per-frame results and hashes in `summary.json`. Discarded intermediate PNG paths
+are null. Failures keep every frame. Use `--keep-all-frames` for a full visual review.
+On macOS use `cp -cR` for local benchmark copies of client assets so unchanged data
+shares APFS storage. Keep disposable experiments in the worktree's ignored target folder.

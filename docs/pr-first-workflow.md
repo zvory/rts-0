@@ -120,6 +120,31 @@ CI fails, GitHub is unavailable, the PR needs human input, or waiting would be
 inappropriate for an explicitly user-requested stop, report the PR link and the
 exact blocker instead of calling the work complete.
 
+## Worktree asset sharing
+
+With `scripts/install-hooks.sh` configured, the initial macOS checkout of a linked worktree
+directly under `/tmp/rts-worktrees` (or `RTS_WORKTREE_ROOT`) automatically shares unchanged
+game asset data with the main checkout. Git still needs room for the initial checkout.
+The [post-checkout hook](../hooks/post-checkout) uses APFS copy-on-write clones, so writes
+in either checkout remain independent. Unsupported filesystems can skip this optimization
+without failing checkout. The hook ships with the checked-out revision.
+
+For older worktrees, run from the main checkout while other tasks are idle:
+
+```bash
+python3 -B scripts/share-worktree-assets.py --batch           # preview
+python3 -B scripts/share-worktree-assets.py --batch --apply   # share matching assets
+```
+
+The [helper](../scripts/share-worktree-assets.py) checks matching tracked regular files under
+`client/assets` of at least 64 KiB. It compares bytes before replacing a file and copies the
+destination's metadata, including permissions and modification time. It skips already shared
+files, symlinks, and multiply linked destinations. Batch mode skips locked, recently active,
+open, and in-progress task worktrees. It uses a one-hour grace period for worktree root, index
+and HEAD changes, plus open-path checks. Use `git worktree lock` to exclude a task explicitly.
+Replacements change inodes and parent directory timestamps, which can postpone retention cleanup.
+Reported MiB are matched file sizes. Use `df` to measure the actual change in free space.
+
 ## Worktree cleanup
 
 `scripts/cleanup-worktrees.sh` removes merged, clean task worktrees and expires task
@@ -200,3 +225,6 @@ When moving runners, update the workflow or external CI integration first, then
 update branch protection/rulesets to require the replacement check name. Keep
 standard GitHub-hosted `ubuntu-latest` runners as the default until a deliberate
 paid-runner or alternate-runner decision is recorded.
+
+For opt-in hourly cleanup of local browser test profiles, build caches and Interact
+media, see [macOS disk maintenance](../scripts/disk-care/README.md).
