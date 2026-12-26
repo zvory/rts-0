@@ -482,6 +482,30 @@ viewport CSS pixels in feedback context and are omitted during fixed capture. We
 never changes movement, vision, combat or fog. The night composite precedes
 rain streaks, while units and health bars draw over them.
 
+Mortar and artillery impacts are cosmetic ground marks. A mostly circular,
+shallow bowl with a broken lip is shaded into the decal texture at impact.
+The decal seed varies the base radius by ±12% around 10.5 world pixels for
+mortars and rockets, or 17 for artillery. These are cosmetic size classes.
+Actual damage to nearby units never influences the mark.
+Each strike cuts into the remaining soil, removing intersecting rims while
+limiting depth to that of a single impact. Translucent patches of soil and
+scattered clods accumulate around the disturbed area. A separate random
+sequence for the clods preserves the original blast rays, char streaks and
+flecks on the permanent ground surface. The shallow floor lets the blackened
+center show through, and water covers only the flooded area. This relief has no
+effect on elevation, movement, cover, line of sight or unit placement.
+
+Brown silt and olive mud show through the shallows, with weaker sky
+reflections than open water. Depressions fill over 12 seconds of rain and recede over
+20 seconds after a shower. The worker stamps floor depth and the first observed
+tick into sparse 16-pixel blocks alongside the dry crater surface. Overlaps share
+the same field and skip water tiles. Each impact has a seeded orientation and
+elongation. World-space soil variation breaks up the rim and leaves patches of
+mud above the waterline. Durable decals carry no impact time, so
+history rebuilt after reconnecting or switching perspective starts filling on
+receipt. The water shader reuses the rain impact pattern and adds smaller
+ripples for shallow pools. Only new blasts dirty the block textures.
+
 ### Night maps
 
 A map opts in with `night: true`. The optional `moonDirection` is the direction

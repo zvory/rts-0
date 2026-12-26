@@ -1,4 +1,5 @@
-import { stampCrater } from "./crater.js";
+import { CraterWater } from "./crater_water.js";
+import { craterRadius, stampCrater } from "./crater.js";
 import { stampScorch } from "./decals/scorch.js";
 import { TERRAIN } from "../protocol.js";
 import {
@@ -17,11 +18,13 @@ const DECAL_CLASS_SCORCH = "scorch";
 const DECAL_CLASS_BUILDING_SCORCH = "buildingScorch";
 const DECAL_CLASS_MORTAR_BLAST = "mortarBlast";
 const DECAL_CLASS_ARTILLERY_BLAST = "artilleryBlast";
+
 const BLAST_SOIL = 0x5a4024;
 const BLAST_CHAR = 0x1d170e;
 const MORTAR_BLAST_RADIUS_WORLD = 48;
 const ARTILLERY_BLAST_RADIUS_WORLD = 64;
 export class GroundDecalLayer {
+  tick = 0;
   craters = new Map();
   constructor({
     layer,
@@ -90,6 +93,11 @@ export class GroundDecalLayer {
     this.sprite = new this.pixi.Container();
     this.sprite.addChild(soot);
     this.layer.addChild(this.sprite);
+    const weather = map.weatherCycle && !map.night && (!map.weather || map.weather === "clear")
+      ? "rain" : map.weather;
+    if (weather === "rain" || weather === "storm") {
+      this.water = new CraterWater(this.pixi, this.sprite, weather);
+    }
     this.tankTreads.resetForMap(map);
     this.recordDiagnostic?.("renderer.groundDecals.displayObjects", this.displayObjectCount());
     return true;
@@ -132,6 +140,7 @@ export class GroundDecalLayer {
 
   stampBatch(decals, { onError = null, fog = null } = {}) {
     if (this._replacement) {
+      this._replacement.tick = this.tick;
       return this._hydrateReplacement(decals, { onError, fog });
     }
     return this._stampBatchNow(decals, { onError, fog });
@@ -205,6 +214,7 @@ export class GroundDecalLayer {
       }
     }
     if (stamped > 0) {
+      this.water?.flush();
       for (const texture of dirtyCraters) updateTexture(texture);
       updateTexture(this.texture);
       this.textureUpdateCount += 1;
@@ -255,6 +265,8 @@ export class GroundDecalLayer {
   }
 
   _destroySurface() {
+    this.water?.destroy();
+    this.water = null;
     this.craters.clear();
     this.tankTreads.destroy();
     if (this.sprite) {
@@ -296,7 +308,7 @@ export class GroundDecalLayer {
     this._replacementExpectedCount = 0;
     this._destroySurface();
     for (const key of [
-      "canvas", "ctx", "texture", "sprite", "craters",
+      "canvas", "ctx", "texture", "sprite", "craters", "water",
       "tankTreads", "totalStamped", "textureUpdateCount", "_map",
     ]) {
       this[key] = replacement[key];
@@ -340,6 +352,7 @@ export function stampGroundDecal(ctx, decal, downsample = GROUND_DECAL_TEXTURE_W
   if (decal.decalClass === DECAL_CLASS_INFANTRY) {
     stampInfantry(ctx, decal, rng, downsample);
   } else {
+    stampDisturbedSoil(ctx, decal, downsample);
     stampBlast(ctx, decal, rng, downsample);
   }
   ctx.restore();
@@ -359,6 +372,30 @@ function stampInfantry(ctx, decal, rng, downsample) {
     drawEllipse(ctx, x, y, rx, ry, seededAngle(rng), rgba(color, 0.28 + rng() * 0.18));
   }
   drawEllipse(ctx, 0, 0, 6 / downsample, 3 / downsample, seededAngle(rng), rgba(0x120908, 0.22));
+}
+
+function stampDisturbedSoil(ctx, decal, downsample) {
+  // Broad, translucent disturbed soil accumulates between nearby impacts.
+  // Keep the original fragmentation pattern independent of the extra clods.
+  const rng = mulberry32((decal.seed || decal.id || 1) ^ 0x36b81c2);
+  const radius = craterRadius(decal) / downsample;
+  const groups = decal.decalClass === DECAL_CLASS_ARTILLERY_BLAST ? 12 : 8;
+  drawEllipse(ctx, 0, 0, radius * 1.42, radius * 1.36, 0, rgba(0x735536, 0.19));
+  for (let i = 0; i < groups; i++) {
+    const angle = rng() * Math.PI * 2;
+    const distance = radius * (0.93 + rng() * 0.64);
+    const x = Math.cos(angle) * distance, y = Math.sin(angle) * distance;
+    drawEllipse(ctx, x, y, radius * (0.34 + 0.4 * rng()), radius * 0.28,
+      angle, rgba(0x644727, 0.19 + 0.19 * rng()));
+    for (let j = 0; j < 3; j++) {
+      const spread = radius * (rng() - 0.5);
+      const reach = distance + rng() * radius * 0.94;
+      const size = 0.48 + 0.82 * rng();
+      drawEllipse(ctx, Math.cos(angle) * reach - Math.sin(angle) * spread,
+        Math.sin(angle) * reach + Math.cos(angle) * spread, size, size * 0.73,
+        angle, rgba(j === 0 ? 0xb29563 : 0x513a25, 0.36 + 0.42 * rng()));
+    }
+  }
 }
 
 function stampBlast(ctx, decal, rng, downsample) {

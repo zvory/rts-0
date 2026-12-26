@@ -5,14 +5,24 @@ import { installFakePixi } from "./pixi_fakes.mjs";
 import { KIND, TERRAIN } from "../../client/src/protocol.js";
 import { GroundDecalBuffer } from "../../client/src/state_ground_decals.js";
 import {
-  GroundDecalLayer, GROUND_DECAL_TEXTURE_WORLD_SCALE,
+  GroundDecalLayer, GROUND_DECAL_TEXTURE_WORLD_SCALE, stampGroundDecal,
 } from "../../client/src/renderer/decals.js";
+import { craterRadius } from "../../client/src/renderer/crater.js";
 import { Renderer } from "../../client/src/renderer/index.js";
 
 const STRESS_DECAL_COUNT = 1200;
 const CURRENT_MAP_TILES = 126;
 const TILE_SIZE = 32;
 const EXPECTED_DECAL_TEXTURE_SIZE = (CURRENT_MAP_TILES * TILE_SIZE) / GROUND_DECAL_TEXTURE_WORLD_SCALE;
+
+// Rockets also arrive as mortarBlast. The renderer cannot infer actual damage.
+const sizes = decalClass => Array.from({ length: 128 }, (_, i) =>
+  craterRadius({ decalClass, seed: i + 1 }));
+const small = sizes("mortarBlast"), large = sizes("artilleryBlast");
+assert(Math.max(...small) < Math.min(...large), "artillery keeps the larger crater class");
+for (const radii of [small, large]) {
+  assert(Math.max(...radii) > Math.min(...radii) * 1.2, "each class varies in size");
+}
 
 class RecordingCanvasContext {
   constructor() {
@@ -43,7 +53,20 @@ class RecordingCanvasContext {
   closePath() { this.calls.push(["closePath"]); }
   ellipse(x, y, rx, ry, rotation) { this.calls.push(["ellipse", x, y, rx, ry, rotation]); }
   arc(x, y, radius, start, end) { this.calls.push(["arc", x, y, radius, start, end]); }
-  fill() { this.calls.push(["fill"]); }
+  fill() { this.calls.push(["fill", this.fillStyle]); }
+}
+
+{
+  for (const [decalClass, rays, flecks] of [["mortarBlast", 9, 11], ["artilleryBlast", 14, 19]]) {
+    const ctx = new RecordingCanvasContext();
+    stampGroundDecal(ctx, { decalClass, seed: 33, x: 64, y: 80, radiusWorld: 64 });
+    const fills = ctx.calls.filter(([op]) => op === "fill").map(([, color]) => color);
+    const polygons = ctx.calls.filter(([op]) => op === "closePath").length;
+    const charRays = rays - Math.floor((rays + 1) / 3);
+    assert(polygons === rays + charRays + 3, "blast keeps soil rays, char streaks and three core layers");
+    assert(fills.includes("rgba(10,10,8,0.42)"), "blackened core remains beneath the crater");
+    assert(ctx.calls.filter(([op]) => op === "arc").length === flecks, "blast flecks survive the soil pass");
+  }
 }
 
 {
@@ -141,6 +164,19 @@ class RecordingCanvasContext {
     craters.stampBatch([pair[0]]);
     assert(craters.craters.get("256,0").field[center] < merged,
       "perspective repair replaces the previous crater field");
+    const first = craters.craters.get("0,0").field;
+    const origin = 31 * 258 + 250;
+    assert(first[origin + 6] !== first[origin - 6],
+      "opposite banks can differ at equal distances from the impact");
+    craters.beginPerspectiveTransition(shore);
+    craters.stampBatch([pair[0]]);
+    const rebuilt = craters.craters.get("0,0").field;
+    assert(first.every((value, index) => value === rebuilt[index]),
+      "rehydrating the same impact reproduces its entire uneven contour");
+    const floor = rebuilt[origin];
+    craters.stampBatch(Array.from({ length: 32 }, () => pair[0]));
+    assert(floor === 1 && rebuilt[origin] === floor && rebuilt.every(f => f >= 0 && f <= 1),
+      "repeated hits widen the disturbed patch but keep the single-impact depth limit");
     craters.destroy();
     assert(craters.craters.size === 0, "teardown releases crater fields");
 

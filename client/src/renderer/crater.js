@@ -1,37 +1,64 @@
 import { mulberry32 } from "./decals/selection.js";
+import { WATERLINE } from "./crater_water.js";
 import { modelPixels } from "./model_pixels.js";
 import { TERRAIN } from "../protocol.js";
 
-// Add the displacement fields before shading. Neighbouring strikes share
-// one contour, so the rim never crosses the floor of an older impact.
+// All ground samples use world coordinates, including the one-pixel chunk halo.
 function noise(x, y) {
   let n = Math.imul(x, 374761393) + Math.imul(y, 668265263);
   n = Math.imul(n ^ (n >>> 13), 1274126177);
   return ((n ^ (n >>> 16)) >>> 0) / 4294967296;
 }
 
-function height(f) {
-  const edge = (f - 0.2) / 0.09;
-  return (
-    0.32 * Math.exp(-edge * edge) -
-    2.4 * Math.min(1, Math.max(0, (f - 0.21) / 0.6))
-  );
+// Soil varies over several pixels. Sample in world space so adjoining
+// chunks and overlapping strikes follow the same ridges and hollows.
+function soil(x, y) {
+  const aX = (0.8 * x + 0.6 * y) / 7, aY = (0.8 * y - 0.6 * x) / 7;
+  const i = Math.floor(aX), j = Math.floor(aY);
+  const u = aX - i, v = aY - j;
+  const a = noise(i, j), b = noise(i, j + 1);
+  return (1 - v) * (a + u * (noise(i + 1, j) - a)) +
+    v * (b + u * (noise(i + 1, j + 1) - b)) - 0.5;
 }
 
-function carve(chunk, cx, cy, radius, span, map, tile, x, y) {
+// Render relief only. A shallow saucer and a low lip share one profile.
+// A second strike removes part of the remaining bank, never digging a deeper pit.
+function bank(f) {
+  return Math.max(0, 1 - Math.abs(f - 0.22) / 0.19);
+}
+
+function height(f) {
+  return 0.23 * bank(f) - 0.82 * Math.max(0, (f - 0.22) / 0.78);
+}
+
+export function craterRadius(decal) {
+  const rng = mulberry32(decal.seed || decal.id || 1);
+  return (decal.decalClass === "artilleryBlast" ? 17 : 10.5) * (0.88 + 0.24 * rng());
+}
+
+function carve(chunk, cx, cy, shape, span, map, tile, x, y, water, tick) {
+  const { radius, axisX, axisY, skew } = shape;
   const { field, surface } = chunk;
   const stride = span + 2;
-  const i0 = Math.max(-1, Math.floor(cx - 1.9 * radius)),
-    i1 = Math.min(span, Math.ceil(cx + 1.9 * radius));
-  const j0 = Math.max(-1, Math.floor(cy - 1.9 * radius)),
-    j1 = Math.min(span, Math.ceil(cy + 1.9 * radius));
+  const i0 = Math.max(-1, Math.floor(cx - 1.6 * radius)),
+    i1 = Math.min(span, Math.ceil(cx + 1.6 * radius));
+  const j0 = Math.max(-1, Math.floor(cy - 1.6 * radius)),
+    j1 = Math.min(span, Math.ceil(cy + 1.6 * radius));
   // One-cell halo for identical normals on either side of a texture seam.
   for (let j = j0; j <= j1; j++)
     for (let i = i0; i <= i1; i++) {
-      const r2 = ((i - cx) ** 2 + (j - cy) ** 2) / (radius * radius);
+      const dx = (i - cx) / radius, dy = (j - cy) / radius;
+      const along = dx * axisX + dy * axisY;
+      const across = dy * axisX - dx * axisY;
+      const r2 = along * along * (1 - skew) + across * across * (1 + skew);
+      if (r2 >= 1.95) continue;
+      const roughness = soil(x + i, y + j);
       const n = noise((x + i) >> 1, (y + j) >> 1);
       const k = (j + 1) * stride + i + 1;
-      field[k] = Math.min(1, field[k] + Math.exp(-2 * r2 * (0.82 + 0.36 * n)));
+      const r = r2 * (1 + 0.32 * roughness + 0.16 * (n - 0.5));
+      const cut = Math.max(0, 1 - 0.79 * r);
+      // Smooth union keeps individual low points and erases intersecting rims.
+      field[k] += (1 - field[k]) * cut * (0.62 + 0.38 * cut);
     }
   const left = Math.max(0, i0 - 1),
     top = Math.max(0, j0 - 1);
@@ -54,36 +81,40 @@ function carve(chunk, cx, cy, radius, span, map, tile, x, y) {
       const k = (j + 1) * stride + i + 1,
         f = field[k];
       if (f < 0.014) continue;
+      const clods = soil(X + 31, Y - 17);
+      if (water && f >= 0.5) {
+        // A horizontal waterline intersects the same saucer that shades the soil.
+        const depth = (f - 0.22) / 0.78 - 0.18 * clods * (1 - f);
+        if (depth >= 1 - WATERLINE) water.stamp(X, Y, depth, tick);
+      }
       const n = noise(X, Y);
-      const dx = (height(field[k + 1]) - height(field[k - 1])) * 0.5;
-      const dy = (height(field[k + stride]) - height(field[k - stride])) * 0.5;
-      const light = (0.58 * dx + 0.78 * dy + 0.6) / Math.hypot(1, dx, dy);
-      const floor = Math.min(1, Math.max(0, (f - 0.22) / 0.52));
-      const rim = Math.exp(-(((f - 0.2) / 0.09) ** 2));
-      const chip = f < 0.135 && n > 0.927;
-      const tone = chip
-        ? 95
-        : (74 + 31 * rim - 41 * floor) *
-          (0.48 + 0.76 * light) *
-          (0.8 + 0.4 * n);
+      const dx = height(field[k + 1]) - height(field[k - 1]);
+      const dy = height(field[k + stride]) - height(field[k - stride]);
+      const light = Math.max(-21, Math.min(21, 76 * (0.58 * dx + 0.78 * dy)));
+      const lip = bank(f);
+      const rubble = noise(X >> 1, Y >> 1);
+      const chip = rubble > 0.76 && n > 0.24 ? 24 : 0;
+      const grit = 17 * (n - 0.5) + 24 * clods + 11 * (rubble - 0.5);
+      const tone = 94 - 27 * f + lip * (19 + 40 * clods) + light + grit + chip * (1 - f);
       const offset = ((j - top) * w + i - left) * 4;
-      patch.data[offset] = tone + 9;
-      patch.data[offset + 1] = tone * 0.78 + 8;
-      patch.data[offset + 2] = tone * 0.56 + 7;
-      patch.data[offset + 3] = chip
-        ? 195
-        : 255 * Math.min(1, Math.max(0, (f - 0.045) / 0.23));
+      patch.data[offset] = tone + 8;
+      patch.data[offset + 1] = tone * 0.84 + 4;
+      patch.data[offset + 2] = tone * 0.6 + 5;
+      // Let the persistent scorch show through the floor, leaving the lip intact.
+      const opacity = 245 - 88 * Math.max(0, (f - 0.32) / 0.68);
+      patch.data[offset + 3] = opacity * Math.min(1, f * (4.8 + 3.6 * clods + n));
     }
   surface.putImageData(patch, left, top);
 }
 
-// Keep the original soft soot surface. Only allocate model resolution where hit.
+// Only allocate model resolution where hit.
 export function stampCrater(layer, decal, dirty) {
   if (!layer.ctx.createImageData || !layer.ctx.putImageData) return;
-  const rng = mulberry32(decal.seed || decal.id || 1);
-  const radius =
-    (decal.decalClass === "artilleryBlast" ? 17 : 10.5) * (0.88 + 0.24 * rng());
-  const size = modelPixels(2 * (Math.ceil(radius * 1.9) + 2));
+  const rng = mulberry32((decal.seed || decal.id || 1) ^ 0x528da31);
+  const radius = craterRadius(decal);
+  const angle = rng() * Math.PI;
+  const shape = { radius, axisX: Math.cos(angle), axisY: Math.sin(angle), skew: 0.14 * rng() ** 3 };
+  const size = modelPixels(2 * (Math.ceil(radius * 1.6) + 2));
   const left = Math.round(decal.x) - size / 2,
     top = Math.round(decal.y) - size / 2;
   const map = layer._map,
@@ -111,11 +142,12 @@ export function stampCrater(layer, decal, dirty) {
         texture.source.scaleMode = "nearest";
         const sprite = new layer.pixi.Sprite(texture);
         sprite.position.set(x, y);
-        layer.sprite.addChild(sprite);
+        if (layer.water) layer.sprite.addChildAt(sprite, layer.sprite.children.length - 1);
+        else layer.sprite.addChild(sprite);
         chunk = { sprite, surface, field: new Float32Array((span + 2) ** 2) };
         layer.craters.set(key, chunk);
       }
-      carve(chunk, decal.x - x, decal.y - y, radius, span, map, tile, x, y);
+      carve(chunk, decal.x - x, decal.y - y, shape, span, map, tile, x, y, layer.water, layer.tick);
       dirty.add(chunk.sprite.texture);
     }
   }
