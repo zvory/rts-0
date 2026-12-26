@@ -30,7 +30,7 @@ export const LOBBY_MAP_PRESENTATION = Object.freeze({
     preview: "/assets/map-previews/4-player-map.jpg",
   }),
   Classic: classicPresentation,
-  "Classic (Night)": classicPresentation,
+  "Classic Dynamic": classicPresentation,
   Chokes: Object.freeze({
     author: "Alex",
     preview: "/assets/map-previews/chokes.jpg",

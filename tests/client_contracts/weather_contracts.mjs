@@ -63,9 +63,18 @@ for (const weather of ["rain", "storm"]) {
 }
 
 const classic = JSON.parse(readFileSync(new URL("../../server/assets/maps/classic.json", import.meta.url)));
-const schedule = { ...classic.weatherCycle, rainSeed: 2026 };
+const fixed = { _map: { ...classic } };
+for (let second = 0; second <= 1200; second++) {
+  beginWeatherFrame(fixed, second * TICK_HZ);
+  assert.equal(fixed._map.darkness, 0);
+  assert.equal(fixed._map.sun, classic.sun);
+}
+const dynamic = JSON.parse(readFileSync(new URL("../../server/assets/maps/classic-dynamic.json", import.meta.url)));
+const schedule = { ...dynamic.weatherCycle, rainSeed: 2026 };
+assert.equal(schedule.daySeconds, Math.round((16 * 3600 + 9 * 60 + 26) / 86400 * 600));
+assert.equal(schedule.daySeconds + schedule.nightSeconds, 600);
 const at = seconds => weatherAtTick(schedule, seconds * TICK_HZ);
-for (const [seconds, darkness] of [[0,0], [540,0], [545,.5], [550,1], [590,1], [595,.5], [600,0], [1150,1]]) {
+for (const [seconds, darkness] of [[0,0], [404,0], [409,.5], [414,1], [590,1], [595,.5], [600,0], [1150,1]]) {
   assert.equal(at(seconds).darkness, darkness);
 }
 const starts = new Set();
@@ -84,15 +93,31 @@ const custom = { daySeconds: 20, nightSeconds: 40, rainChancePercent: 0 };
 assert.deepEqual(weatherAtTick(custom, 85 * TICK_HZ), { darkness: .5, raining: false, rainIntensity: 0 });
 const night = { setDarkness(value) { this.value = value; }, beginFrame() {} };
 const blend = { uniforms: {} };
-const renderer = { _map: { weatherCycle: schedule }, _cycleNight: night,
+const grassTint = new Float32Array(3);
+const renderer = { world: {}, _grassLayer: { uniforms: { uniforms: { uTint: grassTint } } },
+  _projectedUnitShadows: { setSun(sun) { this.sun = sun; } }, _map: { weatherCycle: schedule }, _cycleNight: night,
   _groundDecals: { craterLight: { blend } } };
-for (const seconds of [555, 100, 545, 555, 600]) {
+for (const seconds of [555, 100, 409, 555, 600]) {
   beginWeatherFrame(renderer, seconds * TICK_HZ);
   assert.equal(renderer._night, at(seconds).darkness > 0 ? night : null);
   assert.equal(blend.uniforms.uDarkness, at(seconds).darkness);
   assert.equal(night.value, at(seconds).darkness);
   assert.equal(renderer._map.rainIntensity, at(seconds).rainIntensity);
 }
+
+function lighting(seconds) {
+  beginWeatherFrame(renderer, seconds * TICK_HZ);
+  assert.equal(renderer._projectedUnitShadows.sun, renderer._map.sun);
+  return { ...renderer._map.sun, tint: renderer.world.tint, blue: grassTint[2] };
+}
+const sunrise = lighting(0), noon = lighting(202), sunset = lighting(404);
+assert(sunrise.azimuthDegrees < 55 && sunset.azimuthDegrees > 305);
+assert.equal(noon.azimuthDegrees, 180);
+assert(noon.elevationDegrees > 64 && noon.elevationDegrees < 65);
+assert(sunrise.elevationDegrees < noon.elevationDegrees && sunset.elevationDegrees < noon.elevationDegrees);
+assert(sunrise.blue < noon.blue && sunset.tint < noon.tint);
+assert.deepEqual(lighting(600), sunrise);
+assert.deepEqual(lighting(802), noon);
 
 // This seed starts its first shower at second 540, right before a block boundary.
 const lateShower = { ...schedule, rainChancePercent: 100, rainSeed: 1268 };

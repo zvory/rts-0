@@ -22,7 +22,7 @@ export const DEPOT_SUPPORT_PATCHES = supportPatches(RESOURCE_DEPOT_SHADOW_PARTS)
   Object.fromEntries(Object.entries(patch).map(([key, value]) => [key, value * RESOURCE_DEPOT_MODEL_SCALE])));
 
 export function drawResourceDepotGrounding(renderer, entity, alpha=1) {
-  const sun=renderer._map?.sun;
+  const sun=renderer._map?.castSun ?? renderer._map?.sun;
   const cast=renderer._castShadowsEnabled!==false;
   const key=`depot-native-supports-v1|${RESOURCE_DEPOT_MODEL_SCALE}|${entity.x}|${entity.y}|${alpha}|${cast}|${sun?.azimuthDegrees}|${sun?.elevationDegrees}`;
   if(cast)drawResourceDepotShadow(renderer,entity);

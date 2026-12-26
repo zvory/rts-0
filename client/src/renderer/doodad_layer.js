@@ -132,7 +132,7 @@ export class DoodadLayer {
       this._indexCanopyBounds();
       this.canopies.invalidate();
     }
-    if (renderer?._map && (this.treeShadows.sync(renderer._map.sun, tilted) || refit)) {
+    if (renderer?._map && (this.treeShadows.sync(renderer._map.castSun ?? renderer._map.sun, tilted) || refit)) {
       for (const instance of this.instances.values()) this.treeShadows.apply(instance, this.understoryLayer);
       this.treeShadows.finishSync();
       this.canopies.invalidate();
