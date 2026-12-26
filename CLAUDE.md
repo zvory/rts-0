@@ -64,7 +64,7 @@ follow their explicit commit instructions. The outer runner owns PR delivery.
   existing phases. Use `fly-logs` early for deployed issues including beta differences,
   WebSocket or lobby failures, match recording, crashes, restarts and performance spikes.
 - When editing `server/assets/maps/classic.json`, apply the same changes to
-  `classic-night.json` in that directory. Keep its name, description and `night: true` override.
+  `classic-dynamic.json` in that directory. Keep its name, description and weather cycle.
 - Before generating sprites follow the [unit workflow](docs/design/unit-sprite-generation.md)
   and [pose guides](docs/design/unit-pose-guides.md) or the
   [building workflow](docs/design/building-sprite-generation.md). Start new directional

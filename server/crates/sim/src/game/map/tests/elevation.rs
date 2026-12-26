@@ -125,7 +125,7 @@ fn materialized_hash_preserves_flat_legacy_identity_and_tracks_relief() {
 
 #[test]
 fn classic_weather_cycle_reaches_match_start_and_changes_map_identity() {
-    let mut map = Map::load("Classic", 2, 42).unwrap();
+    let mut map = Map::load("Classic Dynamic", 2, 42).unwrap();
     let cycle = map.weather_cycle.take().unwrap();
     let fixed = map.materialized_hash();
     map.weather_cycle = Some(cycle);
@@ -141,8 +141,8 @@ fn classic_weather_cycle_reaches_match_start_and_changes_map_identity() {
     let game = crate::game::Game::new_with_random_ai_profiles_and_map(&players, 42, map);
     let start = game.start_payload();
     let wire = serde_json::to_value(&start.map).unwrap();
-    assert_eq!(wire["weatherCycle"]["daySeconds"], 540);
-    assert_eq!(wire["weatherCycle"]["nightSeconds"], 60);
+    assert_eq!(wire["weatherCycle"]["daySeconds"], 404);
+    assert_eq!(wire["weatherCycle"]["nightSeconds"], 196);
     assert_eq!(wire["weatherCycle"]["rainChancePercent"], 100);
     assert!(wire["weatherCycle"]["rainSeed"].is_u64());
     assert_eq!(

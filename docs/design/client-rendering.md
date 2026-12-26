@@ -473,18 +473,24 @@ only and never move the simulation entity or the selection anchor.
 ### Weather
 
 An optional `weatherCycle` runs from the authoritative match tick, including after
-a pause or replay seek. Classic sets 540 seconds of day and 60 seconds of night.
+a pause or replay seek. Classic stays in daylight with a fixed sun. Classic Dynamic
+starts at sunrise and repeats every ten minutes. Its 404 seconds of daylight and
+196 seconds of night scale [Volgograd’s June solstice](https://www.timeanddate.com/sun/russia/volgograd?month=6)
+sunrise-to-sunset interval (16 h 9 min 26 s) to whole game seconds.
+Schedules with positive day and night durations move the sun along the summer
+arc at 48.7° N. The low sun warms the landscape and lengthens casts, with a
+12° floor on the light angle. Unit shadows follow the tick. Cached tree and
+depot casts sample once per game second.
 The first and last ten seconds of night fade the landscape and model lighting,
-leaving forty seconds at full darkness. Shorter nights split the available time
+leaving 176 seconds on Classic Dynamic at full darkness. Shorter nights split the available time
 between fades. The terrain keeps its baked daytime relief. Each ten-minute block
 independently rolls the authored chance of one 60-second shower. Its start is
 uniform over whole seconds 0 through 540, using the shared rain seed and block
 index. The tint, shadows, drops, ripples and grass ease into and out of rain
-over the first and last four seconds of each shower. Classic sets the chance to 100 percent. Rain may overlap night.
+over the first and last four seconds of each shower. Both Classic maps set the chance to 100 percent. Rain may overlap night.
 
 The map editor preserves the schedule and offers Clear, Rain and Storm
-independently of Day and Night. Fixed night or wet presets override the schedule,
-so Classic (Night) remains dry and moonlit. Clear without a schedule
+independently of Day and Night. Fixed night or wet presets override the schedule. Clear without a schedule
 skips the weather mesh and keeps the existing grass and water shaders. Rain falls
 vertically with still grass. Storm adds a second layer of drops and uses the same
 traveling gust for grass bending, blade highlights and drop direction. The worker

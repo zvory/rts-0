@@ -1,3 +1,4 @@
+import { worldSunTint } from "./solar_cycle.js";
 import { RoadLayer } from "./road.js";
 import { buildCliffGroundMap } from "./cliff_ground.js";
 import { cliffLoamField } from "./cliff_loam_field.js";
@@ -331,15 +332,6 @@ function clampByte(value) {
   return Math.max(0, Math.min(255, Math.round(value)));
 }
 
-function worldSunTint(sun) {
-  if (!sun) return 0xffffff;
-  const amount = clamp(sun.warmth / 100, 0, 1);
-  const red = 0xff;
-  const green = clampByte(0xff + (0xd0 - 0xff) * amount);
-  const blue = clampByte(0xff + (0x8a - 0xff) * amount);
-  return (red << 16) | (green << 8) | blue;
-}
-
 function drawTerrainVariantDetails(ctx, variant, tx, ty, x, y, size) {
   const pixel = Math.max(1, Math.floor(size / 8));
   const cells = Math.max(2, Math.floor(size / pixel));
@@ -528,7 +520,7 @@ export function buildStaticMap(map, {
     _concealmentRows: rows,
     elevation: Array.from(map.elevation || new Uint8Array(map.width * map.height)),
     weather: map.weather,
-    // A fixed preset overrides the entire schedule, including Classic (Night).
+    // A fixed preset overrides the entire schedule.
     weatherCycle: map.night || (map.weather && map.weather !== "clear") ? null : map.weatherCycle,
     ...rendererMapLighting(map),
   };

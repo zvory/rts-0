@@ -1,3 +1,4 @@
+import { updateSun, cycleDarkness } from "./solar_cycle.js";
 import { TICK_HZ } from "../config.js";
 
 // Stable per block even when a replay jumps directly into a shower.
@@ -40,10 +41,7 @@ export function lastRainTick(tick, rain, level) {
 
 export function weatherAtTick(cycle, tick) {
   const seconds = Math.max(0, tick || 0) / TICK_HZ;
-  const { daySeconds, nightSeconds } = cycle;
-  const phase = seconds % (daySeconds + nightSeconds || 1) - daySeconds;
-  const fade = Math.min(10, nightSeconds / 2);
-  const darkness = fade ? Math.max(0, Math.min(1, phase / fade, (nightSeconds - phase) / fade)) : 0;
+  const darkness = cycleDarkness(seconds, cycle);
   const block = Math.floor(seconds / 600);
   const start = showerStart(cycle, block);
   const elapsed = seconds % 600 - start;
@@ -58,6 +56,7 @@ export function beginWeatherFrame(renderer, tick) {
   if (map?.weatherCycle) {
     const { darkness, rainIntensity } = weatherAtTick(map.weatherCycle, tick);
     map.darkness = darkness;
+    updateSun(renderer, Math.max(0, tick || 0) / TICK_HZ, darkness);
     const light = renderer._groundDecals?.craterLight;
     if (light) light.blend.uniforms.uDarkness = darkness;
     map.rainIntensity = rainIntensity;
