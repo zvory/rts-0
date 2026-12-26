@@ -7,12 +7,22 @@ import { GroundDecalBuffer } from "../../client/src/state_ground_decals.js";
 import {
   GroundDecalLayer, GROUND_DECAL_TEXTURE_WORLD_SCALE,
 } from "../../client/src/renderer/decals.js";
+import { craterRadius } from "../../client/src/renderer/crater.js";
 import { Renderer } from "../../client/src/renderer/index.js";
 
 const STRESS_DECAL_COUNT = 1200;
 const CURRENT_MAP_TILES = 126;
 const TILE_SIZE = 32;
 const EXPECTED_DECAL_TEXTURE_SIZE = (CURRENT_MAP_TILES * TILE_SIZE) / GROUND_DECAL_TEXTURE_WORLD_SCALE;
+
+// Rockets also arrive as mortarBlast. The renderer cannot infer actual damage.
+const sizes = decalClass => Array.from({ length: 128 }, (_, i) =>
+  craterRadius({ decalClass, seed: i + 1 }));
+const small = sizes("mortarBlast"), large = sizes("artilleryBlast");
+assert(Math.max(...small) < Math.min(...large), "artillery keeps the larger crater class");
+for (const radii of [small, large]) {
+  assert(Math.max(...radii) > Math.min(...radii) * 1.2, "each class varies in size");
+}
 
 class RecordingCanvasContext {
   constructor() {

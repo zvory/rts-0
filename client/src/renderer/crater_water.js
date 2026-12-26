@@ -43,12 +43,14 @@ void main(){
   float sky=mix(mix(rainHash(cell).x,rainHash(cell+vec2(1.,0.)).x,t.x),
                 mix(rainHash(cell+vec2(0.,1.)).x,rainHash(cell+1.).x,t.x),t.y);
   float glint=rainHash(floor(p*vec2(.26,1.))).y;
-  float reflection=smoothstep(0.,.105,depth)*(.18+.74*sky);
-  vec3 water=mix(vec3(.31,.255,.19),vec3(.475,.49,.464),reflection);
-  water+=.034*(grain-.5)+.14*smoothstep(.74,1.,glint)*reflection*(.45+.8*grain);
+  // Tan silt in the shallows, olive mud beneath a broken sky reflection.
+  float reflection=smoothstep(0.,.105,depth)*(.07+.45*sky);
+  vec3 mud=mix(vec3(.33,.247,.147),vec3(.196,.197,.102),smoothstep(.0,.29,depth));
+  vec3 water=mix(mud,vec3(.438,.432,.334),reflection);
+  water+=.025*(grain-.5)+.18*smoothstep(.74,1.,glint)*reflection*(.45+.8*grain);
   if(uRain>0.) {
     // Fine secondary drops also reach small mortar pools between the main streaks.
-    water+=uRain*(rainLight(world,depth*64.)+.85*rainLight(world*2.25,depth*64.));
+    water+=vec3(1.,.90,.69)*uRain*(rainLight(world,depth*64.)+.85*rainLight(world*2.25,depth*64.));
   }
   float alpha=.86*smoothstep(0.,.083,depth);
   finalColor=vec4(water*alpha,alpha);
