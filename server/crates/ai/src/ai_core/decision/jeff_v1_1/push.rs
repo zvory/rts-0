@@ -1103,6 +1103,30 @@ pub(in crate::ai_core::decision) fn known_depots(
         .collect()
 }
 
+/// `sweep`: the enemy buildings remembered, their kind and where.
+pub(in crate::ai_core::decision) fn remembered_buildings(
+    memory: &AiDecisionMemory,
+) -> Vec<(EntityKind, (f32, f32))> {
+    memory
+        .jeff_v1_1
+        .push
+        .buildings
+        .values()
+        .map(|building| (building.kind, point(building.at)))
+        .collect()
+}
+
+/// `sweep`: the enemy army remembered, in value.
+pub(in crate::ai_core::decision) fn remembered_enemy_value(memory: &AiDecisionMemory) -> f32 {
+    memory
+        .jeff_v1_1
+        .push
+        .enemies
+        .values()
+        .map(|sighting| sighting.value as f32)
+        .sum()
+}
+
 /// The nearest living enemy's start.
 pub(in crate::ai_core::decision) fn enemy_main(observation: &AiObservation) -> Option<(f32, f32)> {
     enemy_player(observation)

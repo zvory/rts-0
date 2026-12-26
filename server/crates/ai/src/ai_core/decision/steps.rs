@@ -740,6 +740,10 @@ pub(super) fn finish_trace(
     jeff_v1_1::counter::finish(decision, memory);
     tag_final(decision, before, "counter");
     jeff_v1_1::nest_crush::finish(decision, memory);
+    // Jeff's AI V1.1 (`sweep`, testing): finishing a beaten enemy owns its Tanks, over every other order.
+    let before = final_labels(decision);
+    jeff_v1_1::sweep::finish(decision, observation, map_analysis, memory);
+    tag_final(decision, before, "sweep");
     // `sitepass`: where each unit was last sent.
     jeff_v1_1::order_keep::note_points(&decision.commands, observation, memory);
     jeff_v1_1::squad_keep::note(decision, observation, memory);

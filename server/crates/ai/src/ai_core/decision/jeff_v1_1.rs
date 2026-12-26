@@ -44,6 +44,7 @@ pub(super) mod spotters;
 pub(super) mod squad;
 pub(super) mod squad_keep;
 pub(super) mod stations;
+pub(super) mod sweep;
 pub(super) mod strike;
 pub(super) mod tank_pause;
 pub(super) mod tank_exit;
@@ -111,6 +112,7 @@ pub(super) struct V1_1Memory {
     pub(super) squad_keep: squad_keep::SquadKeepMemory,
     pub(super) at_guns: at_guns::AtGunsMemory,
     pub(super) fb_face: fb_face::FbFaceMemory,
+    pub(super) sweep: sweep::SweepMemory,
     /// Enemy fighters seen dying and Jeff's fighters lost so far (`AiDecisionMemory::note_losses`).
     pub(super) kills: u32,
     pub(super) deaths: u32,
