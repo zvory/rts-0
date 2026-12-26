@@ -336,10 +336,6 @@ where
                 u8::from(!factory_due)
             );
             memory.jeff_v1_1.field_gate.wait.push_str(&note);
-            if !escort_ready {
-                let debug = jeff_v1_1::third_base::escort_debug(observation, memory);
-                memory.jeff_v1_1.field_gate.wait.push_str(&format!("/E{debug}"));
-            }
         }
         // V1.1 keeps the Depot's cost aside once an escort is free and the bases are quiet, so
         // Tanks and Barracks do not spend it first: on The River V1.1 held two bases all game with

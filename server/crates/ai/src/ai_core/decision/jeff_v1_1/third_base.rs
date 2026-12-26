@@ -249,45 +249,6 @@ pub(in crate::ai_core::decision) fn nest_escort(
     Some(tanks.into_iter().take(wanted).map(|unit| unit.id).collect())
 }
 
-/// Trace only: free Tanks and Riflemen for the escort, and what holds the rest of the Riflemen
-/// (n natural, c containment, e expansion security, r squads/rush, g home guard).
-pub(in crate::ai_core::decision) fn escort_debug(observation: &AiObservation, memory: &AiDecisionMemory) -> String {
-    let reserved = memory.squad_reserved();
-    let (mut t, mut r, mut n, mut c, mut e, mut q, mut g) = (0, 0, 0, 0, 0, 0, 0);
-    for unit in observation.owned.iter().filter(|unit| unit.is_complete && unit.hp > 0) {
-        let tank = unit.kind == EntityKind::Tank;
-        if !tank && unit.kind != EntityKind::Rifleman {
-            continue;
-        }
-        if Some(unit.id) == memory.home_defensive_tank || memory.containment.active_tanks.contains(&unit.id)
-            || memory.containment.opening_tanks.contains(&unit.id) || memory.containment.active_riflemen.contains(&unit.id)
-        {
-            c += usize::from(!tank);
-            continue;
-        }
-        if memory.expansion_security.riflemen.contains(&unit.id) {
-            e += 1;
-            continue;
-        }
-        if memory.rush_reserved(unit.id) || reserved.contains(&unit.id) {
-            q += usize::from(!tank);
-            continue;
-        }
-        if memory.jeff_v1_1.home_guard.holds(unit.id) {
-            g += 1;
-            continue;
-        }
-        if tank {
-            t += 1;
-        } else if memory.jeff_v1_1.natural.holds(unit.id) {
-            n += 1;
-        } else {
-            r += 1;
-        }
-    }
-    format!("t{t}r{r}n{n}c{c}e{e}q{q}g{g}")
-}
-
 /// The escort that would take a base at `site`: the two Tanks nearest it that no push and not the
 /// home Tank holds or, short of them, the nearest free Riflemen and guns.
 pub(in crate::ai_core::decision) fn escort(
