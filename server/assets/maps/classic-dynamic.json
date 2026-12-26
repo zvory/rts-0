@@ -2,10 +2,9 @@
   "version": 10,
   "width": 155,
   "height": 126,
-  "name": "Classic (Night)",
-  "description": "Classic under moonlight",
-  "night": true,
-  "weatherCycle": { "daySeconds": 540, "nightSeconds": 60, "rainChancePercent": 100 },
+  "name": "Classic Dynamic",
+  "description": "Classic with a ten-minute summer day and night cycle",
+  "weatherCycle": { "daySeconds": 404, "nightSeconds": 196, "rainChancePercent": 100 },
   "_design": "Flat map locations: startLocations choose player starts; every baseSites entry defines its own steel and oil patch counts.",
   "startLocations": [
     {

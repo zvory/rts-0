@@ -1,3 +1,4 @@
+import { GrassFires } from "./grass_fires.js";
 import { feedbackMesh } from "./feedback_mesh.js";
 import { installWorldProjection } from "./world_projection.js";
 import { resetUnitModels, destroyUnitModels } from "./unit_model_loader.js";
@@ -16,7 +17,7 @@ import { presentBattlefield } from "./map_tilt.js";
 import { destroyTeamPaintTextures } from "./rigs/team_paint.js";
 import { drawChargeStreaks } from "./charge_streaks.js";
 import { reconcileShorelineLayer } from "./shoreline.js";
-import { beginWeatherFrame } from "./weather_cycle.js";
+import { beginWeatherFrame, updateRain } from "./weather_cycle.js";
 import { reconcileGrassLayer, updateTerrainMaterials } from "./grass.js";
 import { drawTankPointPreview } from "./tank_point_preview.js";
 import { ThrowSwordVisuals } from "./throw_sword_visuals.js";
@@ -279,6 +280,7 @@ export class Renderer {
     this._terrainSprite = null; // PIXI.Sprite of the cached terrain RenderTexture
     this._fogGfx = new PIXI.Graphics();
     this.layers.fog.addChild(this._fogGfx);
+    this._grassFires = new GrassFires(PIXI, this.layers.groundFeedback);
     this._groundFeedbackGfx = new PIXI.Graphics();
     this.layers.groundFeedback.addChild(this._groundFeedbackGfx);
     this._feedbackGfx = feedbackMesh(PIXI);
@@ -433,7 +435,7 @@ export class Renderer {
     if (this._night) this._night.now = nowMs;
     updateTerrainMaterials(this, nowMs);
     this._sandLayer?.update(nowMs);
-    this._rain?.update(nowMs);
+    updateRain(this, nowMs);
     const present = () => presentBattlefield(this);
     if (this._gpuShadowTimer) {
       this._gpuShadowTimer.measure("renderer.present.total", present);
@@ -602,12 +604,6 @@ export class Renderer {
   }
 
   /**
-   * Draw the terrain ONCE into a cached RenderTexture and mount it as the terrain
-   * layer's only child. Cheap to call again (it rebuilds the texture); the per-frame
-   * `render` never redraws terrain.
-   * @param {{width:number,height:number,tileSize:number,terrain:number[]}} map
-   */
-  /**
    * Per-frame draw. Positions the world container from the camera, then draws all
    * interpolated entities, fog, selection state and the placement ghost.
    * @param {import("./state.js").GameState} state
@@ -748,14 +744,13 @@ export class Renderer {
       }
     });
 
-    // Two passes so silhouettes layer correctly: resources + buildings first
-    // (footprints sit under units), then units. Selection rings / hp bars are
-    // their own layers and are filled inline.
+    // Draw resources and buildings beneath units. Rings and HP bars use separate layers.
     // Reuse the admitted unit and tower lists for the outline passes.
     // Remembered buildings are drawn separately and must never occlude.
     const units = [], visionOnlyUnits = [], posts = [];
+    const resourceBounds = resourceViewBounds(this);
+    this._groundDecals?.updateCraterVisibility(resourceBounds);
     time("renderer.resourcesBuildings", () => {
-      const resourceBounds = resourceViewBounds(this);
       for (const e of regularEntities) {
         liveIds.add(e.id);
         if (isUnit(e.kind)) {
@@ -873,6 +868,9 @@ export class Renderer {
       this._drawSafely("mortarShells", () => this._drawMortarShells(feedbackView));
       const projectPoint = (anchor, point) => rocketUprightWorldPoint(this, anchor, point);
       const shells = feedbackView.liveMortarShells();
+      this._drawSafely("grassFires", () => this._grassFires?.update(
+        this._map, shells, reconciledGroundDecals, this.visualNow(), fog, resourceBounds, this._groundFeedbackGfx,
+      ));
       this._drawSafely("vehicleExhaust", () => this._vehicleExhaust.update(regularEntities, shells, this.visualNow(), projectPoint));
       this._drawSafely("rocketTruckVisuals", () => this._rocketTruckVisuals.update(
         [], shells, colorByOwner, this.visualNow(), this._feedbackGfx, { directionalRacks: true, projectPoint, night: this._night },
@@ -1353,7 +1351,9 @@ export class Renderer {
     this._placementGfx.destroy();
     this._labRulerOverlay.destroy();
     this._dragGfx.destroy();
+    this._groundDecals?.wreckageAtlas?.close();
     this._groundDecals?.destroy();
+    this._groundDecals?.wetSoil?.destroy();
     this._groundDecals = null;
     this._trenchSprites?.destroy();
     this._trenchDecals?.destroy();

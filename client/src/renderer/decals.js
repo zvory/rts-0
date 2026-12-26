@@ -1,4 +1,7 @@
-import { stampCrater } from "./crater.js";
+import { craterLighting } from "./crater_lighting.js";
+import { CraterWater } from "./crater_water.js";
+import { craterRadius, stampCrater } from "./crater.js";
+import { stampWreckage } from "./decals/wreckage.js";
 import { stampScorch } from "./decals/scorch.js";
 import { TERRAIN } from "../protocol.js";
 import {
@@ -17,12 +20,15 @@ const DECAL_CLASS_SCORCH = "scorch";
 const DECAL_CLASS_BUILDING_SCORCH = "buildingScorch";
 const DECAL_CLASS_MORTAR_BLAST = "mortarBlast";
 const DECAL_CLASS_ARTILLERY_BLAST = "artilleryBlast";
-const BLAST_SOIL = 0x5a4024;
+
+const BLAST_SOIL = 0x493c29;
 const BLAST_CHAR = 0x1d170e;
 const MORTAR_BLAST_RADIUS_WORLD = 48;
 const ARTILLERY_BLAST_RADIUS_WORLD = 64;
 export class GroundDecalLayer {
+  tick = 0;
   craters = new Map();
+  wreckage = new Map();
   constructor({
     layer,
     falls = null,
@@ -90,7 +96,13 @@ export class GroundDecalLayer {
     this.sprite = new this.pixi.Container();
     this.sprite.addChild(soot);
     this.layer.addChild(this.sprite);
-    this.tankTreads.resetForMap(map);
+    this.craterLight = craterLighting(this.pixi, map);
+    const weather = map.weatherCycle && !map.night && (!map.weather || map.weather === "clear")
+      ? "rain" : map.weather;
+    if (weather === "rain" || weather === "storm") {
+      this.water = new CraterWater(this.pixi, this.sprite, weather);
+    }
+    this.tankTreads.resetForMap(map, this.wetSoil?.texture);
     this.recordDiagnostic?.("renderer.groundDecals.displayObjects", this.displayObjectCount());
     return true;
   }
@@ -106,10 +118,13 @@ export class GroundDecalLayer {
       downsample: this.downsample,
       recordDiagnostic: this.recordDiagnostic,
     });
+    replacement.wetSoil = this.wetSoil;
+    replacement.wreckageAtlas = this.wreckageAtlas;
     if (!replacement.resetForMap(map)) {
       replacement.destroy();
       return false;
     }
+    replacement.craterLight = this.craterLight;
     replacement.setVisible(false);
     this._replacement = replacement;
     this._replacementQueue = null;
@@ -132,6 +147,7 @@ export class GroundDecalLayer {
 
   stampBatch(decals, { onError = null, fog = null } = {}) {
     if (this._replacement) {
+      this._replacement.tick = this.tick;
       return this._hydrateReplacement(decals, { onError, fog });
     }
     return this._stampBatchNow(decals, { onError, fog });
@@ -185,7 +201,7 @@ export class GroundDecalLayer {
 
   _stampSurface(decals, onError) {
     this.recordDiagnostic?.("renderer.groundDecals.pending", decals.length);
-    const dirtyCraters = new Set();
+    const dirtyChunks = new Set();
     let stamped = 0;
     for (const decal of decals) {
       try {
@@ -195,7 +211,10 @@ export class GroundDecalLayer {
           continue;
         }
         stamped += 1;
-        if (isBlastDecalClass(decal.decalClass)) stampCrater(this, decal, dirtyCraters);
+        if (isBlastDecalClass(decal.decalClass)) stampCrater(this, decal, dirtyChunks);
+        if (decal.decalClass === DECAL_CLASS_SCORCH || decal.decalClass === DECAL_CLASS_BUILDING_SCORCH) {
+          stampWreckage(this, decal, dirtyChunks);
+        }
         if (decal.decalClass === DECAL_CLASS_INFANTRY && decal.animateInfantryDeath === true) {
           this.falls?.start(decal);
         }
@@ -205,7 +224,8 @@ export class GroundDecalLayer {
       }
     }
     if (stamped > 0) {
-      for (const texture of dirtyCraters) updateTexture(texture);
+      this.water?.flush();
+      for (const texture of dirtyChunks) updateTexture(texture);
       updateTexture(this.texture);
       this.textureUpdateCount += 1;
       this.recordDiagnostic?.("renderer.groundDecals.textureUpdates", 1);
@@ -239,6 +259,15 @@ export class GroundDecalLayer {
     };
   }
 
+  updateCraterVisibility(bounds) {
+    // Keep stamping offscreen impacts. Only skip drawing whole chunks outside
+    // the padded ground sheet so a camera jump reveals their complete history.
+    for (const chunk of this.craters.values()) {
+      chunk.mesh.visible = !bounds || !(chunk.right < bounds.left || chunk.x > bounds.right ||
+        chunk.bottom < bounds.top || chunk.y > bounds.bottom);
+    }
+  }
+
   stampLiveTankTreads(entities, fog = null) {
     if (this._replacement) {
       return this._replacement.tankTreads.stampVisibleTankPoses(entities);
@@ -255,7 +284,14 @@ export class GroundDecalLayer {
   }
 
   _destroySurface() {
+    this.water?.destroy();
+    this.water = null;
+    for (const { mesh } of this.craters.values()) {
+      mesh.geometry.destroy(true);
+      mesh.shader.destroy();
+    }
     this.craters.clear();
+    this.wreckage.clear();
     this.tankTreads.destroy();
     if (this.sprite) {
       if (this.sprite.parent && typeof this.sprite.parent.removeChild === "function") {
@@ -296,7 +332,7 @@ export class GroundDecalLayer {
     this._replacementExpectedCount = 0;
     this._destroySurface();
     for (const key of [
-      "canvas", "ctx", "texture", "sprite", "craters",
+      "canvas", "ctx", "texture", "sprite", "craters", "wreckage", "water",
       "tankTreads", "totalStamped", "textureUpdateCount", "_map",
     ]) {
       this[key] = replacement[key];
@@ -340,6 +376,7 @@ export function stampGroundDecal(ctx, decal, downsample = GROUND_DECAL_TEXTURE_W
   if (decal.decalClass === DECAL_CLASS_INFANTRY) {
     stampInfantry(ctx, decal, rng, downsample);
   } else {
+    stampDisturbedSoil(ctx, decal, downsample);
     stampBlast(ctx, decal, rng, downsample);
   }
   ctx.restore();
@@ -359,6 +396,34 @@ function stampInfantry(ctx, decal, rng, downsample) {
     drawEllipse(ctx, x, y, rx, ry, seededAngle(rng), rgba(color, 0.28 + rng() * 0.18));
   }
   drawEllipse(ctx, 0, 0, 6 / downsample, 3 / downsample, seededAngle(rng), rgba(0x120908, 0.22));
+}
+
+function stampDisturbedSoil(ctx, decal, downsample) {
+  // Broad, translucent disturbed soil accumulates between nearby impacts.
+  // Keep the original fragmentation pattern independent of the extra clods.
+  const rng = mulberry32((decal.seed || decal.id || 1) ^ 0x36b81c2);
+  const radius = craterRadius(decal) / downsample;
+  const groups = decal.decalClass === DECAL_CLASS_ARTILLERY_BLAST ? 12 : 8;
+  // Feather the burn through the grass, strongest immediately beneath the lip.
+  for (let i = 0; i < 5; i++) {
+    const extent = radius * (1.1 + i * 0.26);
+    drawEllipse(ctx, 0, 0, extent, extent * 0.93, i, rgba(0x151512, 0.23 - i * 0.043));
+  }
+  for (let i = 0; i < groups; i++) {
+    const angle = rng() * Math.PI * 2;
+    const distance = radius * (0.93 + rng() * 0.64);
+    const x = Math.cos(angle) * distance, y = Math.sin(angle) * distance;
+    drawEllipse(ctx, x, y, radius * (0.34 + 0.4 * rng()), radius * 0.28,
+      angle, rgba(0x393124, 0.21 + 0.24 * rng()));
+    for (let j = 0; j < 3; j++) {
+      const spread = radius * (rng() - 0.5);
+      const reach = distance + rng() * radius * 0.94;
+      const size = 0.48 + 0.82 * rng();
+      drawEllipse(ctx, Math.cos(angle) * reach - Math.sin(angle) * spread,
+        Math.sin(angle) * reach + Math.cos(angle) * spread, size, size * 0.73,
+        angle, rgba(j === 0 ? 0x94815d : 0x342b20, 0.36 + 0.42 * rng()));
+    }
+  }
 }
 
 function stampBlast(ctx, decal, rng, downsample) {

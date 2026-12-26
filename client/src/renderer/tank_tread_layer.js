@@ -1,8 +1,8 @@
+import { soilMask, churnMesh } from "./churned_ground.js";
 import { KIND, isRoadTerrain } from "../protocol.js";
 import { mulberry32, rgba } from "./decals/selection.js";
 import { createWorkerSafeCanvas } from "./raster_primitives.js";
 
-const DOWNSAMPLE = 2;
 const TILE_WORLD_SIZE = 512;
 const SEGMENT_PADDING = 40;
 const MIN_CONTACT_MOTION = 3;
@@ -10,7 +10,14 @@ const UPLOAD_INTERVAL_MS = 100;
 const COVERAGE_CELL_WORLD_SIZE = 8;
 const COVERAGE_HEADING_BINS = 32;
 const MAX_LIVE_COVERAGE_CELLS = 65_536;
-const TREAD_OPACITY_SCALE = 0.42;
+const ORIGINAL_TRACK_STRENGTH = 0.42;
+const TREAD_OPACITY_SCALE = ORIGINAL_TRACK_STRENGTH * 1.2;
+// Rear axle contact in world pixels, using the midpoint of the truck's tandem axles.
+const TIRES = new Map([
+  [KIND.COMMAND_CAR, { channel: 1, rear: -9.5, offset: 7.2, width: 3, strength: ORIGINAL_TRACK_STRENGTH / 3 }],
+  [KIND.SCOUT_CAR, { channel: 2, rear: -11.2, offset: 8.45, width: 3.5, strength: ORIGINAL_TRACK_STRENGTH / 3 }],
+  [KIND.ROCKET_LAUNCHER, { channel: 3, rear: -13.3, offset: 7.75, width: 3.8, strength: ORIGINAL_TRACK_STRENGTH / 2 }],
+]);
 const BELT_OFFSET = 11.8;
 const SHOE_HALF_LENGTH = 1.15;
 const SHOE_HALF_WIDTH = 4.1;
@@ -18,8 +25,8 @@ const CONTACT_REACH = 25 + SHOE_HALF_LENGTH;
 const SHEAR_WIDTH = 2.1;
 
 /**
- * Renders approximate checkpointed tread history plus precise live marks for every tank currently
- * present in this client's fog-filtered entity view. Server chunks restore approximate history
+ * Renders approximate checkpointed tread history plus precise live marks for tracked and wheeled vehicles
+ * present in this client's fog-filtered entity view. Server chunks restore approximate vehicle history
  * after reconnects, replay seeks, and later fog discovery.
  */
 export class TankTreadLayer {
@@ -30,6 +37,8 @@ export class TankTreadLayer {
     recordDiagnostic = null,
   } = {}) {
     this.layer = layer;
+    this.sampleSize = 2;
+    this.gutter = 0;
     this.pixi = pixi;
     this.createCanvas = createCanvas;
     this.recordDiagnostic = recordDiagnostic;
@@ -57,12 +66,19 @@ export class TankTreadLayer {
     for (const tile of this.tiles.values()) tile.sprite.visible = this.visible;
   }
 
-  resetForMap(map) {
+  resetForMap(map, wetSoil = null) {
     this.destroy();
     if (!this.pixi?.Texture || !this.pixi?.Sprite || !this.layer) return false;
     const tileSize = Number.isFinite(map?.tileSize) ? map.tileSize : 32;
     this.worldWidth = Math.max(1, (map?.width || 1) * tileSize);
     this.worldHeight = Math.max(1, (map?.height || 1) * tileSize);
+    if (wetSoil && map?.terrain) {
+      this.wetSoil = wetSoil;
+      this.soil = soilMask(this.pixi, map);
+    }
+    this.sampleSize = this.soil ? 1 : 2;
+    // Duplicate one level-four mip texel across each backing tile boundary.
+    this.gutter = this.soil ? 16 : 0;
     this.mapTileSize = tileSize;
     this.mapWidthTiles = Math.max(1, map?.width || 1);
     this.mapHeightTiles = Math.max(1, map?.height || 1);
@@ -76,17 +92,17 @@ export class TankTreadLayer {
     if (!Array.isArray(entities) ||
         this.worldWidth <= 0 || this.worldHeight <= 0) return 0;
     const now = globalThis.performance?.now?.() ?? Date.now();
-    const visibleTanks = entities.filter((entity) => entity?.kind === KIND.TANK && entity.hp > 0 &&
+    const vehicles = entities.filter((entity) => (entity?.kind === KIND.TANK || TIRES.has(entity?.kind)) && entity.hp > 0 &&
       Number.isSafeInteger(entity.id) && finitePose(entity));
-    const seen = new Set(visibleTanks.map((entity) => entity.id));
-    // Visibility is authoritative even between the bounded texture uploads. Forget a tank as soon
+    const seen = new Set(vehicles.map((entity) => entity.id));
+    // Visibility is authoritative even between the bounded texture uploads. Forget a vehicle as soon
     // as it leaves the projected entity set so a brief fog/smoke gap can never be bridged by an
     // inferred trail when the same id reappears.
     for (const id of this.poses.keys()) {
       if (!seen.has(id)) this.poses.delete(id);
     }
     if (now < this.nextUploadAt) {
-      for (const entity of visibleTanks) {
+      for (const entity of vehicles) {
         if (!this.poses.has(entity.id)) {
           this.poses.set(entity.id, treadPose(entity.x, entity.y, entity.facing));
         }
@@ -95,17 +111,25 @@ export class TankTreadLayer {
     }
     const dirty = new Set();
     let stamped = 0;
-    for (const entity of visibleTanks) {
+    for (const entity of vehicles) {
       const previous = this.poses.get(entity.id);
       const current = treadPose(entity.x, entity.y, entity.facing, previous);
       if (!previous) {
         this.poses.set(entity.id, current);
         continue;
       }
-      const contactMotion = Math.hypot(current.x - previous.x, current.y - previous.y) +
+      const tires = TIRES.get(entity.kind);
+      const travel = Math.hypot(current.x - previous.x, current.y - previous.y);
+      // A pivot without rolling should neither stamp nor leave a stale axle heading.
+      if (tires && travel === 0) {
+        this.poses.set(entity.id, current);
+        continue;
+      }
+      const contactMotion = tires ? travel : travel +
         Math.abs(shortestAngleDelta(previous.facing, current.facing)) * 29;
       if (contactMotion < MIN_CONTACT_MOTION) continue;
       const segment = treadSegment(previous, current, entity.id);
+      if (tires) segment.tires = tires;
       if (this._stampSegment(segment, dirty)) {
         stamped += 1;
         this._rememberLiveCoverage(segment);
@@ -134,12 +158,18 @@ export class TankTreadLayer {
       }
       const poses = unpackAuthoritativePoses(trail.poses);
       if (poses.length < 2) continue;
+      const tires = TIRES.get(trail.sourceKind);
       const segments = [];
       let previous = treadPose(poses[0].x, poses[0].y, poses[0].facing);
       for (let index = 1; index < poses.length; index += 1) {
         const pose = poses[index];
         const current = treadPose(pose.x, pose.y, pose.facing, previous);
+        if (tires && previous.x === current.x && previous.y === current.y) {
+          previous = current;
+          continue;
+        }
         const segment = treadSegment(previous, current, trail.id ^ index);
+        if (tires) segment.tires = tires;
         if (!this._consumeLiveCoverage(segment)) segments.push(segment);
         previous = current;
       }
@@ -206,7 +236,7 @@ export class TankTreadLayer {
   diagnostics() {
     return {
       tileCount: this.tiles.size,
-      tileTextureSize: TILE_WORLD_SIZE / DOWNSAMPLE,
+      tileTextureSize: (TILE_WORLD_SIZE + 2 * this.gutter) / this.sampleSize,
       totalSegments: this.totalSegments,
       textureUpdateCount: this.textureUpdateCount,
     };
@@ -224,12 +254,20 @@ export class TankTreadLayer {
       if (tile.sprite?.parent && typeof tile.sprite.parent.removeChild === "function") {
         tile.sprite.parent.removeChild(tile.sprite);
       }
-      tile.sprite?.destroy?.({ children: true, texture: false, baseTexture: false });
+      const { shader, geometry } = tile.sprite;
+      tile.sprite.destroy({ children: true, texture: false, baseTexture: false });
+      if (this.soil) {
+        shader.destroy();
+        geometry.destroy(true);
+      }
       tile.texture?.destroy?.(true);
       tile.canvas.width = 0;
       tile.canvas.height = 0;
     }
     this.tiles.clear();
+    this.soil?.destroy(true);
+    this.soil = null;
+    this.wetSoil = null;
     this.worldWidth = 0;
     this.worldHeight = 0;
     this.mapTileSize = 32;
@@ -265,10 +303,10 @@ export class TankTreadLayer {
   }
 
   _stampSegment(segment, dirty, clip = null) {
-    const minX = Math.max(0, Math.min(segment.previousX, segment.x) - SEGMENT_PADDING);
-    const minY = Math.max(0, Math.min(segment.previousY, segment.y) - SEGMENT_PADDING);
-    const maxX = Math.min(this.worldWidth, Math.max(segment.previousX, segment.x) + SEGMENT_PADDING);
-    const maxY = Math.min(this.worldHeight, Math.max(segment.previousY, segment.y) + SEGMENT_PADDING);
+    const minX = Math.max(0, Math.min(segment.previousX, segment.x) - SEGMENT_PADDING - this.gutter);
+    const minY = Math.max(0, Math.min(segment.previousY, segment.y) - SEGMENT_PADDING - this.gutter);
+    const maxX = Math.min(this.worldWidth, Math.max(segment.previousX, segment.x) + SEGMENT_PADDING + this.gutter);
+    const maxY = Math.min(this.worldHeight, Math.max(segment.previousY, segment.y) + SEGMENT_PADDING + this.gutter);
     const firstTx = Math.floor(minX / TILE_WORLD_SIZE);
     const firstTy = Math.floor(minY / TILE_WORLD_SIZE);
     const lastTx = Math.floor(Math.max(minX, maxX - 0.001) / TILE_WORLD_SIZE);
@@ -282,21 +320,22 @@ export class TankTreadLayer {
         painted = true;
         // Retain tile allocation and upload order even when this map-cell
         // clip belongs entirely to another backing canvas.
-        if (clip && (clip.x >= (tx + 1) * TILE_WORLD_SIZE || clip.x + clip.width <= tx * TILE_WORLD_SIZE ||
-            clip.y >= (ty + 1) * TILE_WORLD_SIZE || clip.y + clip.height <= ty * TILE_WORLD_SIZE)) continue;
+        if (clip && (clip.x >= (tx + 1) * TILE_WORLD_SIZE + this.gutter || clip.x + clip.width <= tx * TILE_WORLD_SIZE - this.gutter ||
+            clip.y >= (ty + 1) * TILE_WORLD_SIZE + this.gutter || clip.y + clip.height <= ty * TILE_WORLD_SIZE - this.gutter)) continue;
         tile.ctx.save();
-        tile.ctx.translate(-(tx * TILE_WORLD_SIZE) / DOWNSAMPLE, -(ty * TILE_WORLD_SIZE) / DOWNSAMPLE);
+        tile.ctx.translate(-(tx * TILE_WORLD_SIZE - this.gutter) / this.sampleSize, -(ty * TILE_WORLD_SIZE - this.gutter) / this.sampleSize);
         if (clip) {
           tile.ctx.beginPath();
           tile.ctx.rect(
-            clip.x / DOWNSAMPLE,
-            clip.y / DOWNSAMPLE,
-            clip.width / DOWNSAMPLE,
-            clip.height / DOWNSAMPLE,
+            clip.x / this.sampleSize,
+            clip.y / this.sampleSize,
+            clip.width / this.sampleSize,
+            clip.height / this.sampleSize,
           );
           tile.ctx.clip();
         }
-        stampTankTreads(tile.ctx, segment, DOWNSAMPLE, clip);
+        if (segment.tires) stampTires(tile.ctx, segment, this.sampleSize);
+        else stampTankTreads(tile.ctx, segment, this.sampleSize, clip);
         this._clearRoadPixels(tile.ctx, tx, ty, minX, minY, maxX, maxY, clip);
         tile.ctx.restore();
       }
@@ -306,10 +345,10 @@ export class TankTreadLayer {
 
   _clearRoadPixels(ctx, textureTx, textureTy, minX, minY, maxX, maxY, clip) {
     if (this.roadTiles.size === 0) return;
-    const textureMinX = textureTx * TILE_WORLD_SIZE;
-    const textureMinY = textureTy * TILE_WORLD_SIZE;
-    const textureMaxX = textureMinX + TILE_WORLD_SIZE;
-    const textureMaxY = textureMinY + TILE_WORLD_SIZE;
+    const textureMinX = textureTx * TILE_WORLD_SIZE - this.gutter;
+    const textureMinY = textureTy * TILE_WORLD_SIZE - this.gutter;
+    const textureMaxX = textureMinX + TILE_WORLD_SIZE + 2 * this.gutter;
+    const textureMaxY = textureMinY + TILE_WORLD_SIZE + 2 * this.gutter;
     const clearMinX = Math.max(minX, textureMinX, clip?.x ?? minX);
     const clearMinY = Math.max(minY, textureMinY, clip?.y ?? minY);
     const clearMaxX = Math.min(maxX, textureMaxX, clip ? clip.x + clip.width : maxX);
@@ -330,16 +369,16 @@ export class TankTreadLayer {
         const roadClearY = Math.max(roadY, clearMinY);
         const roadClearMaxX = Math.min(roadX + this.mapTileSize, clearMaxX);
         const roadClearMaxY = Math.min(roadY + this.mapTileSize, clearMaxY);
-        ctx.clearRect(roadClearX / DOWNSAMPLE, roadClearY / DOWNSAMPLE,
-          (roadClearMaxX - roadClearX) / DOWNSAMPLE,
-          (roadClearMaxY - roadClearY) / DOWNSAMPLE);
+        ctx.clearRect(roadClearX / this.sampleSize, roadClearY / this.sampleSize,
+          (roadClearMaxX - roadClearX) / this.sampleSize,
+          (roadClearMaxY - roadClearY) / this.sampleSize);
       }
     }
   }
 
   _rememberLiveCoverage(segment) {
     for (const pose of coveragePoses(segment)) {
-      this.liveCoverage.add(coverageKey(pose.x, pose.y, pose.facing, this.worldWidth));
+      this.liveCoverage.add(coverageKey(pose.x, pose.y, pose.facing, this.worldWidth, segment.tires));
     }
     while (this.liveCoverage.size > MAX_LIVE_COVERAGE_CELLS) {
       const oldest = this.liveCoverage.values().next().value;
@@ -350,7 +389,7 @@ export class TankTreadLayer {
   _consumeLiveCoverage(segment) {
     const matched = [];
     for (const pose of coveragePoses(segment)) {
-      const key = nearbyCoverageKey(pose, this.liveCoverage, this.worldWidth);
+      const key = nearbyCoverageKey(pose, this.liveCoverage, this.worldWidth, segment.tires);
       if (key === null) return false;
       matched.push(key);
     }
@@ -363,16 +402,24 @@ export class TankTreadLayer {
     const existing = this.tiles.get(key);
     if (existing) return existing;
     const canvas = this.createCanvas();
-    canvas.width = TILE_WORLD_SIZE / DOWNSAMPLE;
-    canvas.height = TILE_WORLD_SIZE / DOWNSAMPLE;
+    canvas.width = (TILE_WORLD_SIZE + 2 * this.gutter) / this.sampleSize;
+    canvas.height = (TILE_WORLD_SIZE + 2 * this.gutter) / this.sampleSize;
     const ctx = canvas.getContext("2d", { alpha: true });
     if (!ctx) return null;
     ctx.imageSmoothingEnabled = false;
     const texture = this.pixi.Texture.from(canvas);
-    const sprite = new this.pixi.Sprite(texture);
+    const sprite = this.soil
+      ? churnMesh(this.pixi, texture, {
+        mask: this.soil, mud: this.wetSoil,
+        x: tx * TILE_WORLD_SIZE, y: ty * TILE_WORLD_SIZE, size: TILE_WORLD_SIZE,
+        width: this.worldWidth, height: this.worldHeight, gutter: this.gutter,
+      })
+      : new this.pixi.Sprite(texture);
     sprite.visible = this.visible;
-    sprite.position.set(tx * TILE_WORLD_SIZE, ty * TILE_WORLD_SIZE);
-    sprite.scale.set(DOWNSAMPLE);
+    if (!this.soil) {
+      sprite.position.set(tx * TILE_WORLD_SIZE, ty * TILE_WORLD_SIZE);
+      sprite.scale.set(this.sampleSize);
+    }
     this.layer.addChild(sprite);
     const tile = { canvas, ctx, texture, sprite };
     this.tiles.set(key, tile);
@@ -474,15 +521,17 @@ function coveragePoses(segment) {
   return poses;
 }
 
-function coverageKey(x, y, facing, worldWidth) {
+function coverageKey(x, y, facing, worldWidth, tires) {
   const width = Math.ceil(worldWidth / COVERAGE_CELL_WORLD_SIZE);
   const cellX = Math.floor(x / COVERAGE_CELL_WORLD_SIZE);
   const cellY = Math.floor(y / COVERAGE_CELL_WORLD_SIZE);
   const heading = normalizedHeadingBin(facing);
-  return ((cellY * width + cellX) * COVERAGE_HEADING_BINS) + heading;
+  // Keep the global eviction limit, but never match a different vehicle's wheel spacing.
+  const cell = (cellY * width + cellX) * COVERAGE_HEADING_BINS + heading;
+  return cell * 4 + (tires?.channel ?? 0);
 }
 
-function nearbyCoverageKey(pose, coverage, worldWidth) {
+function nearbyCoverageKey(pose, coverage, worldWidth, tires) {
   const heading = normalizedHeadingBin(pose.facing);
   for (let dy = -1; dy <= 1; dy += 1) {
     for (let dx = -1; dx <= 1; dx += 1) {
@@ -493,6 +542,7 @@ function nearbyCoverageKey(pose, coverage, worldWidth) {
           pose.y + dy * COVERAGE_CELL_WORLD_SIZE,
           candidateHeading * Math.PI * 2 / COVERAGE_HEADING_BINS,
           worldWidth,
+          tires,
         );
         if (coverage.has(key)) return key;
       }
@@ -504,6 +554,19 @@ function nearbyCoverageKey(pose, coverage, worldWidth) {
 function normalizedHeadingBin(facing) {
   const normalized = ((facing % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
   return Math.round(normalized * COVERAGE_HEADING_BINS / (Math.PI * 2)) % COVERAGE_HEADING_BINS;
+}
+
+function stampTires(ctx, segment, sampleSize) {
+  const { rear, offset, width, strength } = segment.tires;
+  const before = { x: segment.previousX, y: segment.previousY, facing: segment.previousFacing };
+  ctx.fillStyle = rgba(0x544828, strength);
+  for (const lateral of [-offset, offset]) {
+    const from = treadPoint(before, rear, lateral);
+    const to = treadPoint(segment, rear, lateral);
+    // Overlap by one texel to avoid hairline gaps between successive sweeps.
+    const length = Math.hypot(to.x - from.x, to.y - from.y) + sampleSize;
+    stampSweptRect(ctx, from, to, length, width, sampleSize);
+  }
 }
 
 function stampTankTreads(ctx, segment, downsample, clip) {

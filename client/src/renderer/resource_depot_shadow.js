@@ -15,7 +15,7 @@ export function resourceDepotShadowPolygons(entity, sun) {
 // Entity-owned flat ground-plane shadow.
 // Separate from upright body art so the open yard can receive projected coverage.
 export function drawResourceDepotShadow(renderer, entity) {
-  const sun = renderer._map?.sun;
+  const sun = renderer._map?.castSun ?? renderer._map?.sun;
   const key = `warehouseShadow|${RESOURCE_DEPOT_MODEL_SCALE}|${entity.x}|${entity.y}|${sun?.azimuthDegrees}|${sun?.elevationDegrees}`;
   const g = renderer._staticSlot('buildingShadows', `warehouseCast:${entity.id}`, key);
   g.position.set(0, 0);

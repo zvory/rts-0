@@ -329,14 +329,9 @@ export class UnifiedGpuShadowLayer {
     const positionBuffer = this.geometry.getAttribute("aPosition").buffer;
     positionBuffer.data.set([0, 0, worldWidth, 0, worldWidth, worldHeight, 0, worldHeight]);
     positionBuffer.update();
-    const sun = shadowSunModel(this.map.sun);
-    this.unitProjectionSlope = sun.slope;
+    this.setSun(this.map.sun);
     this.uniforms.uniforms.uMapWorldSize[0] = worldWidth;
     this.uniforms.uniforms.uMapWorldSize[1] = worldHeight;
-    this.unitUniforms.uniforms.uSunDirection[0] = sun.directionX;
-    this.unitUniforms.uniforms.uSunDirection[1] = sun.directionY;
-    this.unitUniforms.uniforms.uInverseSunSlope = 1 / this.unitProjectionSlope;
-    this.unitUniforms.uniforms.uSunSlope = this.unitProjectionSlope;
     this.unitUniforms.uniforms.uMapWorldSize[0] = worldWidth;
     this.unitUniforms.uniforms.uMapWorldSize[1] = worldHeight;
     this.unitUniforms.uniforms.uTileSize = this.map.tileSize;
@@ -344,6 +339,16 @@ export class UnifiedGpuShadowLayer {
     this.unitUniforms.uniforms.uMapMinWorldHeight = this.map.minElevation * this.map.tileSize;
     this.unitUniforms.uniforms.uMapDiagonal = Math.hypot(worldWidth, worldHeight);
     this.mesh.visible = true;
+  }
+
+  setSun(light) {
+    if (!this.enabled) return;
+    const sun = shadowSunModel(light);
+    this.unitProjectionSlope = sun.slope;
+    this.unitUniforms.uniforms.uSunDirection[0] = sun.directionX;
+    this.unitUniforms.uniforms.uSunDirection[1] = sun.directionY;
+    this.unitUniforms.uniforms.uInverseSunSlope = 1 / this.unitProjectionSlope;
+    this.unitUniforms.uniforms.uSunSlope = this.unitProjectionSlope;
   }
 
   update(entities, viewport = null) {

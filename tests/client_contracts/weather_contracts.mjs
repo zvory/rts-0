@@ -1,4 +1,5 @@
-import { beginWeatherFrame, weatherAtTick } from "../../client/src/renderer/weather_cycle.js";
+import { CraterWater } from "../../client/src/renderer/crater_water.js";
+import { beginWeatherFrame, craterLevel, lastRainTick, weatherAtTick } from "../../client/src/renderer/weather_cycle.js";
 import { TICK_HZ } from "../../client/src/config.js";
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
@@ -62,9 +63,18 @@ for (const weather of ["rain", "storm"]) {
 }
 
 const classic = JSON.parse(readFileSync(new URL("../../server/assets/maps/classic.json", import.meta.url)));
-const schedule = { ...classic.weatherCycle, rainSeed: 2026 };
+const fixed = { _map: { ...classic } };
+for (let second = 0; second <= 1200; second++) {
+  beginWeatherFrame(fixed, second * TICK_HZ);
+  assert.equal(fixed._map.darkness, 0);
+  assert.equal(fixed._map.sun, classic.sun);
+}
+const dynamic = JSON.parse(readFileSync(new URL("../../server/assets/maps/classic-dynamic.json", import.meta.url)));
+const schedule = { ...dynamic.weatherCycle, rainSeed: 2026 };
+assert.equal(schedule.daySeconds, Math.round((16 * 3600 + 9 * 60 + 26) / 86400 * 600));
+assert.equal(schedule.daySeconds + schedule.nightSeconds, 600);
 const at = seconds => weatherAtTick(schedule, seconds * TICK_HZ);
-for (const [seconds, darkness] of [[0,0], [540,0], [545,.5], [550,1], [590,1], [595,.5], [600,0], [1150,1]]) {
+for (const [seconds, darkness] of [[0,0], [404,0], [409,.5], [414,1], [590,1], [595,.5], [600,0], [1150,1]]) {
   assert.equal(at(seconds).darkness, darkness);
 }
 const starts = new Set();
@@ -82,10 +92,64 @@ assert(starts.size > 1);
 const custom = { daySeconds: 20, nightSeconds: 40, rainChancePercent: 0 };
 assert.deepEqual(weatherAtTick(custom, 85 * TICK_HZ), { darkness: .5, raining: false, rainIntensity: 0 });
 const night = { setDarkness(value) { this.value = value; }, beginFrame() {} };
-const renderer = { _map: { weatherCycle: schedule }, _cycleNight: night };
-for (const seconds of [555, 100, 555, 600]) {
+const blend = { uniforms: {} };
+const grassTint = new Float32Array(3);
+const renderer = { world: {}, _grassLayer: { uniforms: { uniforms: { uTint: grassTint } } },
+  _projectedUnitShadows: { setSun(sun) { this.sun = sun; } }, _map: { weatherCycle: schedule }, _cycleNight: night,
+  _groundDecals: { craterLight: { blend } } };
+for (const seconds of [555, 100, 409, 555, 600]) {
   beginWeatherFrame(renderer, seconds * TICK_HZ);
-  assert.equal(renderer._night, seconds === 555 ? night : null);
+  assert.equal(renderer._night, at(seconds).darkness > 0 ? night : null);
+  assert.equal(blend.uniforms.uDarkness, at(seconds).darkness);
   assert.equal(night.value, at(seconds).darkness);
   assert.equal(renderer._map.rainIntensity, at(seconds).rainIntensity);
 }
+
+function lighting(seconds) {
+  beginWeatherFrame(renderer, seconds * TICK_HZ);
+  assert.equal(renderer._projectedUnitShadows.sun, renderer._map.sun);
+  return { ...renderer._map.sun, tint: renderer.world.tint, blue: grassTint[2] };
+}
+const sunrise = lighting(0), noon = lighting(202), sunset = lighting(404);
+assert(sunrise.azimuthDegrees < 55 && sunset.azimuthDegrees > 305);
+assert.equal(noon.azimuthDegrees, 180);
+assert(noon.elevationDegrees > 64 && noon.elevationDegrees < 65);
+assert(sunrise.elevationDegrees < noon.elevationDegrees && sunset.elevationDegrees < noon.elevationDegrees);
+assert(sunrise.blue < noon.blue && sunset.tint < noon.tint);
+assert.deepEqual(lighting(600), sunrise);
+assert.deepEqual(lighting(802), noon);
+
+// This seed starts its first shower at second 540, right before a block boundary.
+const lateShower = { ...schedule, rainChancePercent: 100, rainSeed: 1268 };
+for (const [seconds, level] of [[539,0],[540,0],[546,.5],[552,1],[600,1],[610,.5],[620,0]]) {
+  assert.equal(craterLevel(lateShower, seconds * TICK_HZ), level);
+}
+assert.equal(craterLevel(custom, 610 * TICK_HZ), 0);
+assert.equal(craterLevel(null, 0), 1);
+assert.equal(lastRainTick(610 * TICK_HZ, 0, .5), 600 * TICK_HZ);
+assert.equal(lastRainTick(546 * TICK_HZ, 1, .5), 546 * TICK_HZ);
+
+class Upload extends Resource {
+  uploads = 0;
+  update() { this.uploads++; }
+}
+const pools = new CraterWater({
+  ...P, Buffer: Upload, BufferImageSource: Upload, BufferUsage: { VERTEX: 1, COPY_DST: 2 },
+  Container: class extends Resource { addChild() {} },
+}, { addChild() {} }, "rain");
+for (let x = 0; x < 257; x++) pools.stamp(x * 16, 0, .6, 300);
+pools.stamp(0, 0, 1, 700);
+pools.flush();
+assert.equal(pools.pages.length, 2);
+const [full, tail] = pools.pages;
+assert.deepEqual([...full.pixels.slice(0, 4)], [255, 44, 1, 0], "overlap keeps original wetting time");
+assert.equal(full.geometry.instanceCount, 256);
+assert.equal(tail.geometry.instanceCount, 1);
+for (let i = 0; i < 360; i++) pools.update(i * 1000 / 30, 300 + i, 1, 1);
+pools.flush();
+assert.equal(full.source.uploads, 1);
+assert.equal(full.buffer.uploads, 1);
+pools.update(20000, 900, 0, 0);
+assert.equal(pools.container.visible, false);
+pools.destroy();
+assert(pools.pages.every(page => [page.source, page.geometry, page.shader, page.mesh].every(r => r.destroyed)));

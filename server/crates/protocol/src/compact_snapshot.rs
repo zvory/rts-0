@@ -606,9 +606,13 @@ impl Serialize for CompactTankTrail<'_> {
         S: Serializer,
     {
         let trail = self.0;
-        let mut seq = serializer.serialize_seq(Some(2))?;
+        let wheels = trail.source_kind != crate::TrailKind::Tank;
+        let mut seq = serializer.serialize_seq(Some(if wheels { 3 } else { 2 }))?;
         seq.serialize_element(&trail.id)?;
         seq.serialize_element(&trail.poses)?;
+        if wheels {
+            seq.serialize_element(&trail.source_kind)?;
+        }
         seq.end()
     }
 }

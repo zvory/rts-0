@@ -1,3 +1,5 @@
+Rockets land more often near the center of the aiming circle. About one in ten lands outside it.
+
 Each rocket's damage by distance from where it lands (before armor):
 
 | Lands within | Damage |

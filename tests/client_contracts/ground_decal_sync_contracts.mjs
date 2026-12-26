@@ -1,3 +1,4 @@
+import { soilMaskPixels } from "../../client/src/renderer/churned_ground.js";
 import { decodeCompactEvent } from "../../client/src/protocol_snapshot_events.js";
 import { KIND_CODE } from "../../client/src/protocol_constants.js";
 import { assert } from "./assertions.mjs";
@@ -347,6 +348,66 @@ assert(
       layer.children[1].texture.sourceUpdateCount === 1,
     "treads upload one bounded tile without modifying the whole-map permanent decal texture");
 
+    for (const [kind, strength] of [
+      [KIND.COMMAND_CAR, 0.42 / 3], [KIND.SCOUT_CAR, 0.42 / 3], [KIND.ROCKET_LAUNCHER, 0.42 / 2],
+    ]) {
+      const tireFills = [];
+      const wheels = new GroundDecalLayer({
+        layer: new PIXI.Container(),
+        createCanvas() {
+          const canvas = new OffscreenCanvas(1, 1);
+          const ctx = canvas.getContext("2d");
+          ctx.fillRect = (x, y, w, h) => tireFills.push({ h, color: ctx.fillStyle });
+          return canvas;
+        },
+      });
+      wheels.resetForMap(map);
+      const vehicle = { ...tank, kind };
+      wheels.stampLiveTankTreads([vehicle]);
+      assert(wheels.stampLiveTankTreads([{ ...vehicle, facing: 1 }]) === 0,
+        "stationary steering leaves no tire marks");
+      assert(wheels.stampLiveTankTreads([{ ...vehicle, x: 52 }]) === 1 &&
+        tireFills.length === 2 && tireFills.every(({ h, color }) =>
+          h < 2 && color === `rgba(84,72,40,${strength})`),
+      `${kind} paints two narrow tire strips at its assigned strength`);
+      const row = { id: 1, sourceKind: kind, poses: [[160, 320, 0], [208, 320, 0]] };
+      const visible = { isVisible: (x, y) => x === 1 && y === 2 };
+      const history = new GroundDecalBuffer();
+      history.applySnapshotDelta({ afterRevision: 0, revision: 1, tankTrails: [row] });
+      wheels.stampBatch(history.consumePending(), { fog: visible });
+      assert(tireFills.length === 2, "inline history does not double-paint live tires");
+      wheels.stampBatch([{ ...row, id: 2, decalClass: "tankTreads", sourceKind: KIND.TANK }],
+        { fog: visible });
+      assert(tireFills.length > 4, "tire coverage never suppresses tank treads");
+      wheels.stampLiveTankTreads([]);
+      wheels.tankTreads.nextUploadAt = 0;
+      assert(wheels.stampLiveTankTreads([vehicle]) === 0, "tires never bridge a fog gap");
+      const sync = new GroundDecalSync({
+        net: { requestGroundDecals: () => true },
+        state: {
+          groundDecals: history,
+          resetAuthoritativeGroundDecals: () => history.clear(),
+          applyAuthoritativeGroundDecals: message => history.applyAuthoritativeBatch(message),
+        },
+        resetPresentation: () => wheels.resetForMap(map),
+      });
+      sync.reset();
+      tireFills.length = 0;
+      sync.observeSnapshot(1);
+      assert(sync.applyResponse({ requestId: 1, revision: 1, tankTrails: [row] }),
+        "a correlated seek response restores the trail");
+      const restored = history.consumePending();
+      wheels.stampBatch(restored, { fog: { isVisible: () => false } });
+      assert(tireFills.length === 0, "hidden tire history stays unpainted");
+      wheels.stampLiveTankTreads([], visible);
+      wheels.stampBatch(restored, { fog: visible });
+      assert(tireFills.length === 2 && tireFills.every(({ h, color }) =>
+        h < 2 && color === `rgba(84,72,40,${strength})`),
+      "revealed history restores the correct tires exactly once");
+      sync.destroy();
+      wheels.destroy();
+    }
+
     // At a backing-canvas corner only the southeast map cell is visible.
     // The tank moves due east, with its left belt entirely north of the clip.
     const corner = new GroundDecalLayer({
@@ -383,6 +444,39 @@ assert(
       terrain: Array(16).fill(TERRAIN.GRASS),
     };
     roadMap.terrain.splice(8, 4, ...Array(4).fill(TERRAIN.ROAD_HORIZONTAL));
+    const terrain = [TERRAIN.GRASS, TERRAIN.DIRT_A, TERRAIN.DIRT_B, TERRAIN.DIRT_C,
+      TERRAIN.ROAD_HORIZONTAL, TERRAIN.WATER, TERRAIN.GRAVEL_A];
+    const mask = soilMaskPixels({ terrain, width: terrain.length, height: 1 });
+    assert(terrain.map((_, i) => mask[i * 4]).join() === "255,255,255,0,0,0,0" &&
+      terrain.map((_, i) => mask[i * 4 + 1]).join() === "0,0,0,0,255,0,0",
+    "only grass and unsanded dirt churn, and road pixels suppress filtered track edges");
+
+    const muddy = new GroundDecalLayer({ layer: new PIXI.Container() });
+    const wetTexture = PIXI.Texture.from(new OffscreenCanvas(1, 1));
+    muddy.wetSoil = { texture: wetTexture };
+    muddy.resetForMap({ width: 32, height: 32, tileSize: 32, terrain: Array(1024).fill(TERRAIN.GRASS) });
+    const tireTrail = { id: 91, decalClass: "tankTreads", sourceKind: KIND.ROCKET_LAUNCHER,
+      poses: [[2048, 2048, 0], [2112, 2048, 0]] };
+    muddy.stampBatch([tireTrail], { fog: { isVisible: () => false } });
+    assert(!muddy.tankTreads.tiles.size, "unseen history cannot populate the mud mask");
+    muddy.stampLiveTankTreads([], { isVisible: (x, y) => x === 16 && y === 16 });
+    const surfaces = [...muddy.tankTreads.tiles.values()];
+    const soil = muddy.tankTreads.soil;
+    assert(surfaces.length === 4 && surfaces.every(({ canvas, ctx, texture, sprite }) =>
+      canvas.width === 544 && canvas.height === 544 && texture.source.autoGenerateMipmaps &&
+      ctx.clipRects.at(-1).join() === "512,512,32,32" &&
+      sprite.shader.options.resources.uMud === wetTexture.source &&
+      sprite.shader.options.resources.uSoil === soil.source),
+    "all four backing tiles share the material and duplicate the visible clip into filter gutters");
+    muddy.beginPerspectiveTransition();
+    muddy.completePerspectiveTransition();
+    assert(soil.destroyed && surfaces.every(({ sprite, texture }) => sprite.destroyed &&
+      sprite.shader.destroyed && sprite.geometry.destroyed && texture.destroyed) &&
+      muddy.tankTreads.wetSoil === wetTexture && !wetTexture.destroyed,
+    "perspective changes retire the old tile resources and retain the renderer-owned soil");
+    muddy.destroy();
+    wetTexture.destroy(true);
+
     const roadLayer = new GroundDecalLayer({ layer: new PIXI.Container() });
     roadLayer.resetForMap(roadMap);
     roadLayer.stampLiveTankTreads([tank]);

@@ -198,6 +198,7 @@ export function installFakePixi() {
       this.textureUpdateCount = 0;
       this.destroyed = false;
       this.source = {
+        style: {},
         update: () => {
           this.updateCount += 1;
           this.sourceUpdateCount += 1;

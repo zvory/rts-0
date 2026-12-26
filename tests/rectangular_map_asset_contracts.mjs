@@ -91,13 +91,13 @@ for (const fileName of fs.readdirSync(new URL("server/assets/maps/", repoRoot)).
 }
 
 const classic = JSON.parse(fs.readFileSync(new URL("server/assets/maps/classic.json", repoRoot), "utf8"));
-const classicNight = JSON.parse(fs.readFileSync(new URL("server/assets/maps/classic-night.json", repoRoot), "utf8"));
-assert.deepEqual(classicNight, {
+const classicDynamic = JSON.parse(fs.readFileSync(new URL("server/assets/maps/classic-dynamic.json", repoRoot), "utf8"));
+assert.deepEqual(classicDynamic, {
   ...classic,
-  name: "Classic (Night)",
-  description: "Classic under moonlight",
-  night: true,
-}, "Classic (Night) mirrors Classic with its own name, description and night lighting");
+  name: "Classic Dynamic",
+  description: "Classic with a ten-minute summer day and night cycle",
+  weatherCycle: { daySeconds: 404, nightSeconds: 196, rainChancePercent: 100 },
+}, "Classic Dynamic mirrors Classic with its own name, description and schedule");
 
 for (const [fileName, [width, height, contentDigest, authoredHash]] of bundledMapContracts) {
   const rawMap = fs.readFileSync(new URL(`server/assets/maps/${fileName}`, repoRoot));

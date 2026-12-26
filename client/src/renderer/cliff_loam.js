@@ -152,7 +152,7 @@ function createMesh(map, field, texture, tint) {
       resources: {loamUniforms: uniforms, uField: mask, uLoam: texture.source},
     });
     mesh = new PIXI.Mesh({geometry, shader});
-    return {mesh, destroy};
+    return {mesh, uniforms, destroy};
   } catch (error) {
     destroy();
     throw error;
@@ -173,6 +173,7 @@ export function addCliffLoam(renderer, map, field) {
   const load = loadLoam(renderer).then(asset => {
     if (!asset || renderer._cliffLoam !== slot) return true;
     model = createMesh(map, field, asset.texture, renderer.world.tint);
+    slot.uniforms = model.uniforms;
     container.addChild(model.mesh);
     return true;
   });

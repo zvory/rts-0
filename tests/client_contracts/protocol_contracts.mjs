@@ -91,7 +91,8 @@ assert(
       0.2,
       null,
       null,
-    ]], [[44, [[1024, 1152, 0], [1088, 1152, 4096]]]]],
+    ]], [[44, [[1024, 1152, 0], [1088, 1152, 4096]]],
+      [45, [[64, 64, 0], [128, 64, 0]], KIND.ROCKET_LAUNCHER]]],
     n: [0, 0, 0, 0, 0, PREDICTION_PROTOCOL_VERSION, 7, 42],
     e: [
       [
@@ -452,6 +453,8 @@ assert(
       decoded.groundDecalDelta.decals[0].sourceKind === KIND.RIFLEMAN &&
       decoded.groundDecalDelta.decals[0].facing === 0.2 &&
       decoded.groundDecalDelta.tankTrails[0].id === 44 &&
+      decoded.groundDecalDelta.tankTrails[0].sourceKind === KIND.TANK &&
+      decoded.groundDecalDelta.tankTrails[1].sourceKind === KIND.ROCKET_LAUNCHER &&
       decoded.groundDecalDelta.tankTrails[0].poses[1][2] === 4096,
     "bounded ground-mark delta decodes decals and packed tank trails with its covered-after cursor",
   );

@@ -27,6 +27,38 @@ fn has_under_attack_notice(events: &HashMap<u32, Vec<Event>>, player: u32) -> bo
 }
 
 #[test]
+fn rocket_barrage_softens_the_aim_ring_over_repeated_salvos() {
+    let mut store = MortarShellStore::default();
+    let ring = config::ROCKET_BARRAGE_SCATTER_RADIUS_TILES * config::TILE_SIZE as f32;
+    let center = 5.0 * ring;
+    for truck in 1..=100 {
+        for salvo in 0..5 {
+            let tick = 1 + salvo * u32::from(config::ROCKET_BARRAGE_RELOAD_TICKS);
+            store.schedule_rocket_barrage(1, truck, ring, center, 0.0, center, center, tick);
+        }
+    }
+
+    let mut inner = 0;
+    let mut outside = 0;
+    for shell in &store.shells {
+        let distance = dist2(shell.x.to_world(), shell.y.to_world(), center, center).det_sqrt();
+        inner += usize::from(distance < ring * 0.5);
+        outside += usize::from(distance > ring);
+        assert!(distance <= ring * 1.25 + 0.01);
+    }
+    let total = store.shells.len();
+    // A uniform disk puts 25% inside half radius and none outside the ring.
+    assert!(
+        (27..=32).contains(&(100 * inner / total)),
+        "{inner}/{total}"
+    );
+    assert!(
+        (8..=13).contains(&(100 * outside / total)),
+        "{outside}/{total}"
+    );
+}
+
+#[test]
 fn half_turn_completes_in_two_hundred_ms() {
     assert_eq!(
         HALF_TURN_TICKS * 1000 / config::TICK_HZ,

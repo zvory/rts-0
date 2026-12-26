@@ -209,6 +209,34 @@ the shared battlefield framebuffer. Each instance snapshots its own transforms,
 visibility and paint. Procedural models share a scratch rig per kind.
 On a live `quietWreck` death the Tank settles on its tracks, dips its barrel and fades without particles. Entity ID varies the suspension failure. Other Tank deaths retain the explosive breakups. Historical decals never trigger either animation.
 
+For supported vehicle and building deaths the worker selects one wreckage
+component from the authoritative kind, facing and seed. Tank marks choose a
+turret, track or barrel. Missing models or an unavailable atlas leave the
+usual soot and paint chips. The worker stamps into land-clipped four-tile
+patches at one pixel per world pixel. Each batch uploads only dirty patches.
+Perspective repairs share the bitmap and rebuild their own patches.
+
+Run `node scripts/art/bake-wreckage.mjs` with Chrome to rebuild the candidate
+atlas. The script isolates geometry from the game rigs and the Observation
+Post reference model, applies damage and renders eight resting angles with
+the game’s 55° model camera and default daylight. The shadows are baked.
+The live ground projection supplies the final foreshortening.
+
+Grass fires are cosmetic worker effects below fog. Each distinct visible Rocket Truck
+launch deepens a patch 46 world pixels behind the truck. Rockets 4, 9 and 15 light
+one tuft each. A live explosive Scout Car death lights one tuft and a Tank, Command Car
+or Rocket Truck lights two. Only a matching live death ID on a scorch decal can
+start wreck flames. History, quiet wrecks and gun emplacements can mark burned
+ground without igniting it. Within 24 world pixels of a prior mark the same ground
+cannot ignite again. Only grass can catch, and rain suppresses and extinguishes flames.
+Each tuft flickers independently for 11.5–14.5 seconds on the visual clock.
+
+The renderer retains visible soot geometry between changes and regenerates it from
+a position seed after camera culling. Flames follow current visibility. Map and
+perspective resets discard local burns along with the fall animations. Durable
+vehicle decals still come from the server. Backblast marks belong to the viewing
+session and are not reconstructed from history. No simulation, damage or pathing changes.
+
 Ground vehicle damage is cosmetic and local to the viewer. The shared
 `VEHICLE_HULLS` table supplies visual contact bounds for the seven ground vehicle
 bodies. The Scout Plane and infantry are excluded. The display-only
@@ -445,18 +473,24 @@ only and never move the simulation entity or the selection anchor.
 ### Weather
 
 An optional `weatherCycle` runs from the authoritative match tick, including after
-a pause or replay seek. Classic sets 540 seconds of day and 60 seconds of night.
+a pause or replay seek. Classic stays in daylight with a fixed sun. Classic Dynamic
+starts at sunrise and repeats every ten minutes. Its 404 seconds of daylight and
+196 seconds of night scale [Volgograd’s June solstice](https://www.timeanddate.com/sun/russia/volgograd?month=6)
+sunrise-to-sunset interval (16 h 9 min 26 s) to whole game seconds.
+Schedules with positive day and night durations move the sun along the summer
+arc at 48.7° N. The low sun warms the landscape and lengthens casts, with a
+12° floor on the light angle. Unit shadows follow the tick. Cached tree and
+depot casts sample once per game second.
 The first and last ten seconds of night fade the landscape and model lighting,
-leaving forty seconds at full darkness. Shorter nights split the available time
+leaving 176 seconds on Classic Dynamic at full darkness. Shorter nights split the available time
 between fades. The terrain keeps its baked daytime relief. Each ten-minute block
 independently rolls the authored chance of one 60-second shower. Its start is
 uniform over whole seconds 0 through 540, using the shared rain seed and block
 index. The tint, shadows, drops, ripples and grass ease into and out of rain
-over the first and last four seconds of each shower. Classic sets the chance to 100 percent. Rain may overlap night.
+over the first and last four seconds of each shower. Both Classic maps set the chance to 100 percent. Rain may overlap night.
 
 The map editor preserves the schedule and offers Clear, Rain and Storm
-independently of Day and Night. Fixed night or wet presets override the schedule,
-so Classic (Night) remains dry and moonlit. Clear without a schedule
+independently of Day and Night. Fixed night or wet presets override the schedule. Clear without a schedule
 skips the weather mesh and keeps the existing grass and water shaders. Rain falls
 vertically with still grass. Storm adds a second layer of drops and uses the same
 traveling gust for grass bending, blade highlights and drop direction. The worker
@@ -466,6 +500,36 @@ growing longer, wider and brighter toward the viewport edges. Cursor positions u
 viewport CSS pixels in feedback context and are omitted during fixed capture. Weather
 never changes movement, vision, combat or fog. The night composite precedes
 rain streaks, while units and health bars draw over them.
+
+Mortar and artillery impacts are cosmetic ground marks. A mostly circular,
+shallow bowl with a broken lip is shaded into the decal texture at impact.
+The decal seed varies the base radius by ±12% around 10.5 world pixels for
+mortars and rockets, or 17 for artillery. These are cosmetic size classes.
+Actual damage to nearby units never influences the mark.
+Each strike cuts into the remaining soil, removing intersecting rims while
+limiting depth to that of a single impact. Translucent patches of soil and
+scattered clods accumulate around the disturbed area. A separate random
+sequence for the clods preserves the original blast rays, char streaks and
+flecks on the permanent ground surface. The shallow floor lets the blackened
+center show through, and water covers only the flooded area. This relief has no
+effect on elevation, movement, cover, line of sight or unit placement.
+
+The crater surface stores two brightness values per texel. The slope of the
+merged soil field faces the map sun by day and the configured moon by night.
+A shared darkness uniform blends the two across existing and new impacts,
+including on replay seeks. The night pass still handles ambient light and
+local flashes. A broken band of soot shades the grass beyond the fading lip.
+
+Brown silt and olive mud show through the shallows, with weaker sky
+reflections than open water. Depressions fill over 12 seconds of rain and recede over
+20 seconds after a shower. The worker stamps floor depth and the first observed
+tick into sparse 16-pixel blocks alongside the dry crater surface. Overlaps share
+the same field and skip water tiles. Each impact has a seeded orientation and
+elongation. World-space soil variation breaks up the rim and leaves patches of
+mud above the waterline. Durable decals carry no impact time, so
+history rebuilt after reconnecting or switching perspective starts filling on
+receipt. The water shader reuses the rain impact pattern and adds smaller
+ripples for shallow pools. Only new blasts dirty the block textures.
 
 ### Night maps
 
@@ -1218,8 +1282,22 @@ two seconds is notable server-side even when no worker error event arrives; hidd
 does not classify as a worker stall. After a replay seek, Match can attempt one recovery from
 Pixi's null `alphaMode` failure by preparing a fresh canvas and worker. Presentation pauses while
 assets initialize. The same replay room, camera and controls stay active, and the replacement
-worker receives the currently authorized durable marks and tank trails from the client cache.
+worker receives the currently authorized durable marks and vehicle trails from the client cache.
 An initialization failure or a second fatal frame stops presentation.
+
+The ground track layer shares its tile canvases, upload interval, road masking and fog-clipped
+history across tanks and wheeled vehicles. Tank belts use contact beds, shoes and shear. Cars
+and rocket trucks sweep two smooth strips at their rear axle spacing and skip stationary pivots.
+Each vehicle kind has a distinct key in the bounded live coverage cache. A matching historical
+chunk can then skip already painted travel without erasing a different kind's tracks. Reconnects
+and replay seeks restore sparse finalized chunks through the same correlated repair path.
+
+On grass and dirt A/B, the worker uses accumulated track opacity to reveal wet soil. It samples
+the same 1.25-world-pixel grid and zoom curve as baked grass. The 512-world-pixel track tiles
+use one texel per world pixel and a 16-pixel gutter for filtering across tile boundaries.
+Roads stay clear and other terrain, including sandy dirt C, keeps ordinary tracks. The renderer
+shares one wet-soil texture across perspective changes. If it fails to load, the layer uses
+the original half-resolution sprites. This effect changes neither gameplay nor saved trails.
 
 The production `PixiWorkerPresentationAdapter` transfers the sole visible canvas during
 construction. Before a match owns that adapter, App's exclusive renderer-preparation slot owns its

@@ -178,7 +178,11 @@ impl MortarShellStore {
             seed ^= seed << 5;
             let angle = (seed as f32 / u32::MAX as f32) * std::f32::consts::TAU;
             seed = seed.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
-            let radius = (seed as f32 / u32::MAX as f32).det_sqrt()
+            // Start with uniform disk sampling. Pull most shots slightly inward,
+            // then stretch the outer quantiles so about 10% cross the aim ring.
+            let u = seed as f32 / u32::MAX as f32;
+            let radius = u.det_sqrt()
+                * (0.92 + 0.33 * u.det_powi(8))
                 * config::ROCKET_BARRAGE_SCATTER_RADIUS_TILES
                 * config::TILE_SIZE as f32;
             let launch_tick = tick.saturating_add(launch_offset);

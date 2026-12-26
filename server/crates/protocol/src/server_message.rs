@@ -207,6 +207,7 @@ mod tests {
                 radius_tiles: Some(1.5),
             }],
             tank_trails: vec![TankTrailView {
+                source_kind: TrailKind::ScoutCar,
                 id: 8,
                 poses: vec![[128, 256, 0], [160, 256, 1024]],
             }],
@@ -217,6 +218,7 @@ mod tests {
         assert_eq!(wire["revision"], 9);
         assert_eq!(wire["decals"][0]["decalClass"], "mortarBlast");
         assert_eq!(wire["decals"][0]["radiusTiles"], 1.5);
+        assert_eq!(wire["tankTrails"][0]["sourceKind"], "scout_car");
         assert_eq!(wire["tankTrails"][0]["poses"][1][0], 160);
     }
 

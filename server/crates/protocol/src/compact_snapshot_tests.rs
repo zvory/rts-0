@@ -125,6 +125,7 @@ fn compact_snapshot_carries_bounded_ground_decal_delta() {
                 radius_tiles: None,
             }],
             tank_trails: vec![TankTrailView {
+                source_kind: crate::TrailKind::Tank,
                 id: 8,
                 poses: vec![[128, 256, 0], [160, 256, 1024]],
             }],

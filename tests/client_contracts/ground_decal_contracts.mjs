@@ -40,6 +40,8 @@ function authoritativeRecord(id, overrides = {}) {
   });
   assert(trail?.decalClass === GROUND_DECAL_CLASS.TANK_TREADS && trail.poses.length === 2,
     "packed authoritative tank trails retain their checkpointed pose sequence");
+  assert(!normalizeAuthoritativeTankTrail({ ...trail, sourceKind: KIND.RIFLEMAN }),
+    "a non-vehicle history row cannot fall back to tank tracks");
   const buffer = new GroundDecalBuffer();
   const applied = buffer.applyAuthoritativeBatch({
     revision: 1,
