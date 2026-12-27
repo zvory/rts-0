@@ -825,6 +825,7 @@ fn ai_only_live_spectator_analysis_contains_resources_without_ai_diagnostics() {
     while writer.reliable_rx.try_recv().is_ok() {}
 
     task.start_match();
+    wait_for_bots(&task);
     while writer.reliable_rx.try_recv().is_ok() {}
 
     for _ in 0..10 {
@@ -856,6 +857,7 @@ fn ai_only_live_room_time_speed_and_pause_control_tick_rate_without_seek() {
     task.on_add_ai(1, Some(2), None);
     while writer.reliable_rx.try_recv().is_ok() {}
     task.start_match();
+    wait_for_bots(&task);
     while writer.reliable_rx.try_recv().is_ok() {}
 
     task.on_set_room_time_speed(1, 4.0);
@@ -1386,10 +1388,10 @@ fn ai_decision_all_chat_reaches_players_spectators_and_replay() {
     task.start_match();
     let ai_id = task.ai_players[0].id;
     let controller = AiController::with_strategy(ai_id, Box::new(Announcer));
-    let mut ai = AsyncAi::start(vec![controller], AiAlivePolicy::Normal).unwrap();
     let Phase::InGame(game) = &task.phase else {
         panic!("expected live game");
     };
+    let mut ai = AsyncAi::start(game, vec![controller], AiAlivePolicy::Normal).unwrap();
     ai.observe(game);
     task.async_ai = Some(ai);
     while human.reliable_rx.try_recv().is_ok() {}

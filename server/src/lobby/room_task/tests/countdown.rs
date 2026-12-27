@@ -280,3 +280,17 @@ fn countdown_revocation_rearms_only_the_current_active_player_barrier() {
         "late invalidation never modifies an active match"
     );
 }
+
+#[test]
+fn bots_analyze_the_map_during_the_countdown() {
+    let (mut task, _host, _guest) = two_player_countdown_task("prepared-bots");
+    task.selected_map = "Chokes".into();
+    task.on_add_ai(1, Some(3), Some("jeffs_ai_v1_1".into()));
+    task.ai_players[0].id = 10_003; // Clear of this fixture's hand-picked player ids.
+    task.on_ready(1, true);
+    task.on_ready(2, true);
+    task.on_start_request(1);
+    assert!(task.prepared_match.as_ref().unwrap().async_ai.is_some());
+    wait_for_bots(&task);
+    assert!(matches!(task.phase, Phase::Lobby));
+}

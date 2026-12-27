@@ -422,3 +422,18 @@ pub(super) fn complete_test_countdown(task: &mut RoomTask) {
     task.match_countdown_deadline = Some(TokioInstant::now());
     task.on_tick(TokioInstant::now());
 }
+
+/// Wait out the bots' map analysis, before or after launch, so the first room tick advances play.
+pub(super) fn wait_for_bots(task: &RoomTask) {
+    let deadline = std::time::Instant::now() + Duration::from_secs(30);
+    let ai = task
+        .prepared_match
+        .as_ref()
+        .map_or(task.async_ai.as_ref(), |prepared| {
+            prepared.async_ai.as_ref()
+        });
+    while ai.is_some_and(|ai| !ai.is_prepared()) {
+        assert!(std::time::Instant::now() < deadline, "bots never got ready");
+        std::thread::sleep(Duration::from_millis(1));
+    }
+}

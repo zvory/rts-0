@@ -122,7 +122,10 @@ types, checkpoint contract, or direct simulation access.
 
 Live AI runs on workers. The host may replace an unprocessed observation with a newer one. Each
 bot earns 2 ms of CPU time per simulation tick and may bank up to 8 ms. Every processed observation
-uses its actual planning cost, including decisions that produce no actions. If the bot spends its
+uses its actual planning cost, including decisions that produce no actions. The one-time map
+analysis is not charged. It starts when the match is prepared, so a countdown covers it. A match
+without a countdown waits at tick 0 for at most 10 ticks. During the first 300 ticks, CPU debt
+never blocks a bot for more than 10 ticks. If the bot spends its
 credit, the host drops its pending observation and skips new ones until credit is positive again.
 If either rule skips a scheduled decision tick, the worker makes one decision on the newest available
 observation. Strategy timers use its actual tick, and missed decisions do not run in a burst.
@@ -1177,7 +1180,7 @@ decision traces are diagnostic output only.
 ### Live match horizon and elimination
 
 A normal room with at least two AI seats and no active humans is an AI observation session. Rooms
-with one or zero active humans skip the pre-match countdown and start immediately. The session
+with no active humans skip the pre-match countdown and start immediately. The session
 remains interactive for spectators and follows the normal replay flow, but resolves no later than
 tick 25,000. A primary-base elimination on that tick takes precedence; otherwise the result is a
 draw.
