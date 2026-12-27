@@ -56,3 +56,15 @@ export async function ensureGraphicsAssets() {
     clearTimeout(timeout);
   }
 }
+
+export function startupAssetReadiness() {
+  const assets = [...this._assetReadiness.values()];
+  const pendingAssets = assets.filter((asset) => asset.status === "pending");
+  const failedAssets = assets.filter((asset) => asset.required && asset.status === "failed");
+  return {
+    ready: pendingAssets.length === 0 && failedAssets.length === 0,
+    failedAssets,
+    fallbackAssets: assets.filter((asset) => !asset.required && asset.status === "failed"),
+    pendingAssets,
+  };
+}
