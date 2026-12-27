@@ -574,7 +574,7 @@ presented frame. Completion atomically adopts the replacement and destroys the o
 newer reset cancels only the unfinished replacement. The legacy PNG atlas, its SVG and PNG
 sources and `scripts/generate-ground-decal-atlas.mjs` remain available for local art checks.
 The live renderer uses the source manifest's variant counts and draws marks procedurally.
-The deployment excludes `client/assets/decals`. A visible unit death paired with an inline mark by kind and position carries
+Only `wreckage.png` ships from `client/assets/decals`. A visible unit death paired with an inline mark by kind and position carries
 the death event's unit ID only in the transient delivery. A confirmed death also ends any temporary
 firing reveal for that ID, including a last shot in the same snapshot. Projectiles still play.
 The renderer retains the matching visible instance in its original fog and depth layer until the

@@ -146,8 +146,11 @@ async function renderUntilReady(world, renderer, signal) {
     if (outcome?.status !== 'presented') throw new Error(outcome?.error?.message || 'Countdown battlefield was not presented.');
     world.lastPresentedFrameId = frame.frameId;
     const readiness = renderer.captureReadiness();
-    if (readiness.failedAssets?.length) throw new Error(readiness.failedAssets[0].message || 'Countdown asset failed.');
-    const ready = readiness.ready && !readiness.renderErrors?.length && !readiness.missingTextureSubjectIds?.length;
+    // Captures report every missing asset. Matches can use the renderer's optional fallbacks.
+    const failed = readiness.failedAssets?.find(asset => asset.required !== false);
+    if (failed) throw new Error(failed.message || 'Countdown asset failed.');
+    const assetsReady = readiness.launchReady ?? readiness.ready;
+    const ready = assetsReady && !readiness.renderErrors?.length && !readiness.missingTextureSubjectIds?.length;
     consecutive = ready ? consecutive + 1 : 0;
     if (!ready) await abortable(new Promise(resolve => setTimeout(resolve, 16)), signal);
   }

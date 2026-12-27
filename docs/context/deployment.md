@@ -25,7 +25,7 @@ Lab-only sprite textures; these remain in the checkout for local review. Deploye
 that depend on those textures require a local server instead. The rig audit derives required textures from
 building and Master routes, HUD and minimap output and direct asset loads.
 Only the sound manifest's takes, the shared tree shadow cards and the distinct pine cards ship.
-Legacy ground decal textures stay local. Run `node scripts/check-deploy-assets.mjs` after
+Only `wreckage.png` ships from the ground decal directory. Run `node scripts/check-deploy-assets.mjs` after
 changing asset exclusions. The WASM stage runs `scripts/build-sim-wasm.sh` into a separate output, and
 the final image fails if `client/vendor/sim-wasm/rts_sim_wasm.js` or
 `rts_sim_wasm_bg.wasm` is missing. Beta workflow summaries report each deploy phase and cache hit.

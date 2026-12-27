@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { Renderer } from '../../client/src/renderer/index.js';
 import { Camera } from '../../client/src/camera.js';
 import { prepareCountdownBattlefield, battlefieldMatches, abortable } from '../../client/src/countdown_battlefield.js';
 import { claimCountdownBattlefield, createMatchBehindCountdown, prepareAppCountdown, releaseAppCountdown } from '../../client/src/countdown_preparation.js';
@@ -101,6 +102,27 @@ assert.equal(claimCountdownBattlefield(preparation, start, options, viewport), w
 assert.equal(mounted, viewport);
 assert.equal(claimCountdownBattlefield(preparation, start, options, { clientWidth: 500, clientHeight: 480 }), false);
 world.destroy();
+{
+  const assets = Object.assign(Object.create(Renderer.prototype), {
+    _assetReadiness: new Map(), _missingTextureEntityIds: new Set(), _renderFrameCount: 1,
+  });
+  await assets._trackVisualAsset('wreckage', Promise.reject(new Error('404')), { required: false });
+  const fallback = assets.captureReadiness();
+  assert.equal(fallback.ready, false, 'captures still report missing optional art');
+  assert.equal(fallback.failedAssets[0].message, '404');
+  const owner = { ...preparation, renderer: { ...renderer, captureReadiness: () => assets.captureReadiness() } };
+  const prepare = () => prepareCountdownBattlefield(owner, { start, snapshot }, {
+    options, surface, backendBundle: { createCamera: settings => new Camera(0, 0, settings) },
+  });
+  const before = frames.length;
+  const playable = await prepare();
+  assert(playable.ready);
+  assert.equal(frames.length - before, 2, 'optional fallback still requires two presentations');
+  playable.destroy();
+  await assets._trackVisualAsset('unit', Promise.reject(new Error('required texture failed')));
+  await assert.rejects(prepare(), /required texture failed/, 'an optional failure cannot mask a required one');
+  owner.battlefield.destroy();
+}
 {
   const gate = deferred(), gameScreen = { style: { visibility: '' }, inert: false, hidden: false };
   const lobbyScreen = { hidden: true }, app = { countdownBattlefieldPayload: {} };

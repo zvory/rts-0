@@ -57,6 +57,7 @@ COPY docs/wiki ./docs/wiki
 RUN test -s ./client/assets/snapshot-streams/fixed-roster-hellhole.rtsstream \
     && test -s ./client/vendor/sim-wasm/rts_sim_wasm.js \
     && test -s ./client/vendor/sim-wasm/rts_sim_wasm_bg.wasm \
+    && test -s ./client/assets/decals/wreckage.png \
     && test -s ./client/assets/command-portraits.webp \
     && test -s ./client/assets/minimap-models-0072b2.webp \
     && test -s ./client/assets/minimap-models-009e73.webp \

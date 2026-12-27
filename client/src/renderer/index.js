@@ -538,6 +538,7 @@ export class Renderer {
         id: asset.id,
         kind: asset.kind || null,
         source: asset.source,
+        required: asset.required,
         status: asset.status,
         message: asset.message || null,
       }));
@@ -553,6 +554,8 @@ export class Renderer {
       frame: this._renderFrameCount,
       assets,
       ready: assets.every((asset) => asset.status === "ready" || asset.status === "idle"),
+      launchReady: assets.every(asset => asset.status === "ready" || asset.status === "idle"
+        || (asset.status === "failed" && asset.required === false)),
       failedAssets: assets.filter((asset) => asset.status === "failed"),
       pendingAssets: assets.filter((asset) => asset.status === "pending"),
       renderErrors,
