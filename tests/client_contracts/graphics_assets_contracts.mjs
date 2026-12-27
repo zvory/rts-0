@@ -17,7 +17,7 @@ try {
  assert.deepEqual([...masters.keys()].sort(), [KIND.WAR_ADEPT, KIND.MAGIC_ADEPT, KIND.WIND_ADEPT]
    .map(kind => liveFrameStripKeyForEntity({kind,daoMaster:true})).sort());
  const renderer=Object.assign(Object.create(Renderer.prototype), {
-  _assetReadiness:new Map(),
+  _assetReadiness:new Map(), _missingTextureEntityIds:new Set(), _renderFrameCount:1,
   _liveFrameStripTextures:new Map(),
   _liveFrameStripsByKind:new Map([...masters.keys()].map(key => [key,
    {image:key,bakedColorAdjustment:{brightness:170,saturation:118,hue:100}}])),
@@ -44,7 +44,7 @@ try {
  await assert.rejects(renderer.ensureGraphicsAssets(),/failed-required.*decode failed/,
   "asset failure rejects preparation rather than releasing missing-texture frames");
  renderer._assetReadiness.delete("failed-required");
- renderer._trackVisualAsset("stalled-required",new Promise(()=>{}));
+ renderer._trackVisualAsset("stalled-optional",new Promise(()=>{}),{required:false});
  const originalSetTimeout=globalThis.setTimeout,originalClearTimeout=globalThis.clearTimeout;
  let timeoutCleared=false;
  try {
@@ -52,6 +52,11 @@ try {
    assert.equal(ms,15000);queueMicrotask(callback);return "asset-timeout";
   };
   globalThis.clearTimeout=id=>{assert.equal(id,"asset-timeout");timeoutCleared=true;};
+  await renderer.ensureGraphicsAssets();
+  assert.equal(renderer.captureReadiness().launchReady,true);
+  assert.equal(renderer.captureReadiness().ready,false,"timeouts stay visible to capture diagnostics");
+  renderer._trackVisualAsset("stalled-required",new Promise(()=>{}));
+  timeoutCleared=false;
   await assert.rejects(renderer.ensureGraphicsAssets(),/within 15 seconds/,
    "a stalled decode rejects the readiness barrier rather than blocking all later worker frames forever");
   assert.equal(timeoutCleared,true,"readiness barriers release their timeout after settlement");

@@ -114,7 +114,7 @@ for (const excludedPath of [
   "client/vendor/sim-wasm/rts_sim_wasm_bg.wasm",
   "client/assets/rigs/**/*.*",
   "client/assets/entrenchments/**/*.*",
-  "client/assets/decals",
+  "client/assets/decals/**/*.*",
   "client/assets/doodads/trees-v3/**/*.*",
 ]) {
   if (!dockerignoreEntries.has(excludedPath)) {
@@ -123,6 +123,7 @@ for (const excludedPath of [
 }
 for (const buildInput of [
   `!${stressTestRecording}`,
+  "!client/assets/decals/wreckage.png",
   "!docs/context",
   "!docs/design",
   "!scripts/build-sim-wasm.sh",
@@ -241,6 +242,7 @@ const paintSources = new Map([...liveStripPages, ...createLivePngRigAtlases().va
   .filter(asset => asset.teamPaint && !asset.teamPaint.baseImage).map(asset => [`./client${new URL(asset.image, "http://localhost").pathname}`, asset]));
 const checkedInRuntimeAssets = [
   `./${stressTestRecording}`,
+  "./client/assets/decals/wreckage.png",
   "./client/assets/command-portraits.webp",
   ...PLAYER_PALETTE.map(color => `./client${minimapModelSheet(KIND.ARTILLERY, color)}`),
   ...Array.from(runtimeSpriteAssets).sort(),

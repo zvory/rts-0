@@ -1307,7 +1307,11 @@ strand a prewarmed surface. With 3D equipment enabled, the first admitted pose i
 the shared model renderer and compiles its shaders. A normal countdown can upgrade that preparation to a frozen battlefield
 using only its server-projected starting snapshot. A bounded hidden camera tour prepares admitted
 starting units and team colours, then restores the initial home view and waits for ready
-presentations before acknowledging the countdown. The server holds the same authoritative world
+presentations before acknowledging the countdown. Frame reports carry each asset's required flag.
+A failed optional asset remains visible in capture diagnostics and allows the countdown to use
+fallback art. Optional loads still pending at the 15-second graphics deadline count as failures.
+Pending loads before that deadline, failed required assets, render errors and missing subject textures
+still block acknowledgement. The server holds the same authoritative world
 at its starting tick until launch. The client transfers its frozen state, map identity,
 presentation assembler, camera and renderer to the live match, preserving static-map resources
 and the first prepared scene. Preparation installs no gameplay controls, audio or ordinary rAF

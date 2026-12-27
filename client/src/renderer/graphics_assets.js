@@ -29,11 +29,9 @@ export async function ensureGraphicsAssets() {
   // A completed load may register another texture. Drain all pending assets
   // under one deadline, allowing optional art to fall back on failure.
   let timeout;
-  const deadline = new Promise((_, reject) => {
-    timeout = setTimeout(() => {
-      const pending = this.startupAssetReadiness().pendingAssets.map(asset => asset.id);
-      reject(new Error(`Graphics assets did not become ready within 15 seconds: ${pending.join(", ")}`));
-    }, 15_000);
+  let expired = false;
+  const deadline = new Promise(resolve => {
+    timeout = setTimeout(() => { expired = true; resolve(); }, 15_000);
   });
   try {
     while (true) {
@@ -41,9 +39,32 @@ export async function ensureGraphicsAssets() {
       const failed = failedAssets[0];
       if (failed) throw new Error(`Graphics asset ${failed.id} failed: ${failed.message}`);
       if (ready) return;
+      if (expired) {
+        const required = pendingAssets.filter(asset => asset.required !== false);
+        if (required.length) {
+          throw new Error(`Graphics assets did not become ready within 15 seconds: ${required.map(asset => asset.id).join(", ")}`);
+        }
+        for (const asset of pendingAssets) {
+          asset.status = "failed";
+          asset.message = "Optional graphics asset timed out.";
+        }
+        return;
+      }
       await Promise.race([Promise.all(pendingAssets.map(asset => asset.promise)), deadline]);
     }
   } finally {
     clearTimeout(timeout);
   }
+}
+
+export function startupAssetReadiness() {
+  const assets = [...this._assetReadiness.values()];
+  const pendingAssets = assets.filter((asset) => asset.status === "pending");
+  const failedAssets = assets.filter((asset) => asset.required && asset.status === "failed");
+  return {
+    ready: pendingAssets.length === 0 && failedAssets.length === 0,
+    failedAssets,
+    fallbackAssets: assets.filter((asset) => !asset.required && asset.status === "failed"),
+    pendingAssets,
+  };
 }

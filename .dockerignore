@@ -62,7 +62,8 @@ client/vendor/sim-wasm/rts_sim_wasm.js
 client/vendor/sim-wasm/rts_sim_wasm_bg.wasm
 
 # Legacy decal atlas and source artwork are retained for local art checks.
-client/assets/decals
+client/assets/decals/**/*.*
+!client/assets/decals/wreckage.png
 
 # Alternate takes and reference recordings outside SOUND_MANIFEST.
 client/assets/sound/buildings/buildings_construction_start_01_full.mp3

@@ -8,7 +8,7 @@ import { HpBarBatch, healthBarWorldScale } from "./hp_bar_batch.js";
 import { destroyCliffLoam } from "./cliff_loam.js";
 import { TrenchSpriteLayer } from "./trench_sprites.js";
 import { updateSwordDiscipleReadyTargets } from './rigs/sword_disciple_ready_pose.js';
-import { ensureGraphicsAssets } from "./graphics_assets.js";
+import { ensureGraphicsAssets, startupAssetReadiness } from "./graphics_assets.js";
 import { tankTrapReady } from "./rigs/building_png.js";
 import { VehicleExhaust } from "./vehicle_exhaust.js";
 import {uprightWorldPoint as rocketUprightWorldPoint} from './upright_unit_sprite.js';
@@ -517,18 +517,6 @@ export class Renderer {
     return record.promise;
   }
 
-  startupAssetReadiness() {
-    const assets = [...this._assetReadiness.values()];
-    const pendingAssets = assets.filter((asset) => asset.status === "pending");
-    const failedAssets = assets.filter((asset) => asset.required && asset.status === "failed");
-    return {
-      ready: pendingAssets.length === 0 && failedAssets.length === 0,
-      failedAssets,
-      fallbackAssets: assets.filter((asset) => !asset.required && asset.status === "failed"),
-      pendingAssets,
-    };
-  }
-
   captureReadiness({ subjectIds = [], subjectKinds = [] } = {}) {
     const ids = new Set(subjectIds.filter(Number.isInteger));
     const kinds = new Set(subjectKinds.filter((kind) => typeof kind === "string" && kind));
@@ -538,6 +526,7 @@ export class Renderer {
         id: asset.id,
         kind: asset.kind || null,
         source: asset.source,
+        required: asset.required,
         status: asset.status,
         message: asset.message || null,
       }));
@@ -553,6 +542,8 @@ export class Renderer {
       frame: this._renderFrameCount,
       assets,
       ready: assets.every((asset) => asset.status === "ready" || asset.status === "idle"),
+      launchReady: assets.every(asset => asset.status === "ready" || asset.status === "idle"
+        || (asset.status === "failed" && asset.required === false)),
       failedAssets: assets.filter((asset) => asset.status === "failed"),
       pendingAssets: assets.filter((asset) => asset.status === "pending"),
       renderErrors,
@@ -1421,6 +1412,7 @@ function updateStaticDoodadVisibility(camera) {
 
 Object.assign(Renderer.prototype, {
   ensureGraphicsAssets,
+  startupAssetReadiness,
   _infantryFrameStrip,
   _vehicleFrameStrip,
   buildStaticMap: buildStaticMapWithDoodads,
