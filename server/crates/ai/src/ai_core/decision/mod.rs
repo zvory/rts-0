@@ -695,10 +695,12 @@ where
                 map_analysis,
             )
         });
-    if profile
+    // Jeff's AI V1.1's home AT gun battery (`atbat`) puts up its Steelworks on a Steel float.
+    if (profile
         .home_anti_tank
         .is_some_and(|policy| policy.target_guns > 0)
         && home_defensive_tank_ready
+        || jeff_v1_1::at_guns::wants_works(profile.id, observation, &facts, memory))
         && facts.building_count(EntityKind::Steelworks)
             + planned_in_intents(&intents, EntityKind::Steelworks)
             == 0
@@ -894,16 +896,8 @@ where
         &mut effective_unit_priorities,
         &production_max_counts,
     );
-    // The Rifleman opening's Barracks always train Riflemen, the Steel allowing (`riflenat`), from
-    // the Training Centre's placing (`opening4` keeps them back until then).
-    let rifle_opening = jeff_v1_1::rifle_opening(profile.id);
-    if rifle_opening
-        && facts.building_count(EntityKind::TrainingCentre) > 0
-        && (facts.building_count(EntityKind::Barracks) >= 2 || !jeff_v1_1::off("tcrifles"))
-        && !effective_unit_priorities.contains(&EntityKind::Rifleman)
-    {
-        effective_unit_priorities.push(EntityKind::Rifleman);
-    }
+    let rifle_opening =
+        jeff_v1_1::opening_riflemen(profile.id, &facts, &mut effective_unit_priorities);
     let production_unit_counts =
         unit_counts_for_priorities(observation, &facts, profile, &effective_unit_priorities);
     let emergency_rifle_target = emergency_rifle_target.and_then(|_| {
@@ -969,12 +963,7 @@ where
     frontal_exclusions.extend(expansion_footprint_blockers.iter().copied());
     // New-base guards stay out of the push until the base is covered.
     frontal_exclusions.extend(memory.later_bases.guards.iter().copied());
-    frontal_exclusions.extend(memory.jeff_v1_1.natural.support.keys().copied());
-    frontal_exclusions.extend(memory.jeff_v1_1.natclear.units());
-    frontal_exclusions.extend(memory.jeff_v1_1.breakout.units());
-    frontal_exclusions.extend(memory.jeff_v1_1.front_line.units());
-    frontal_exclusions.extend(memory.jeff_v1_1.home_guard.units());
-    frontal_exclusions.extend(memory.jeff_v1_1.rovers.units());
+    frontal_exclusions.extend(jeff_v1_1::recall::frontal_held(profile.id, memory));
     frontal_exclusions.extend(route_line_reserved.iter().copied());
     // Raid responders, sentries and units stepping out of reach are home defense's.
     frontal_exclusions.extend(memory.raid_defense.reserved());
@@ -1036,7 +1025,8 @@ where
     {
         let mut handled_local_defense = false;
         let mut local_defense_assigned = BTreeSet::new();
-        if profile.home_anti_tank.is_some() {
+        // Jeff's AI V1.1's battery (`atbat`) places its own guns: the shared line tears them down.
+        if profile.home_anti_tank.is_some() && !jeff_v1_1::at_guns::active(profile.id) {
             if let Some(enemy_base) = facts.nearest_public_enemy_base {
                 if let Some(units) = stage_home_anti_tank_line(
                     &mut actions,
@@ -1103,6 +1093,7 @@ where
         local_defenders.retain(|id| !memory.stays_out_of_home_defense(*id));
         let natural_guards = jeff_v1_1::natural_guards_kept(profile.id, observation, memory);
         local_defenders.retain(|id| !natural_guards.contains(id));
+        jeff_v1_1::recall::route_units_out(profile.id, &route_line_reserved, &mut local_defenders);
         local_defenders.sort_unstable();
         local_defenders.dedup();
         jeff_v1_1::keep_guns_on_posts(profile.id, observation, &mut local_defenders);
@@ -1127,9 +1118,16 @@ where
             if uses_current_jeffs_ai_policy(profile.id) {
                 memory.home_outgunned = defense::tank_siege(observation, &local_defenders)
                     .is_some_and(|siege| !siege.matched());
-                if memory.home_outgunned {
+                let enemy_base = facts.nearest_public_enemy_base.map(|base| (base.x, base.y));
+                if let Some(max_tanks) = jeff_v1_1::recall::push_recall(
+                    profile.id,
+                    observation,
+                    memory,
+                    &local_defenders,
+                    enemy_base,
+                ) {
                     if let Some(units) =
-                        frontal::recall_small_push_home(&mut actions, observation, memory)
+                        frontal::recall_push_home(&mut actions, observation, memory, max_tanks)
                     {
                         local_defense_assigned.extend(units.iter().copied());
                         intents.push(AiIntent::Move { units });
@@ -1205,6 +1203,7 @@ where
         let held = &(&local_defense_assigned | &route_line_reserved) | &push_units;
         // Jeff's AI V1.1 splits its free Riflemen over its bases first (`riflestations`).
         jeff_v1_1::stations::place_riflemen(live, memory, profile.id, &held);
+        actions.mark("stations");
         let live = (&mut actions, observation, map_analysis, &mut intents);
         jeff_v1_1::natural::support(
             live,
@@ -1218,6 +1217,7 @@ where
         // Jeff's AI V1.1 keeps Tanks parked in front of its main, and holds a Tank line in front of
         // its bases and the ones it is taking. Tanks the home defense took stay with it a while.
         jeff_v1_1::front_line::note_yielded(observation, memory, &local_defense_assigned);
+        jeff_v1_1::order_keep::note_home_held(memory, &local_defense_assigned);
         // The forward base's Tank is staged there below (`tug`): taken too, it got both orders
         // every decision.
         let tug = is_jeff_v1_1(profile.id) && !jeff_v1_1::off("tug");

@@ -192,6 +192,8 @@ where
         return status;
     }
     note_dry_wells(observation, &mut memory.later_bases);
+    // `siteintel` (testing): Jeff's losses and the site scout, every decision.
+    jeff_v1_1::later_intel::note(observation, memory, map_analysis);
     let v1_1 = is_jeff_v1_1(profile.id) && !jeff_v1_1::off("base3");
     memory.later_bases.v1_1 = v1_1;
     memory.later_bases.base_retry = v1_1 && !jeff_v1_1::off("baseretry");
@@ -199,6 +201,9 @@ where
         note_low_steel(observation, &mut memory.later_bases);
     }
     jeff_v1_1::third_base::note_bank(observation, memory, profile.id);
+    if v1_1 {
+        jeff_v1_1::third_base::note_natural_route(observation, memory, map_analysis);
+    }
     let Some(expansion) = profile.expansion else {
         return status;
     };
@@ -320,7 +325,9 @@ where
             && (third_now || !factory_due);
         if v1_1 {
             let note = format!(
-                "/e{}a{}f{}c{}m{}x{}",
+                "/n{}d{}e{}a{}f{}c{}m{}x{}",
+                memory.jeff_v1_1.natural_on_route.map_or(9, u8::from),
+                memory.jeff_v1_1.natural_route_tiles.unwrap_or(999),
                 u8::from(escort_ready),
                 u8::from(army_ready),
                 u8::from(jeff_v1_1::front_line::covers_next_base(memory, depots)),
@@ -339,6 +346,26 @@ where
             let quiet = defense::local_defense_contact(observation).is_none() && !factory_due;
             let steel_kept = if save && quiet { steel } else { 0 };
             actions.holdback_resources(steel_kept, oil);
+        }
+        // `latesave` (testing): with three bases down and Jeff's fields under `lsfrac` (0.8) of their
+        // peak, a due base keeps its Depot's cost aside before an escort is free. Late on the Depot's
+        // cost was short in 99% of the samples with a base due and none taken (games past 14:00,
+        // fresh seeds and the 720-game baseline): the cost was only kept once an escort was free, so
+        // the Riflemen and Tanks the escort waited on spent it first, and Jeff's extractors ran from
+        // ~29 at 10:00 to 0 by 18:00 while the AIs still mined 14-16.
+        if v1_1
+            && !jeff_v1_1::off("latesave")
+            && !escort_ready
+            && !ready
+            && depots >= 3
+            && memory
+                .jeff_v1_1
+                .field_gate
+                .declining(jeff_v1_1::param("lsfrac", 0.8))
+            && defense::local_defense_contact(observation).is_none()
+        {
+            actions.holdback_resources(steel, oil);
+            memory.jeff_v1_1.field_gate.wait.push_str("/LS");
         }
         if ready {
             let resources = expansion::expansion_candidate_resources(observation);
@@ -387,6 +414,12 @@ where
             } else {
                 Vec::new()
             };
+            // `siteintel` (testing): bases 4 and later pass over held and far-side sites.
+            let intel = if depots >= 3 {
+                jeff_v1_1::later_intel::view(observation, memory, enemy)
+            } else {
+                None
+            };
             let mut site = None;
             for avoid_worn in [true, false] {
                 if !avoid_worn && (site.is_some() || worn_bases.is_empty()) {
@@ -402,6 +435,7 @@ where
                         !site_is_rejected(&rejected, (x, y), radius)
                             && ceiling.is_none_or(|c| exposure((x, y)) < c - EXPOSURE_MARGIN)
                             && !enemy_near(x, y)
+                            && intel.as_ref().is_none_or(|view| view.allows((x, y)))
                             && !(avoid_worn
                                 && worn_bases
                                     .iter()
@@ -429,7 +463,20 @@ where
             let site_center = site.and_then(|site| {
                 building_center(site, EntityKind::ResourceDepot, observation.map.tile_size)
             });
-            if let Some((site, site_center)) = site.zip(site_center) {
+            if site.is_none() && intel.is_some() {
+                jeff_v1_1::later_intel::note_skip(memory);
+            }
+            // `siteintel` (testing): a site no Jeff unit has seen lately gets a scout first.
+            let vetted = match (site, site_center) {
+                (Some(site), Some(center)) if intel.is_some() => {
+                    jeff_v1_1::later_intel::vet(observation, memory, site, center)
+                }
+                _ => true,
+            };
+            if !vetted {
+                memory.jeff_v1_1.field_gate.wait.push_str("/scout");
+            }
+            if let (true, Some((site, site_center))) = (vetted, site.zip(site_center)) {
                 let state = &mut memory.later_bases;
                 state.site = Some(site);
                 state.guard_site = Some(site);
@@ -438,7 +485,7 @@ where
                 state.build_attempt_tick = None;
                 state.guard_release_tick = None;
                 select_guards(observation, memory, site_center);
-            } else if v1_1 {
+            } else if v1_1 && vetted {
                 memory.jeff_v1_1.field_gate.wait.push_str("/nosite");
             }
             if let (true, Some(site)) = (v1_1, memory.later_bases.site) {
@@ -458,7 +505,28 @@ where
     ) else {
         return status;
     };
-    if drop_lost_guards(observation, memory) {
+    // `escnest` (testing): an escort still walking with Riflemen swaps them for free Tanks once
+    // enemy infantry holds the site (see `third_base::nest_escort`); the Riflemen go back.
+    if memory.later_bases.v1_1 && memory.later_bases.site.is_some() {
+        let has_rifles = memory.later_bases.guards.iter().any(|id| {
+            observation
+                .owned
+                .iter()
+                .any(|unit| unit.id == *id && unit.kind == EntityKind::Rifleman && unit.hp > 0)
+        });
+        if has_rifles {
+            if let Some(tanks) =
+                jeff_v1_1::third_base::nest_escort(observation, memory, site_center)
+            {
+                let state = &mut memory.later_bases;
+                state.guards_start = tanks.len();
+                state.guards_dead = 0;
+                state.guard_tanks = tanks.iter().copied().collect();
+                state.guards = tanks;
+            }
+        }
+    }
+    if drop_lost_guards(observation, memory, site_center) {
         if let Some(site) = memory.later_bases.site {
             // A guard died before the Depot went down, so the site is contested. Replacing it
             // would feed Tanks one at a time into whatever killed it; back off and retry later.
@@ -486,6 +554,19 @@ where
         .copied()
         .zip(slots.iter().copied())
         .collect();
+    if memory.later_bases.v1_1
+        && escort > GUARD_TANKS
+        && !jeff_v1_1::off("esctank")
+        && !jeff_v1_1::third_base::enemy_armor_near(observation, site_center)
+    {
+        jeff_v1_1::third_base::tank_behind_rifles(
+            observation,
+            map_analysis,
+            site_center,
+            enemy,
+            &mut status.guard_posts,
+        );
+    }
 
     let Some(site) = memory.later_bases.site else {
         // The Depot exists; the guards only cover it until release.
@@ -963,7 +1044,11 @@ fn abandon_site(state: &mut LaterBases, site: (u32, u32), tick: u32, reject: boo
 /// Drop guards that died or became the home Tank; true when the losses mean the site is contested:
 /// one dead guard, or under V1.1's `guardloss` a dead guard Tank or `GUARD_LOSS_SHARE` of the
 /// escort.
-fn drop_lost_guards(observation: &AiObservation, memory: &mut AiDecisionMemory) -> bool {
+fn drop_lost_guards(
+    observation: &AiObservation,
+    memory: &mut AiDecisionMemory,
+    site_center: (f32, f32),
+) -> bool {
     // V1.1's escort may be infantry.
     let any_kind = memory.later_bases.v1_1;
     let alive: BTreeSet<u32> = observation
@@ -973,6 +1058,18 @@ fn drop_lost_guards(observation: &AiObservation, memory: &mut AiDecisionMemory) 
         .map(|unit| unit.id)
         .collect();
     let home_tank = memory.home_defensive_tank;
+    // `guardnear` (testing): remember where each guard was last seen, so a guard that died away
+    // from the site (63% of the 720-game baseline's guard give-ups: 78 at Jeff's own main, 121 in
+    // his half) does not give the site up.
+    let near_rule = memory.later_bases.v1_1 && !jeff_v1_1::off("guardnear");
+    if near_rule {
+        let seen = &mut memory.jeff_v1_1.field_gate.guard_seen;
+        for unit in observation.owned.iter().filter(|unit| unit.hp > 0) {
+            if memory.later_bases.guards.contains(&unit.id) {
+                seen.insert(unit.id, (unit.x.round() as i32, unit.y.round() as i32));
+            }
+        }
+    }
     let state = &mut memory.later_bases;
     let dead: Vec<u32> = state
         .guards
@@ -984,6 +1081,55 @@ fn drop_lost_guards(observation: &AiObservation, memory: &mut AiDecisionMemory) 
     state.guards.retain(|id| Some(*id) != home_tank);
     if dead.is_empty() {
         return false;
+    }
+    if near_rule {
+        let ts = observation.map.tile_size as f32;
+        let radius = jeff_v1_1::param("gnr", 20.0) * ts;
+        let seen = &mut memory.jeff_v1_1.field_gate.guard_seen;
+        // A guard never seen alive counts as near.
+        let near = dead.iter().any(|id| {
+            seen.get(id).is_none_or(|at| {
+                dist2(at.0 as f32, at.1 as f32, site_center.0, site_center.1) <= radius * radius
+            })
+        });
+        for id in &dead {
+            seen.remove(id);
+        }
+        if !near {
+            return false;
+        }
+    }
+    let state = &mut memory.later_bases;
+    // `guardodds` (testing): a dead guard gives the site up only while the enemy fighters in sight
+    // near it outweigh the escort left (`push::unit_value`), or once half the escort is dead. On
+    // Wald des Todes as player 2 against Pressure AI the third's escort killed three of Pressure's
+    // first five there and lost one Rifleman to a Panzerfaust, and the site was given up, twice a
+    // game, in all ten games; Jeff stayed on two bases while Pressure took four by 6:30.
+    if state.v1_1 && !jeff_v1_1::off("guardodds") {
+        state.guards_dead += dead.len();
+        if state.guards_dead * 2 >= state.guards_start.max(1) {
+            return true;
+        }
+        let ts = observation.map.tile_size as f32;
+        let radius = jeff_v1_1::param("gor", 16.0) * ts;
+        let ours: u32 = observation
+            .owned
+            .iter()
+            .filter(|unit| state.guards.contains(&unit.id) && unit.hp > 0)
+            .map(|unit| jeff_v1_1::push::unit_value(unit.kind))
+            .sum();
+        let theirs: u32 = observation
+            .visible_enemies
+            .iter()
+            .filter(|enemy| {
+                enemy.hp > 0
+                    && enemy.kind.is_unit()
+                    && !matches!(enemy.kind, EntityKind::Worker | EntityKind::Golem)
+                    && dist2(enemy.x, enemy.y, site_center.0, site_center.1) <= radius * radius
+            })
+            .map(|enemy| jeff_v1_1::push::unit_value(enemy.kind))
+            .sum();
+        return theirs as f32 >= ours as f32 * jeff_v1_1::param("goq", 1.0);
     }
     if !(state.v1_1 && !jeff_v1_1::off("guardloss")) {
         return true;
@@ -997,7 +1143,9 @@ fn drop_lost_guards(observation: &AiObservation, memory: &mut AiDecisionMemory) 
 /// chosen once per site: losses are not replaced, because that would send Tanks in one at a time.
 fn select_guards(observation: &AiObservation, memory: &mut AiDecisionMemory, site: (f32, f32)) {
     if memory.later_bases.v1_1 {
-        let escort = jeff_v1_1::third_base::escort(observation, memory, site).unwrap_or_default();
+        let escort = jeff_v1_1::third_base::nest_escort(observation, memory, site)
+            .or_else(|| jeff_v1_1::third_base::escort(observation, memory, site))
+            .unwrap_or_default();
         let state = &mut memory.later_bases;
         state.guards_start = escort.len();
         state.guards_dead = 0;

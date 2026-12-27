@@ -72,6 +72,9 @@ struct FightResult {
     their_alive: usize,
     ticks: u32,
     orders: String,
+    /// The candidate's commands, and the micro's share of them.
+    cmds: u32,
+    micro: u32,
 }
 
 fn parse_side(text: &str) -> Result<Vec<(EntityKind, usize)>, String> {
@@ -228,6 +231,13 @@ struct LabSide {
     home: (f32, f32),
     started: bool,
     last_check: u32,
+    /// Commands this side sent, and how many of them were the micro's.
+    sent: std::sync::Arc<std::sync::atomic::AtomicU32>,
+    micro: std::sync::Arc<std::sync::atomic::AtomicU32>,
+}
+
+fn bump(counter: &std::sync::atomic::AtomicU32, n: usize) {
+    counter.fetch_add(n as u32, std::sync::atomic::Ordering::Relaxed);
 }
 
 fn emit(actions: &mut AiActions, id: u32, order: Order) {
@@ -258,8 +268,21 @@ impl AiStrategy for LabSide {
             .collect();
         if self.hold {
             if !self.started {
-                if let Ok(group) = UnitGroup::new(units.iter().map(|unit| unit.id)) {
+                // AT guns set up facing the other side; everyone else holds.
+                let guns = units
+                    .iter()
+                    .filter(|unit| unit.kind == EntityKind::AntiTankGun)
+                    .map(|unit| unit.id);
+                if let Ok(group) = UnitGroup::new(guns) {
+                    let _ = actions.setup_anti_tank_guns(&group, self.goal.0, self.goal.1, false);
+                }
+                let rest = units
+                    .iter()
+                    .filter(|unit| unit.kind != EntityKind::AntiTankGun)
+                    .map(|unit| unit.id);
+                if let Ok(group) = UnitGroup::new(rest) {
                     let _ = actions.hold_position(&group, false);
+                    bump(&self.sent, 1);
                 }
                 self.started = true;
             }
@@ -270,8 +293,11 @@ impl AiStrategy for LabSide {
                 for (id, order) in &plan.orders {
                     emit(actions, *id, *order);
                 }
+                bump(&self.sent, plan.orders.len());
+                bump(&self.micro, plan.orders.len());
                 if let Ok(group) = UnitGroup::new(plan.released.iter().copied()) {
                     let _ = actions.hold_position(&group, false);
+                    bump(&self.sent, 1);
                 }
             }
             return;
@@ -283,6 +309,8 @@ impl AiStrategy for LabSide {
             for (id, order) in &plan.orders {
                 emit(actions, *id, *order);
             }
+            bump(&self.sent, plan.orders.len());
+            bump(&self.micro, plan.orders.len());
             steered = plan.held;
             released = plan.released;
         }
@@ -321,6 +349,7 @@ impl AiStrategy for LabSide {
         };
         if let Ok(group) = UnitGroup::new(send) {
             let _ = actions.attack_move(&group, goal.0, goal.1, false);
+            bump(&self.sent, 1);
         }
     }
 }
@@ -583,7 +612,11 @@ fn run_fight(setup: &Setup<'_>) -> Result<FightResult, String> {
             mid.1 + u.1 * setup.gap / 2.0 * TILE_PX,
         )
     };
+    let sent = std::sync::Arc::new(std::sync::atomic::AtomicU32::new(0));
+    let micro = std::sync::Arc::new(std::sync::atomic::AtomicU32::new(0));
     let cand_side = LabSide {
+        sent: sent.clone(),
+        micro: micro.clone(),
         params: setup.cand.params,
         hold: setup.scenario.us_hold,
         memory: MatchupMemory::default(),
@@ -593,6 +626,8 @@ fn run_fight(setup: &Setup<'_>) -> Result<FightResult, String> {
         last_check: 0,
     };
     let opp_side = LabSide {
+        sent: Default::default(),
+        micro: Default::default(),
         params: None,
         hold: setup.scenario.hold,
         memory: MatchupMemory::default(),
@@ -662,6 +697,8 @@ fn run_fight(setup: &Setup<'_>) -> Result<FightResult, String> {
         their_alive: alive(&b),
         ticks: game.tick_count(),
         orders: String::new(),
+        cmds: sent.load(std::sync::atomic::Ordering::Relaxed),
+        micro: micro.load(std::sync::atomic::Ordering::Relaxed),
     })
 }
 
@@ -758,7 +795,7 @@ pub fn run_from_env() {
                 if let Ok(r) = result {
                     writeln!(
                         file,
-                        "{}\t{}\t{}\tp{}\t{:.0}\t{:.0}\t{}\t{}\t{}\t{}\t{}{}",
+                        "{}\t{}\t{}\tp{}\t{:.0}\t{:.0}\t{}\t{}\t{}\t{}\t{}\t{}\t{}{}",
                         scenarios[*si].name,
                         cands[*ci].label,
                         seed,
@@ -770,6 +807,8 @@ pub fn run_from_env() {
                         r.our_alive,
                         r.their_alive,
                         r.ticks,
+                        r.cmds,
+                        r.micro,
                         r.orders
                     )?;
                 }
@@ -782,8 +821,19 @@ pub fn run_from_env() {
         }
     }
     println!(
-        "{:<18} {:<14} {:>3} {:>5} {:>5} {:>7} {:>7} {:>6} {:>7} {:>9}",
-        "scenario", "cand", "n", "win", "loss", "ourLost", "thrLost", "trade", "net", "dead o/t"
+        "{:<18} {:<14} {:>3} {:>5} {:>5} {:>7} {:>7} {:>6} {:>7} {:>9} {:>6} {:>6}",
+        "scenario",
+        "cand",
+        "n",
+        "win",
+        "loss",
+        "ourLost",
+        "thrLost",
+        "trade",
+        "net",
+        "dead o/t",
+        "cmds",
+        "micro"
     );
     for (si, scenario) in scenarios.iter().enumerate() {
         for (ci, cand) in cands.iter().enumerate() {
@@ -813,8 +863,10 @@ pub fn run_from_env() {
             let their: f32 = rows.iter().map(|r| r.their_lost).sum();
             let od: f32 = rows.iter().map(|r| r.our_dead as f32).sum::<f32>() / n;
             let td: f32 = rows.iter().map(|r| r.their_dead as f32).sum::<f32>() / n;
+            let cmds: f32 = rows.iter().map(|r| r.cmds as f32).sum::<f32>() / n;
+            let micro: f32 = rows.iter().map(|r| r.micro as f32).sum::<f32>() / n;
             println!(
-                "{:<18} {:<14} {:>3} {:>5} {:>5} {:>7.0} {:>7.0} {:>6.2} {:>7.0} {:>4.1}/{:<4.1}{}",
+                "{:<18} {:<14} {:>3} {:>5} {:>5} {:>7.0} {:>7.0} {:>6.2} {:>7.0} {:>4.1}/{:<4.1} {:>6.1} {:>6.1}{}",
                 scenario.name,
                 cand.label,
                 rows.len(),
@@ -826,6 +878,8 @@ pub fn run_from_env() {
                 (their - our) / n,
                 od,
                 td,
+                cmds,
+                micro,
                 if errors > 0 {
                     format!(" err={errors}")
                 } else {

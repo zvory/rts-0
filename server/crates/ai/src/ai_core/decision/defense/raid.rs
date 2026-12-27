@@ -70,6 +70,9 @@ const ENGAGE_REORDER_TILES: f32 = 3.0;
 const RESPONSE_MARGIN_UNITS: usize = 1;
 /// Mirrors the simulation's range slack, centre to centre.
 const SIM_RANGE_SLACK_PX: f32 = 4.0;
+/// `rdmain` (Jeff's AI V1.1, testing): a raid centred this close to the main start is fought
+/// whenever the response kills all of it, whatever that costs.
+const MAIN_FIRST_TILES: f32 = 14.0;
 /// Rifleman speed in pixels per tick: how long a unit closing one tile is shot at first.
 const RIFLEMAN_SPEED_PX: f32 = 1.6;
 
@@ -129,6 +132,8 @@ pub(in crate::ai_core::decision) struct RaidDefense {
     /// The latest raid on the bases seen, answered here or left to the line or the Tanks: when, and
     /// its centre.
     seen: Option<(u32, (i32, i32))>,
+    /// The last decision's answer, for the trace.
+    pub(in crate::ai_core::decision) note: String,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -418,6 +423,11 @@ fn dug_in_units(observation: &AiObservation, memory: &AiDecisionMemory) -> BTree
         .collect()
 }
 
+/// Whether `ours` kill every one of `theirs`, at any cost (`rdmain`).
+fn kills_all(ours: &[Fighter], theirs: &[Fighter], head_start: u32) -> bool {
+    !ours.is_empty() && estimate_trade(ours, theirs, head_start).units_killed >= theirs.len()
+}
+
 /// Whether `ours` kill every one of `theirs` without losing more than they kill.
 fn beats(ours: &[Fighter], theirs: &[Fighter], head_start: u32) -> bool {
     if ours.is_empty() {
@@ -454,7 +464,9 @@ fn raid_at_the_line(
 /// The live Jeff's answer to a raid (see the module docs). `local_defenders` are the units home
 /// defense may use this decision. `resend`: a member sent to gather that has turned away from the
 /// point is sent again, not only one gone idle. `front`: where the base's line faces, when it is not
-/// the straight line to the enemy start (Jeff's AI V1.1, `front_direction`).
+/// the straight line to the enemy start (Jeff's AI V1.1, `front_direction`). `main_first`
+/// (`rdmain`): a raid on the main is fought whenever the response kills all of it.
+#[allow(clippy::too_many_arguments)]
 pub(in crate::ai_core::decision) fn respond(
     actions: &mut AiActionContext<'_>,
     observation: &AiObservation,
@@ -463,6 +475,7 @@ pub(in crate::ai_core::decision) fn respond(
     map_analysis: Option<&AiMapAnalysis>,
     resend: bool,
     front: Option<(f32, f32)>,
+    main_first: bool,
 ) -> RaidAnswer {
     let ts = tile(observation);
     let tick = observation.tick;
@@ -485,6 +498,11 @@ pub(in crate::ai_core::decision) fn respond(
             }
             end_response(memory);
         }
+        memory.raid_defense.note = match seen.as_ref() {
+            Some(r) if r.armored => format!("armored/{}", r.raiders.len()),
+            Some(r) => format!("line/{}", r.raiders.len()),
+            None => String::new(),
+        };
         return RaidAnswer::NotARaid;
     };
 
@@ -553,6 +571,17 @@ pub(in crate::ai_core::decision) fn respond(
     let settled =
         |unit: &AiEntitySummary| dug.contains(&unit.id) || unit.kind == EntityKind::MachineGunner;
     let home = tile_center(observation.own_start_tile, observation.map.tile_size);
+    // `rdmain`: the trade weighs units only, but a raid on the main shoots the Depot and the
+    // production behind the Riflemen; against Rush AI's guns they fell back to an empty line and
+    // watched the main's Depot go down (Crossroads, Chokes, 2026-12-24).
+    let at_main = main_first && distance(raid.center, home) <= MAIN_FIRST_TILES * ts;
+    let beats = |ours: &[Fighter], theirs: &[Fighter], head_start: u32| {
+        if at_main {
+            kills_all(ours, theirs, head_start)
+        } else {
+            beats(ours, theirs, head_start)
+        }
+    };
     let flank = observation.tick < SETTLED_JOIN_UNTIL_TICK
         && raid.raiders.len() <= SETTLED_JOIN_MAX_RAIDERS
         && enemy_start(observation).is_none_or(|enemy| {
@@ -607,7 +636,24 @@ pub(in crate::ai_core::decision) fn respond(
     }
     // Once engaged a response sees its fight through; otherwise a raid nobody can beat is met on
     // the dug-in line rather than in the open.
-    response.outmatched = !won && !response.engaged;
+    // `rdlast`: with the main's Depot the only one standing, a raid on the main is
+    // fought at once, whatever the trade. On Crossroads against Rush AI as player 2 (s86) five to
+    // eight of its guns walked into the main at 2:35; ten Riflemen, outmatched, fell back behind
+    // the Depot and watched it go down at 3:19, which ends the game.
+    let last_stand = at_main
+        && !crate::ai_core::decision::jeff_v1_1::off("rdlast")
+        && observation
+            .owned
+            .iter()
+            .filter(|unit| {
+                unit.kind == EntityKind::ResourceDepot && unit.is_complete && unit.hp > 0
+            })
+            .count()
+            <= 1;
+    response.outmatched = !won && !response.engaged && !last_stand;
+    if last_stand && !won {
+        response.engaged = true;
+    }
     if response.outmatched {
         response.members.extend(
             queue
@@ -797,6 +843,15 @@ pub(in crate::ai_core::decision) fn respond(
     assigned.extend(response.members.iter().copied());
     assigned.sort_unstable();
     assigned.dedup();
+    memory.raid_defense.note = format!(
+        "{}r{}m{}{}{}{}",
+        if at_main { "M" } else { "" },
+        raid.raiders.len(),
+        response.members.len(),
+        if response.outmatched { "o" } else { "" },
+        if response.engaged { "e" } else { "" },
+        if won { "w" } else { "" },
+    );
     memory.raid_defense.response = Some(response);
     RaidAnswer::Handled(assigned)
 }
@@ -1320,11 +1375,29 @@ pub(in crate::ai_core::decision) fn plan_home_infantry(
     held: &BTreeSet<u32>,
     assigned: &mut BTreeSet<u32>,
 ) {
+    // `chargekeep`: Jeff's AI V1.1's Riflemen charging a Tank (`tankcharge`) are the
+    // charge's. The charge skips a Rifleman already attacking its Tank, so this step's move won every
+    // other decision and the two swapped its orders every 0.3 s: on Wald des Todes (player 2) against
+    // Pressure AI a lone parked Tank 7 tiles off the main's Rifle posts killed Riflemen one at a time
+    // for 3 minutes (5:50-7:25, 25 of them) while they turned between it and their posts.
+    let charging = memory.profile_id().is_some_and(is_jeff_v1_1)
+        && !crate::ai_core::decision::jeff_v1_1::off("chargekeep");
     let held: BTreeSet<u32> = held
         .iter()
         .copied()
         .chain(memory.containment.active_riflemen.iter().copied())
         .chain(memory.route_line.picket())
+        .chain(if charging {
+            memory
+                .jeff_v1_1
+                .charge
+                .riflemen
+                .iter()
+                .copied()
+                .collect::<Vec<_>>()
+        } else {
+            Vec::new()
+        })
         .collect();
     let infantry: Vec<u32> = observation
         .owned

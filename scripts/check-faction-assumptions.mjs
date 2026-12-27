@@ -289,6 +289,28 @@ const approvedCurrentFactionFiles = new Set([
   // Jeff's AI V1.1's natural gun defense trains and posts current-roster Machine Gunners against
   // early enemy gun pushes; profile/catalog layers still own faction admission.
   "server/crates/ai/src/ai_core/decision/jeff_v1_1/nat_guns.rs",
+  // Jeff's AI V1.1's combined-build systems (AT gun battery, counter-strike, fall-back facing,
+  // later-base intel, mass push, push targets, Panzerfaust hold and training, nest crush, base
+  // roll, Schone route, finishing sweep, Factory exit, forest fire, matchup tuning) and its live
+  // APM queue weigh and order current-roster units; profile/catalog layers still own faction
+  // admission.
+  "server/crates/ai/src/ai_core/decision/jeff_v1_1/at_guns.rs",
+  "server/crates/ai/src/ai_core/decision/jeff_v1_1/counter.rs",
+  "server/crates/ai/src/ai_core/decision/jeff_v1_1/faust_pack/train.rs",
+  "server/crates/ai/src/ai_core/decision/jeff_v1_1/fb_face.rs",
+  "server/crates/ai/src/ai_core/decision/jeff_v1_1/later_intel.rs",
+  "server/crates/ai/src/ai_core/decision/jeff_v1_1/mass_push.rs",
+  "server/crates/ai/src/ai_core/decision/jeff_v1_1/matchup/params.rs",
+  "server/crates/ai/src/ai_core/decision/jeff_v1_1/nest_crush.rs",
+  "server/crates/ai/src/ai_core/decision/jeff_v1_1/pf_hold.rs",
+  "server/crates/ai/src/ai_core/decision/jeff_v1_1/push/targets.rs",
+  "server/crates/ai/src/ai_core/decision/jeff_v1_1/roll.rs",
+  "server/crates/ai/src/ai_core/decision/jeff_v1_1/south_route.rs",
+  "server/crates/ai/src/ai_core/decision/jeff_v1_1/sweep.rs",
+  "server/crates/ai/src/ai_core/decision/jeff_v1_1/tank_exit.rs",
+  "server/crates/ai/src/ai_core/decision/jeff_v1_1/tree_fire.rs",
+  "server/crates/ai/src/live/jeff_apm.rs",
+  "server/crates/ai/src/live/jeff_apm/commands.rs",
   // Unit priority and cap adjustments moved verbatim out of the approved decision orchestrator.
   "server/crates/ai/src/ai_core/decision/unit_mix.rs",
   // Jeff's Kriegsia-only expansion screen and upgrade policy are focused modules beneath the

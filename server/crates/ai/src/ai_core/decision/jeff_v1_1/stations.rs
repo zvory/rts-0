@@ -67,6 +67,14 @@ const SPARE_POINTS: usize = 4;
 /// but never sooner than `MIN_REORDER_TICKS`.
 const REORDER_TICKS: u32 = config::TICK_HZ * 10;
 const MIN_REORDER_TICKS: u32 = config::TICK_HZ * 2;
+/// `posthold` (APM redesign phase 2, testing; tiles in `JEFF_V11_LINE`, 0 = off): the Rifle posts
+/// shift with the line's clearing and seating, so a Rifleman standing on its post was sent to one
+/// 1-3 tiles off: in the no-limit traces of 2026-12-09 the natural's AttackMoves (43 commands a
+/// minute after 7:00) were mostly such re-seats. A Rifleman on its post keeps it while the new post
+/// lies within this distance of it.
+fn post_hold() -> f32 {
+    crate::ai_core::profiles::jeff_v1_1_param("posthold").unwrap_or(0.0)
+}
 /// Ground distances along the way from the main may run this much longer than `COVER_TILES` for
 /// the halfway point of two stations.
 const WAY_SLACK: f32 = 1.25;
@@ -301,11 +309,51 @@ fn spread(center: (f32, f32), facing: (f32, f32), count: usize, ts: f32) -> Vec<
         .collect()
 }
 
+/// `keepseat` (testing, off): a unit whose last place is still among `points` (within
+/// `SAME_POST_TILES`) keeps it before the others are dealt. Dealt afresh, two units walking past
+/// each other swapped places, each swap counted as a new post and both were re-ordered on the next
+/// decision: in 10 traced games (2026-12-04) the station Riflemen got ~40 orders a minute within
+/// one decision of their last, half of them back and forth between two posts.
+fn keep_seat() -> bool {
+    !super::off("keepseat")
+}
+
 /// Each Tank's place among `points`: one standing on a place keeps it, and the other places, in
-/// order, take the nearest Tank left.
-fn seat(units: &[&AiEntitySummary], points: &[(f32, f32)], ts: f32) -> Vec<(u32, (f32, f32))> {
+/// order, take the nearest Tank left. With `keepseat`, `last` (a unit's last place) goes first.
+fn seat(
+    units: &[&AiEntitySummary],
+    points: &[(f32, f32)],
+    ts: f32,
+    last: impl Fn(u32) -> Option<(f32, f32)>,
+) -> Vec<(u32, (f32, f32))> {
     let mut seated = Vec::new();
     let mut taken = BTreeSet::new();
+    let mut left: Vec<(f32, f32)> = points.to_vec();
+    if keep_seat() {
+        for unit in units {
+            let Some(at) = last(unit.id) else {
+                continue;
+            };
+            let Some(index) = left
+                .iter()
+                .enumerate()
+                .filter(|(_, point)| {
+                    dist2(point.0, point.1, at.0, at.1) <= squared(SAME_POST_TILES * ts)
+                })
+                .min_by(|a, b| {
+                    dist2(a.1 .0, a.1 .1, at.0, at.1)
+                        .total_cmp(&dist2(b.1 .0, b.1 .1, at.0, at.1))
+                        .then(a.0.cmp(&b.0))
+                })
+                .map(|(index, _)| index)
+            else {
+                continue;
+            };
+            taken.insert(unit.id);
+            seated.push((unit.id, left.remove(index)));
+        }
+    }
+    let points = &left;
     let mut open = Vec::new();
     for point in points {
         match units.iter().find(|unit| {
@@ -566,6 +614,8 @@ pub(in crate::ai_core::decision) fn station(
         .map(|player| tile_center(player.start_tile, observation.map.tile_size))
         .min_by(|a, b| dist2(a.0, a.1, home.0, home.1).total_cmp(&dist2(b.0, b.1, home.0, home.1)));
     let main = bases.iter().find(|base| base.main);
+    // `rollwt` (testing): bases weighted by what they still hold, not their live extractors.
+    let weigh_left = super::roll::weigh_left(observation);
     let main_center = memory
         .home_post
         .map(|post| post.center())
@@ -607,7 +657,11 @@ pub(in crate::ai_core::decision) fn station(
             facing,
             line: main_line,
             remote: 1.0,
-            weight: main.extractors.len() as f32 + MAIN_WEIGHT,
+            weight: if weigh_left {
+                super::roll::patches_left(observation, main.at)
+            } else {
+                main.extractors.len() as f32
+            } + MAIN_WEIGHT,
             floor: floor_of(main.depot),
             main: true,
         });
@@ -622,7 +676,11 @@ pub(in crate::ai_core::decision) fn station(
         let Some(point) = line.tank_points(1, ts).first().copied() else {
             continue;
         };
-        let mines = base.extractors.len() as f32;
+        let mines = if weigh_left {
+            super::roll::patches_left(observation, base.at)
+        } else {
+            base.extractors.len() as f32
+        };
         let floor = floor_of(base.depot);
         if let Some(station) = stations.iter_mut().find(|station| {
             dist2(station.center.0, station.center.1, point.0, point.1) <= squared(COVER_TILES * ts)
@@ -798,7 +856,13 @@ pub(in crate::ai_core::decision) fn station(
         };
         let points = clear_points(observation, map_analysis, raw);
         let points = &points[..points.len().min(members.len())];
-        for (id, point) in seat(&members, points, ts) {
+        let kept = |id: u32| {
+            memo.posts
+                .get(&id)
+                .filter(|post| station_of(post.anchor) == Some(index))
+                .map(|post| (post.at.0 as f32, post.at.1 as f32))
+        };
+        for (id, point) in seat(&members, points, ts, kept) {
             let Some(unit) = members.iter().find(|unit| unit.id == id) else {
                 continue;
             };
@@ -948,23 +1012,36 @@ pub(in crate::ai_core::decision) fn place_riflemen(
         .and_then(|base| memory.jeff_v1_1.stations.threats.get(&base.depot))
         .map_or(0, |(value, _)| *value);
     let rifle_value = super::push::unit_value(EntityKind::Rifleman).max(1) as f32;
-    let main_need =
-        MAIN_MIN_RIFLES.max((THREAT_SHARE * main_threat as f32 / rifle_value).ceil() as usize);
+    // `roll` (testing): a mined-out main keeps `rollmain` Riflemen past its threat's share, not
+    // `MAIN_MIN_RIFLES`; the rest go to the bases still mining.
+    let main_min = if main.is_some_and(|base| super::roll::rolled(observation, memory, base.at)) {
+        super::param("rollmain", 2.0).max(0.0) as usize
+    } else {
+        MAIN_MIN_RIFLES
+    };
+    let main_need = main_min.max((THREAT_SHARE * main_threat as f32 / rifle_value).ceil() as usize);
     let n = pool.len();
     let natural_quota = super::natural::support_wanted(memory, profile_id).min(n);
     let main_floor = main_need.min(n - natural_quota);
     let left = n - natural_quota - main_floor;
-    // Bases past the natural, by weight.
+    // Bases past the natural, by weight. `rollwt` (testing): by what each still holds, so a new
+    // base draws its share before its extractors go up.
+    let weigh_left = super::roll::weigh_left(observation);
+    let mines_of = |base: &Base| {
+        if weigh_left {
+            super::roll::patches_left(observation, base.at)
+        } else {
+            base.extractors.len() as f32
+        }
+    };
     let mut outer: Vec<(u32, f32)> = bases
         .iter()
-        .filter(|base| {
-            !base.main && Some(base.depot) != natural_depot && !base.extractors.is_empty()
-        })
+        .filter(|base| !base.main && Some(base.depot) != natural_depot && mines_of(base) >= 1.0)
         .map(|base| {
             let remote = 1.0
                 + dist2(base.at.0, base.at.1, main_at.0, main_at.1).det_sqrt()
                     / (REMOTE_TILES * ts);
-            (base.depot, base.extractors.len() as f32 * remote)
+            (base.depot, mines_of(base) * remote)
         })
         .collect();
     outer.sort_by(|a, b| b.1.total_cmp(&a.1).then(a.0.cmp(&b.0)));
@@ -1074,7 +1151,13 @@ pub(in crate::ai_core::decision) fn place_riflemen(
         let wanted = line.rifle_points(members.len(), SPARE_POINTS, ts);
         let points = clear_points(observation, map_analysis, wanted);
         let points = &points[..points.len().min(members.len())];
-        for (id, point) in seat(&members, points, ts) {
+        let kept = |id: u32| {
+            previous
+                .get(&id)
+                .filter(|place| place.post == RiflePost::Base(*depot))
+                .map(|place| (place.at.0 as f32, place.at.1 as f32))
+        };
+        for (id, point) in seat(&members, points, ts, kept) {
             let Some(unit) = members.iter().find(|unit| unit.id == id) else {
                 continue;
             };
@@ -1084,6 +1167,23 @@ pub(in crate::ai_core::decision) fn place_riflemen(
                     && dist2(place.at.0 as f32, place.at.1 as f32, point.0, point.1)
                         <= squared(SAME_POST_TILES * ts)
             });
+            // `posthold`: a Rifleman standing on its post keeps it while the line's new post for it
+            // lies within `posthold` tiles of the old one.
+            let hold = post_hold();
+            let held = (hold > 0.0)
+                .then(|| previous.get(&id))
+                .flatten()
+                .filter(|place| {
+                    let old = (place.at.0 as f32, place.at.1 as f32);
+                    place.post == RiflePost::Base(*depot)
+                        && dist2(old.0, old.1, point.0, point.1) <= squared(hold * ts)
+                        && dist2(unit.x, unit.y, old.0, old.1) <= squared(ON_POST_TILES * ts)
+                })
+                .copied();
+            if let Some(place) = held {
+                places.insert(id, place);
+                continue;
+            }
             let mut place = RiflePlace {
                 post: RiflePost::Base(*depot),
                 at,

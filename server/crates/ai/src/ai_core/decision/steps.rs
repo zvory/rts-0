@@ -244,6 +244,8 @@ pub(super) fn train_units(
     } = input;
     // Jeff's AI V1.1's natural guns (`natguns`) train ahead of the other production.
     jeff_v1_1::nat_guns::train(actions, observation, facts, memory, profile.id);
+    // Jeff's AI V1.1's home AT gun battery (`atbat`) trains ahead too.
+    jeff_v1_1::at_guns::train(actions, observation, facts, memory, profile.id);
     for building_kind in production_building_order(effective_unit_priorities) {
         let buildings = facts.production_buildings(building_kind);
         if buildings.is_empty() {
@@ -497,6 +499,17 @@ pub(super) fn late_orders(
     let held = route_line_reserved | local_defense_assigned;
     jeff_v1_1::rifle_raid::raid(actions, observation, map_analysis, memory, intents, &held);
     actions.mark("rifleraid");
+    // Jeff's AI V1.1 counter-strikes the enemy's outer bases in its power spike (`counter`,
+    // testing), last, so its orders stand.
+    let mut held = held;
+    held.extend(forward_defensive_tank);
+    held.extend(expansion_footprint_blockers.iter().copied());
+    jeff_v1_1::counter::strike(actions, observation, map_analysis, memory, intents, &held);
+    actions.mark("counter");
+    // Its free Tanks crush an enemy infantry nest near its bases (`nestcrush`, testing), last.
+    held.extend(memory.jeff_v1_1.counter.units());
+    jeff_v1_1::nest_crush::clear(actions, observation, memory, intents, &held);
+    actions.mark("nestcrush");
 }
 
 /// Home defense's staging when local defense did not take over: the current Jeff's home Riflemen,
@@ -604,6 +617,56 @@ pub(super) fn stage_home_defense(
     }
 }
 
+/// Bench only (`RTS_AI_SRC` set, Jeff's AI V1.1): the decision's command labels before a final
+/// pass, so `tag_final` can tag the orders that pass added with its name.
+fn final_labels(decision: &AiDecision) -> Option<Vec<String>> {
+    static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    (*ON.get_or_init(|| std::env::var("RTS_AI_SRC").is_ok()) && is_jeff_v1_1(decision.profile_id))
+        .then(|| {
+            decision
+                .commands
+                .iter()
+                .map(crate::ai_core::actions::command_trace_label)
+                .collect()
+        })
+}
+
+/// Adds the orders a final pass added to the decision trace, tagged `src=<source>`. An order that
+/// only lost units to the pass (same kind, units a subset of an earlier order's) is not new.
+fn tag_final(decision: &mut AiDecision, before: Option<Vec<String>>, source: &str) {
+    let Some(mut before) = before else {
+        return;
+    };
+    let split = |label: &str| -> (String, Vec<String>) {
+        let kind = label.split(' ').next().unwrap_or_default().to_string();
+        let units = label
+            .split(" units=")
+            .nth(1)
+            .and_then(|rest| rest.split(' ').next())
+            .map(|ids| ids.split(',').map(str::to_string).collect())
+            .unwrap_or_default();
+        (kind, units)
+    };
+    let mut added = Vec::new();
+    for command in &decision.commands {
+        let label = crate::ai_core::actions::command_trace_label(command);
+        if let Some(i) = before.iter().position(|old| *old == label) {
+            before.swap_remove(i);
+            continue;
+        }
+        let (kind, units) = split(&label);
+        if let Some(i) = before.iter().position(|old| {
+            let (old_kind, old_units) = split(old);
+            old_kind == kind && !units.is_empty() && units.iter().all(|u| old_units.contains(u))
+        }) {
+            before.swap_remove(i);
+            continue;
+        }
+        added.push(format!("{label} src={source}"));
+    }
+    decision.trace.commands.extend(added);
+}
+
 /// The decision trace's spend plan, push and Tank lines, and Jeff's AI V1.1's notes.
 pub(super) fn finish_trace(
     decision: &mut AiDecision,
@@ -621,7 +684,11 @@ pub(super) fn finish_trace(
         (Some(push), Some(raid)) => Some(format!("{push} | {raid}")),
         (push, raid) => push.or(raid),
     };
+    // Jeff's AI V1.1 (`sqkeep`, testing): the body's re-sends of points units still walk to go.
+    jeff_v1_1::squad_keep::filter(decision, observation, memory);
+    let before = final_labels(decision);
     tank_micro::finish(decision, observation, map_analysis, memory);
+    tag_final(decision, before, "tankmicro");
     // Units on raids and scouting roles keep their own systems' fight rules: the opening rush, the
     // Meth strike (the starters' raid), Tank raids, spotters, rifle raids and natural denial.
     let reserved: std::collections::BTreeSet<u32> = memory
@@ -631,20 +698,58 @@ pub(super) fn finish_trace(
         .chain(memory.jeff_v1_1.tank_raid.units())
         .chain(memory.jeff_v1_1.spotters.units())
         .chain(memory.jeff_v1_1.rifle_raid.units())
+        .chain(memory.jeff_v1_1.counter.units())
+        .chain(memory.jeff_v1_1.nest_crush.units())
         .chain(memory.jeff_v1_1.deny.units())
+        // `brlook` (testing, off): the trap breach's Scout Car looks instead of fighting.
+        .chain(memory.trap_breach.looking_scout())
+        // `fbkeep` (live): the push falling back leaves instead of fighting.
+        .chain(jeff_v1_1::fb_face::kept(memory))
         .collect();
+    if crate::ai_core::profiles::is_jeff_v1_1(decision.profile_id) {
+        memory.jeff_v1_1.matchup.foe_value = jeff_v1_1::push::remembered_enemy_value(memory);
+    }
+    let before = final_labels(decision);
     jeff_v1_1::matchup::finish(
         decision,
         observation,
         &mut memory.jeff_v1_1.matchup,
         &reserved,
     );
+    tag_final(decision, before, "matchup");
     // Jeff's AI V1.1's home Tank duel (`hduel`) takes its responders over.
+    let before = final_labels(decision);
     jeff_v1_1::home_duel::finish(decision, observation, memory);
+    tag_final(decision, before, "homeduel");
+    // Jeff's AI V1.1's home Tanks with no shot through forest at a raider (`treefire`) drive to one.
+    let before = final_labels(decision);
+    jeff_v1_1::tree_fire::finish(decision, observation, map_analysis, memory);
+    tag_final(decision, before, "treefire");
     // Jeff's AI V1.1's Panzerfaust pack (`pfpack`) owns its Panzerfausts, over every other order.
+    let before = final_labels(decision);
     jeff_v1_1::faust_pack::finish(decision, observation, memory);
+    tag_final(decision, before, "pfpack");
     // Jeff's AI V1.1's natural guns (`natguns`) own their guns and watcher, over every other order.
+    let before = final_labels(decision);
     jeff_v1_1::nat_guns::finish(decision, observation, map_analysis, memory);
+    tag_final(decision, before, "natguns");
+    // Jeff's AI V1.1's home AT gun battery (`atbat`) owns its guns.
+    jeff_v1_1::at_guns::finish(decision, observation, map_analysis, memory);
+    // Its later-base scout (`siteintel`, testing) owns its Rifleman.
+    jeff_v1_1::later_intel::finish(decision, observation, memory);
+    // Its Tanks off the push keep off Panzerfaust waves (`tankhold`, testing), over every other order.
+    jeff_v1_1::pf_hold::finish(decision, observation, memory);
+    let before = final_labels(decision);
+    jeff_v1_1::counter::finish(decision, memory);
+    tag_final(decision, before, "counter");
+    jeff_v1_1::nest_crush::finish(decision, memory);
+    // Jeff's AI V1.1 (`sweep`, testing): finishing a beaten enemy owns its Tanks, over every other order.
+    let before = final_labels(decision);
+    jeff_v1_1::sweep::finish(decision, observation, map_analysis, memory);
+    tag_final(decision, before, "sweep");
+    // `sitepass`: where each unit was last sent.
+    jeff_v1_1::order_keep::note_points(&decision.commands, observation, memory);
+    jeff_v1_1::squad_keep::note(decision, observation, memory);
     if memory.profile_id().is_some_and(is_jeff_v1_1) {
         // Which system holds each Tank, for the decision trace: two short lines, under the
         // trace's line cap.
@@ -709,7 +814,7 @@ pub(super) fn finish_trace(
             decision.trace.rifle_raid = Some(memory.jeff_v1_1.rifle_raid.trace());
         }
         decision.trace.strike = Some(format!(
-            "v1_1_meth {} opening={:?} trade={}/{} value={}/{} ahead={} {} {}",
+            "v1_1_meth {} opening={:?} trade={}/{} value={}/{} ahead={} {} {} {} rush={}",
             memory.jeff_v1_1.meth_strike.trace(),
             memory.jeff_v1_1.opening,
             memory.jeff_v1_1.kills,
@@ -717,8 +822,10 @@ pub(super) fn finish_trace(
             memory.jeff_v1_1.value_killed,
             memory.jeff_v1_1.value_lost,
             jeff_v1_1::trading_ahead(memory),
+            memory.jeff_v1_1.later_intel.trace(),
             memory.jeff_v1_1.spotters.trace(),
-            memory.jeff_v1_1.field_gate.trace()
+            memory.jeff_v1_1.field_gate.trace(),
+            memory.opening_rush.trace()
         ));
     }
 }

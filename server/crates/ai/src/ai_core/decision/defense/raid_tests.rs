@@ -88,6 +88,7 @@ fn respond_with(
         None,
         resend,
         None,
+        false,
     ) {
         RaidAnswer::NotARaid => None,
         RaidAnswer::Handled(units) => Some(units),

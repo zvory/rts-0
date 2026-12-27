@@ -256,6 +256,8 @@ pub(super) fn issue_frontal_wave(
                 memory,
             );
             note_containment_holds(actions, memory, orders_start);
+            // Jeff's AI V1.1 (`fbface`, live): Tanks back from a fall back face the enemy.
+            jeff_v1_1::fb_face::face(actions, observation, memory, orders_start);
             if intent.is_some() {
                 return intent;
             }
@@ -480,9 +482,18 @@ pub(super) fn sync_containment_recovery(
     begin_containment_recovery(memory);
 }
 
+/// The centre of the launched push's Tanks (`recallwarn`'s `rwfar`).
+pub(super) fn push_center(
+    observation: &AiObservation,
+    memory: &AiDecisionMemory,
+) -> Option<(f32, f32)> {
+    let tanks: Vec<u32> = memory.containment.active_tanks.iter().copied().collect();
+    group_center(observation, &tanks)
+}
+
 /// End the current push: the next one assembles at the regroup point, one Tank larger.
 /// A launched push this small comes home when enemy Tanks shelling a base outnumber the home Tanks.
-const SMALL_PUSH_TANKS: usize = 4;
+pub(super) const SMALL_PUSH_TANKS: usize = 4;
 
 /// Bring a small launched push home to the home post (the HQ without one). It re-forms from there
 /// like a push that fell back, but a recall is not a failed push, so the next push is no larger.
@@ -492,11 +503,24 @@ pub(super) fn recall_small_push_home(
     observation: &AiObservation,
     memory: &mut AiDecisionMemory,
 ) -> Option<Vec<u32>> {
+    recall_push_home(actions, observation, memory, SMALL_PUSH_TANKS)
+}
+
+/// `bigrecall` (Jeff's AI V1.1, testing): a push of any size comes home the same way while
+/// `jeff_v1_1::push::big_recall_due` holds. On the 3 Player Map against Eco AI (s80 p2) a 12-15
+/// Tank push stood at the enemy's side from 8:30 while 10-13 Eco Tanks walked past it and took the
+/// third, the Factory and the main (9:40-10:53), the enemy behind it worth as much as the push.
+pub(super) fn recall_push_home(
+    actions: &mut AiActionContext<'_>,
+    observation: &AiObservation,
+    memory: &mut AiDecisionMemory,
+    max_tanks: usize,
+) -> Option<Vec<u32>> {
     let push = &memory.containment;
     if !push.wave_launched
         || push.recovery_active
         || push.active_tanks.is_empty()
-        || push.active_tanks.len() > SMALL_PUSH_TANKS
+        || push.active_tanks.len() > max_tanks
         || memory.enemy_main_destroyed
     {
         return None;
@@ -662,12 +686,41 @@ fn update_enemy_main_state(
         return;
     }
     let confirmation_radius2 = (14.0 * tile_size).det_powi(2);
+    // Jeff's AI V1.1 (`mainsee`) confirms the main gone only with a unit that would
+    // see its Depot: Tanks see 9 tiles, a Rifleman spotter 11. On Schone Tage against Pressure AI a
+    // push 14 tiles off took the main for destroyed at 13:51 while its Depot stood, and searched
+    // around it in formation to the tick cap with 23 Tanks against no army (2026-12-19).
+    let sees_main = memory.profile_id().is_some_and(is_jeff_v1_1) && !jeff_v1_1::off("mainsee");
     let force_confirms_site = observation
         .owned
         .iter()
         .filter(|unit| tanks.contains(&unit.id) || scouts.contains(&unit.id))
-        .any(|unit| dist2(unit.x, unit.y, enemy_base.x, enemy_base.y) <= confirmation_radius2);
-    if force_confirms_site {
+        .any(|unit| {
+            let radius2 = if sees_main {
+                let sight = config::unit_stats(unit.kind)
+                    .map_or(9.0, |stats| stats.sight_tiles as f32 - 1.0)
+                    .min(14.0);
+                (sight * tile_size).det_powi(2)
+            } else {
+                confirmation_radius2
+            };
+            dist2(unit.x, unit.y, enemy_base.x, enemy_base.y) <= radius2
+        });
+    // Jeff's AI V1.1 (`mainvis`) also needs the main's tile in view: a unit within sight range
+    // can still fail to see it past stone or buildings. On The River against Rush AI a Scout Car
+    // 13.5 tiles off, its view of the standing Depot blocked, took the main for destroyed at 9:06,
+    // and the push searched elsewhere to the tick cap with 43 Tanks against no army (2026-12-22).
+    let main_unseen = memory.profile_id().is_some_and(is_jeff_v1_1)
+        && !jeff_v1_1::off("mainvis")
+        && memory
+            .jeff_v1_1
+            .start_views
+            .as_ref()
+            .is_some_and(|seen| !seen.contains(&enemy_base.start_tile));
+    if force_confirms_site && main_unseen {
+        memory.jeff_v1_1.main_unseen_blocks += 1;
+    }
+    if force_confirms_site && !main_unseen {
         memory.enemy_main_destroyed = true;
         memory.endgame_search_waypoint = 0;
         memory.containment.stationary_since = None;
@@ -1322,7 +1375,12 @@ pub(super) fn push_keep_home(observation: &AiObservation, memory: &AiDecisionMem
     } else {
         memory.home_tank_reserve()
     };
-    reserve.saturating_sub(usize::from(home_tank_alive))
+    // Jeff's AI V1.1 (`masspush`, `pushclock`) keeps only the home Tank back.
+    jeff_v1_1::mass_push::keep_home(
+        observation,
+        memory,
+        reserve.saturating_sub(usize::from(home_tank_alive)),
+    )
 }
 
 /// The most Tanks Jeff's AI V1.1's push leaves at home, the home Tank included.

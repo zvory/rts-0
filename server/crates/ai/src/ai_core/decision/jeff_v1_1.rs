@@ -5,42 +5,68 @@ use super::*;
 use crate::ai_core::decision::geometry::{dist2, squared};
 use crate::ai_core::facts::{OpeningOrder, ProductionBuildingFact};
 
+pub(super) mod at_guns;
 pub(super) mod base_line;
 pub(super) mod breakout;
 pub(super) mod charge;
+pub(super) mod counter;
 pub(super) mod deny;
 pub(super) mod faust_pack;
+pub(super) mod fb_face;
 pub(super) mod field_gate;
 pub(super) mod front_line;
 pub(super) mod home_duel;
 pub(super) mod home_guard;
 pub(super) mod hunt;
+pub(super) mod later_intel;
+pub(super) mod mass_push;
 pub(crate) mod matchup;
 pub(super) mod meth_strike;
 pub(super) mod nat_guns;
 pub(super) mod natclear;
 pub(super) mod natsiege;
 pub(super) mod natural;
+pub(super) mod nest_crush;
+pub(super) mod order_keep;
 pub(super) mod paid_pump;
+pub(super) mod pf_hold;
 pub(super) mod push;
+pub(super) mod recall;
 pub(super) mod resume;
 pub(super) mod reveal;
 pub(super) mod rifle_raid;
+pub(super) mod roll;
 pub(super) mod rovers;
 pub(super) mod scout;
 pub(super) mod screen;
 pub(super) mod smoke_cover;
 pub(super) mod south_route;
 pub(super) mod spotters;
+pub(super) mod squad;
+pub(super) mod squad_keep;
 pub(super) mod stations;
 pub(super) mod strike;
+pub(super) mod sweep;
+pub(super) mod tank_exit;
 pub(super) mod tank_pause;
 pub(super) mod tank_raid;
 pub(super) mod third_base;
+pub(super) mod tree_fire;
 
 /// What V1.1 remembers between decisions.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(super) struct V1_1Memory {
+    /// The enemy start tiles in view this decision (`mainvis`), from the host's visibility grid;
+    /// `None` until the controller first notes them (unit tests that skip the controller).
+    pub(super) start_views: Option<Vec<(u32, u32)>>,
+    /// Decisions on which `mainvis` kept the main from counting as gone (the push trace's `mvb`).
+    pub(super) main_unseen_blocks: u32,
+    /// Decisions on which `natfirst` held the push home to clear the natural (the push trace's `nfw`).
+    pub(super) natfirst_waits: u32,
+    /// `e2route`: whether the natural's Depot stands in the enemy's way in, noted once it stands.
+    pub(super) natural_on_route: Option<bool>,
+    /// `e2route`: the natural Depot's distance to the base route in tiles (trace only).
+    pub(super) natural_route_tiles: Option<u16>,
     /// Entrenchment waits for Methamphetamines this decision: Meth's Oil comes in before
     /// Entrenchment's research would end, so the Training Centre stays free for Meth.
     pub(super) entrenchment_waits: bool,
@@ -77,10 +103,22 @@ pub(super) struct V1_1Memory {
     pub(super) paid_pump: paid_pump::PaidPumpMemory,
     pub(super) faust_pack: faust_pack::FaustPackMemory,
     pub(super) home_duel: home_duel::HomeDuelMemory,
+    pub(super) tree_fire: tree_fire::TreeFireMemory,
     pub(super) nat_guns: nat_guns::NatGunsMemory,
+    pub(super) later_intel: later_intel::LaterIntelMemory,
+    pub(super) pf_hold: pf_hold::PfHoldMemory,
+    pub(super) counter: counter::CounterMemory,
+    pub(super) nest_crush: nest_crush::NestCrushMemory,
+    pub(super) order_keep: order_keep::OrderKeepMemory,
+    pub(super) squad_keep: squad_keep::SquadKeepMemory,
+    pub(super) at_guns: at_guns::AtGunsMemory,
+    pub(super) fb_face: fb_face::FbFaceMemory,
+    pub(super) sweep: sweep::SweepMemory,
     /// Enemy fighters seen dying and Jeff's fighters lost so far (`AiDecisionMemory::note_losses`).
     pub(super) kills: u32,
     pub(super) deaths: u32,
+    /// Enemy Tanks seen dying so far (`peakkill`).
+    pub(super) tanks_killed: u32,
     /// The unit value killed and lost so far, Oil counted twice (`tradeexpand`).
     pub(super) value_killed: u32,
     pub(super) value_lost: u32,
@@ -256,7 +294,7 @@ pub(super) fn entrenchment_started(observation: &AiObservation) -> bool {
         })
 }
 
-fn param(name: &str, default: f32) -> f32 {
+pub(super) fn param(name: &str, default: f32) -> f32 {
     crate::ai_core::profiles::jeff_v1_1_param(name).unwrap_or(default)
 }
 
@@ -743,6 +781,25 @@ pub(super) fn factory_alongside_natural(profile_id: &str, facts: &AiFacts) -> bo
         && !off("factoryfirst")
         && !rifle_opening(profile_id)
         && facts.building_count(EntityKind::ResourceDepot) < 2
+}
+
+/// Whether the Rifleman opening runs (`rifle_opening`); its Barracks then always train Riflemen,
+/// the Steel allowing (`riflenat`), from the Training Centre's placing (`opening4` keeps them
+/// back until then).
+pub(super) fn opening_riflemen(
+    profile_id: &str,
+    facts: &AiFacts,
+    priorities: &mut Vec<EntityKind>,
+) -> bool {
+    let rifle_opening = rifle_opening(profile_id);
+    if rifle_opening
+        && facts.building_count(EntityKind::TrainingCentre) > 0
+        && (facts.building_count(EntityKind::Barracks) >= 2 || !off("tcrifles"))
+        && !priorities.contains(&EntityKind::Rifleman)
+    {
+        priorities.push(EntityKind::Rifleman);
+    }
+    rifle_opening
 }
 
 /// `riflenat`, the user's Rifleman opening (2026-11-03): Barracks, Training Centre, a second

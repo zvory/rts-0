@@ -195,8 +195,20 @@ fn canonical_prepared_driver_keeps_retreats_on_non_decision_ticks() {
         .tick
         .wrapping_add(1)
         .is_multiple_of(DECISION_INTERVAL));
+    // A unit the player owns: Jeff's AI V1.1, the default profile, drops orders for unit ids it
+    // does not own (stale ids are no-ops), so a made-up id never reaches the game.
+    let unit = snapshot
+        .entities
+        .iter()
+        .find(|entity| {
+            entity.owner == 1
+                && rts_sim::protocol::kind_from_wire(&entity.kind)
+                    .is_some_and(|kind| kind.is_unit())
+        })
+        .map(|entity| entity.id)
+        .expect("player 1 starts with a unit");
     let retreat = SimCommand::Move {
-        units: vec![42],
+        units: vec![unit],
         x: 64.0,
         y: 96.0,
         queued: false,

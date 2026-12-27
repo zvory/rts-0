@@ -31,11 +31,13 @@ use crate::ai_core::observation::AiPlayerSummary;
 use rts_rules::math::GameplayMath as _;
 
 mod march;
+mod targets;
 
 use march::anchors;
 pub(in crate::ai_core::decision) use march::{
     convoy, going_in, holding_short, legs_min_tanks, wide_ranks,
 };
+pub(in crate::ai_core::decision) use targets::*;
 
 /// A remembered enemy fighter counts fully when just seen and fades to nothing over this long.
 const ARMY_FADE_TICKS: u32 = config::TICK_HZ * 90;
@@ -187,6 +189,8 @@ pub(in crate::ai_core::decision) struct PushMemory {
     going_in: bool,
     /// The most enemy Tanks remembered at once within `PEAK_TANK_TICKS`, and when.
     peak_tanks: (usize, u32),
+    /// Enemy Tanks seen dying by the time of that peak (`peakkill`).
+    peak_kills: u32,
     /// `pushstation`: the heaviest call looked at this decision, for the trace.
     call: String,
     /// The last fall back, for the trace: seconds, why, the front, the part of it the push's own
@@ -194,6 +198,11 @@ pub(in crate::ai_core::decision) struct PushMemory {
     fell: String,
     /// `pairmg`: whether an enemy Machine Gunner was ever seen.
     mg_seen: bool,
+    /// `spassive`: the most enemy fighter value seen at once near a Jeff Depot.
+    peak_home_threat: u32,
+    /// `spassive`: when the enemy last stood near a Jeff Depot with at least
+    /// `PASSIVE_VALUE`.
+    last_big_threat: Option<u32>,
 }
 
 impl PushMemory {
@@ -318,6 +327,47 @@ pub(in crate::ai_core::decision) fn army_seen_near(
     })
 }
 
+/// `nestclear` (testing): where the remembered enemy Machine Gunners and Riflemen seen within
+/// `radius` (px) of `at` at or after `since` were.
+pub(in crate::ai_core::decision) fn infantry_seen_near(
+    memory: &AiDecisionMemory,
+    at: (f32, f32),
+    radius: f32,
+    since: u32,
+) -> Vec<(f32, f32)> {
+    memory
+        .jeff_v1_1
+        .push
+        .enemies
+        .values()
+        .filter(|seen| matches!(seen.kind, EntityKind::MachineGunner | EntityKind::Rifleman))
+        .map(|seen| (seen.tick, point(seen.at)))
+        .filter(|(tick, p)| *tick >= since && dist2(p.0, p.1, at.0, at.1) <= squared(radius))
+        .map(|(_, p)| p)
+        .collect()
+}
+
+/// `nestclear` (testing): whether a remembered enemy Tank, anti-Tank Gun, artillery piece or rocket
+/// launcher was seen within `radius` (px) of `at` at or after `since`.
+pub(in crate::ai_core::decision) fn armor_seen_near(
+    memory: &AiDecisionMemory,
+    at: (f32, f32),
+    radius: f32,
+    since: u32,
+) -> bool {
+    memory.jeff_v1_1.push.enemies.values().any(|seen| {
+        let p = point(seen.at);
+        matches!(
+            seen.kind,
+            EntityKind::Tank
+                | EntityKind::AntiTankGun
+                | EntityKind::Artillery
+                | EntityKind::RocketLauncher
+        ) && seen.tick >= since
+            && dist2(p.0, p.1, at.0, at.1) <= squared(radius)
+    })
+}
+
 /// `basewait` (testing): the value of the remembered enemy fighters seen within `radius` (px) of
 /// `at` at or after `since`.
 pub(in crate::ai_core::decision) fn value_seen_near(
@@ -356,6 +406,7 @@ pub(in crate::ai_core::decision) fn note_enemy_army(
     }
     let tick = observation.tick;
     let ts = observation.map.tile_size as f32;
+    let memory_tanks_killed = memory.jeff_v1_1.tanks_killed;
     let push = &mut memory.jeff_v1_1.push;
     let mut seen = BTreeSet::new();
     for enemy in observation
@@ -405,9 +456,61 @@ pub(in crate::ai_core::decision) fn note_enemy_army(
         .count();
     if tanks_now >= push.peak_tanks.0 || tick.saturating_sub(push.peak_tanks.1) > PEAK_TANK_TICKS {
         push.peak_tanks = (tanks_now, tick);
+        push.peak_kills = memory_tanks_killed;
     }
     push.buildings
         .retain(|id, building| seen.contains(id) || !in_sight(building.at));
+    // `spassive`: the most enemy fighter value seen at once near a Jeff Depot.
+    if !super::off("spassive") {
+        let depots: Vec<(f32, f32)> = observation
+            .owned
+            .iter()
+            .filter(|unit| unit.kind == EntityKind::ResourceDepot && unit.hp > 0)
+            .map(|unit| (unit.x, unit.y))
+            .collect();
+        let threat: u32 = observation
+            .visible_enemies
+            .iter()
+            .filter(|enemy| {
+                is_fighter(enemy.kind)
+                    && enemy.hp > 0
+                    && depots.iter().any(|at| {
+                        dist2(enemy.x, enemy.y, at.0, at.1) <= squared(HOME_THREAT_TILES * ts)
+                    })
+            })
+            .map(|enemy| unit_value(enemy.kind))
+            .sum();
+        let push = &mut memory.jeff_v1_1.push;
+        push.peak_home_threat = push.peak_home_threat.max(threat);
+        if threat >= PASSIVE_VALUE {
+            push.last_big_threat = Some(tick);
+        }
+    }
+}
+
+/// `spassive`: enemy fighters this close to a Jeff Depot count toward the home threat.
+const HOME_THREAT_TILES: f32 = 30.0;
+/// `spassive`: the most enemy value near a Jeff base at once that still counts as passive.
+pub(in crate::ai_core::decision) const PASSIVE_VALUE: u32 = 1500;
+
+/// `spassive`: how long, in seconds, the enemy must have kept away to count as passive. Rush AI
+/// comes once, at ~4:00; Pressure AI keeps coming. Local testing may replace it with `spwin`.
+const PASSIVE_WINDOW_SECONDS: f32 = 240.0;
+
+/// `spassive`: whether the enemy has stayed passive: not near a Jeff base with `PASSIVE_VALUE` or
+/// more for `PASSIVE_WINDOW_SECONDS` (`spwin=0`: never in the whole game).
+pub(in crate::ai_core::decision) fn enemy_passive(memory: &AiDecisionMemory, tick: u32) -> bool {
+    let window =
+        crate::ai_core::profiles::jeff_v1_1_param("spwin").unwrap_or(PASSIVE_WINDOW_SECONDS);
+    if window <= 0.0 {
+        return memory.jeff_v1_1.push.peak_home_threat < PASSIVE_VALUE;
+    }
+    let window = (window * config::TICK_HZ as f32) as u32;
+    memory
+        .jeff_v1_1
+        .push
+        .last_big_threat
+        .is_none_or(|last| tick.saturating_sub(last) >= window)
 }
 
 /// The enemy Tanks remembered (seen within `ARMY_FADE_TICKS` and not since seen gone).
@@ -585,11 +688,25 @@ pub(in crate::ai_core::decision) fn launch_ready(
     if !super::off("basehold") && memory.later_bases.covering() {
         return Some(memory.jeff_v1_1.push.strike.is_some());
     }
+    // `natfirst` (testing): the push waits while its Tanks clear the natural.
+    if super::natsiege::push_waits(memory) {
+        memory.jeff_v1_1.natfirst_waits += 1;
+        return Some(false);
+    }
+    // `launchall` (testing, off): the push also outweighs every enemy fighter remembered `lar`
+    // (default 1.25) times. Launches below that came 2.0 a game in Eco AI losses and 0.49 in wins,
+    // 0.63 against 0.06 against Pressure AI, 0.83 against 0 against Rush AI (720 games, 2026-12-25):
+    // on Doppelganger against Eco (s81 p1) the push left at 1.21 times with the route clear, met the
+    // whole army, fell back level and lost 3 Tanks for none.
+    let whole = super::off("launchall")
+        || ours >= enemy_army(observation, memory) * super::param("lar", 1.25);
     Some(
         memory.jeff_v1_1.push.strike.is_some()
-            || ours
-                >= route_army(observation, map_analysis, memory)
-                    * crate::ai_core::profiles::jeff_v1_1_param("adv").unwrap_or(ADVANCE_RATIO),
+            || (whole
+                && ours
+                    >= route_army(observation, map_analysis, memory)
+                        * crate::ai_core::profiles::jeff_v1_1_param("adv")
+                            .unwrap_or(ADVANCE_RATIO)),
     )
 }
 
@@ -610,6 +727,13 @@ pub(in crate::ai_core::decision) fn note_march_strike(
     let units = push_units(memory);
     let ours = push_army(observation, &units, 0);
     note_strike(observation, memory, ours);
+    // `sanswer` (testing, off): on Schone Tage's southern way a base under attack calls the push
+    // home as off it (`pushstation`). The strike rule alone wants the push 1.5 times the group:
+    // against Pressure AI (which drives through the V since #2231) 7 Tanks walked south at 6:50
+    // while 3 shelled the natural, turned back and lost 2,650 in 30 s (2026-12-19).
+    if !super::off("sanswer") {
+        answer_base(observation, memory, ours, &units);
+    }
 }
 
 /// The enemy fighters near a Jeff base forming a group the push outweighs `STRIKE_RATIO` times:
@@ -652,12 +776,40 @@ fn note_strike(observation: &AiObservation, memory: &mut AiDecisionMemory, ours:
             (value, at)
         })
         .max_by(|a, b| a.0.cmp(&b.0).then(a.1 .0.total_cmp(&b.1 .0)));
-    let push = &mut memory.jeff_v1_1.push;
+    let units = push_units(memory);
     // `strikebig`: only a group worth `STRIKE_SHARE` of the push calls it back; smaller ones are
     // home defense's.
     let big = |value: u32| super::off("strikebig") || value as f32 >= ours * STRIKE_SHARE;
+    // `strikejoin` (testing): a group too big for the push alone is struck all the same while the
+    // push and Jeff's other fighters within `sjt` tiles of it (default 25) outweigh it `sjr` times
+    // (default 1.2). On Classic against Pressure AI (player 2) Jeff led 9,500 to 3,900 at 8:00, and
+    // the push's six Tanks turned for the enemy main while five Pressure Tanks stood at the third
+    // with 51 of Jeff's Riflemen 20 tiles off: the third fell at 8:40 and the game was lost.
+    let join = |value: u32, at: (f32, f32)| {
+        if super::off("strikejoin") {
+            return false;
+        }
+        let reach = super::param("sjt", 25.0) * ts;
+        let home: f32 = observation
+            .owned
+            .iter()
+            .filter(|unit| {
+                is_fighter(unit.kind)
+                    && unit.is_complete
+                    && unit.hp > 0
+                    && !units.contains(&unit.id)
+                    && dist2(unit.x, unit.y, at.0, at.1) <= squared(reach)
+            })
+            .map(|unit| unit_value(unit.kind) as f32)
+            .sum();
+        ours + home >= value as f32 * super::param("sjr", 1.2)
+    };
+    let push = &mut memory.jeff_v1_1.push;
     match group {
         Some((value, at)) if ours >= value as f32 * STRIKE_RATIO && big(value) => {
+            push.strike = Some((stored(at), tick));
+        }
+        Some((value, at)) if big(value) && join(value, at) => {
             push.strike = Some((stored(at), tick));
         }
         Some(_) => push.strike = None,
@@ -794,267 +946,6 @@ fn answer_base(
     memory.jeff_v1_1.push.call = heaviest.map(|(_, text)| text).unwrap_or_default();
 }
 
-/// A place the push might raid: where, and what is there.
-struct Candidate {
-    at: (f32, f32),
-    worth: f32,
-}
-
-/// Every enemy base seen, the enemy main, and the resource fields nearer the enemy start that have
-/// not been seen empty.
-fn candidates(
-    observation: &AiObservation,
-    analysis: &AiMapAnalysis,
-    push: &mut PushMemory,
-    enemy_main: (f32, f32),
-) -> Vec<Candidate> {
-    let ts = observation.map.tile_size as f32;
-    let tick = observation.tick;
-    let near =
-        |a: (f32, f32), b: (f32, f32), tiles: f32| dist2(a.0, a.1, b.0, b.1) <= squared(tiles * ts);
-    let buildings: Vec<(EntityKind, (f32, f32))> = push
-        .buildings
-        .values()
-        .map(|building| (building.kind, point(building.at)))
-        .collect();
-    let worth_near = |at: (f32, f32)| -> f32 {
-        buildings
-            .iter()
-            .filter(|(_, building)| near(*building, at, BASE_TILES))
-            .map(|(kind, _)| unit_value(*kind) as f32)
-            .sum()
-    };
-    let depots: Vec<(f32, f32)> = buildings
-        .iter()
-        .filter(|(kind, _)| *kind == EntityKind::ResourceDepot)
-        .map(|(_, at)| *at)
-        .collect();
-    let mut found: Vec<Candidate> = depots
-        .iter()
-        .map(|at| Candidate {
-            at: *at,
-            worth: worth_near(*at),
-        })
-        .collect();
-    // Extractors seen without their Depot.
-    for (kind, at) in &buildings {
-        if matches!(kind, EntityKind::SteelMine | EntityKind::PumpJack)
-            && !found.iter().any(|base| near(base.at, *at, BASE_TILES))
-        {
-            found.push(Candidate {
-                at: *at,
-                worth: worth_near(*at),
-            });
-        }
-    }
-    if !found
-        .iter()
-        .any(|base| near(base.at, enemy_main, BASE_TILES))
-    {
-        found.push(Candidate {
-            at: enemy_main,
-            worth: MAIN_WORTH,
-        });
-    }
-    // Resource fields that may hold a base: seen with nothing there, they are passed over a while.
-    let enemy_id = enemy_player(observation).map(|player| player.id);
-    push.empty.retain(|_, until| tick < *until);
-    for cluster in analysis.resource_clusters() {
-        if cluster.nearest_start_player_id != enemy_id || push.empty.contains_key(&cluster.id) {
-            continue;
-        }
-        let at = tile_center(
-            (cluster.center_tile.x, cluster.center_tile.y),
-            observation.map.tile_size,
-        );
-        if found.iter().any(|base| near(base.at, at, BASE_TILES))
-            || observation
-                .owned
-                .iter()
-                .any(|unit| unit.kind.is_building() && near((unit.x, unit.y), at, OWN_FIELD_TILES))
-        {
-            continue;
-        }
-        if observation
-            .owned
-            .iter()
-            .any(|unit| near((unit.x, unit.y), at, SIGHT_TILES))
-        {
-            push.empty.insert(cluster.id, tick + EMPTY_TICKS);
-            continue;
-        }
-        found.push(Candidate {
-            at,
-            worth: SUSPECTED_WORTH,
-        });
-    }
-    found
-}
-
-/// Where the scout looks (`super::scout`): the enemy bases seen and the resource fields nearer the
-/// enemy start not seen empty, the enemy main left out.
-pub(in crate::ai_core::decision) fn scout_points(
-    observation: &AiObservation,
-    analysis: &AiMapAnalysis,
-    memory: &mut AiDecisionMemory,
-    enemy_main: (f32, f32),
-) -> Vec<(f32, f32)> {
-    let ts = observation.map.tile_size as f32;
-    candidates(
-        observation,
-        analysis,
-        &mut memory.jeff_v1_1.push,
-        enemy_main,
-    )
-    .into_iter()
-    .map(|candidate| candidate.at)
-    .filter(|at| dist2(at.0, at.1, enemy_main.0, enemy_main.1) > squared(BASE_TILES * ts))
-    .collect()
-}
-
-/// The enemy bases and likely base sites a raid might hit, with their worth: the enemy main left out.
-pub(in crate::ai_core::decision) fn raid_candidates(
-    observation: &AiObservation,
-    analysis: &AiMapAnalysis,
-    memory: &mut AiDecisionMemory,
-    enemy_main: (f32, f32),
-) -> Vec<((f32, f32), f32)> {
-    let ts = observation.map.tile_size as f32;
-    candidates(
-        observation,
-        analysis,
-        &mut memory.jeff_v1_1.push,
-        enemy_main,
-    )
-    .into_iter()
-    .filter(|candidate| {
-        dist2(candidate.at.0, candidate.at.1, enemy_main.0, enemy_main.1) > squared(BASE_TILES * ts)
-    })
-    .map(|candidate| (candidate.at, candidate.worth))
-    .collect()
-}
-
-/// The enemy Depots seen and not since seen gone, the enemy main's left out.
-pub(in crate::ai_core::decision) fn known_depots(
-    observation: &AiObservation,
-    memory: &AiDecisionMemory,
-    enemy_main: (f32, f32),
-) -> Vec<(f32, f32)> {
-    let ts = observation.map.tile_size as f32;
-    memory
-        .jeff_v1_1
-        .push
-        .buildings
-        .values()
-        .filter(|building| building.kind == EntityKind::ResourceDepot)
-        .map(|building| point(building.at))
-        .filter(|at| dist2(at.0, at.1, enemy_main.0, enemy_main.1) > squared(BASE_TILES * ts))
-        .collect()
-}
-
-/// The nearest living enemy's start.
-pub(in crate::ai_core::decision) fn enemy_main(observation: &AiObservation) -> Option<(f32, f32)> {
-    enemy_player(observation)
-        .map(|player| tile_center(player.start_tile, observation.map.tile_size))
-}
-
-/// Remembered enemy strength within `radius_tiles` of `at`.
-pub(in crate::ai_core::decision) fn threat_near(
-    observation: &AiObservation,
-    memory: &AiDecisionMemory,
-    at: (f32, f32),
-    radius_tiles: f32,
-) -> f32 {
-    threat_at(observation, &memory.jeff_v1_1.push, at, radius_tiles)
-}
-
-/// The base the launched push raids, and the side it comes in from (see the module docs).
-#[allow(clippy::too_many_arguments)]
-fn raid_target(
-    observation: &AiObservation,
-    map_analysis: Option<&AiMapAnalysis>,
-    memory: &mut AiDecisionMemory,
-    center: (f32, f32),
-    enemy_main: (f32, f32),
-    ours: f32,
-    standoff_tiles: f32,
-) -> Option<RaidTarget> {
-    let tick = observation.tick;
-    let ts = observation.map.tile_size as f32;
-    let analysis = map_analysis.filter(|_| !super::off("raid"))?;
-    let push = &mut memory.jeff_v1_1.push;
-    push.hot.retain(|_, until| tick < *until);
-    if push.target.is_some() && tick.saturating_sub(push.retargeted) < RETARGET_TICKS {
-        return push.target;
-    }
-    push.retargeted = tick;
-    let found = candidates(observation, analysis, push, enemy_main);
-    let push = &memory.jeff_v1_1.push;
-    let mut scored: Vec<RaidTarget> = Vec::new();
-    for candidate in found {
-        let key = stored(candidate.at);
-        if push.hot.keys().any(|hot| {
-            dist2(point(*hot).0, point(*hot).1, candidate.at.0, candidate.at.1)
-                <= squared(BASE_TILES * ts)
-        }) {
-            continue;
-        }
-        let defence = threat_at(observation, push, candidate.at, DEFENCE_TILES);
-        if ours < defence * RAID_RATIO {
-            continue;
-        }
-        let around = |at: (f32, f32)| {
-            if dist2(at.0, at.1, candidate.at.0, candidate.at.1) <= squared(DEFENCE_TILES * ts) {
-                0.0
-            } else {
-                threat_at(observation, push, at, THREAT_TILES)
-            }
-        };
-        let direct = approach::route_threat(analysis, center, candidate.at, &around);
-        let (side, path) = if direct > ours * SIDESTEP_SHARE {
-            match approach::safest_side(
-                analysis,
-                observation,
-                center,
-                enemy_main,
-                candidate.at,
-                standoff_tiles,
-                &around,
-            ) {
-                Some((side, risk)) if risk <= direct * 0.5 => (Some(side), risk),
-                _ if direct > ours * BLOCKED_SHARE => continue,
-                _ => (None, direct),
-            }
-        } else {
-            (None, direct)
-        };
-        let travel = dist2(center.0, center.1, candidate.at.0, candidate.at.1).det_sqrt() / ts;
-        let score = candidate.worth / (1.0 + defence + 0.5 * path) / (1.0 + travel / TRAVEL_TILES);
-        scored.push(RaidTarget {
-            at: key,
-            side,
-            score: (score * 1000.0) as i64,
-        });
-    }
-    let best = scored.iter().max_by_key(|target| target.score).copied();
-    let current = push.target.and_then(|current| {
-        scored
-            .iter()
-            .find(|target| target.at == current.at)
-            .copied()
-    });
-    let chosen = match (current, best) {
-        (Some(current), Some(best))
-            if (best.score as f32) < current.score as f32 * SWITCH_RATIO =>
-        {
-            Some(current)
-        }
-        (_, best) => best,
-    };
-    memory.jeff_v1_1.push.target = chosen;
-    chosen
-}
-
 /// Where V1.1's launched push makes for: a gathering group it strikes, else the base it raids,
 /// else the anchor it holds along the enemy's route, else `fallback` (see the module docs). Sets
 /// the side the push comes in from. `None` for V1.0.
@@ -1087,15 +978,37 @@ pub(in crate::ai_core::decision) fn objective(
     let center = super::super::frontal::group_center(observation, &tanks)?;
     // `goin`: far ahead, the push drives into the nearest known enemy base instead of holding short.
     memory.jeff_v1_1.push.going_in = false;
-    let enemy_tanks = memory
-        .jeff_v1_1
-        .push
-        .peak_tanks
-        .0
-        .max(memory.recent_enemy_tanks());
+    // `peakkill` (testing, off): the Tanks seen dying since that peak come off it. On Classic
+    // against Pressure AI (s84 p2) the push killed 16 Tanks from 8:00 to 10:00 and then outweighed
+    // everything remembered 3.3 times with 7 Tanks, but the 3-minute peak still counted the dead.
+    let peak = memory.jeff_v1_1.push.peak_tanks.0;
+    let peak = if super::off("peakkill") {
+        peak
+    } else {
+        let since = memory
+            .jeff_v1_1
+            .tanks_killed
+            .saturating_sub(memory.jeff_v1_1.push.peak_kills);
+        peak.saturating_sub(since as usize)
+    };
+    let enemy_tanks = peak.max(memory.recent_enemy_tanks());
+    // `gtr` (testing, `JEFF_V11_LINE`, default `GOIN_RATIO`): the Tank lead it needs over the most
+    // enemy Tanks remembered at once in the last 3 minutes. Against Eco AI on Wald des Todes (s83 p2)
+    // the push outweighed every enemy remembered 2.5-23 times from 9:30 to 11:30 with 12 Tanks to a
+    // peak of 8, stood off Eco's Tanks at home, and lost the game; such held pushes came in 12 of 13
+    // drawn games against Eco and all 5 against Pressure.
+    // `gtrmin` (testing, default 0): `gtr` only for a push of at least this many Tanks. At 1.25 on
+    // Open Basin against Pressure AI (s82 p1) a 3-Tank push drove in at 6:30 on 640 remembered to a
+    // real 3,650 and lost a won game; The River lost three so.
     if !super::off("goin")
         && ours >= enemy_army(observation, memory) * GOIN_RATIO
-        && tanks.len() as f32 >= enemy_tanks as f32 * GOIN_RATIO
+        && tanks.len() as f32
+            >= enemy_tanks as f32
+                * if tanks.len() as f32 >= super::param("gtrmin", 0.0) {
+                    super::param("gtr", GOIN_RATIO)
+                } else {
+                    GOIN_RATIO
+                }
     {
         let nearest = known_depots(observation, memory, enemy_main)
             .into_iter()
@@ -1270,6 +1183,67 @@ fn enemy_army(observation: &AiObservation, memory: &AiDecisionMemory) -> f32 {
         .sum()
 }
 
+/// `pushclose`: where a push that stopped on contact but has nothing in range closes in.
+///
+/// The push stops once an enemy Tank or anti-Tank unit is within `contact_stop_tiles` (18) of it,
+/// and its Tanks then shoot only what stands inside their 14-tile reach, else hold. On Crossroads as
+/// player 2 against Pressure AI (s81) the launched push of 9 Tanks, worth 6,810 against 1,580 of
+/// enemy fighters remembered, held at (72,36) for 80 s with Pressure's Tanks and Panzerfausts 14-18
+/// tiles off, while Pressure (five bases to Jeff's three) built back to 6,210 and beat it. With the
+/// push worth at least `pcl` (default 2) times every enemy fighter remembered, it attack-moves onto
+/// the unit it stopped for.
+pub(in crate::ai_core::decision) fn close_in(
+    observation: &AiObservation,
+    memory: &AiDecisionMemory,
+    live: bool,
+    contact: Option<u32>,
+) -> Option<(f32, f32)> {
+    if !live || super::off("pushclose") {
+        return None;
+    }
+    let enemy = observation
+        .visible_enemies
+        .iter()
+        .find(|enemy| Some(enemy.id) == contact && enemy.hp > 0)?;
+    (value_lead(observation, memory) >= super::param("pcl", 2.0)).then_some((enemy.x, enemy.y))
+}
+
+/// `svalue` (testing): the push's own value over every enemy fighter remembered.
+pub(in crate::ai_core::decision) fn value_lead(
+    observation: &AiObservation,
+    memory: &AiDecisionMemory,
+) -> f32 {
+    let units = push_units(memory);
+    push_army(observation, &units, 0) / enemy_army(observation, memory).max(1.0)
+}
+
+/// `bigrecall`: the enemy remembered behind the launched push is worth at least `BIG_RECALL_SHARE`
+/// of the push, and the push stands more than `BIG_RECALL_KEEP_TILES` from the enemy main (killing
+/// the main ends the game).
+pub(in crate::ai_core::decision) fn big_recall_due(
+    observation: &AiObservation,
+    memory: &AiDecisionMemory,
+    enemy_main: Option<(f32, f32)>,
+) -> bool {
+    let units = push_units(memory);
+    let ours = push_army(observation, &units, 0);
+    if ours <= 0.0
+        || behind_push(observation, memory) < ours * super::param("brs", BIG_RECALL_SHARE)
+    {
+        return false;
+    }
+    let tanks: Vec<u32> = memory.containment.active_tanks.iter().copied().collect();
+    let Some(center) = super::super::frontal::group_center(observation, &tanks) else {
+        return false;
+    };
+    let ts = observation.map.tile_size as f32;
+    enemy_main.is_none_or(|main| {
+        dist2(center.0, center.1, main.0, main.1) > squared(BIG_RECALL_KEEP_TILES * ts)
+    })
+}
+const BIG_RECALL_SHARE: f32 = 0.5;
+const BIG_RECALL_KEEP_TILES: f32 = 25.0;
+
 /// The most enemy Tanks remembered at once lately (`goin`, `southroute`).
 pub(in crate::ai_core::decision) fn peak_enemy_tanks(memory: &AiDecisionMemory) -> usize {
     memory.jeff_v1_1.push.peak_tanks.0
@@ -1296,7 +1270,11 @@ pub(in crate::ai_core::decision) fn trace_line(
         .count();
     Some(format!(
         // The trace keeps 256 characters a line: the aim comes before the unit ids.
-        "v1_1_push launched={launched} tanks={} enemy_army={:.0} ours={:.0} route_army={:.0} behind={:.0} fell={} target={:?} anchor={} short={} strike={:?} rally={:?} riflemen={} hot={} ids={:?} scout={:?} {} convoy={} goin={} forced={}/{} enemy_depots_known={bases} enemies_known={} {}",
+        "v1_1_push launched={launched} nat_dead={} main_dead={} mvb={} nfw={} tanks={} enemy_army={:.0} ours={:.0} route_army={:.0} behind={:.0} fell={} target={:?} anchor={} short={} strike={:?} rally={:?} riflemen={} hot={} ids={:?} scout={:?} car={:?}{} {} convoy={} goin={} forced={}/{} enemy_depots_known={bases} enemies_known={} {}{}",
+        memory.enemy_natural_destroyed,
+        memory.enemy_main_destroyed,
+        memory.jeff_v1_1.main_unseen_blocks,
+        memory.jeff_v1_1.natfirst_waits,
         memory.containment.active_tanks.len(),
         enemy_army(observation, memory),
         push_army(observation, &units, 0),
@@ -1312,6 +1290,8 @@ pub(in crate::ai_core::decision) fn trace_line(
         push.hot.len(),
         memory.containment.active_tanks,
         memory.containment.active_scout,
+        memory.jeff_v1_1.scout.unit,
+        memory.jeff_v1_1.scout.mode,
         super::south_route::trace(memory),
         push.convoy.len(),
         push.going_in,
@@ -1319,6 +1299,7 @@ pub(in crate::ai_core::decision) fn trace_line(
         push.forced_waves,
         push.enemies.len(),
         memory.jeff_v1_1.tank_pause.trace(),
+        super::fb_face::trace(memory),
     ))
 }
 
@@ -1388,7 +1369,16 @@ pub(in crate::ai_core::decision) fn outweighed(
         // would otherwise turn round at the first enemy it saw.
         ("forced", front > ours * ROUT_RATIO)
     } else if super::off("holdfirst") {
-        ("anchor", push.anchor == 0)
+        // `fbratio` (testing, off): the first anchor gives way only at this many times the push's
+        // weight. Against Eco AI every first-anchor fall back came at 1.00-1.29 times, and the
+        // minute after cost 5.5 Tanks for 3.2 (Doppelganger, 26 falls).
+        let ratio =
+            crate::ai_core::profiles::jeff_v1_1_param("fbratio").map_or(0.0, |n| n.max(0.0));
+        if ratio > 0.0 {
+            ("anchor", push.anchor == 0 && front > ours * ratio)
+        } else {
+            ("anchor", push.anchor == 0)
+        }
     } else {
         // `holdfirst`: at its first anchor, a choke with home behind it, the push too gives way
         // only when routed, as on a raid: it turned round at enemies 1.0-1.3 times its weight.

@@ -312,3 +312,54 @@ pub(super) fn assign_posts(
         breach.posts.insert(tank.id, stored(*post));
     }
 }
+
+/// `brroom`: whether `trap` can be worked now: on Jeff's half from posts out of every known enemy
+/// Tank's reach, or by a volley (a concave reachable from `from`, and firing posts). Without one
+/// the Look stage parked every Tank 21 tiles before the line (in front of Pressure's natural on
+/// Doppelganger) and left it there.
+pub(super) fn has_room(
+    observation: &AiObservation,
+    map_analysis: Option<&AiMapAnalysis>,
+    breach: &TrapBreach,
+    (_, route, enemy_tanks, zones): Field<'_>,
+    from: Option<(f32, f32)>,
+    trap: (f32, f32),
+) -> bool {
+    let ts = observation.map.tile_size as f32;
+    let standing: Vec<(f32, f32)> = breach.traps.values().map(|t| world(*t)).collect();
+    if !on_enemy_half(route, trap)
+        && !safe_posts(
+            observation,
+            map_analysis,
+            route,
+            enemy_tanks,
+            zones,
+            &standing,
+            trap,
+        )
+        .is_empty()
+    {
+        return true;
+    }
+    let back = back_direction(route, trap, ts);
+    !concave_posts(
+        observation,
+        map_analysis,
+        trap,
+        back,
+        &standing,
+        enemy_tanks,
+        from,
+    )
+    .is_empty()
+        && !fire_posts(
+            observation,
+            map_analysis,
+            trap,
+            back,
+            &standing,
+            (enemy_tanks, volley_clearance(breach)),
+            ts,
+        )
+        .is_empty()
+}

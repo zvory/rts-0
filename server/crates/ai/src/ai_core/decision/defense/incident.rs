@@ -47,6 +47,7 @@ pub(in crate::ai_core::decision) fn respond_to_local_incident(
             map_analysis,
             true,
             super::raid::front_direction(profile_id, observation, map_analysis),
+            is_jeff_v1_1(profile_id) && !crate::ai_core::decision::jeff_v1_1::off("rdmain"),
         ) {
             memory.clear_defensive_incident();
             return (!units.is_empty()).then_some(units);
@@ -229,7 +230,29 @@ pub(in crate::ai_core::decision) fn tank_siege(
     observation: &AiObservation,
     local_defenders: &[u32],
 ) -> Option<TankSiege> {
-    let contact = super::envelope::tank_siege_contact(observation)?;
+    siege_at(
+        observation,
+        local_defenders,
+        super::envelope::tank_siege_contact(observation)?,
+    )
+}
+
+/// `recallwarn`: the same odds for enemy Tanks within `reach_tiles` of a building, before they
+/// can shell it.
+pub(in crate::ai_core::decision) fn tank_siege_warning(
+    observation: &AiObservation,
+    local_defenders: &[u32],
+    reach_tiles: f32,
+) -> Option<TankSiege> {
+    let contact = super::envelope::tank_siege_contact_within(observation, reach_tiles)?;
+    siege_at(observation, local_defenders, contact)
+}
+
+fn siege_at(
+    observation: &AiObservation,
+    local_defenders: &[u32],
+    contact: LocalDefenseContact,
+) -> Option<TankSiege> {
     let target = primary_defense_target(observation, &contact.target_ids)?;
     let target_position = observation
         .visible_enemies

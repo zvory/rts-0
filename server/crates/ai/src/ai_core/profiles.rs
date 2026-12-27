@@ -545,7 +545,64 @@ pub(crate) fn is_live_jeff(id: &str) -> bool {
 /// The V1.1 features Jeff's AI plays with: the set behind its best fresh-seed bench on beta
 /// faa132b75 (2026-11-25, 12 maps x seeds 5-9 x both sides; vs Pressure AI 65-12-41, vs Rush AI
 /// 94-3-13), plus the late Panzerfaust pack (`pfpack` .. `pfpush`, `jeff_v1_1::faust_pack`) and the
-/// natural's gun defense against early Machine Gunner pushes (`natguns`, `jeff_v1_1::nat_guns`).
+/// natural's gun defense against early Machine Gunner pushes (`natguns`, `jeff_v1_1::nat_guns`),
+/// the drop of repeated holds that change nothing (`dedupe`, `live::dedupe`), and the first push as
+/// most of the army (`masspush`, `jeff_v1_1::mass_push`: vs Eco AI 80-19-21 -> 98-4-18, Pressure AI
+/// +0.08, Rush AI -0.01 on main 77df9d1df), and the Scout Car meeting and leading the launched push
+/// with care (`scoutmeet`, `scoutcare`, `meetonly`, `jeff_v1_1::scout`: it leads 53% of the launched
+/// push's decisions, was 19%; vs Eco AI -0.004, Pressure AI -0.025, Rush AI +0.014, all noise, on
+/// main 3a0f79060), and the base-3 escort waiting for a second Tank and taking the newer one
+/// (`escort2`, `e2new`, `jeff_v1_1::third_base::escort`: Meth at 150 Oil let Pressure AI's first
+/// wave take The River's natural while the only Tank escorted base 3; River vs Pressure AI
+/// 0.20 -> 1.00, all opponents +0.046 uncapped / +0.021 under the 200 APM cap, on main d5a8fc9b2),
+/// and a push that falls back keeping clear of the micros and facing the threat (`fbkeep`,
+/// `fbface`, `jeff_v1_1::fb_face`: the micros had taken the fallen Tanks back on the same tick, so
+/// they stood where they fell and were shot in the rear; vs Eco AI +0.131 and +0.100 on two
+/// 80-game screens, +0.100 uncapped, Pressure AI -0.032 / +0.033, Rush AI unchanged, on main
+/// 04c7568ab).
+/// Schone Tage's push leaves the third-base hold once home has been quiet (`squiet`, `spassive`,
+/// `jeff_v1_1::south_route`), and the enemy main counts as gone only to a unit that would see it
+/// (`mainsee`, `frontal`, every map): 100 fresh Schone Tage pairs +0.050 ± 0.025 under the APM cap
+/// (Rush AI +0.087, Eco AI +0.037, Pressure AI unchanged; 13 results better, 4 worse); 11 other maps
+/// no result changed in 264 pairs. The main counts as gone only with its tile in view as well
+/// (`mainvis`, `frontal`): a unit in range had taken it for gone past buildings that hid it.
+/// The natural's gun line falls back to the main once it has lost 3 guns with no Depot down at the
+/// natural (`ngfall`, `jeff_v1_1::nat_guns`): The River vs Rush AI, where the line fired, 9-7 -> 14-2
+/// (+0.31 +- 0.15) on main 7014015ab; every other game where it fired played the same.
+/// On Schone Tage the mass push keeps the usual home Tanks (`mpschone`, `jeff_v1_1::mass_push`):
+/// Pressure AI there 19-17-4 -> 40-0-0 over s80-99 both sides; Rush AI there -0.117 +- 0.066.
+/// Base 3's escort waits for a second Tank (`escort2`) only where the natural stands on the enemy's
+/// way in (`e2route`, `jeff_v1_1::third_base`): on Doppelganger the escort that had waited walked
+/// into Pressure AI's 4:40 raid; 164 pairs on main c87cb7ca8 +0.088 +- 0.025 (Pressure AI +0.203,
+/// 14 better, none worse; Eco AI +0.029, 4 better, 2 worse; Rush AI unchanged).
+/// A raid on the main is answered there: the natural's gun line comes home to a raid of 3+ on the
+/// main (`ngmain`, `jeff_v1_1::nat_guns`), a gun walking at the main by 2:45 fires the line in front
+/// of the main (`nghome`), and raid defense fights a raid within 14 tiles of the main whenever it
+/// kills all of it (`rdmain`, `defense::raid`): Rush AI 45-22-1 -> 63-4-1 over 68 games (18 better,
+/// none worse; Afrika, Chokes, Crossroads and The River main kills at 3:20-4:00), Pressure and Eco
+/// AI level. On Schone Tage only (`nmschone`), a natural held by the enemy 30 s past due is given up
+/// for another site (`natmove`, `expansion_security`): Schone vs Rush AI s80-89 both sides 9-6-5 ->
+/// 12-4-4, fresh seeds 12-9-3 -> 16-7-1; on The River it lost 5 of 20.
+/// Base 3's escort Tank walks behind its Riflemen, not alone to a far post (`esctank`,
+/// `jeff_v1_1::third_base`): 80 games on the 35607bd2f beta +0.056 +- 0.042 (Pressure AI on Chokes
+/// 17-2-1 -> 20-0-0, Rush AI on Chokes 8-2 -> 10-0, Tanks lost 8.1 -> 6.4 a game; Crossroads vs
+/// Pressure AI 2 better, 4 worse). With no extractor in sight the Meth raid makes for the enemy
+/// main's far field, where its Engineers now start (`raidrear`, `jeff_v1_1::meth_strike`): 95 games
+/// +0.032 +- 0.028, Wald des Todes vs Pressure AI 5-15 -> 10-10 (5 better, none worse), Eco AI 2 worse.
+/// A raid on the main with the main's Depot the last one standing is fought at once (`rdlast`,
+/// `defense::raid`): Rush AI on 6 maps, 48 games +0.083 +- 0.040 (4 better, none worse). Fighters
+/// seen holding the natural keep it unsecured for 60 s after they were last seen (`natquiet`,
+/// `expansion_security`): The River vs Rush AI as player 2 lost 4 of 7 when the Depot went down in
+/// the gap. A push holding on contact closes in on the enemy that stopped it while 2x ahead on value
+/// (`pushclose`, `jeff_v1_1::push`): 13 Pressure AI losses +0.154 +- 0.104. The Meth raid's
+/// Riflemen walk in on a target they have no clear shot at (`fightlos`, `meth_strike`): Wald des
+/// Todes vs Pressure AI, the raid kills 4 Riflemen instead of 2. Together on the 28 games they changed
+/// over 720 (beta dc7a1f19c): +0.196 +- 0.074, 6 better, none worse.
+/// Once every living enemy's main is gone and the enemy army is spent (or Jeff is 4x ahead), every
+/// Tank but the home guards hunts the remaining buildings across the map (`sweep`,
+/// `jeff_v1_1::sweep`; `swratio=4` in `JEFF_V1_1_LINE`). With the match rule a human plays by (every
+/// building must fall), 144 games on the aa3780f94 beta: 124-14-6 -> 136-2-6 (W-D-L), only draws
+/// turned to wins; with the first-main rule the bench plays by, 72 games, the same results.
 /// Every other V1.1 switch stays off.
 const JEFF_V1_1_FEATURES: &str = "meth,earlyrifles,factoryfirst,natforward,natsupport,tankcharge,\
 surplus,committed,tankraid,scout,smokecover,raidcar,raidwindow,deny,tankplus,base3,tug,tug2,mghome,\
@@ -554,12 +611,21 @@ nearnat,keephome,tankgroup,strikebig,goin,wideline,southroute,natsiege,marchorde
 thirdguard,noschoneraid,southhold,keepspotter,natclear,resume,spareworker,keepguards,raidodds,\
 ncskipguards,sitewalk,stations,pushstation,wayhalf,riflestations,natseat,siteclear,openfight,\
 breakout,mainfront,rebuild,ncbreak,siteretry,mirror,skipmid,raidcamp,raidfight,fieldgate,mm,\
-standfire,pumpfirst,entafter,pfpack,pfscreen,pflate,pfready,pffill,pfsafe,pfwave,pfpush,natguns";
-/// The Tank line's numbers Jeff's AI plays with (`jeff_v1_1::front_line`).
-const JEFF_V1_1_LINE: &str = "shape=2,spacing=8";
+standfire,pumpfirst,entafter,pfpack,pfscreen,pflate,pfready,pffill,pfsafe,pfwave,pfpush,natguns,\
+dedupe,masspush,scoutmeet,scoutcare,meetonly,escort2,e2new,trapdrive,fbkeep,fbface,\
+mainsee,squiet,spassive,mainvis,ngfall,mpschone,e2route,ngmain,rdmain,nghome,natmove,nmschone,\
+esctank,raidrear,rdlast,natquiet,pushclose,fightlos,chargeesc,chargekeep,tankexit,sweep";
+/// The Tank line's numbers Jeff's AI plays with (`jeff_v1_1::front_line`), and `swratio=4`: the
+/// `sweep` also starts, the enemy main gone, while Jeff's army is worth 4x the enemy army it remembers.
+const JEFF_V1_1_LINE: &str = "shape=2,spacing=8,swratio=4";
 /// The matchup micro's tuning Jeff's AI plays with (`jeff_v1_1::matchup`, the `mm` feature), over
-/// its defaults. Local testing may replace it with `JEFF_V11_MM`.
-pub(crate) const JEFF_V1_1_MM: &str = "sm=0,fmin=0,fst=0,siege=12,gather=8,join=12,tb=16,jh=8";
+/// its defaults. Local testing may replace it with `JEFF_V11_MM`. `atblind=4`: a parked Tank hit hard
+/// by something it cannot answer (an AT gun or a Tank out of sight) backs off. While Jeff's army is
+/// worth 12,000 and 3x the enemy army it remembers (`stallmin`, `stallr`), a unit the micro has held
+/// 15 s with no fight about it is let go (`stall=450`) and a Tank wedged 20 s steps aside
+/// (`unjam=600`): 22 push Tanks had stood across a lake from Machine Gunners in forest to the cap.
+pub(crate) const JEFF_V1_1_MM: &str =
+    "sm=0,fmin=0,fst=0,siege=12,gather=8,join=12,tb=16,jh=8,atblind=4,stall=450,stallr=3,stallmin=12000,unjam=600";
 
 /// Whether a V1.1 feature is off: not in `JEFF_V1_1_FEATURES`. Local ablation testing may replace
 /// that set with `JEFF_V11_ONLY` and turn features off with `JEFF_V11_OFF`. Unit tests check each

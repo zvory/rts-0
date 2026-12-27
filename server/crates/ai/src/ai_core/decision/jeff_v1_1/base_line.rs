@@ -344,6 +344,8 @@ fn base_lines_with(
         })
         .collect();
     let route = map_analysis.and_then(|analysis| analysis.base_route_tiles(observation.player_id));
+    // `rollwt` (testing): bases weighted by what they still hold, not their live extractors.
+    let weigh_left = super::roll::weigh_left(observation);
     let mut lines: Vec<BaseLine> = depots
         .iter()
         .filter_map(|depot| {
@@ -398,7 +400,11 @@ fn base_lines_with(
                 across,
                 depth,
                 lateral,
-                exposure: mines.len().max(1) * if on_route { 2 } else { 1 },
+                exposure: if weigh_left {
+                    (super::roll::patches_left(observation, origin).round() as usize).max(1)
+                } else {
+                    mines.len().max(1)
+                } * if on_route { 2 } else { 1 },
                 mines,
             })
         })

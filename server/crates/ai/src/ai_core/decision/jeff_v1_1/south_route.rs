@@ -56,6 +56,12 @@ pub(in crate::ai_core::decision) struct SouthRouteMemory {
     returning: bool,
     /// Held beside the third base until then after falling back.
     hold_until: Option<u32>,
+    /// Strong at the third base, the push goes straight at the enemy instead of along the way
+    /// (`sdirect`); until it next leaves.
+    direct: bool,
+    /// When an enemy force last stood near a Jeff base, while the push held beside the third base
+    /// (`squiet`); `None` until it first holds there.
+    last_threat: Option<u32>,
 }
 
 /// The marching push is ordered on this often.
@@ -262,6 +268,7 @@ pub(in crate::ai_core::decision) fn marching(
     memory.containment.wave_launched
         && !memory.containment.recovery_active
         && !memory.jeff_v1_1.push.striking()
+        && !memory.jeff_v1_1.south.direct
         && memory.jeff_v1_1.south.leg < way.len()
 }
 
@@ -294,6 +301,8 @@ pub(in crate::ai_core::decision) fn start(
     if let (Some(way), Some(center)) = (way(profile, observation), center) {
         memory.jeff_v1_1.south.leg = nearest_leg(&way, center);
         memory.jeff_v1_1.south.returning = false;
+        memory.jeff_v1_1.south.direct = false;
+        memory.jeff_v1_1.south.last_threat = None;
     }
 }
 
@@ -312,7 +321,10 @@ pub(in crate::ai_core::decision) fn hold_way(
     let Some(profile) = memory.profile_id() else {
         return false;
     };
-    if super::off("southhold") || way(profile, observation).is_none() {
+    if super::off("southhold")
+        || way(profile, observation).is_none()
+        || memory.jeff_v1_1.south.direct
+    {
         return false;
     }
     let south = &mut memory.jeff_v1_1.south;
@@ -338,6 +350,8 @@ const GUARD_LEG: usize = 3;
 /// enemy Tanks remembered at once lately.
 const MARCH_TANKS: usize = 16;
 const MARCH_LEAD: f32 = 1.3;
+/// `svalue`: the fewest Tanks that go straight at the enemy on value alone.
+const SVALUE_TANKS: usize = 10;
 /// A waypoint is reached once this share of the Tanks are within `ARRIVED_TILES` and 2 of it, not
 /// only once their centre is: stragglers in the road gap held the push at the first waypoint past
 /// it from 8:43 to 10:11.
@@ -362,8 +376,12 @@ pub(in crate::ai_core::decision) fn push_waypoint(
     // guarding Tanks let 6 enemy Tanks shell the third's Depot down 16 tiles off. Past it, strong
     // and on its way, it leaves them to home defense.
     if !super::off("marchstrike") {
-        let strikes = memory.jeff_v1_1.south.leg <= GUARD_LEG;
+        let strikes = memory.jeff_v1_1.south.leg <= GUARD_LEG && !memory.jeff_v1_1.south.direct;
         super::push::note_march_strike(observation, memory, strikes);
+    }
+    if memory.jeff_v1_1.south.direct {
+        memory.jeff_v1_1.south.last_step = format!("t{} direct", observation.tick);
+        return None;
     }
     if memory.jeff_v1_1.push.striking() {
         let south_of_wall = |at: (f32, f32)| at.1 / ts > WALL_Y_TILES;
@@ -375,9 +393,29 @@ pub(in crate::ai_core::decision) fn push_waypoint(
         }
         return back_waypoint(observation, memory, center);
     }
+    let quiet = !super::off("squiet")
+        && home_quiet(observation, memory)
+        && memory
+            .jeff_v1_1
+            .south
+            .hold_until
+            .is_none_or(|until| observation.tick >= until);
     let enemy_tanks = super::push::peak_enemy_tanks(memory).max(memory.recent_enemy_tanks());
     let strong = tanks.len() >= MARCH_TANKS
         && tanks.len() as f32 >= enemy_tanks as f32 * MARCH_LEAD
+        && memory
+            .jeff_v1_1
+            .south
+            .hold_until
+            .is_none_or(|until| observation.tick >= until);
+    // `svalue` (testing): `SVALUE_TANKS` Tanks or more worth `svr` (default 3) times every enemy
+    // fighter remembered go straight at the enemy from the third base. On Schone Tage as player 2
+    // against Rush AI the push held beside the third base from 9:00 to 20:00 with 13-16 Tanks
+    // worth 5-15 times what it remembered of Rush AI, which had peaked at 18-19 Tanks and lost 56:
+    // three draws and a loss in 10 games, Rush AI on five bases against two.
+    let value_strong = !super::off("svalue")
+        && tanks.len() >= SVALUE_TANKS
+        && super::push::value_lead(observation, memory) >= super::param("svr", 3.0)
         && memory
             .jeff_v1_1
             .south
@@ -427,7 +465,35 @@ pub(in crate::ai_core::decision) fn push_waypoint(
             );
             return Some(at);
         }
-        if south.leg == GUARD_LEG && !strong {
+        // `sdirect` (testing, off): strong at the third base, the push goes straight at the enemy
+        // (its usual targeting) instead of along the way. Tank Traps only slow vehicles since
+        // #2231: Pressure AI drives through the V, and against it the way's 228 tiles left the
+        // natural or the third base bare; the hold beside the third base still killed 3.6 enemy
+        // Tanks a Tank lost (30 games, 2026-12-19).
+        // `sqdirect` (testing, off): only a quiet home sends the push direct; strong, it goes on
+        // along the way. sdirect lost against Pressure AI through its strong pushes, while the
+        // direct way won Eco and Rush games the way drew (2026-12-19).
+        let direct_now = (!super::off("sdirect") && (strong || quiet))
+            || (!super::off("sqdirect") && quiet && !strong)
+            || value_strong;
+        if south.leg == GUARD_LEG && direct_now {
+            south.direct = true;
+            south.last_step = format!(
+                "t{} {} at {}: direct",
+                observation.tick,
+                if strong {
+                    "strong"
+                } else if value_strong {
+                    "value"
+                } else {
+                    "quiet"
+                },
+                south.leg
+            );
+            return None;
+        }
+        // `squiet` without `sdirect`: a quiet home sends the push on along the way.
+        if south.leg == GUARD_LEG && !strong && !quiet {
             south.last_step = format!(
                 "t{} guarding at {} ({} Tanks, enemy {})",
                 observation.tick,
@@ -444,6 +510,57 @@ pub(in crate::ai_core::decision) fn push_waypoint(
     None
 }
 
+/// `squiet`: an enemy force this close to a Jeff Depot, worth at least a Tank, is a threat; with
+/// none for `QUIET_TICKS` while the push holds beside the third base, it goes on though not strong:
+/// along the way, or direct with `sdirect`. Against Eco AI, which seldom comes, V1.1's push held there for 47-73% of
+/// 8:00-20:00 in each of its 7 non-wins in 30 games (2026-12-19).
+const THREAT_TILES: f32 = 30.0;
+const QUIET_TICKS: u32 = config::TICK_HZ * 60;
+
+/// Notes any enemy force near a Jeff base; whether there has been none for `QUIET_TICKS` since the
+/// push first held beside the third base.
+fn home_quiet(observation: &AiObservation, memory: &mut AiDecisionMemory) -> bool {
+    let south = &mut memory.jeff_v1_1.south;
+    if south.leg != GUARD_LEG {
+        return false;
+    }
+    let ts = observation.map.tile_size as f32;
+    let depots: Vec<(f32, f32)> = observation
+        .owned
+        .iter()
+        .filter(|unit| unit.kind == EntityKind::ResourceDepot && unit.hp > 0)
+        .map(|unit| (unit.x, unit.y))
+        .collect();
+    let threat: u32 = observation
+        .visible_enemies
+        .iter()
+        .filter(|enemy| {
+            enemy.kind.is_unit()
+                && !matches!(enemy.kind, EntityKind::Worker | EntityKind::Golem)
+                && enemy.hp > 0
+                && depots
+                    .iter()
+                    .any(|at| dist2(enemy.x, enemy.y, at.0, at.1) <= squared(THREAT_TILES * ts))
+        })
+        .map(|enemy| super::push::unit_value(enemy.kind))
+        .sum();
+    let tick = observation.tick;
+    // `spassive`: only against an enemy that has not come at a Jeff base with `PASSIVE_VALUE` or
+    // more for `PASSIVE_WINDOW_SECONDS`. Pressure AI brings ~1,900-3,000 by 8:00-10:00 in every game and its
+    // third-base hold is worth keeping (squiet alone lost 3 of its 16 first games); Eco AI brought
+    // at most 150 by 10:00 in 5 of its 7 non-wins (2026-12-19).
+    if !super::off("spassive") && !super::push::enemy_passive(memory, observation.tick) {
+        return false;
+    }
+    let south = &mut memory.jeff_v1_1.south;
+    if threat >= super::push::unit_value(EntityKind::Tank) || south.last_threat.is_none() {
+        south.last_threat = Some(tick);
+    }
+    south
+        .last_threat
+        .is_some_and(|last| tick.saturating_sub(last) >= QUIET_TICKS)
+}
+
 /// The waypoint behind the push, for falling back or striking home along the way; `None` at the
 /// start of the way (or off it).
 pub(in crate::ai_core::decision) fn back_waypoint(
@@ -455,6 +572,9 @@ pub(in crate::ai_core::decision) fn back_waypoint(
     let way = way(profile, observation)?;
     let ts = observation.map.tile_size as f32;
     let south = &mut memory.jeff_v1_1.south;
+    if south.direct {
+        return None;
+    }
     south.leg = south.leg.min(way.len());
     while south.leg > 0 {
         let at = way[south.leg - 1];
@@ -483,6 +603,9 @@ pub(in crate::ai_core::decision) fn convoy_waypoint(
     };
     let ts = observation.map.tile_size as f32;
     let south = &mut memory.jeff_v1_1.south;
+    if south.direct {
+        return push;
+    }
     if fresh {
         south.convoy_leg = nearest_leg(&way, center);
     }
@@ -514,6 +637,9 @@ pub(in crate::ai_core::decision) fn convoy_member_waypoint(
         .profile_id()
         .and_then(|profile| way(profile, observation))?;
     let ts = observation.map.tile_size as f32;
+    if memory.jeff_v1_1.south.direct {
+        return Some(push);
+    }
     let push_leg = memory.jeff_v1_1.south.leg.min(way.len());
     let mut leg = nearest_leg(&way, at);
     let between = |leg: usize| {
@@ -530,11 +656,12 @@ pub(in crate::ai_core::decision) fn convoy_member_waypoint(
 /// The trace note.
 pub(in crate::ai_core::decision) fn trace(memory: &AiDecisionMemory) -> String {
     format!(
-        "v1_1_south leg={} convoy_leg={} ret={} guard={} step=[{}]",
+        "v1_1_south leg={} convoy_leg={} ret={} guard={} direct={} step=[{}]",
         memory.jeff_v1_1.south.leg,
         memory.jeff_v1_1.south.convoy_leg,
         memory.jeff_v1_1.south.returning,
         memory.jeff_v1_1.south.guarding,
+        memory.jeff_v1_1.south.direct,
         memory.jeff_v1_1.south.last_step
     )
 }

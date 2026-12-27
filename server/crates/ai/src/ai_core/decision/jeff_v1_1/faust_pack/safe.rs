@@ -59,6 +59,17 @@ fn safe_step(
     }
 }
 
+/// Whether `unit` walks on to `place` (`pfsafe` sees no Tank to fire at, back off from or wait for).
+pub(super) fn goes(
+    observation: &AiObservation,
+    unit: &AiEntitySummary,
+    place: (f32, f32),
+    tanks: &[&AiEntitySummary],
+    loaded: bool,
+) -> bool {
+    matches!(safe_step(observation, unit, place, tanks, loaded), Step::Go)
+}
+
 /// `pfsafe`: sends `unit` to `place` the safe way (see `safe_step`).
 #[allow(clippy::too_many_arguments)]
 pub(super) fn safe_send(

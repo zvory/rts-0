@@ -67,19 +67,31 @@ pub(super) struct ExpansionSecurity {
     pub(super) contested_tick: Option<u32>,
     contest_point: Option<(i32, i32)>,
     contest_armor: bool,
+    /// Whether a second Depot has stood (`nmstood`).
+    natural_stood: bool,
     /// The live Jeff's Tanks sent to clear the natural.
     pub(super) clearers: Vec<u32>,
     /// `natmove` (testing): since when the natural at this site has been due.
     due_since: Option<u32>,
     /// `natmove`: whether a natural was given up, so the next is searched for.
     moved: bool,
+    /// Jeff's AI V1.1 (`ngwalk`): each guard's last attack-move to its post, and when.
+    walk_sent: BTreeMap<u32, (u32, (i32, i32))>,
 }
+
+/// Jeff's AI V1.1 (`ngwalk`, testing, off): a guard walking to its post is sent there again only
+/// after this long or once its post moved a tile. Without it the walk was re-sent every decision:
+/// in 10 traced games (2026-12-04) 99% of the guards' attack-moves repeated the last one 9 ticks
+/// later.
+const WALK_RESEND_TICKS: u32 = config::TICK_HZ * 3;
 
 /// `natmove` (testing): a natural due this long, still without its Depot and held by enemies seen
 /// within `NATMOVE_RECENT_TICKS`, is given up for another site (`nmt` seconds in `JEFF_V11_LINE`).
 /// Against Rush AI on Schone Tage V1.1 never took its natural in 9 of 10 games: five or six guns and
-/// later Panzerfausts dug in on it from 2:06, while the rest of the map stood empty.
-const NATMOVE_TICKS: u32 = config::TICK_HZ * 90;
+/// later Panzerfausts dug in on it from 2:06, while the rest of the map stood empty. 30 s, not 90: as
+/// player 2 the guns reach the natural at 3:00 and stay to ~7:30; at 90 s the move came too late to
+/// matter (fresh seeds s100-111 vs Rush AI: 12-9-3 at 90 s or off, 16-7-1 at 30 s).
+const NATMOVE_TICKS: u32 = config::TICK_HZ * 30;
 const NATMOVE_RECENT_TICKS: u32 = config::TICK_HZ * 20;
 /// `natmove`: a moved natural keeps this far from the site given up.
 const NATMOVE_CLEAR_TILES: f32 = 12.0;
@@ -506,6 +518,7 @@ pub(super) fn prepare<F: FnMut(EntityKind, u32, u32) -> bool>(
     // succeeded. Do not retain its timeout: if that Depot is destroyed later, stale attempt
     // state must not reject the proven site or retry the old builder immediately.
     if active_depot_count >= 2 {
+        memory.expansion_security.natural_stood = true;
         memory.expansion_security.build_attempt_tick = None;
         memory.expansion_security.build_attempt_worker = None;
         memory.expansion_security.retry_builder = None;
@@ -575,7 +588,20 @@ pub(super) fn prepare<F: FnMut(EntityKind, u32, u32) -> bool>(
         security.build_attempt_worker = None;
         security.retry_builder = None;
     }
-    if is_jeff_v1_1(profile.id) && !jeff_v1_1::off("natmove") {
+    // `nmschone` (testing): `natmove` only on Schone Tage, where the side-2 natural is camped by Rush
+    // AI's guns from 3:00 and a south base stands free; on The River vs Rush moving the natural at
+    // 2:14 lost 4 of 18 games it had won (natguns and ngfall defend the natural there).
+    // `nmstood` (testing): only a natural that never stood moves. On Schone Tage as player 1 vs Rush
+    // AI (s80, s81, s89) the natural stood at 2:36 and fell at 3:46-4:06 to the guns camped on it; the
+    // move sent the builder to the far south and middle bases, none of which stood, and the natural
+    // Tank clear, which follows only the current site, never went back: Jeff stayed on one base to
+    // 8:00 in 2 of the 3 games, where without `natmove` the old site stood again by 8:00.
+    if is_jeff_v1_1(profile.id)
+        && !jeff_v1_1::off("natmove")
+        && (jeff_v1_1::off("nmstood") || !memory.expansion_security.natural_stood)
+        && (jeff_v1_1::off("nmschone")
+            || jeff_v1_1::south_route::way(profile.id, observation).is_some())
+    {
         let due = expansion_is_next(observation, facts, profile)
             && facts.building_count(EntityKind::ResourceDepot) < 2;
         let security = &mut memory.expansion_security;
@@ -1094,6 +1120,17 @@ pub(super) fn update_and_stage(
                 || memory.jeff_v1_1.natclear.holds(*id)
         })
         .collect();
+    // `roll` (testing): a mined-out natural lets its guards go forward, and with them its support.
+    if live_jeff {
+        if let Some(center) = memory.expansion_security.site.and_then(|site| {
+            building_center(site, EntityKind::ResourceDepot, observation.map.tile_size)
+        }) {
+            if jeff_v1_1::roll::rolled(observation, memory, center) {
+                memory.expansion_security.riflemen.clear();
+                return true;
+            }
+        }
+    }
     let security = &mut memory.expansion_security;
     let Some(site) = security.site else {
         return false;
@@ -1203,14 +1240,44 @@ pub(super) fn update_and_stage(
                     < squared(GUARD_TANK_CLEAR_TILES * ts)
         });
     if !contested && !shelled {
+        let walk = is_jeff_v1_1(profile_id) && !jeff_v1_1::off("ngwalk");
+        let tick = observation.tick;
         for (id, point, close, footprint_clear, state) in assignments {
             if arrived || (close && footprint_clear) {
                 actions::hold_position_units(actions, [id]);
+                security.walk_sent.remove(&id);
             } else if state != AiEntityState::Attack {
+                let at = (point.0.round() as i32, point.1.round() as i32);
+                let walking = walk
+                    && state == AiEntityState::Move
+                    && security.walk_sent.get(&id).is_some_and(|(when, to)| {
+                        tick.saturating_sub(*when) < WALK_RESEND_TICKS
+                            && dist2(to.0 as f32, to.1 as f32, point.0, point.1) <= squared(ts)
+                    });
+                if walking {
+                    continue;
+                }
                 actions::attack_move_units(actions, [id], point.0, point.1);
+                if walk {
+                    security.walk_sent.insert(id, (tick, at));
+                }
             }
         }
+        security
+            .walk_sent
+            .retain(|id, _| security.riflemen.contains(id));
     }
+    // `natquiet`: fighters seen holding the site keep it unsecured for `nqs` seconds
+    // (default 60) after they were last seen there. On The River vs Rush AI as player 2 the gun line
+    // drove Rush AI's first guns out of sight at 2:21, the Depot went down at 2:25 and the guns
+    // came back and took it at 3:30 in every game (7 of 7, 4 lost).
+    let quiet = is_jeff_v1_1(profile_id)
+        && !jeff_v1_1::off("natquiet")
+        && security.contested_tick.is_some_and(|tick| {
+            (observation.tick.saturating_sub(tick) as f32)
+                < jeff_v1_1::param("nqs", 60.0) * config::TICK_HZ as f32
+        });
+    let contested = contested || quiet;
     let near_since = if near && !contested {
         Some(*security.near_since.get_or_insert(observation.tick))
     } else {
@@ -1323,12 +1390,18 @@ pub(super) fn natural_clearers(
             observation.tick,
         )
         && !security.contest_armor;
-    let point = security.contest_point.filter(|_| held);
+    let point = security
+        .contest_point
+        .filter(|_| held)
+        .map(|point| (point.0 as f32, point.1 as f32));
+    let nest = point.is_none() && depots >= 2;
+    let sites = &memory.expansion_security.rejected_sites;
+    let nest_point = || jeff_v1_1::nest_crush::nest_point(observation, memory, sites);
+    let point = point.or_else(|| nest.then(nest_point).flatten());
     let Some(point) = point else {
         memory.expansion_security.clearers.clear();
         return None;
     };
-    let point = (point.0 as f32, point.1 as f32);
     let push = &memory.containment;
     let launched_push = push.wave_launched && !push.recovery_active;
     let route_line: BTreeSet<u32> = memory.route_line.reserved().collect();
@@ -1362,8 +1435,19 @@ pub(super) fn natural_clearers(
             .total_cmp(&dist2(right.x, right.y, point.0, point.1))
             .then_with(|| left.id.cmp(&right.id))
     });
+    if nest
+        && memory.expansion_security.clearers.is_empty()
+        && (free.len() as f32) < jeff_v1_1::param("ncmin", 4.0)
+    {
+        return None;
+    }
+    let most = if nest {
+        jeff_v1_1::param("ncn", 4.0).max(1.0) as usize
+    } else {
+        jeff_v1_1::natsiege::first_clear_tanks(memory).unwrap_or(NATURAL_CLEAR_TANKS)
+    };
     for unit in others {
-        if clearers.len() >= NATURAL_CLEAR_TANKS {
+        if clearers.len() >= most {
             break;
         }
         clearers.push(unit.id);

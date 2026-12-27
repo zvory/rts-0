@@ -47,6 +47,17 @@ pub(in crate::ai_core::decision) fn convoy(
         .map(|unit| unit.id)
         .collect();
     memory.jeff_v1_1.push.convoy.retain(|id| alive.contains(id));
+    // `convoyown` (testing, off): a Tank another squad (the raid) took leaves the convoy. Both
+    // ordered it every 2 s, each its own way (Classic, 2026-12-04: two Tanks turned back and forth
+    // 95 times in 4 minutes).
+    if !super::off("convoyown") {
+        let reserved = memory.squad_reserved();
+        memory
+            .jeff_v1_1
+            .push
+            .convoy
+            .retain(|id| !reserved.contains(id));
+    }
     // Those that reached the push join it.
     let arrived: Vec<u32> = observation
         .owned

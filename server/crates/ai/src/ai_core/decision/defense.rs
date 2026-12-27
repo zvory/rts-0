@@ -21,7 +21,7 @@ use self::envelope::{
 pub(super) use self::envelope::{local_defense_contact, tank_siege_contact};
 #[cfg(test)]
 pub(super) use self::incident::select_defensive_interceptors;
-pub(super) use self::incident::{respond_to_local_incident, tank_siege};
+pub(super) use self::incident::{respond_to_local_incident, tank_siege, tank_siege_warning};
 pub(super) use self::line::{
     main_steel_defensive_line_assignments, main_steel_line_center, stage_defensive_line_at,
     stage_main_steel_defensive_line,

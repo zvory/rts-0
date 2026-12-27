@@ -33,7 +33,9 @@ use rts_sim::protocol::{Snapshot, StartPayload};
 
 mod apm_queue;
 mod chat;
+mod dedupe;
 mod factions;
+mod jeff_apm;
 mod mirror;
 mod opening;
 mod rush_handoff;
@@ -313,6 +315,10 @@ pub struct AiController {
     active_attack_units: BTreeMap<u32, u32>,
     /// Jeff's AI V1.1: since when each attack-held unit has had no enemy near (`release_quiet_fights`).
     quiet_since: BTreeMap<u32, u32>,
+    /// Jeff's AI V1.1 (`dedupe`): the unit orders last sent, to drop repeats.
+    order_dedupe: dedupe::OrderDedupe,
+    /// Jeff's AI V1.1 (`apmcap`): the APM cap queue (22 commands in any 5 s).
+    jeff_apm: jeff_apm::JeffApm,
     last_decision_trace: Option<AiDecisionTraceSnapshot>,
     last_rule_decision_tick: Option<u32>,
     last_debug_map_layers: Vec<ObserverMapAnalysisLayer>,
@@ -378,6 +384,8 @@ impl AiController {
             held_stage_units: BTreeSet::new(),
             active_attack_units: BTreeMap::new(),
             quiet_since: BTreeMap::new(),
+            order_dedupe: dedupe::OrderDedupe::default(),
+            jeff_apm: Default::default(),
             last_decision_trace: None,
             last_rule_decision_tick: None,
             last_debug_map_layers: Vec::new(),
@@ -485,12 +493,26 @@ impl AiController {
         decision_due: bool,
     ) -> Vec<SimCommand> {
         let (start, snapshot, alive) = (context.start, context.snapshot, context.alive_player_ids);
-        let commands = self.think_uncapped(context, decision_due);
-        if self.behavior_profile_id == JEFFS_CULT_ID {
-            self.apm.pass(self.player, start, snapshot, alive, commands)
-        } else {
-            commands
+        let tile_size = context.start.map.tile_size.max(1) as f32;
+        let mut commands = self.think_uncapped(context, decision_due);
+        let jeff = crate::ai_core::profiles::is_jeff_v1_1(self.behavior_profile_id);
+        if jeff
+            && !crate::ai_core::profiles::jeff_v1_1_feature_off("dedupe")
+            && !commands.is_empty()
+        {
+            commands =
+                self.order_dedupe
+                    .filter(self.player, snapshot.tick, tile_size, snapshot, commands);
         }
+        if jeff && !crate::ai_core::profiles::jeff_v1_1_feature_off("apmcap") {
+            return self
+                .jeff_apm
+                .pass(self.player, start, snapshot, alive, commands);
+        }
+        if self.behavior_profile_id == JEFFS_CULT_ID {
+            return self.apm.pass(self.player, start, snapshot, alive, commands);
+        }
+        commands
     }
 
     fn think_uncapped(
@@ -729,6 +751,7 @@ impl AiController {
             observer_debug_map_layers_for_profile(&observation, map_analysis, profile);
         self.memory
             .note_losses(frame.own_losses(), frame.observed_enemy_losses());
+        self.memory.note_start_views(&frame);
         let decision = decide_profile_with_analysis(
             &observation,
             profile,

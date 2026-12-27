@@ -35,6 +35,8 @@ const HOME_QUIET_TICKS: u32 = config::TICK_HZ * 60;
 pub(in crate::ai_core::decision) struct FieldGateMemory {
     /// The most live nodes Jeff's Depots have had.
     peak: u32,
+    /// `latesave`: the live nodes at Jeff's Depots at the last evaluation.
+    fields: u32,
     /// (tick, value killed, value lost), one every `MARK_TICKS`.
     marks: Vec<(u32, u32, u32)>,
     /// Diagnostic: the last evaluation of A and B, and what later bases waited on.
@@ -42,9 +44,17 @@ pub(in crate::ai_core::decision) struct FieldGateMemory {
     pub(in crate::ai_core::decision) wait: String,
     /// Diagnostic: later-base attempts given up, as `reason@x,y@tick`.
     pub(in crate::ai_core::decision) abandons: Vec<String>,
+    /// `guardnear`: each later-base guard's last seen spot (world pixels, rounded).
+    pub(in crate::ai_core::decision) guard_seen: std::collections::BTreeMap<u32, (i32, i32)>,
 }
 
 impl FieldGateMemory {
+    /// `latesave`: Jeff's fields have fallen under `share` of the most they held, so his income is
+    /// shrinking (the main dry from ~7:00, the natural from ~9:30), whatever the clock says.
+    pub(in crate::ai_core::decision) fn declining(&self, share: f32) -> bool {
+        self.peak > 0 && (self.fields as f32) < share * self.peak as f32
+    }
+
     /// Trace tokens for the strike line.
     pub(in crate::ai_core::decision) fn trace(&self) -> String {
         let recent = &self.abandons[self.abandons.len().saturating_sub(3)..];
@@ -102,6 +112,7 @@ pub(in crate::ai_core::decision) fn base_due(
     }
     let state = &mut memory.jeff_v1_1.field_gate;
     state.peak = state.peak.max(now);
+    state.fields = now;
     let short = state.peak > 0 && (later as f32) < param("fgkeep", KEEP_SHARE) * state.peak as f32;
     // B: the trade over the window.
     let (killed, lost) = (memory.jeff_v1_1.value_killed, memory.jeff_v1_1.value_lost);
@@ -144,10 +155,44 @@ pub(in crate::ai_core::decision) fn base_due(
         HOME_TILES * ts,
         tick.saturating_sub(HOME_QUIET_TICKS),
     );
-    let due = short && trading && strong && quiet;
+    // `basematch` (testing): the army test gives way while Jeff knows of more enemy bases than he
+    // has, by `bmlead`: the army stays the bar for out-expanding the enemy, not for keeping up.
+    let enemy_bases = push::enemy_main(observation).map_or(0, |main| {
+        push::known_depots(observation, memory, main).len() + 1
+    });
+    // `basedark` (testing): enemy-side sites held out of Jeff's sight count as enemy bases too.
+    let dark = if super::later_intel::dark_on(memory) {
+        super::later_intel::dark_bases(memory)
+    } else {
+        0
+    };
+    let enemy_bases = enemy_bases + dark;
+    let own_bases = observation
+        .owned
+        .iter()
+        .filter(|unit| unit.kind == EntityKind::ResourceDepot && unit.hp > 0)
+        .count();
+    let matched =
+        !super::off("basematch") && enemy_bases as f32 >= own_bases as f32 + param("bmlead", 1.0);
+    let gated = short && trading && (strong || matched) && quiet;
+    // `drainbase` (testing): keep `dbbases` (3) bases mining. A base is due whenever fewer of Jeff's
+    // complete Depots than that still hold `dbleft` (6) full patches, the home is quiet and his
+    // army is at least `dbarmy` (1.0) times the enemy's he remembers, with no floor. The main drops
+    // under 6 patches at ~6:00 and the natural at ~9:30, so bases 4-6 come at about 6:00, 9:30 and
+    // 12:00; the army test alone held base 4 to ~9:45 in the 720-game baseline while the main ran
+    // dry from 7:00.
+    let drain = !super::off("drainbase") && depots.len() >= 3 && quiet && {
+        let healthy = depots
+            .iter()
+            .filter(|depot| super::roll::patches_left(observation, **depot) >= param("dbleft", 6.0))
+            .count();
+        let remembered = push::remembered_army(memory) as f32;
+        (healthy as f32) < param("dbbases", 3.0) && ours as f32 >= param("dbarmy", 1.0) * remembered
+    };
+    let due = gated || drain;
     let peak = memory.jeff_v1_1.field_gate.peak;
     memory.jeff_v1_1.field_gate.note = format!(
-        "{}:A{}({}/{})T{}S{}({}/{})Q{}",
+        "{}:A{}({}/{})T{}S{}({}/{})Q{}E{}D{}M{}",
         u8::from(due),
         u8::from(short),
         later,
@@ -156,7 +201,35 @@ pub(in crate::ai_core::decision) fn base_due(
         u8::from(strong),
         ours,
         theirs as u32,
-        u8::from(quiet)
+        u8::from(quiet),
+        enemy_bases,
+        dark,
+        u8::from(matched)
     );
+    if drain && !gated {
+        memory.jeff_v1_1.field_gate.note.push_str("Dr");
+    }
+    // `roll` (testing) diagnostic: patches left at the main and the natural, and whether each rolled.
+    if !super::off("roll") || !super::off("rollwt") {
+        let main = crate::ai_core::decision::geometry::tile_center(
+            observation.own_start_tile,
+            observation.map.tile_size,
+        );
+        let natural = memory.expansion_security.site.and_then(|site| {
+            crate::ai_core::decision::geometry::building_center(
+                site,
+                EntityKind::ResourceDepot,
+                observation.map.tile_size,
+            )
+        });
+        // Only once a base has rolled: trace text alone shifts the bench's games (2026-12-25), so an
+        // always-on token would set every game apart from the baseline from the first tick.
+        let main_rolled = super::roll::rolled(observation, memory, main);
+        let natural_rolled = natural.is_some_and(|at| super::roll::rolled(observation, memory, at));
+        if main_rolled || natural_rolled {
+            let note = format!("R{}{}", u8::from(main_rolled), u8::from(natural_rolled));
+            memory.jeff_v1_1.field_gate.note.push_str(&note);
+        }
+    }
     due
 }

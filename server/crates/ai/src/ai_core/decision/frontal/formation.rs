@@ -126,6 +126,10 @@ pub(super) fn select_rifle_escorts(
     memory: &AiDecisionMemory,
     anchor: (f32, f32),
 ) -> Vec<u32> {
+    // Jeff's AI V1.1 (`masspush`) takes Riflemen per Tank from the station surplus.
+    if let Some(riflemen) = jeff_v1_1::mass_push::escorts(observation, memory, anchor) {
+        return riflemen;
+    }
     let by_id: BTreeMap<u32, &AiEntitySummary> = observation
         .owned
         .iter()
@@ -163,6 +167,7 @@ pub(super) fn select_rifle_escorts(
                 && !memory.third_pressure.is_reserved(unit.id)
                 && !memory.jeff_v1_1.deny.holds(unit.id)
                 && !memory.jeff_v1_1.rifle_raid.holds(unit.id)
+                && !memory.jeff_v1_1.counter.holds(unit.id)
                 && !memory.jeff_v1_1.tank_raid.holds(unit.id)
                 && dist2(unit.x, unit.y, anchor.0, anchor.1) <= radius2
         })

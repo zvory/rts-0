@@ -189,6 +189,18 @@ pub(in crate::ai_core::decision) struct OpeningRush {
 }
 
 impl OpeningRush {
+    /// Trace: phase, withdraw reason, whether the squad met the enemy and missed it.
+    pub(in crate::ai_core::decision) fn trace(&self) -> String {
+        format!(
+            "{:?}/{:?}/c{}m{}r{}",
+            self.phase,
+            self.withdraw_reason,
+            u8::from(self.squad_contact),
+            u8::from(self.missed_contact),
+            u8::from(self.relaunched)
+        )
+    }
+
     fn active(&self) -> bool {
         matches!(
             self.phase,

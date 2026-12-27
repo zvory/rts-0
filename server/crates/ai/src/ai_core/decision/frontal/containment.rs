@@ -4,10 +4,22 @@
 use super::*;
 use crate::ai_core::decision::geometry::squared;
 
+mod march;
+use march::{gpush_split, send_formation};
+
 /// The live Jeff launches a push forming this long once three quarters of its Tanks are within
 /// `ASSEMBLY_GATHERED_TILES` of its centre.
 const ASSEMBLY_GATHERED_TICKS: u32 = config::TICK_HZ * 30;
 const ASSEMBLY_GATHERED_TILES: f32 = 10.0;
+/// `asmgrow` (Jeff's AI V1.1, testing): the gathered radius grows to this many tiles times the
+/// square root of the push's Tank count (from 15 Tanks up). On Open Basin against Eco AI (s89 p1)
+/// a 25-31 Tank push re-formed from 13:30 to the tick cap 20 times the enemy's remembered army:
+/// three quarters of its Tanks stood within 11-14 tiles of its centre, never within 10, and the
+/// enemy main stood. Six of the 720 combined-build games held a 12+ Tank push home 2+ minutes so.
+const ASSEMBLY_GATHERED_TILES_PER_ROOT: f32 = 2.6;
+/// ...only while the push outweighs every enemy fighter remembered this many times: looser on
+/// Afrika against Eco AI (s89 p1, 6 test games), a level push fell back and lost 16 Tanks.
+const ASMGROW_LEAD: f32 = 2.0;
 /// ...and a marching push moves on from a waypoint once three quarters of its Tanks are this close
 /// to it after the waypoint timeout.
 const WAYPOINT_GATHERED_TILES: f32 = 5.0;
@@ -65,6 +77,8 @@ pub(super) fn issue_expansion_containment_wave(
         .containment
         .active_riflemen
         .retain(|rifleman| owned.contains(rifleman));
+    // Jeff's AI V1.1 (`pushown`) lets go of units another squad took.
+    jeff_v1_1::order_keep::drop_taken_push_units(memory);
     if live_jeff {
         drop_stuck_push_tanks(observation, memory);
     }
@@ -132,6 +146,8 @@ pub(super) fn issue_expansion_containment_wave(
                 .chain(stuck.iter().copied())
                 .chain(memory.third_pressure.reserved())
                 .chain(memory.jeff_v1_1.tank_raid.units())
+                .chain(memory.jeff_v1_1.counter.units())
+                .chain(memory.jeff_v1_1.nest_crush.units())
                 .collect();
             let mut tanks = actions::select_ready_combat_units_excluding(
                 &observation.owned,
@@ -192,6 +208,8 @@ pub(super) fn issue_expansion_containment_wave(
             exclusions.extend(memory.containment.active_tanks.iter().copied());
             exclusions.extend(memory.third_pressure.reserved());
             exclusions.extend(memory.jeff_v1_1.tank_raid.units());
+            exclusions.extend(memory.jeff_v1_1.counter.units());
+            exclusions.extend(memory.jeff_v1_1.nest_crush.units());
             let mut newcomers = actions::select_ready_combat_units_excluding(
                 &observation.owned,
                 &[EntityKind::Tank],
@@ -223,7 +241,9 @@ pub(super) fn issue_expansion_containment_wave(
 
         let tanks: Vec<u32> = memory.containment.active_tanks.iter().copied().collect();
         let scout = memory.containment.active_scout?;
-        let formation_center = group_center(observation, &tanks).unwrap_or(rally);
+        // Jeff's AI V1.1 (`fbhome`, testing, off) regroups after a fall back away from where it fell.
+        let formation_center = jeff_v1_1::fb_face::regroup_center(observation, memory, rally)
+            .unwrap_or_else(|| group_center(observation, &tanks).unwrap_or(rally));
         let assembly_started = *memory
             .containment
             .assembly_started_tick
@@ -257,12 +277,19 @@ pub(super) fn issue_expansion_containment_wave(
             },
             _ => assembly_shape,
         };
+        // Jeff's AI V1.1 (`asmkeep`) holds the slots' centre while the Tanks' centre walks.
+        let slot_center = jeff_v1_1::order_keep::assembly_center(
+            observation,
+            memory,
+            assembly_started,
+            formation_center,
+        );
         let formation = containment_formation(
             observation,
             &tanks,
             scout,
             &riflemen,
-            formation_center,
+            slot_center,
             own_base,
             (enemy_base.x, enemy_base.y),
             policy,
@@ -293,6 +320,15 @@ pub(super) fn issue_expansion_containment_wave(
         // The live Jeff also launches once most of its Tanks have gathered, a while after the hard
         // timeout: one Tank held behind a building, or the Scout Car elsewhere, kept a 24-Tank push
         // waiting at home for the rest of the game.
+        let gathered_tiles = if memory.profile_id().is_some_and(is_jeff_v1_1)
+            && !jeff_v1_1::off("asmgrow")
+            && jeff_v1_1::push::value_lead(observation, memory) >= ASMGROW_LEAD
+        {
+            ASSEMBLY_GATHERED_TILES
+                .max(ASSEMBLY_GATHERED_TILES_PER_ROOT * (tanks.len() as f32).det_sqrt())
+        } else {
+            ASSEMBLY_GATHERED_TILES
+        };
         let most_gathered = live_jeff
             && assembly_elapsed >= ASSEMBLY_GATHERED_TICKS
             && (v1_1_launch.is_some()
@@ -304,7 +340,7 @@ pub(super) fn issue_expansion_containment_wave(
                     .filter(|unit| tanks.contains(&unit.id))
                     .filter(|unit| {
                         dist2(unit.x, unit.y, formation_center.0, formation_center.1)
-                            <= squared(ASSEMBLY_GATHERED_TILES * tile_size)
+                            <= squared(gathered_tiles * tile_size)
                     })
                     .count();
                 gathered * 4 >= tanks.len() * 3
@@ -331,6 +367,25 @@ pub(super) fn issue_expansion_containment_wave(
             Some(ready) => !ready,
             None => memory.recent_enemy_tanks() + lead_needed > tanks.len() + joining,
         };
+        // Jeff's AI V1.1 (`pushclock`) sends its first push on the clock whatever it weighs.
+        let launch_outnumbered = launch_outnumbered
+            && !jeff_v1_1::mass_push::clock_due(observation, memory, tanks.len() + joining);
+        // Jeff's AI V1.1 (`masspush`) leaves with most of its army gathered.
+        let mass_gathered = {
+            let units: Vec<u32> = tanks
+                .iter()
+                .copied()
+                .chain(riflemen.iter().copied())
+                .chain(std::iter::once(scout))
+                .collect();
+            jeff_v1_1::mass_push::gathered(
+                observation,
+                memory,
+                &units,
+                formation_center,
+                assembly_elapsed,
+            )
+        };
         // Nor while enemy Tanks shelling a base outnumber the home Tanks near them.
         let home_outgunned = push_uses_available_armor && memory.home_outgunned;
         // The live Jeff's push waits while enemies hold its natural before the Depot is up: its
@@ -349,10 +404,114 @@ pub(super) fn issue_expansion_containment_wave(
                 && !launch_outnumbered
                 && !home_outgunned
                 && !natural_held
+                && mass_gathered
         };
         if !assembly_ready {
-            if formation_command_due(memory, observation.tick) {
-                issue_containment_formation(actions, observation, &formation, false);
+            // `fbhold` (Jeff's AI V1.1, testing, off): a push re-forming after it fell back sends
+            // no slot move to a Tank with an enemy unit in sight within `fbtiles` (14) of it: 1
+            // holds those Tanks where they stand (one command, none for those already holding);
+            // 2 leaves them on their last order (the one fall-back move, or the fight micro's).
+            // Its other Tanks and its infantry still take their slots. At 33 commands in 10 s the
+            // per-Tank slot moves (~12 in the first 10 s after a fall) took the budget while the
+            // fight micro waited (p90 6 s), and Tanks died strung out; uncapped Jeff sends 57 Tank
+            // orders in those 10 s.
+            let fb_level = if memory.profile_id().is_some_and(is_jeff_v1_1)
+                && memory.containment.recovery_active
+            {
+                crate::ai_core::profiles::jeff_v1_1_param("fbhold").unwrap_or(0.0)
+            } else {
+                0.0
+            };
+            let in_contact: BTreeSet<u32> = if fb_level > 0.0 {
+                let reach = crate::ai_core::profiles::jeff_v1_1_param("fbtiles").unwrap_or(14.0)
+                    * tile_size;
+                observation
+                    .owned
+                    .iter()
+                    .filter(|unit| tanks.contains(&unit.id))
+                    .filter(|unit| {
+                        observation.visible_enemies.iter().any(|enemy| {
+                            enemy.kind.is_unit()
+                                && enemy.kind != EntityKind::Worker
+                                && dist2(unit.x, unit.y, enemy.x, enemy.y) <= squared(reach)
+                        })
+                    })
+                    .map(|unit| unit.id)
+                    .collect()
+            } else {
+                BTreeSet::new()
+            };
+            // `gather` (Jeff's AI V1.1, testing, off): a push re-forming after it fell back, with
+            // enemy units in sight within `gtiles` (16) of its Tanks or Riflemen, sends its
+            // Riflemen to the fight in one attack-move (to the centre of those enemies) instead of
+            // one slot order each; 2: free Riflemen within `greach` (25) of the fight join that
+            // order; 3: the push's Tanks too. At 33 commands in 10 s, in the fight after the first
+            // fall-back on 3 Player Map and Vintage, uncapped Jeff had 11-15 Riflemen and 4-6 Tanks
+            // within 15 tiles of the enemy and won it outright; capped Jeff had 1-5 Riflemen and
+            // 1-2 Tanks there, half its push orders waited over 3 s, and it lost 3-6 Tanks.
+            let gather_level = if memory.profile_id().is_some_and(is_jeff_v1_1)
+                && memory.containment.recovery_active
+            {
+                crate::ai_core::profiles::jeff_v1_1_param("gather").unwrap_or(0.0)
+            } else {
+                0.0
+            };
+            let fight_point = if gather_level > 0.0 {
+                gather_fight_point(observation, &formation)
+            } else {
+                None
+            };
+            let due = formation_command_due(memory, observation.tick);
+            if due && (!in_contact.is_empty() || fight_point.is_some()) {
+                if !in_contact.is_empty() && fb_level < 2.0 {
+                    hold_containment_tanks(
+                        actions,
+                        observation,
+                        memory,
+                        in_contact.iter().copied(),
+                    );
+                }
+                let mut rest = formation.clone();
+                rest.tanks.retain(|(id, _)| !in_contact.contains(id));
+                let mut gathered: Vec<u32> = Vec::new();
+                if let Some(point) = fight_point {
+                    gathered.extend(take_gather_riflemen(observation, &mut rest, point));
+                    if gather_level >= 3.0 {
+                        gathered.extend(rest.tanks.drain(..).map(|(id, _)| id));
+                    }
+                    if gather_level >= 2.0 {
+                        let reach = crate::ai_core::profiles::jeff_v1_1_param("greach")
+                            .unwrap_or(25.0)
+                            * tile_size;
+                        let reserved = memory.squad_reserved();
+                        let free: Vec<u32> = observation
+                            .owned
+                            .iter()
+                            .filter(|unit| {
+                                unit.kind == EntityKind::Rifleman && unit.is_complete && unit.hp > 0
+                            })
+                            .filter(|unit| {
+                                dist2(unit.x, unit.y, point.0, point.1) <= squared(reach)
+                            })
+                            .filter(|unit| {
+                                !gathered.contains(&unit.id)
+                                    && Some(unit.id) != memory.containment.active_scout
+                                    && !memory.expansion_security.riflemen.contains(&unit.id)
+                                    && !memory.later_bases.guards.contains(&unit.id)
+                                    && !reserved.contains(&unit.id)
+                            })
+                            .map(|unit| unit.id)
+                            .collect();
+                        gathered.extend(free);
+                    }
+                }
+                send_formation(actions, observation, memory, &rest, false);
+                if let Some(point) = fight_point.filter(|_| !gathered.is_empty()) {
+                    actions::attack_move_units(actions, gathered, point.0, point.1);
+                }
+                note_formation_command(memory, observation.tick);
+            } else if due {
+                send_formation(actions, observation, memory, &formation, false);
                 if river_opening_guard && assembled {
                     hold_containment_tanks(actions, observation, memory, tanks.iter().copied());
                 }
@@ -828,6 +987,15 @@ pub(super) fn issue_expansion_containment_wave(
                     } else {
                         hold_containment_tanks(actions, observation, memory, tanks.iter().copied());
                     }
+                } else if let Some(at) = jeff_v1_1::push::close_in(
+                    observation,
+                    memory,
+                    live_jeff && push_uses_available_armor,
+                    contact_target,
+                ) {
+                    // `pushclose`: see `push::close_in`.
+                    memory.containment.stationary_since = None;
+                    actions::attack_move_units(actions, tanks.iter().copied(), at.0, at.1);
                 } else if endgame_search_active {
                     memory.endgame_search_waypoint =
                         (memory.endgame_search_waypoint + 1) % ENDGAME_SEARCH_OFFSETS.len();
@@ -887,6 +1055,8 @@ pub(super) fn issue_expansion_containment_wave(
             } else {
                 rifle_screen_points(tank_anchor, objective, observation.map, riflemen.len())
             };
+            let keep = jeff_v1_1::order_keep::march_on(memory);
+            let mut screened = Vec::new();
             for (rifleman, screen_point) in riflemen.iter().zip(screen_points) {
                 if let Some(target) = rifle_sector_target(
                     observation,
@@ -896,14 +1066,20 @@ pub(super) fn issue_expansion_containment_wave(
                     objective,
                 ) {
                     actions::attack_units(actions, [*rifleman], target);
-                } else {
+                } else if !(keep
+                    && jeff_v1_1::order_keep::walking(observation, memory, *rifleman, screen_point))
+                {
                     actions::attack_move_units(
                         actions,
                         [*rifleman],
                         screen_point.0,
                         screen_point.1,
                     );
+                    screened.push((*rifleman, screen_point));
                 }
+            }
+            if keep {
+                jeff_v1_1::order_keep::note_march(observation, memory, screened);
             }
             note_formation_command(memory, observation.tick);
         }
@@ -991,7 +1167,8 @@ pub(super) fn issue_expansion_containment_wave(
             } else {
                 let reissued = formation_command_due(memory, observation.tick);
                 if reissued {
-                    issue_containment_formation(actions, observation, &formation, true);
+                    let marching = gpush_split(actions, observation, memory, &formation);
+                    send_formation(actions, observation, memory, &marching, true);
                     note_formation_command(memory, observation.tick);
                 }
                 // Jeff's AI V1.1 (`tankpause`) stops Tanks that reach the back of its Riflemen.
@@ -1076,7 +1253,8 @@ pub(super) fn issue_expansion_containment_wave(
                 policy,
                 shape,
             )?;
-            issue_containment_formation(actions, observation, &formation, true);
+            let marching = gpush_split(actions, observation, memory, &formation);
+            send_formation(actions, observation, memory, &marching, true);
             note_formation_command(memory, observation.tick);
             jeff_v1_1::tank_pause::pace(
                 actions,
@@ -1171,4 +1349,96 @@ pub(super) fn natural_is_gone(
                 && dist2(unit.x, unit.y, natural.0, natural.1)
                     <= squared(OWN_DEPOT_TILES * tile_size)
         })
+}
+
+/// `gather`/`gpush` (Jeff's AI V1.1, testing): the centre of the enemy units (not Workers) in sight
+/// within `gtiles` (16) of the formation's Tanks or Riflemen, if there are any.
+fn gather_fight_point(
+    observation: &AiObservation,
+    formation: &ContainmentFormation,
+) -> Option<(f32, f32)> {
+    let tile_size = observation.map.tile_size as f32;
+    let reach = crate::ai_core::profiles::jeff_v1_1_param("gtiles").unwrap_or(16.0) * tile_size;
+    let ours: Vec<(f32, f32)> = observation
+        .owned
+        .iter()
+        .filter(|unit| {
+            formation.tanks.iter().any(|t| t.0 == unit.id)
+                || formation.riflemen.iter().any(|r| r.0 == unit.id)
+        })
+        .map(|unit| (unit.x, unit.y))
+        .collect();
+    let foes: Vec<(f32, f32)> = observation
+        .visible_enemies
+        .iter()
+        .filter(|enemy| enemy.kind.is_unit() && enemy.kind != EntityKind::Worker)
+        .filter(|enemy| {
+            ours.iter()
+                .any(|at| dist2(at.0, at.1, enemy.x, enemy.y) <= squared(reach))
+        })
+        .map(|enemy| (enemy.x, enemy.y))
+        .collect();
+    if foes.is_empty() {
+        return None;
+    }
+    let centre = |points: &[(f32, f32)]| {
+        let n = points.len() as f32;
+        (
+            points.iter().map(|p| p.0).sum::<f32>() / n,
+            points.iter().map(|p| p.1).sum::<f32>() / n,
+        )
+    };
+    let enemy = centre(&foes);
+    // `gpoint` 1: a screen point `gscreen` (4) tiles in front of the formation's Tanks toward the
+    // enemies; 2: the enemy nearest those Tanks. 0 (default): the centre of the enemies.
+    let mode = crate::ai_core::profiles::jeff_v1_1_param("gpoint").unwrap_or(0.0);
+    let tanks: Vec<(f32, f32)> = observation
+        .owned
+        .iter()
+        .filter(|unit| formation.tanks.iter().any(|t| t.0 == unit.id))
+        .map(|unit| (unit.x, unit.y))
+        .collect();
+    if mode <= 0.0 || tanks.is_empty() {
+        return Some(enemy);
+    }
+    let own = centre(&tanks);
+    if mode >= 2.0 {
+        return foes.iter().copied().min_by(|a, b| {
+            dist2(own.0, own.1, a.0, a.1).total_cmp(&dist2(own.0, own.1, b.0, b.1))
+        });
+    }
+    let (dx, dy) = (enemy.0 - own.0, enemy.1 - own.1);
+    let len = (dx * dx + dy * dy).det_sqrt();
+    if len < 1.0 {
+        return Some(own);
+    }
+    let ahead =
+        (crate::ai_core::profiles::jeff_v1_1_param("gscreen").unwrap_or(4.0) * tile_size).min(len);
+    Some((own.0 + dx / len * ahead, own.1 + dy / len * ahead))
+}
+
+/// `gather`/`gpush`: takes out of `formation` the Riflemen that join the gather order: all of
+/// them, or with `gnear` > 0 only those within `gnear` tiles of `point` (the rest keep their
+/// slots, so far Riflemen do not walk into the fight one by one).
+fn take_gather_riflemen(
+    observation: &AiObservation,
+    formation: &mut ContainmentFormation,
+    point: (f32, f32),
+) -> Vec<u32> {
+    let near = crate::ai_core::profiles::jeff_v1_1_param("gnear").unwrap_or(0.0);
+    if near <= 0.0 {
+        return formation.riflemen.drain(..).map(|(id, _)| id).collect();
+    }
+    let reach = near * observation.map.tile_size as f32;
+    let close: BTreeSet<u32> = observation
+        .owned
+        .iter()
+        .filter(|unit| {
+            formation.riflemen.iter().any(|r| r.0 == unit.id)
+                && dist2(unit.x, unit.y, point.0, point.1) <= squared(reach)
+        })
+        .map(|unit| unit.id)
+        .collect();
+    formation.riflemen.retain(|(id, _)| !close.contains(id));
+    close.into_iter().collect()
 }

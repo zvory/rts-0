@@ -173,6 +173,28 @@ pub(crate) struct AiDecisionMemory {
 }
 
 impl AiDecisionMemory {
+    /// Jeff's AI V1.1 (`mainvis`): notes which enemy start tiles Jeff sees this decision, for
+    /// `frontal::update_enemy_main_state`.
+    pub(crate) fn note_start_views(&mut self, frame: &crate::sdk::AiFrame) {
+        if !self
+            .profile_id()
+            .is_some_and(crate::ai_core::profiles::is_jeff_v1_1)
+            || super::jeff_v1_1::off("mainvis")
+        {
+            return;
+        }
+        let me = frame.player_id();
+        self.jeff_v1_1.start_views = Some(
+            frame
+                .players()
+                .iter()
+                .filter(|player| player.id != me)
+                .map(|player| player.start_tile)
+                .filter(|&(x, y)| frame.tile_visible(x, y))
+                .collect(),
+        );
+    }
+
     /// Records the fighters each side has lost so far, from the host's loss counts: Jeff's own, and
     /// the enemy's as Jeff saw them die. Engineers are left out: this is the fights' trade, which
     /// Jeff's AI V1.1's opening reads (`ecafter`).
@@ -206,6 +228,10 @@ impl AiDecisionMemory {
         self.jeff_v1_1.kills = enemies
             .values()
             .map(fighters)
+            .fold(0u32, u32::saturating_add);
+        self.jeff_v1_1.tanks_killed = enemies
+            .values()
+            .filter_map(|losses| losses.units.get(&EntityKind::Tank).copied())
             .fold(0u32, u32::saturating_add);
         self.jeff_v1_1.value_lost = value(own);
         self.jeff_v1_1.value_killed = enemies.values().map(value).fold(0u32, u32::saturating_add);
@@ -569,6 +595,9 @@ impl AiDecisionMemory {
             .chain(self.jeff_v1_1.meth_strike.units())
             .chain(self.jeff_v1_1.rifle_raid.units())
             .chain(self.jeff_v1_1.nat_guns.units())
+            .chain(self.jeff_v1_1.later_intel.units())
+            .chain(self.jeff_v1_1.counter.units())
+            .chain(self.jeff_v1_1.nest_crush.units())
             .collect()
     }
 
@@ -592,6 +621,8 @@ impl AiDecisionMemory {
             || self.jeff_v1_1.natclear.holds(id)
             || self.jeff_v1_1.breakout.holds(id)
             || self.jeff_v1_1.push.convoy_holds(id)
+            || self.jeff_v1_1.later_intel.units().any(|unit| unit == id)
+            || self.jeff_v1_1.counter.holds(id)
     }
 
     /// How many Tanks Jeff keeps home, the home Tank included: three for every four Tanks in the
@@ -727,6 +758,12 @@ impl AiDecisionMemory {
         profile: &AiProfile,
     ) {
         if profile.home_anti_tank.is_none() || !self.containment.wave_launched {
+            self.home_defensive_tank = None;
+            return;
+        }
+        // `roll` (testing, Jeff's AI V1.1 only): a mined-out main keeps no home Tank.
+        let main = geometry::tile_center(observation.own_start_tile, observation.map.tile_size);
+        if super::jeff_v1_1::roll::rolled(observation, self, main) {
             self.home_defensive_tank = None;
             return;
         }
