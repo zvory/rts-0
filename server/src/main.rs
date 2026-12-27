@@ -37,6 +37,7 @@ mod match_replay_http;
 mod player_activity;
 mod player_name;
 mod replay_ai_diagnostics;
+mod server_status;
 mod stress_tests;
 mod wiki;
 use match_replay_http::{match_replay_artifact_handler, match_replay_launch_handler};
@@ -251,6 +252,7 @@ async fn main() {
             get(lobbies_handler).post(create_lobby_handler),
         )
         .route("/api/matches", get(matches_handler))
+        .merge(server_status::routes())
         .route(
             "/api/stress-tests",
             post(stress_tests::create_handler)

@@ -1,4 +1,7 @@
-use super::super::{map_catalog::active_slot_cap, LobbyJoinState, LobbySummary, LobbySummaryPhase};
+use super::super::{
+    map_catalog::active_slot_cap, LobbyJoinState, LobbySummary, LobbySummaryPhase, PlayerOccupancy,
+    RoomQuery,
+};
 use super::types::{Phase, RoomMode};
 use super::RoomTask;
 use crate::protocol::LobbyKind;
@@ -22,6 +25,20 @@ impl RoomTask {
                 _ => self.selected_map.clone(),
             },
             Phase::InGame(_) | Phase::BranchStaging(_) => self.selected_map.clone(),
+        }
+    }
+
+    /// Answer a lobby-wide read-only query. Occupancy counts connected humans (players and
+    /// spectators); a pre-match countdown still counts as lobby.
+    pub(super) fn answer_query(&self, query: RoomQuery) {
+        match query {
+            RoomQuery::Summary(reply) => {
+                let _ = reply.send(self.lobby_summary());
+            }
+            RoomQuery::Occupancy(reply) => {
+                let started = !matches!(self.phase, Phase::Lobby);
+                let _ = reply.send(PlayerOccupancy::for_room(self.players.len(), started));
+            }
         }
     }
 

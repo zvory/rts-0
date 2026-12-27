@@ -7,6 +7,12 @@ channels in the same window:
 - Beta: `https://rts-0-zvorygin-beta.fly.dev/`
 - Mainline: `https://rts-0-zvorygin.fly.dev/`
 
+Each channel on the selector shows when its server was last deployed, its build
+version, and how many people are in games and in lobbies. The page fetches this
+from the channel's `GET /api/server-status` when it opens and every 30 seconds;
+a server that does not answer (for example one deployed before that endpoint
+existed) shows "Server info unavailable".
+
 The MVP startup UI intentionally has no local server profile, loopback option,
 or custom URL entry. The shell does not start `rts-server` and does not serve or
 bundle game assets; the selected release website provides the client, maps, and
@@ -202,7 +208,8 @@ on-screen diagnostic panel and `window.__rtsPointerLockDebug`.
 Manual check:
 
 1. Run `./run.sh`.
-2. Confirm only Beta and Mainline choices appear.
+2. Confirm only Beta and Mainline choices appear, each with an "Updated ... ·
+   Version ..." line and a player-count line under its address.
 3. Choose Beta and confirm the loaded page uses
    `https://rts-0-zvorygin-beta.fly.dev/`.
 4. Restart, choose Mainline, and confirm the loaded page uses
